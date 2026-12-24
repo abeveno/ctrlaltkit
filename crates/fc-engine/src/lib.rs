@@ -2,6 +2,7 @@
 
 pub mod error;
 pub mod ffmpeg;
+mod heif;
 pub mod image_io;
 pub mod job;
 mod jpeg;

@@ -309,8 +309,8 @@ msgstr "opsional, gunakan / untuk subfolder"
 msgid "Frames per second"
 msgstr "Frame per detik"
 
-msgid "Hardware acceleration (MP4, MKV)"
-msgstr "Akselerasi perangkat keras (MP4, MKV)"
+msgid "Hardware acceleration (MP4, MKV, MOV)"
+msgstr "Akselerasi perangkat keras (MP4, MKV, MOV)"
 
 msgid "Much faster, but larger files than CPU encoding at the same quality."
 msgstr "Jauh lebih cepat, tetapi file lebih besar daripada pengodean CPU pada kualitas yang sama."
@@ -3595,3 +3595,39 @@ msgstr "Bandingkan kedua file..."
 
 msgid "Make a QR code..."
 msgstr "Buat kode QR..."
+
+msgid "Asks github.com at most once a day. Nothing about you or your files is sent."
+msgstr "Bertanya ke github.com paling banyak sekali sehari. Tidak ada informasi tentang Anda atau file Anda yang dikirim."
+
+msgid "Cannot check:"
+msgstr "Tidak dapat memeriksa:"
+
+msgid "Check now"
+msgstr "Periksa sekarang"
+
+msgid "Download page"
+msgstr "Halaman unduhan"
+
+msgid "Every key"
+msgstr "Semua tombol"
+
+msgid "Passwords you type are shown too."
+msgstr "Kata sandi yang Anda ketik juga akan terlihat."
+
+msgid "Shortcuts only"
+msgstr "Hanya pintasan"
+
+msgid "Show pressed keys"
+msgstr "Tampilkan tombol yang ditekan"
+
+msgid "Skip this version"
+msgstr "Lewati versi ini"
+
+msgid "Tell me when there is a new version"
+msgstr "Beri tahu saya jika ada versi baru"
+
+msgid "Version {} is available."
+msgstr "Versi {} sudah tersedia."
+
+msgid "You have the latest version."
+msgstr "Anda memakai versi terbaru."

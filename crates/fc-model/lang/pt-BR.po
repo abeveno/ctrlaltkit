@@ -305,8 +305,8 @@ msgstr "opcional, use / para subpastas"
 msgid "Frames per second"
 msgstr "Quadros por segundo"
 
-msgid "Hardware acceleration (MP4, MKV)"
-msgstr "Aceleração de hardware (MP4, MKV)"
+msgid "Hardware acceleration (MP4, MKV, MOV)"
+msgstr "Aceleração de hardware (MP4, MKV, MOV)"
 
 msgid "Much faster, but larger files than CPU encoding at the same quality."
 msgstr "Muito mais rápido, mas os arquivos ficam maiores que na codificação por CPU com a mesma qualidade."
@@ -3567,3 +3567,39 @@ msgstr "Comparar os dois arquivos..."
 
 msgid "Make a QR code..."
 msgstr "Criar um código QR..."
+
+msgid "Asks github.com at most once a day. Nothing about you or your files is sent."
+msgstr "Consulta o github.com no máximo uma vez por dia. Nada sobre você ou seus arquivos é enviado."
+
+msgid "Cannot check:"
+msgstr "Não foi possível verificar:"
+
+msgid "Check now"
+msgstr "Verificar agora"
+
+msgid "Download page"
+msgstr "Página de download"
+
+msgid "Every key"
+msgstr "Todas as teclas"
+
+msgid "Passwords you type are shown too."
+msgstr "As senhas que você digitar também aparecem."
+
+msgid "Shortcuts only"
+msgstr "Somente atalhos"
+
+msgid "Show pressed keys"
+msgstr "Mostrar teclas pressionadas"
+
+msgid "Skip this version"
+msgstr "Ignorar esta versão"
+
+msgid "Tell me when there is a new version"
+msgstr "Avisar quando houver uma nova versão"
+
+msgid "Version {} is available."
+msgstr "A versão {} está disponível."
+
+msgid "You have the latest version."
+msgstr "Você tem a versão mais recente."

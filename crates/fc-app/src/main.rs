@@ -87,6 +87,10 @@ fn main() -> ExitCode {
             let files = files.into_iter().map(absolute).collect();
             if options.no_window { tool_without_window(&id, files, values) } else { ui::tools::run(&id, files, values) }
         }
+        Action::CheckUpdate => match fc_tools::update::check() {
+            Ok(version) => print(&version.to_string()),
+            Err(error) => report(Err(error)),
+        },
         Action::ListTools => list_tools(),
         Action::ListComponents => list_components(),
         Action::InstallComponent(id) => report(find_component(&id).and_then(|c| install_component(c))),

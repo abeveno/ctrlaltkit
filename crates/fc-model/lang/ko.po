@@ -321,8 +321,8 @@ msgstr "선택 사항, 하위 폴더는 / 사용"
 msgid "Frames per second"
 msgstr "초당 프레임 수"
 
-msgid "Hardware acceleration (MP4, MKV)"
-msgstr "하드웨어 가속(MP4, MKV)"
+msgid "Hardware acceleration (MP4, MKV, MOV)"
+msgstr "하드웨어 가속(MP4, MKV, MOV)"
 
 msgid "Much faster, but larger files than CPU encoding at the same quality."
 msgstr "훨씬 빠르지만 같은 품질의 CPU 인코딩보다 파일이 큽니다."
@@ -3627,3 +3627,39 @@ msgstr "두 파일 비교..."
 
 msgid "Make a QR code..."
 msgstr "QR 코드 만들기..."
+
+msgid "Asks github.com at most once a day. Nothing about you or your files is sent."
+msgstr "하루에 한 번만 github.com에 확인합니다. 사용자나 파일에 관한 정보는 전송하지 않습니다."
+
+msgid "Cannot check:"
+msgstr "확인할 수 없음:"
+
+msgid "Check now"
+msgstr "지금 확인"
+
+msgid "Download page"
+msgstr "다운로드 페이지"
+
+msgid "Every key"
+msgstr "모든 키"
+
+msgid "Passwords you type are shown too."
+msgstr "입력하는 비밀번호도 표시됩니다."
+
+msgid "Shortcuts only"
+msgstr "단축키만"
+
+msgid "Show pressed keys"
+msgstr "누른 키 표시"
+
+msgid "Skip this version"
+msgstr "이 버전 건너뛰기"
+
+msgid "Tell me when there is a new version"
+msgstr "새 버전이 나오면 알림"
+
+msgid "Version {} is available."
+msgstr "{} 버전을 사용할 수 있습니다."
+
+msgid "You have the latest version."
+msgstr "최신 버전을 사용 중입니다."

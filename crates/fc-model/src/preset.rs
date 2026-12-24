@@ -173,8 +173,9 @@ fn default_settings(output: OutputType) -> Vec<(&'static str, String)> {
     const TRANSFORM: &[(&str, &str)] = &[(VIDEO_SCALE, "1"), (VIDEO_ROTATION, "0")];
 
     let groups: Vec<&[(&'static str, &str)]> = match output {
-        Aac => vec![&[(AUDIO_BITRATE, "128"), (AUDIO_CHANNEL_COUNT, "0")], CUSTOM],
+        Aac | M4a => vec![&[(AUDIO_BITRATE, "128"), (AUDIO_CHANNEL_COUNT, "0")], CUSTOM],
         Flac => vec![&[(AUDIO_CHANNEL_COUNT, "0")], CUSTOM],
+        Opus => vec![&[(AUDIO_BITRATE, "128"), (AUDIO_CHANNEL_COUNT, "0")], CUSTOM],
         Ogg => vec![&[(AUDIO_BITRATE, "160"), (AUDIO_CHANNEL_COUNT, "0")], CUSTOM],
         Mp3 => vec![
             &[(AUDIO_ENCODING_MODE, "Mp3VBR"), (AUDIO_BITRATE, "190"), (AUDIO_CHANNEL_COUNT, "0")],
@@ -187,7 +188,7 @@ fn default_settings(output: OutputType) -> Vec<(&'static str, String)> {
             &[(AUDIO_BITRATE, "190")],
             CUSTOM,
         ],
-        Mkv | Mp4 => vec![
+        Mkv | Mov | Mp4 => vec![
             &[(ENABLE_AUDIO, "True"), (VIDEO_QUALITY, "28"), (VIDEO_ENCODING_SPEED, "Medium")],
             TRANSFORM,
             &[(AUDIO_BITRATE, "128")],
@@ -207,9 +208,10 @@ fn default_settings(output: OutputType) -> Vec<(&'static str, String)> {
         ],
         Gif => vec![TRANSFORM, &[(VIDEO_FPS, "15")]],
         Avif => vec![&[(IMAGE_QUALITY, "50")], IMAGE],
-        Jpg => vec![&[(IMAGE_QUALITY, "90")], IMAGE],
+        Heic => vec![&[(IMAGE_QUALITY, "75")], IMAGE],
+        Jpg | Jxl => vec![&[(IMAGE_QUALITY, "90")], IMAGE],
         Webp => vec![&[(IMAGE_QUALITY, "40")], IMAGE],
-        Png => vec![IMAGE],
+        Bmp | Png | Tiff => vec![IMAGE],
         Ico | Pdf => vec![],
     };
 

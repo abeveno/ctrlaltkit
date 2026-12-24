@@ -122,7 +122,7 @@ texts! {
     MaxSimultaneousHint: "Images always use all CPU cores.", "Ảnh luôn dùng hết các nhân CPU.";
     Automatic: "Automatic", "Tự động";
     CopyToClipboard: "Copy converted files to the clipboard", "Chép các file đã chuyển đổi vào clipboard";
-    HardwareAcceleration: "Hardware acceleration (MP4, MKV)", "Tăng tốc phần cứng (MP4, MKV)";
+    HardwareAcceleration: "Hardware acceleration (MP4, MKV, MOV)", "Tăng tốc phần cứng (MP4, MKV, MOV)";
     HardwareHint: "Much faster, but larger files than CPU encoding at the same quality.",
         "Nhanh hơn nhiều, nhưng file lớn hơn so với mã hoá bằng CPU ở cùng chất lượng.";
     Off: "Off (CPU)", "Tắt (CPU)";

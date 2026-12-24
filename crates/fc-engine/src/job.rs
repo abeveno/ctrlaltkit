@@ -451,8 +451,8 @@ fn lane_of(job: &Job) -> Lane {
         return Lane::Office;
     }
     match job.preset.output() {
-        // Mã hoá AVIF dùng ffmpeg đa luồng.
-        OutputType::Avif => Lane::Media,
+        // Các loại này dùng ffmpeg đa luồng.
+        OutputType::Avif | OutputType::Heic | OutputType::Jxl => Lane::Media,
         OutputType::Gif if Category::of(&extension) != Category::Image => Lane::Media,
         OutputType::Gif | OutputType::Pdf => Lane::Image,
         output if output.is_image() => Lane::Image,

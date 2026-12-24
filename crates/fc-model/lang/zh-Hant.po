@@ -313,8 +313,8 @@ msgstr "選填，用 / 表示子資料夾"
 msgid "Frames per second"
 msgstr "每秒畫格數"
 
-msgid "Hardware acceleration (MP4, MKV)"
-msgstr "硬體加速 (MP4, MKV)"
+msgid "Hardware acceleration (MP4, MKV, MOV)"
+msgstr "硬體加速 (MP4, MKV, MOV)"
 
 msgid "Much faster, but larger files than CPU encoding at the same quality."
 msgstr "速度快很多，但相同品質下檔案比 CPU 編碼大。"
@@ -3611,3 +3611,39 @@ msgstr "比較兩個檔案..."
 
 msgid "Make a QR code..."
 msgstr "製作 QR 碼..."
+
+msgid "Asks github.com at most once a day. Nothing about you or your files is sent."
+msgstr "每天最多詢問 github.com 一次。不會傳送任何關於您或檔案的資訊。"
+
+msgid "Cannot check:"
+msgstr "無法檢查："
+
+msgid "Check now"
+msgstr "立即檢查"
+
+msgid "Download page"
+msgstr "下載頁面"
+
+msgid "Every key"
+msgstr "所有按鍵"
+
+msgid "Passwords you type are shown too."
+msgstr "您輸入的密碼也會顯示出來。"
+
+msgid "Shortcuts only"
+msgstr "僅快速鍵"
+
+msgid "Show pressed keys"
+msgstr "顯示按下的按鍵"
+
+msgid "Skip this version"
+msgstr "略過此版本"
+
+msgid "Tell me when there is a new version"
+msgstr "有新版本時通知我"
+
+msgid "Version {} is available."
+msgstr "已有 {} 版可用。"
+
+msgid "You have the latest version."
+msgstr "您使用的是最新版本。"

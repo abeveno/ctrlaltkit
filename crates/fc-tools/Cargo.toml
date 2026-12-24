@@ -27,6 +27,8 @@ rarchive = "0.1.2"
 realfft = "3.5"
 roxmltree = "0.20"
 rust_xlsxwriter = "0.96"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 sha2 = "0.11"
 # 0.21 trở đi cần Rust 1.93.
 sevenz-rust2 = { version = "0.20.2", default-features = false, features = ["aes256", "compress", "util"] }

@@ -11,6 +11,7 @@ mod mask;
 pub mod recorder;
 mod settings;
 pub mod tools;
+mod update;
 pub mod video;
 
 use std::path::Path;
@@ -51,6 +52,7 @@ struct App {
     settings_error: Option<String>,
     screen: Screen,
     components: components::Panel,
+    update: update::Notice,
     fonts: fonts::Fonts,
 }
 
@@ -68,6 +70,7 @@ pub fn run(settings: Settings, settings_error: Option<String>, start: Start) -> 
             fonts: fonts::Fonts::install(context),
             screen: Screen::Home(home::Home::default()),
             components: Default::default(),
+            update: Default::default(),
             settings,
             settings_error,
         };
@@ -226,6 +229,10 @@ impl eframe::App for App {
     fn update(&mut self, context: &egui::Context, _frame: &mut eframe::Frame) {
         self.components.advance(context);
         self.fonts.follow_language(context);
+        self.update.advance(context, self.settings.check_upgrade);
+        if !matches!(self.screen, Screen::Settings(_)) {
+            self.update.show(context);
+        }
         let next = match &mut self.screen {
             Screen::Home(home) => {
                 self.fonts.ensure(context, home.files().iter().map(|f| f.to_string_lossy().into_owned()));
@@ -236,7 +243,7 @@ impl eframe::App for App {
                 if editor.lists_languages() {
                     self.fonts.ensure(context, lang::ALL.iter().map(|l| l.name().to_owned()));
                 }
-                let next = editor.show(context, &mut self.components);
+                let next = editor.show(context, &mut self.components, &mut self.update);
                 if let Some(saved) = editor.take_saved() {
                     self.settings = saved;
                     self.settings_error = None;

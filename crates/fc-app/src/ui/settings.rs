@@ -55,7 +55,7 @@ impl Editor {
         self.tab = Tab::Components;
     }
 
-    pub fn show(&mut self, context: &egui::Context, components: &mut super::components::Panel) -> Next {
+    pub fn show(&mut self, context: &egui::Context, components: &mut super::components::Panel, update: &mut super::update::Notice) -> Next {
         let mut next = Next::Stay;
         egui::TopBottomPanel::top("tabs").show(context, |ui| {
             ui.add_space(6.0);
@@ -105,7 +105,7 @@ impl Editor {
             }
             Tab::Application => {
                 egui::CentralPanel::default().show(context, |ui| {
-                    egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| self.application(ui));
+                    egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| self.application(ui, update));
                 });
             }
             Tab::Components => {
@@ -258,7 +258,7 @@ impl Editor {
         self.message = export.save_file(&path).err().map(|e| format!("{e:#}"));
     }
 
-    fn application(&mut self, ui: &mut egui::Ui) {
+    fn application(&mut self, ui: &mut egui::Ui, update: &mut super::update::Notice) {
         let settings = &mut self.settings;
         ui.add_space(6.0);
         egui::Grid::new("application").num_columns(2).spacing([24.0, 12.0]).show(ui, |ui| {
@@ -322,8 +322,14 @@ impl Editor {
             }
         }
         ui.add_space(12.0);
+        update.settings(ui, &mut settings.check_upgrade);
+        ui.add_space(12.0);
         ui.weak(format!("Ctrl-Alt-Kit {}  ·  GPL v3", env!("CARGO_PKG_VERSION")));
-        ui.hyperlink_to("Tichau/FileConverter", "https://github.com/Tichau/FileConverter");
+        ui.horizontal(|ui| {
+            for name in ["abeveno/ctrlaltkit", "Tichau/FileConverter"] {
+                ui.hyperlink_to(name, format!("https://github.com/{name}"));
+            }
+        });
     }
 }
 
@@ -556,6 +562,7 @@ fn encoding(ui: &mut egui::Ui, preset: &mut Preset) {
             &["64", "96", "128", "160", "192", "224", "256", "320"]
         }
         Mp3 | Avi => &["65", "85", "100", "115", "130", "165", "175", "190", "225", "245"],
+        Opus => &["24", "32", "48", "64", "96", "128", "160", "192", "256"],
         Ogg | Ogv | Webm => {
             &["32", "48", "64", "80", "96", "112", "128", "160", "192", "224", "256", "320", "500"]
         }

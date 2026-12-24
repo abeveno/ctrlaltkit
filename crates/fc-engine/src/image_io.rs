@@ -58,8 +58,17 @@ pub fn decode(path: &Path, scale: f32, ffmpeg: Option<&Path>) -> Result<(Picture
         Ok(picture) => return Ok((picture, scale)),
         Err(error) => error,
     };
-    if let Ok(picture) = wic::decode(path, false) {
+    let layout = if matches!(extension.as_str(), "heic" | "heif") { crate::heif::read_file(path).ok() } else { None };
+    if let Ok(mut picture) = wic::decode(path, false) {
+        // Windows đã xoay ảnh cho đúng chiều, chỉ thiếu ngày chụp và thông tin máy ảnh.
+        picture.exif = layout.and_then(|l| upright_exif(l.exif));
         return Ok((picture, scale));
+    }
+    if let (Some(ffmpeg), Some(layout)) = (ffmpeg, layout) {
+        if let Ok(png) = crate::ffmpeg::decode_heic(ffmpeg, path, &layout) {
+            let picture = decode_bytes(png)?;
+            return Ok((Picture { icc: layout.icc.or(picture.icc), exif: upright_exif(layout.exif), ..picture }, scale));
+        }
     }
     if let Some(ffmpeg) = ffmpeg {
         if let Ok(png) = crate::ffmpeg::decode_still(ffmpeg, path) {
@@ -67,6 +76,13 @@ pub fn decode(path: &Path, scale: f32, ffmpeg: Option<&Path>) -> Result<(Picture
         }
     }
     Err(native_error)
+}
+
+/// EXIF của ảnh đã được xoay thẳng: bỏ thẻ hướng để không bị xoay hai lần.
+fn upright_exif(exif: Option<Vec<u8>>) -> Option<Vec<u8>> {
+    let mut exif = exif?;
+    let _ = Orientation::remove_from_exif_chunk(&mut exif);
+    Some(exif)
 }
 
 fn has_auxiliary_image(path: &Path) -> bool {
@@ -358,6 +374,15 @@ pub fn encode(
             write_fast_png(picture, &temporary.0, has_alpha)?;
             crate::ffmpeg::encode_avif(ffmpeg, &temporary.0, output, quality, has_alpha, canceled)
         }
+        OutputType::Jxl => {
+            let ffmpeg = ffmpeg.ok_or(JobError::FfmpegNotFound)?;
+            let temporary = TemporaryFile(temporary_file("jxl.png"));
+            write_png(picture, &temporary.0)?;
+            crate::ffmpeg::encode_jxl(ffmpeg, &temporary.0, output, quality, canceled)
+        }
+        OutputType::Heic => write_heic(picture, output, quality, ffmpeg.ok_or(JobError::FfmpegNotFound)?, canceled),
+        OutputType::Tiff => write_tiff(picture, output),
+        OutputType::Bmp => write_bmp(picture, output),
         OutputType::Ico => write_ico(picture, output),
         OutputType::Gif => write_gif(picture, output),
         other => bail!("unsupported image format: {}", other.name()),
@@ -461,6 +486,65 @@ fn write_fast_png(picture: &Picture, output: &Path, has_alpha: bool) -> Result<(
         let _ = encoder.set_icc_profile(icc.clone());
     }
     image.write_with_encoder(encoder)?;
+    writer.flush()?;
+    Ok(())
+}
+
+/// HEIC không giữ nền trong suốt: ảnh được đặt lên nền trắng.
+fn write_heic(picture: &Picture, output: &Path, quality: i32, ffmpeg: &Path, canceled: &dyn Fn() -> bool) -> Result<()> {
+    use crate::heif;
+    let tiling = heif::Tiling::new(picture.image.width(), picture.image.height());
+    let (png, mp4) = (TemporaryFile(temporary_file("heic.png")), TemporaryFile(temporary_file("heic.mp4")));
+    write_fast_png(&Picture::new(tiling.fit(flatten(&picture.image)).into()), &png.0, false)?;
+    crate::ffmpeg::encode_hevc_tiles(ffmpeg, &png.0, &mp4.0, quality, &tiling, canceled)?;
+    let data = heif::build(&std::fs::read(&mp4.0)?, &tiling, picture.icc.as_deref(), picture.exif.as_deref())?;
+    let mut writer = create(output)?;
+    writer.write_all(&data)?;
+    writer.flush()?;
+    Ok(())
+}
+
+/// TIFF nén LZW, giữ 16 bit mỗi màu, nền trong suốt và hồ sơ màu.
+fn write_tiff(picture: &Picture, output: &Path) -> Result<()> {
+    use tiff::encoder::colortype::{ColorType, Gray8, Gray16, RGB8, RGB16, RGBA8, RGBA16};
+    use tiff::encoder::{Compression, Predictor, TiffEncoder, TiffValue};
+    use tiff::tags::Tag;
+
+    fn write<C: ColorType>(output: &Path, size: (u32, u32), data: &[C::Inner], icc: Option<&[u8]>) -> Result<()>
+    where
+        [C::Inner]: TiffValue,
+    {
+        let mut writer = create(output)?;
+        let mut encoder = TiffEncoder::new(&mut writer)?.with_compression(Compression::Lzw).with_predictor(Predictor::Horizontal);
+        let mut image = encoder.new_image::<C>(size.0, size.1)?;
+        if C::BITS_PER_SAMPLE.len() == 4 {
+            // Kênh thứ tư là độ trong suốt, màu chưa nhân sẵn.
+            image.encoder().write_tag(Tag::ExtraSamples, &[2u16][..])?;
+        }
+        if let Some(icc) = icc {
+            image.encoder().write_tag(Tag::IccProfile, icc)?;
+        }
+        image.write_data(data)?;
+        writer.flush()?;
+        Ok(())
+    }
+
+    let (size, icc) = (picture.image.dimensions(), picture.icc.as_deref());
+    match &*png_compatible(&picture.image) {
+        DynamicImage::ImageLuma8(i) => write::<Gray8>(output, size, i.as_raw(), icc),
+        DynamicImage::ImageLuma16(i) => write::<Gray16>(output, size, i.as_raw(), icc),
+        DynamicImage::ImageRgb8(i) => write::<RGB8>(output, size, i.as_raw(), icc),
+        DynamicImage::ImageRgb16(i) => write::<RGB16>(output, size, i.as_raw(), icc),
+        DynamicImage::ImageRgba16(i) => write::<RGBA16>(output, size, i.as_raw(), icc),
+        DynamicImage::ImageLumaA16(_) => write::<RGBA16>(output, size, picture.image.to_rgba16().as_raw(), icc),
+        other => write::<RGBA8>(output, size, other.to_rgba8().as_raw(), icc),
+    }
+}
+
+/// BMP 24 bit, loại mọi chương trình đều đọc được.
+fn write_bmp(picture: &Picture, output: &Path) -> Result<()> {
+    let mut writer = create(output)?;
+    flatten(&picture.image).write_to(&mut writer, image::ImageFormat::Bmp)?;
     writer.flush()?;
     Ok(())
 }
@@ -686,6 +770,68 @@ mod tests {
             assert_eq!(decoded.sampling, Some(sampling));
             write_jpeg(&decoded, &copy, 40).unwrap();
             assert_eq!(jpeg_sampling(&copy), Some(sampling));
+        }
+    }
+
+    /// Sai khác trung bình mỗi kênh màu.
+    fn difference(a: &DynamicImage, b: &DynamicImage) -> f64 {
+        assert_eq!(a.dimensions(), b.dimensions());
+        let (a, b) = (a.to_rgb8(), b.to_rgb8());
+        a.as_raw().iter().zip(b.as_raw()).map(|(a, b)| a.abs_diff(*b) as f64).sum::<f64>() / a.as_raw().len() as f64
+    }
+
+    #[test]
+    fn new_formats_survive_a_round_trip() {
+        let ffmpeg = crate::ffmpeg::locate().expect("cần ffmpeg.exe trong PATH");
+        let folder = tempfile::tempdir().unwrap();
+        // Thẻ hướng "xoay 90 độ" phải biến mất vì ảnh đã thẳng.
+        let exif = b"II*\0\x08\0\0\0\x01\0\x12\x01\x03\0\x01\0\0\0\x06\0\0\0\0\0\0\0".to_vec();
+        let picture = Picture { icc: Some(vec![7; 300]), exif: Some(exif.clone()), ..Picture::new(gradient(300, 200)) };
+        for (output, limit) in [(OutputType::Tiff, 0.0), (OutputType::Bmp, 0.0), (OutputType::Heic, 2.0), (OutputType::Jxl, 2.0)] {
+            let path = folder.path().join(format!("a.{}", output.extension()));
+            // Hồ sơ màu giả làm libjxl từ chối.
+            let source = if output == OutputType::Jxl { Picture::new(picture.image.clone()) } else { Picture { icc: picture.icc.clone(), exif: picture.exif.clone(), ..Picture::new(picture.image.clone()) } };
+            encode(&source, &Preset::new("x", output), &path, Some(&ffmpeg), &|| false).unwrap();
+            let (decoded, _) = decode(&path, 1.0, Some(&ffmpeg)).unwrap();
+            let difference = difference(&decoded.image, &picture.image);
+            assert!(difference <= limit, "{} {difference}", output.name());
+            if matches!(output, OutputType::Tiff | OutputType::Heic) {
+                assert_eq!(decoded.icc, picture.icc, "{}", output.name());
+            }
+            if output == OutputType::Heic {
+                let kept = decoded.exif.unwrap();
+                assert_eq!(kept.len(), exif.len());
+                assert_ne!(kept, exif);
+            }
+        }
+    }
+
+    #[test]
+    fn heic_of_every_size() {
+        let ffmpeg = crate::ffmpeg::locate().expect("cần ffmpeg.exe trong PATH");
+        let folder = tempfile::tempdir().unwrap();
+        // Ảnh lẻ, ảnh tí hon, và ảnh lớn phải chia ô như ảnh iPhone.
+        // Ảnh tí hon đổi màu gắt nên lệch nhiều hơn, vì HEIC lưu màu thưa một nửa.
+        for (width, height, limit) in [(301, 201, 2.0), (17, 9, 9.0), (5000, 2300, 2.0)] {
+            let source = gradient(width, height);
+            let path = folder.path().join(format!("{width}.heic"));
+            encode(&Picture::new(source.clone()), &Preset::new("x", OutputType::Heic), &path, Some(&ffmpeg), &|| false).unwrap();
+            let (decoded, _) = decode(&path, 1.0, Some(&ffmpeg)).unwrap();
+            let expected = source.crop_imm(0, 0, width / 2 * 2, height / 2 * 2);
+            let difference = difference(&decoded.image, &expected);
+            assert!(difference < limit, "{width}x{height}: {difference}");
+        }
+    }
+
+    #[test]
+    fn tiff_keeps_transparency_and_depth() {
+        let folder = tempfile::tempdir().unwrap();
+        let clear = DynamicImage::from(RgbaImage::from_fn(20, 10, |x, _| Rgba([x as u8, 9, 200, (x * 12) as u8])));
+        let deep = DynamicImage::from(image::ImageBuffer::from_fn(20, 10, |x, y| image::Rgb([(x * 3001) as u16, (y * 6007) as u16, 5])));
+        for (name, image) in [("a.tiff", clear), ("b.tiff", deep), ("c.tiff", gradient(9, 9).to_luma8().into())] {
+            let path = folder.path().join(name);
+            encode(&Picture::new(image.clone()), &Preset::new("x", OutputType::Tiff), &path, None, &|| false).unwrap();
+            assert_eq!(decode(&path, 1.0, None).unwrap().0.image, image);
         }
     }
 

@@ -71,7 +71,16 @@ impl std::fmt::Display for Refused {
 
 impl std::error::Error for Refused {}
 
-fn continue_download(url: &str, path: &Path, size: u64, control: &Control, advance: &mut impl FnMut(u64)) -> Result<()> {
+/// Một yêu cầu đã có trả lời. Các trường được đóng theo đúng thứ tự khai báo.
+struct Response {
+    request: Handle,
+    _connection: Handle,
+    _session: Handle,
+    status: u32,
+}
+
+/// Gửi yêu cầu GET, lấy từ byte thứ `start`.
+fn send(url: &str, start: u64) -> Result<Response> {
     let (scheme, rest) = url.split_once("://").context("bad address")?;
     let secure = scheme == "https";
     let (host, object) = rest.split_once('/').context("bad address")?;
@@ -79,8 +88,6 @@ fn continue_download(url: &str, path: &Path, size: u64, control: &Control, advan
         Some((host, port)) => (host, port.parse()?),
         None => (host, if secure { 443 } else { 80 }),
     };
-    let mut file = OpenOptions::new().create(true).append(true).open(path)?;
-    let start = file.seek(SeekFrom::End(0))?;
     unsafe {
         let session = Handle::new(WinHttpOpen(w!("CtrlAltKit"), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, PCWSTR::null(), PCWSTR::null(), 0))?;
         WinHttpSetTimeouts(session.0, 15_000, 15_000, 20_000, 20_000)?;
@@ -95,29 +102,62 @@ fn continue_download(url: &str, path: &Path, size: u64, control: &Control, advan
         let (mut status, mut length) = (0u32, 4u32);
         let query = WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER;
         WinHttpQueryHeaders(request.0, query, PCWSTR::null(), Some((&raw mut status).cast()), &mut length, null_mut())?;
-        match status {
-            206 if start > 0 => {}
-            // Máy chủ không tải tiếp được: làm lại từ đầu.
-            200 if start > 0 => {
-                file.set_len(0)?;
-                bail!(tr("The server cannot resume.", "Máy chủ không cho tải tiếp."));
-            }
-            200 => {}
-            400..=499 if status != 408 && status != 429 => return Err(Refused(status).into()),
-            _ => bail!("HTTP {status}"),
+        Ok(Response { request, _connection: connection, _session: session, status })
+    }
+}
+
+impl Response {
+    /// Đọc phần tiếp theo vào `buffer`; 0 là hết.
+    fn read(&self, buffer: &mut [u8]) -> Result<usize> {
+        let mut count = 0u32;
+        unsafe { WinHttpReadData(self.request.0, buffer.as_mut_ptr().cast(), buffer.len() as u32, &mut count)? };
+        Ok(count as usize)
+    }
+}
+
+/// Lấy một nội dung ngắn vào bộ nhớ, nhiều nhất `limit` byte.
+pub fn fetch(url: &str, limit: usize) -> Result<Vec<u8>> {
+    let response = send(url, 0)?;
+    if response.status != 200 {
+        return Err(Refused(response.status).into());
+    }
+    let mut content = Vec::new();
+    let mut buffer = vec![0u8; 64 << 10];
+    loop {
+        let count = response.read(&mut buffer)?;
+        if count == 0 {
+            return Ok(content);
         }
-        let mut done = start;
-        let mut buffer = vec![0u8; 256 << 10];
-        while done < size {
-            control.check()?;
-            let mut count = 0u32;
-            WinHttpReadData(request.0, buffer.as_mut_ptr().cast(), buffer.len() as u32, &mut count)?;
-            ensure!(count > 0, tr("The connection was closed early.", "Kết nối bị ngắt giữa chừng."));
-            let count = (count as u64).min(size - done);
-            file.write_all(&buffer[..count as usize])?;
-            done += count;
-            advance(count);
+        content.extend(&buffer[..count]);
+        ensure!(content.len() <= limit, "the answer is too long");
+    }
+}
+
+fn continue_download(url: &str, path: &Path, size: u64, control: &Control, advance: &mut impl FnMut(u64)) -> Result<()> {
+    let mut file = OpenOptions::new().create(true).append(true).open(path)?;
+    let start = file.seek(SeekFrom::End(0))?;
+    let response = send(url, start)?;
+    match response.status {
+        206 if start > 0 => {}
+        // Máy chủ không tải tiếp được: làm lại từ đầu.
+        200 if start > 0 => {
+            file.set_len(0)?;
+            bail!(tr("The server cannot resume.", "Máy chủ không cho tải tiếp."));
         }
+        200 => {}
+        status @ 400..=499 if status != 408 && status != 429 => return Err(Refused(status).into()),
+        status => bail!("HTTP {status}"),
+    }
+    let mut done = start;
+    let mut buffer = vec![0u8; 256 << 10];
+    while done < size {
+        control.check()?;
+        let count = response.read(&mut buffer)?;
+        ensure!(count > 0, tr("The connection was closed early.", "Kết nối bị ngắt giữa chừng."));
+        let count = (count as u64).min(size - done);
+        file.write_all(&buffer[..count as usize])?;
+        done += count;
+        advance(count);
     }
     Ok(())
 }

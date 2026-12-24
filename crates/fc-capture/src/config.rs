@@ -159,6 +159,28 @@ impl Hotkey {
     }
 }
 
+/// Phím đang bấm hiện trên video.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ShownKeys {
+    #[default]
+    Off,
+    /// Chỉ phím tắt như Ctrl + S và phím chức năng; chữ gõ vào không hiện.
+    Shortcuts,
+    All,
+}
+
+impl ShownKeys {
+    pub const ALL: [ShownKeys; 3] = [ShownKeys::Off, ShownKeys::Shortcuts, ShownKeys::All];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            ShownKeys::Off => tr("None", "Không"),
+            ShownKeys::Shortcuts => tr("Shortcuts only", "Chỉ phím tắt"),
+            ShownKeys::All => tr("Every key", "Mọi phím"),
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RecordArea {
     Region,
@@ -207,6 +229,7 @@ pub struct Recorder {
     pub highlight_cursor: bool,
     pub highlight_clicks: bool,
     pub click_sound: bool,
+    pub keys: ShownKeys,
     pub webcam: bool,
     pub webcam_name: String,
     /// 0 trên trái, 1 trên phải, 2 dưới trái, 3 dưới phải.
@@ -242,6 +265,7 @@ impl Default for Recorder {
             highlight_cursor: false,
             highlight_clicks: true,
             click_sound: false,
+            keys: ShownKeys::Off,
             webcam: false,
             webcam_name: String::new(),
             webcam_corner: 3,

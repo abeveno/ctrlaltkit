@@ -9,6 +9,15 @@ use crate::preset::{PostAction, Preset, keys};
 /// Phiên bản định dạng XML, giống bản .NET 2.2.
 pub const SERIALIZATION_VERSION: u32 = 4;
 
+/// Tăng khi có thêm preset mặc định, để người đang dùng bản cũ cũng nhận được.
+const PRESET_GENERATION: u32 = 1;
+
+/// Các preset mặc định thêm vào ở từng thế hệ.
+const ADDED_PRESETS: &[(u32, &[&str])] = &[(
+    1,
+    &["To M4a", "More formats/To Mov", "More formats/To Opus", "More formats/To Heic", "More formats/To Jxl", "More formats/To Tiff", "More formats/To Bmp"],
+)];
+
 const DEFAULT_XML: &str = include_str!("../../../assets/Settings.default.xml");
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -46,8 +55,10 @@ pub struct Settings {
     pub max_simultaneous: u32,
     pub copy_to_clipboard: bool,
     pub hardware_acceleration: HardwareAcceleration,
-    /// Chỉ giữ lại để không làm mất giá trị khi đọc/ghi file của bản .NET.
+    /// Hỏi GitHub xem có bản mới không, mỗi ngày nhiều nhất một lần.
     pub check_upgrade: bool,
+    /// Thế hệ preset mặc định mà file này đã nhận.
+    pub generation: u32,
     pub presets: Vec<Preset>,
 }
 
@@ -64,6 +75,32 @@ impl Settings {
             preset.input_types.retain(|t| t != "cda" && t != "xcf");
         }
         self.presets.retain(|p| !p.input_types.is_empty());
+    }
+
+    /// Bổ sung một lần các preset mặc định ra đời sau file thiết lập này. Đã nhận rồi mà người dùng xoá thì thôi.
+    fn add_new_presets(&mut self) {
+        if self.generation >= PRESET_GENERATION {
+            return;
+        }
+        let defaults = Settings::defaults().presets;
+        for (index, preset) in defaults.iter().enumerate() {
+            let name = preset.full_name();
+            let added = ADDED_PRESETS.iter().any(|(generation, names)| *generation > self.generation && names.contains(&name.as_str()));
+            if !added || self.find(&name).is_some() {
+                continue;
+            }
+            // Đứng sau preset mặc định gần nhất phía trước mà người dùng còn giữ.
+            let position = defaults[..index].iter().rev().find_map(|d| self.presets.iter().position(|p| p.full_name() == d.full_name()));
+            self.presets.insert(position.map_or(self.presets.len(), |p| p + 1), preset.clone());
+        }
+        if self.generation < 1 {
+            // Hai loại ảnh đọc được từ bản 0.7: đi cùng HEIC.
+            for preset in self.presets.iter_mut().filter(|p| p.input_types.iter().any(|t| t == "heic")) {
+                preset.toggle_input("heif", true);
+                preset.toggle_input("jxl", true);
+            }
+        }
+        self.generation = PRESET_GENERATION;
     }
 
     pub fn find(&self, full_name: &str) -> Option<&Preset> {
@@ -101,6 +138,7 @@ impl Settings {
                 text("HardwareAccelerationMode").unwrap_or("Off"),
             ),
             check_upgrade: flag("CheckUpgradeAtStartup", true),
+            generation: text("PresetGeneration").and_then(|v| v.parse().ok()).unwrap_or(0),
             presets: root
                 .children()
                 .filter(|n| n.has_tag_name("ConversionPreset"))
@@ -121,6 +159,7 @@ impl Settings {
         element("DurationBetweenEndOfConversionsAndApplicationExit", &self.exit_delay.to_string());
         element("MaximumNumberOfSimultaneousConversions", &self.max_simultaneous.to_string());
         element("CheckUpgradeAtStartup", &self.check_upgrade.to_string());
+        element("PresetGeneration", &self.generation.to_string());
         element("CopyFilesInClipboardAfterConversion", &self.copy_to_clipboard.to_string());
         element("HardwareAccelerationMode", self.hardware_acceleration.name());
         for preset in &self.presets {
@@ -154,12 +193,15 @@ impl Settings {
     /// Bản portable không đọc gì của máy đang chạy.
     pub fn load() -> Result<Settings> {
         if let Some(path) = user_settings_path().filter(|p| p.exists()) {
-            return Settings::load_file(&path);
+            let mut settings = Settings::load_file(&path)?;
+            settings.add_new_presets();
+            return Ok(settings);
         }
         if std::env::var_os(SETTINGS_ENV).is_none() && !is_portable() {
             if let Some(path) = legacy_settings_path().filter(|p| p.exists()) {
                 if let Ok(mut settings) = Settings::load_file(&path) {
                     settings.drop_unsupported();
+                    settings.add_new_presets();
                     return Ok(settings);
                 }
             }
@@ -339,6 +381,30 @@ mod tests {
         assert_eq!(preset.get(keys::VIDEO_SCALE), Some("0.75"));
         assert_eq!(preset.get_i32(keys::AUDIO_BITRATE), 96);
         assert_eq!(preset.input_types, ["avi"]);
+    }
+
+    #[test]
+    fn new_presets_reach_old_settings_once() {
+        let mut old = Settings::defaults();
+        old.presets.retain(|p| !ADDED_PRESETS[0].1.contains(&p.full_name().as_str()) && p.name != "To Webm");
+        old.presets.iter_mut().for_each(|p| p.input_types.retain(|t| t != "heif" && t != "jxl"));
+        old.generation = 0;
+        let mut settings = Settings::parse(&old.to_xml().replace("<PresetGeneration>0</PresetGeneration>", "")).unwrap();
+        settings.add_new_presets();
+
+        // Giống hệt mặc định, trừ các preset mà người dùng đã xoá.
+        let names = |s: &Settings| s.presets.iter().map(|p| p.full_name()).collect::<Vec<_>>();
+        let mut expected = Settings::defaults();
+        expected.presets.retain(|p| p.name != "To Webm");
+        assert_eq!(names(&settings), names(&expected));
+        assert!(settings.find("To Jpg").unwrap().input_types.contains(&"jxl".to_owned()));
+        assert!(!settings.find("To Mp3").unwrap().input_types.contains(&"jxl".to_owned()));
+
+        // Xoá preset mới rồi lưu thì nó không quay lại.
+        settings.presets.retain(|p| p.name != "To M4a");
+        let mut again = Settings::parse(&settings.to_xml()).unwrap();
+        again.add_new_presets();
+        assert!(again.find("To M4a").is_none());
     }
 
     #[test]

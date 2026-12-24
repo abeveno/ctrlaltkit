@@ -22,6 +22,7 @@ pub mod spelling;
 pub mod speech;
 pub mod table;
 pub mod text;
+pub mod update;
 
 use std::path::PathBuf;
 

@@ -11,6 +11,7 @@ anyhow.workspace = true
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "bmp", "tiff", "tga", "dds", "exr", "ico", "webp", "rayon"] }
 fast_image_resize = { version = "5", features = ["image"] }
 jpeg-encoder = { version = "0.6", features = ["simd"] }
+tiff = { version = "0.10", default-features = false, features = ["lzw"] }
 webp = { version = "0.3", default-features = false }
 resvg = "0.45"
 

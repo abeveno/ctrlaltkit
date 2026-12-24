@@ -96,7 +96,7 @@ pub fn build_passes(
     // Thẻ ID3 mà Windows đọc được.
     const MP3_TAGS: &str = "-id3v2_version 3 -write_id3v1 1";
 
-    let is_h264 = matches!(preset.output(), OutputType::Mkv | OutputType::Mp4);
+    let is_h264 = preset.output().is_h264();
     if is_h264 && acceleration == HardwareAcceleration::Cuda {
         list.words("-hwaccel cuda -hwaccel_output_format cuda");
     }
@@ -105,6 +105,17 @@ pub fn build_passes(
     match preset.output() {
         OutputType::Aac => {
             list.words(&format!("-c:a aac -q:a {} {channels} -write_apetag 1", aac_quality(bitrate)));
+        }
+        OutputType::M4a => {
+            // Giữ ảnh bìa nhưng bỏ hình của video ("V" là luồng hình không phải ảnh bìa).
+            let cover = "-map 0:a:0 -map 0:v? -map -0:V? -c:v copy -disposition:v attached_pic";
+            list.words(&format!("{cover} -c:a aac -q:a {} {channels}", aac_quality(bitrate)));
+        }
+        OutputType::Opus => {
+            // libopus chỉ nhận các cách xếp kênh chuẩn, không nhận 5.1(side) thường gặp trong phim.
+            let layouts = "-af aformat=channel_layouts=mono|stereo|3.0|quad|5.0|5.1|6.1|7.1";
+            let bitrate = bitrate.clamp(6, 256);
+            list.words(&format!("-map 0:a:0 -c:a libopus -b:a {bitrate}k {channels} {layouts}"));
         }
         OutputType::Flac => {
             list.words(&format!("-compression_level 12 {channels}"));
@@ -137,7 +148,7 @@ pub fn build_passes(
                 .filter(&transform)
                 .words(MP3_TAGS);
         }
-        OutputType::Mkv | OutputType::Mp4 => {
+        OutputType::Mkv | OutputType::Mov | OutputType::Mp4 => {
             let audio = audio(format!("-c:a aac -q:a {}", aac_quality(bitrate)));
             let speed = preset.get(keys::VIDEO_ENCODING_SPEED).unwrap_or("Medium");
             let crf = (51 - quality).clamp(0, 51);
@@ -211,7 +222,7 @@ fn transform_filter(preset: &Preset, acceleration: HardwareAcceleration) -> Stri
         s if s > 0.0 => s,
         _ => 1.0,
     };
-    let is_h264 = matches!(preset.output(), OutputType::Mkv | OutputType::Mp4);
+    let is_h264 = preset.output().is_h264();
     let cuda = is_h264 && acceleration == HardwareAcceleration::Cuda;
     let factor = number(scale);
     let mut filters: Vec<String> = Vec::new();
@@ -456,9 +467,17 @@ pub fn decode_avif_with_alpha(ffmpeg: &Path, input: &Path) -> Result<Vec<u8>> {
     decode_with(ffmpeg, input, &["-filter_complex", graph])
 }
 
+/// Ghép đủ các ô của ảnh HEIC theo bố cục đã đọc.
+pub fn decode_heic(ffmpeg: &Path, input: &Path, layout: &crate::heif::Layout) -> Result<Vec<u8>> {
+    decode_with(ffmpeg, input, &["-filter_complex", &layout.graph()])
+}
+
 fn decode_with(ffmpeg: &Path, input: &Path, filter: &[&str]) -> Result<Vec<u8>> {
     let output = command(ffmpeg)
-        .args(["-v", "error", "-i"])
+        .args(["-v", "error"])
+        // Có bộ lọc riêng thì việc xoay cũng nằm trong đó.
+        .args(if filter.is_empty() { &[][..] } else { &["-noautorotate"] })
+        .arg("-i")
         .arg(input)
         .args(filter)
         .args(["-frames:v", "1", "-c:v", "png", "-f", "image2pipe", "-"])
@@ -503,6 +522,50 @@ pub fn encode_avif(
         "-cpu-used", "6", "-row-mt", "1", "-frames:v", "1",
         "-color_range", "pc", "-colorspace", "bt709", "-color_primaries", "bt709",
         "-color_trc", "iec61966-2-1",
+    ]);
+    command.arg(output);
+    run_command(command, canceled, &|_| {})
+}
+
+/// Mã hoá JPEG XL từ một file PNG trung gian. `quality` từ 0 đến 100; 100 là không mất dữ liệu.
+pub fn encode_jxl(ffmpeg: &Path, png: &Path, output: &Path, quality: i32, canceled: &dyn Fn() -> bool) -> Result<()> {
+    let mut command = command(ffmpeg);
+    command.args(["-nostats", "-n", "-i"]).arg(png);
+    command.args(["-c:v", "libjxl", "-distance", &format!("{:.3}", jxl_distance(quality)), "-effort", "7"]);
+    command.args(["-frames:v", "1", "-update", "1"]).arg(output);
+    run_command(command, canceled, &|_| {})
+}
+
+/// Cùng thang chất lượng với công cụ `cjxl`.
+fn jxl_distance(quality: i32) -> f32 {
+    let q = quality.clamp(0, 100) as f32;
+    if q >= 100.0 {
+        0.0
+    } else if q >= 30.0 {
+        0.1 + (100.0 - q) * 0.09
+    } else {
+        (53.0 / 3000.0 * q * q - 23.0 / 20.0 * q + 25.0).min(15.0)
+    }
+}
+
+/// Nén từng ô ảnh bằng HEVC vào một file MP4 tạm, để `heif` đóng gói lại.
+pub fn encode_hevc_tiles(
+    ffmpeg: &Path,
+    png: &Path,
+    output: &Path,
+    quality: i32,
+    tiling: &crate::heif::Tiling,
+    canceled: &dyn Fn() -> bool,
+) -> Result<()> {
+    let crf = 10 + (100 - quality.clamp(0, 100)) * 2 / 5;
+    let mut command = command(ffmpeg);
+    command.args(["-nostats", "-y", "-i"]).arg(png).args(["-vf", &tiling.filter()]);
+    command.args([
+        "-c:v", "libx265", "-preset", "medium", "-crf", &crf.to_string(), "-tag:v", "hvc1",
+        "-x265-params", "log-level=error:info=0:keyint=1:min-keyint=1",
+        "-frames:v", &tiling.count().to_string(), "-fps_mode", "passthrough",
+        "-color_range", "pc", "-colorspace", "smpte170m", "-color_primaries", "bt709", "-color_trc", "iec61966-2-1",
+        "-f", "mp4",
     ]);
     command.arg(output);
     run_command(command, canceled, &|_| {})

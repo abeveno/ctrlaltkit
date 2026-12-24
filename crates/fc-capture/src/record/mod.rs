@@ -3,6 +3,7 @@
 pub mod audio;
 mod bar;
 pub mod frames;
+mod keys;
 
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
@@ -289,11 +290,12 @@ impl Session {
                     None
                 };
                 let effects = Effects { cursor: recorder.cursor, highlight_cursor: recorder.highlight_cursor, highlight_clicks: recorder.highlight_clicks };
+                let keys = keys::Keys::new(recorder.keys, vec![recorder.stop_key, recorder.pause_key, recorder.zoom_key]);
                 let mut encoder = Encoder::start(&ffmpeg, recorder, area, &folder.join(VIDEO))?;
                 let (clock, stop, zoom, shared) = (Arc::clone(&clock), Arc::clone(&stop), Arc::clone(&zoom), Arc::clone(&shared_area));
                 let (fps, follow) = (recorder.fps.clamp(1, 60), recorder.area == RecordArea::FollowMouse);
                 Some(std::thread::Builder::new().name("video".into()).spawn(move || {
-                    let compositor = Compositor::new(effects, webcam, scale);
+                    let compositor = Compositor::new(effects, webcam, keys, scale);
                     let result = capture_frames(&mut encoder, compositor, fps, follow, &shared, &clock, &stop, &zoom);
                     let finished = encoder.finish();
                     let video = result?;

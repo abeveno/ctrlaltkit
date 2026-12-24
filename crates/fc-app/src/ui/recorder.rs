@@ -5,7 +5,7 @@ use std::process::ExitCode;
 use std::sync::mpsc::{Receiver, channel};
 
 use eframe::egui::{self, Slider};
-use fc_capture::config::{Config, RecordArea, Recorder};
+use fc_capture::config::{Config, RecordArea, Recorder, ShownKeys};
 use fc_capture::{record, tr};
 
 use super::{FAILURE, fonts, primary_button, show_in_folder};
@@ -184,6 +184,15 @@ impl Window {
                 ui.checkbox(&mut recorder.highlight_clicks, tr("Highlight clicks", "Làm nổi cú bấm"));
                 ui.checkbox(&mut recorder.click_sound, tr("Click sound", "Tiếng bấm chuột"));
             });
+            ui.horizontal(|ui| {
+                ui.label(tr("Show pressed keys", "Hiện phím bấm"));
+                for keys in ShownKeys::ALL {
+                    ui.radio_value(&mut recorder.keys, keys, keys.name());
+                }
+            });
+            if recorder.keys == ShownKeys::All {
+                ui.colored_label(FAILURE, tr("Passwords you type are shown too.", "Mật khẩu bạn gõ cũng sẽ hiện ra."));
+            }
             ui.horizontal(|ui| {
                 ui.checkbox(&mut recorder.webcam, "Webcam");
                 if !recorder.webcam {

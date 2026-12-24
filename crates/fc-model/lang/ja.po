@@ -317,8 +317,8 @@ msgstr "省略可。サブフォルダーは / で区切る"
 msgid "Frames per second"
 msgstr "フレーム レート"
 
-msgid "Hardware acceleration (MP4, MKV)"
-msgstr "ハードウェア アクセラレーション (MP4, MKV)"
+msgid "Hardware acceleration (MP4, MKV, MOV)"
+msgstr "ハードウェア アクセラレーション (MP4, MKV, MOV)"
 
 msgid "Much faster, but larger files than CPU encoding at the same quality."
 msgstr "大幅に高速ですが、同じ品質では CPU エンコードよりファイルが大きくなります。"
@@ -3603,3 +3603,39 @@ msgstr "2 つのファイルを比較..."
 
 msgid "Make a QR code..."
 msgstr "QR コードを作成..."
+
+msgid "Asks github.com at most once a day. Nothing about you or your files is sent."
+msgstr "github.com への確認は 1 日 1 回までです。あなたやファイルに関する情報は送信しません。"
+
+msgid "Cannot check:"
+msgstr "確認できません:"
+
+msgid "Check now"
+msgstr "今すぐ確認"
+
+msgid "Download page"
+msgstr "ダウンロードページ"
+
+msgid "Every key"
+msgstr "すべてのキー"
+
+msgid "Passwords you type are shown too."
+msgstr "入力したパスワードも表示されます。"
+
+msgid "Shortcuts only"
+msgstr "ショートカットのみ"
+
+msgid "Show pressed keys"
+msgstr "押したキーを表示"
+
+msgid "Skip this version"
+msgstr "このバージョンをスキップ"
+
+msgid "Tell me when there is a new version"
+msgstr "新しいバージョンがあるときに知らせる"
+
+msgid "Version {} is available."
+msgstr "バージョン {} が公開されています。"
+
+msgid "You have the latest version."
+msgstr "最新バージョンです。"

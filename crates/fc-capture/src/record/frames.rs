@@ -23,6 +23,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON, 
 use windows::Win32::UI::WindowsAndMessaging::{DI_NORMAL, DrawIconEx, HCURSOR};
 use windows::core::Interface;
 
+use super::keys::Keys;
 use crate::screen::{self, Bitmap, Rect, ScreenDc};
 
 /// Nguồn hình: Desktop Duplication (nhanh, chạy trên GPU), hoặc GDI khi vùng quay trải trên nhiều màn hình.
@@ -210,7 +211,7 @@ impl Sprite {
 }
 
 /// Đặt một điểm màu lên khung hình.
-fn blend(pixel: &mut [u8], color: [u8; 3], alpha: f32) {
+pub fn blend(pixel: &mut [u8], color: [u8; 3], alpha: f32) {
     for (value, c) in pixel.iter_mut().zip(color) {
         *value = (*value as f32 + (c as f32 - *value as f32) * alpha).round() as u8;
     }
@@ -277,6 +278,7 @@ struct Click {
 pub struct Compositor {
     effects: Effects,
     webcam: Option<Webcam>,
+    keys: Keys,
     sprites: HashMap<isize, Option<Sprite>>,
     clicks: Vec<Click>,
     down: [bool; 2],
@@ -288,10 +290,11 @@ pub struct Compositor {
 }
 
 impl Compositor {
-    pub fn new(effects: Effects, webcam: Option<Webcam>, scale: f32) -> Compositor {
+    pub fn new(effects: Effects, webcam: Option<Webcam>, keys: Keys, scale: f32) -> Compositor {
         Compositor {
             effects,
             webcam,
+            keys,
             sprites: HashMap::new(),
             clicks: Vec::new(),
             down: [false; 2],
@@ -330,8 +333,9 @@ impl Compositor {
             self.draw_cursor(frame, area);
         }
         self.apply_zoom(frame, width, height, local, zoom_in);
-        // Webcam vẽ sau cùng để không bị phóng theo.
+        // Webcam và phím bấm vẽ sau cùng để không bị phóng theo.
         self.draw_webcam(frame, width, height);
+        self.keys.compose(frame, width, height, time);
         clicked
     }
 
@@ -452,6 +456,7 @@ fn disc(frame: &mut [u8], width: i32, height: i32, center: POINT, radius: f32, i
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::config::ShownKeys;
 
     #[test]
     fn discs_are_clipped_to_the_frame() {
@@ -467,7 +472,7 @@ mod tests {
     fn zoom_keeps_the_frame_size() {
         let (w, h) = (64, 48);
         let mut frame: Vec<u8> = (0..w * h).flat_map(|i| if i % w < 32 { [0, 0, 0, 255] } else { [255, 255, 255, 255] }).collect();
-        let mut compositor = Compositor::new(Effects { cursor: false, highlight_cursor: false, highlight_clicks: false }, None, 1.0);
+        let mut compositor = Compositor::new(Effects { cursor: false, highlight_cursor: false, highlight_clicks: false }, None, Keys::new(ShownKeys::Off, Vec::new()), 1.0);
         for _ in 0..60 {
             let mut copy = frame.clone();
             compositor.apply_zoom(&mut copy, w, h, POINT { x: 60, y: 24 }, true);

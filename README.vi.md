@@ -53,7 +53,8 @@ nút "Công cụ" ở màn hình chính sau khi kéo thả file hoặc thư mụ
 | Thư mục | Tìm file trùng, xem gì chiếm ổ, xếp file theo ngày hoặc loại, tạo cây thư mục dự án, xuất danh sách file |
 | File bất kỳ | Nén thành ZIP, 7Z, TAR.GZ, đưa lên Google Drive và copy link, tạo mã QR, đặt mật khẩu, so sánh hai file, gửi vào Zalo hoặc Telegram |
 
-Tất cả chạy trên máy, không gửi file đi đâu, trừ "Đưa lên Google Drive". Những điều nên biết:
+Tất cả chạy trên máy, không gửi file đi đâu, trừ "Đưa lên Google Drive". Ứng dụng hỏi github.com nhiều nhất mỗi ngày một lần xem có bản mới
+không, tắt được ở *Cài đặt > Ứng dụng*. Những điều nên biết:
 
 - **OCR** tiếng Việt cần thành phần "Đọc chữ tiếng Việt" (18 MB); tải rồi thì OCR trong phần chụp màn hình cũng dùng nó. Các
   ngôn ngữ khác dùng bộ đọc chữ của Windows.
@@ -121,6 +122,7 @@ Nếu FastStone Capture hoặc chương trình khác đang giữ các phím này
 - **Chụp**: thêm khoanh tự do, cỡ cố định, đọc chữ trong ảnh (OCR), chụp định kỳ, chọn màu, kính lúp, thước, ghim ảnh lên màn hình.
 - **Chỉnh sửa ảnh**: chú thích, làm mờ, viền, đóng dấu, đổi cỡ, chỉnh màu; lưu ảnh hoặc PDF, in, gửi email, Word, Excel, PowerPoint.
 - **Quay**: vùng, cửa sổ, toàn màn hình, chạy theo chuột hoặc chỉ ghi âm; tiếng máy và micro, webcam, làm nổi chuột, hẹn giờ.
+  Hiện phím bấm trên video (mặc định tắt): chỉ phím tắt, hoặc mọi phím. Chọn "Mọi phím" thì mật khẩu bạn gõ cũng hiện ra.
   Quay dở mà máy tắt thì khôi phục được trong cửa sổ quay.
 - **Cắt video**: bỏ đoạn, chú thích, phóng to, trang tiêu đề, đổi tốc độ; xuất MP4, WebM, GIF, MP3, M4A.
 
@@ -197,7 +199,7 @@ CtrlAltKit.exe --help
 |---|---|
 | Ảnh | Rust; HEIC và RAW qua Windows (WIC); PSD và loại lạ qua ffmpeg |
 | SVG | resvg |
-| Video, âm thanh, ghi AVIF | ffmpeg (cạnh file exe hoặc trong PATH) |
+| Video, âm thanh, ghi AVIF, HEIC và JPEG XL | ffmpeg (cạnh file exe hoặc trong PATH) |
 | Đọc PDF | Windows.Data.Pdf, không cần Ghostscript |
 | Word, Excel, PowerPoint | Microsoft Office đã cài trên máy |
 
@@ -209,7 +211,9 @@ cũ để bản mới cài đè lên được và không mất thiết lập.
 
 ## Khác với bản gốc
 
-- Chưa có: trích xuất đĩa CD âm thanh (`.cda`), đọc `.xcf`, tự kiểm tra cập nhật.
+- Chưa có: trích xuất đĩa CD âm thanh (`.cda`), đọc `.xcf`.
+- Có thêm đầu ra M4A, Opus, MOV, HEIC, JPEG XL, TIFF và BMP.
+- HEIC lưu 8 bit mỗi màu và không giữ nền trong suốt (thành nền trắng).
 - "Xoá file gốc" đưa file vào Thùng rác thay vì xoá hẳn.
 - Ảnh trong suốt chuyển sang JPG có nền trắng.
 - Ảnh có thẻ hướng EXIF được xoay thật.

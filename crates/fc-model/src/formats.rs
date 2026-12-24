@@ -25,9 +25,10 @@ macro_rules! output_types {
 }
 
 output_types! {
-    Aac => "aac", Avi => "avi", Avif => "avif", Flac => "flac", Gif => "gif", Ico => "ico",
-    Jpg => "jpg", Mkv => "mkv", Mp3 => "mp3", Mp4 => "mp4", Ogg => "ogg", Ogv => "ogv",
-    Pdf => "pdf", Png => "png", Wav => "wav", Webm => "webm", Webp => "webp",
+    Aac => "aac", Avi => "avi", Avif => "avif", Bmp => "bmp", Flac => "flac", Gif => "gif",
+    Heic => "heic", Ico => "ico", Jpg => "jpg", Jxl => "jxl", M4a => "m4a", Mkv => "mkv",
+    Mov => "mov", Mp3 => "mp3", Mp4 => "mp4", Ogg => "ogg", Ogv => "ogv", Opus => "opus",
+    Pdf => "pdf", Png => "png", Tiff => "tiff", Wav => "wav", Webm => "webm", Webp => "webp",
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -48,7 +49,7 @@ const VIDEO: &[&str] = &[
     "ts", "vob", "webm", "wmv",
 ];
 const IMAGE: &[&str] = &[
-    "arw", "avif", "bmp", "cr2", "dds", "dng", "exr", "heic", "ico", "jfif", "jpeg", "jpg", "nef",
+    "arw", "avif", "bmp", "cr2", "dds", "dng", "exr", "heic", "heif", "ico", "jfif", "jpeg", "jpg", "jxl", "nef",
     "png", "psd", "raf", "svg", "tga", "tif", "tiff", "webp",
 ];
 const ANIMATED_IMAGE: &[&str] = &["gif"];
@@ -98,9 +99,9 @@ impl OutputType {
         }
 
         match self {
-            Aac | Flac | Mp3 | Ogg | Wav => matches!(category, Audio | Video),
-            Avi | Mkv | Mp4 | Ogv | Webm => matches!(category, Video | AnimatedImage),
-            Avif | Ico | Jpg | Png | Webp => matches!(category, Image | Document | AnimatedImage),
+            Aac | Flac | M4a | Mp3 | Ogg | Opus | Wav => matches!(category, Audio | Video),
+            Avi | Mkv | Mov | Mp4 | Ogv | Webm => matches!(category, Video | AnimatedImage),
+            Avif | Bmp | Heic | Ico | Jpg | Jxl | Png | Tiff | Webp => matches!(category, Image | Document | AnimatedImage),
             Gif => matches!(category, Image | Video | AnimatedImage),
             Pdf => matches!(category, Image | Document),
         }
@@ -108,7 +109,12 @@ impl OutputType {
 
     pub fn is_image(self) -> bool {
         use OutputType::*;
-        matches!(self, Avif | Ico | Jpg | Png | Webp)
+        matches!(self, Avif | Bmp | Heic | Ico | Jpg | Jxl | Png | Tiff | Webp)
+    }
+
+    /// Video nén bằng H.264, loại có thể tăng tốc bằng card đồ hoạ.
+    pub fn is_h264(self) -> bool {
+        matches!(self, OutputType::Mkv | OutputType::Mov | OutputType::Mp4)
     }
 }
 

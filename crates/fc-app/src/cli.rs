@@ -45,6 +45,7 @@ Options:
                                 also show it in the first Windows 11 menu (asks for administrator)
   --exit-capture                close the capture toolbar
   --unregister-shell-extension  remove the Explorer context menu
+  --check-update                print the latest released version
   --version, --help";
 
 #[derive(Debug, PartialEq)]
@@ -74,6 +75,7 @@ pub enum Action {
     UnregisterShell,
     InstallMenuPackage,
     ExitCapture,
+    CheckUpdate,
     Version,
     Help,
 }
@@ -164,6 +166,7 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
             "install-menu-package" => action = Some(Action::InstallMenuPackage),
             "exit-capture" => action = Some(Action::ExitCapture),
             "unregister-shell-extension" => action = Some(Action::UnregisterShell),
+            "check-update" => action = Some(Action::CheckUpdate),
             "version" => action = Some(Action::Version),
             "help" => action = Some(Action::Help),
             _ => bail!("unknown option --{option}"),

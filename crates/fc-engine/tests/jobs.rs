@@ -163,3 +163,49 @@ fn cancel_stops_ffmpeg_and_removes_partial_output() {
     assert_eq!(job.status().error, Some(JobError::Canceled));
     assert_eq!(names(folder.path()), ["dài.mp4"]);
 }
+
+/// Các định dạng âm thanh, video thêm ở bản 0.7, với nguồn dễ gây lỗi: 5.1 kênh và có ảnh bìa.
+#[test]
+fn new_sound_and_video_formats() {
+    let folder = tempfile::tempdir().unwrap();
+    let ffmpeg = ffmpeg::locate().expect("cần ffmpeg.exe trong PATH");
+    let run = |arguments: &str, output: &Path| {
+        let status = Command::new(&ffmpeg).args(["-v", "error", "-y"]).args(arguments.split(' ')).arg(output).status().unwrap();
+        assert!(status.success(), "{arguments}");
+    };
+    let film = folder.path().join("phim.mkv");
+    run("-f lavfi -i testsrc2=s=160x120:d=1 -f lavfi -i sine=d=1 -af aformat=channel_layouts=5.1(side) -c:v libx264 -c:a ac3", &film);
+    let cover = picture(&folder.path().join("bìa.png"), [200, 30, 30]);
+    let song = folder.path().join("nhạc.mp3");
+    let status = Command::new(&ffmpeg)
+        .args(["-v", "error", "-y", "-f", "lavfi", "-i", "sine=d=1", "-i"])
+        .arg(&cover)
+        .args(["-map", "0", "-map", "1", "-c:v", "mjpeg", "-disposition:v", "attached_pic"])
+        .arg(&song)
+        .status()
+        .unwrap();
+    assert!(status.success());
+
+    let streams = |file: &Path| {
+        let output = Command::new(&ffmpeg).args(["-hide_banner", "-i"]).arg(file).output().unwrap();
+        String::from_utf8_lossy(&output.stderr).lines().filter(|l| l.trim_start().starts_with("Stream #")).map(str::to_owned).collect::<Vec<_>>()
+    };
+    for (output, input, sound, picture) in [
+        (OutputType::M4a, &film, "aac", None),
+        (OutputType::M4a, &song, "aac", Some("attached pic")),
+        (OutputType::Opus, &film, "opus", None),
+        (OutputType::Opus, &song, "opus", None),
+        (OutputType::Mov, &film, "aac", Some("h264")),
+    ] {
+        let mut preset = Preset::new("x", output);
+        preset.template = format!("(p){}-(f)", output.name());
+        let status = convert(preset, &[input.clone()])[0].status();
+        assert_eq!(status.state, State::Done, "{} {:?}", output.name(), status.error);
+        let list = streams(&status.outputs[0]);
+        assert!(list.iter().any(|l| l.contains(&format!("Audio: {sound}"))), "{list:?}");
+        match picture {
+            Some(text) => assert!(list.iter().any(|l| l.contains("Video:") && l.contains(text)), "{list:?}"),
+            None => assert!(!list.iter().any(|l| l.contains("Video:")), "{list:?}"),
+        }
+    }
+}

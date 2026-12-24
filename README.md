@@ -8,7 +8,8 @@ Convert, capture and record from the Windows Explorer right-click menu. Ctrl-Alt
 rewrite of [Tichau/FileConverter](https://github.com/Tichau/FileConverter), plus tools for each file type, screen capture and
 recording in the style of FastStone Capture, and lossless video cutting in the style of LosslessCut.
 
-Everything runs on your computer. Files are sent nowhere, except by the "Google Drive" tool.
+Everything runs on your computer. Files are sent nowhere, except by the "Google Drive" tool. The app asks
+github.com at most once a day whether there is a new version; turn it off in *Settings > Application*.
 
 ## Install
 
@@ -30,6 +31,17 @@ right-click menu and the installer. The app follows Windows; change it in *Setti
 
 English and Vietnamese live in the source code; the others are in `crates/fc-model/lang/*.po` (Poedit opens them) and
 `installer/languages.nsh`. Corrections are welcome. `cargo test -p fc-model` lists missing translations.
+
+## Convert
+
+| Kind | Output |
+|---|---|
+| Video | MP4, MKV, MOV, WebM, AVI, OGV, GIF |
+| Audio | MP3, M4A, AAC, Opus, OGG, FLAC, WAV |
+| Pictures | JPG, PNG, WebP, AVIF, HEIC, JPEG XL, TIFF, BMP, ICO, PDF |
+
+Presets decide what the right-click menu offers; edit or add your own in *Settings*. Word, Excel and PowerPoint files need Microsoft
+Office on the computer.
 
 ## Tools by file type
 
@@ -58,7 +70,8 @@ Tools marked \* use AI models that run locally. They are not part of the install
 ## Capture and record
 
 A hidden toolbar sits at the top edge of the screen and slides out when the pointer touches it. It captures the full screen, a
-window, an object, a region, a scrolling window or text, and records the screen with system sound, microphone and webcam. The
+window, an object, a region, a scrolling window or text, and records the screen with system sound, microphone, webcam and, if you
+want, the keys you press. The
 image editor adds notes, blur, borders and watermarks; the video editor cuts, zooms and exports to MP4, WebM or GIF.
 
 | Default keys | Action |

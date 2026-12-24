@@ -309,8 +309,8 @@ msgstr "可选，用 / 表示子文件夹"
 msgid "Frames per second"
 msgstr "每秒帧数"
 
-msgid "Hardware acceleration (MP4, MKV)"
-msgstr "硬件加速 (MP4, MKV)"
+msgid "Hardware acceleration (MP4, MKV, MOV)"
+msgstr "硬件加速 (MP4, MKV, MOV)"
 
 msgid "Much faster, but larger files than CPU encoding at the same quality."
 msgstr "速度快得多，但同等质量下文件比 CPU 编码大。"
@@ -3611,3 +3611,39 @@ msgstr "比较两个文件..."
 
 msgid "Make a QR code..."
 msgstr "生成二维码..."
+
+msgid "Asks github.com at most once a day. Nothing about you or your files is sent."
+msgstr "每天最多询问 github.com 一次。不会发送任何关于您或文件的信息。"
+
+msgid "Cannot check:"
+msgstr "无法检查："
+
+msgid "Check now"
+msgstr "立即检查"
+
+msgid "Download page"
+msgstr "下载页面"
+
+msgid "Every key"
+msgstr "所有按键"
+
+msgid "Passwords you type are shown too."
+msgstr "您输入的密码也会显示出来。"
+
+msgid "Shortcuts only"
+msgstr "仅快捷键"
+
+msgid "Show pressed keys"
+msgstr "显示按下的按键"
+
+msgid "Skip this version"
+msgstr "跳过此版本"
+
+msgid "Tell me when there is a new version"
+msgstr "有新版本时通知我"
+
+msgid "Version {} is available."
+msgstr "已有 {} 版可用。"
+
+msgid "You have the latest version."
+msgstr "您使用的是最新版本。"
