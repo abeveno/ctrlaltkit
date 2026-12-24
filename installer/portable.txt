@@ -1,0 +1,11 @@
+﻿Ctrl-Alt-Kit - bản portable / portable version
+
+[VI]
+- Giữ nguyên file này: nhờ nó mà thiết lập được lưu ngay trong thư mục này (Settings.user.xml).
+- Menu chuột phải là tuỳ chọn. Nếu đã bật, hãy bấm "Tắt" trong ứng dụng trước khi xoá hoặc
+  chuyển thư mục đi chỗ khác, rồi bật lại ở chỗ mới.
+
+[EN]
+- Keep this file: it makes the app store its settings in this folder (Settings.user.xml).
+- The Explorer context menu is optional. If you enabled it, click "Disable" in the app before
+  deleting or moving this folder, then enable it again from the new location.

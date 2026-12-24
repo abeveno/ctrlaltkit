@@ -1,0 +1,225 @@
+//! Danh mục công cụ theo loại file. Menu chuột phải và ứng dụng cùng đọc danh mục này.
+
+use std::path::Path;
+
+use crate::lang::tr;
+use crate::paths::extension_of;
+
+const IMAGE: &[&str] = &[
+    "arw", "avif", "bmp", "cr2", "dng", "exr", "heic", "jfif", "jpeg", "jpg", "nef", "png", "psd", "raf", "svg", "tga", "tif", "tiff", "webp",
+];
+const VIDEO: &[&str] = &[
+    "3gp", "3gpp", "avi", "flv", "m2ts", "m4v", "mkv", "mov", "mp4", "mpeg", "mpg", "mts", "ogv", "rm", "ts", "vob", "webm", "wmv",
+];
+const AUDIO: &[&str] = &["aac", "ac3", "aiff", "ape", "flac", "m4a", "m4b", "mka", "mp3", "oga", "ogg", "opus", "wav", "wma"];
+const PDF: &[&str] = &["pdf"];
+const OFFICE: &[&str] = &["doc", "docx", "odt", "rtf", "ppt", "pptx", "odp"];
+const TEXT: &[&str] = &["txt", "md", "srt"];
+const TABLE: &[&str] = &["xlsx", "xlsm", "xlsb", "xls", "ods", "csv", "tsv"];
+/// Gồm cả phần đầu của file nén bị chia nhỏ (`.001`, `.r00`, `.z01`).
+const ARCHIVE: &[&str] = &[
+    "zip", "zipx", "rar", "7z", "tar", "gz", "tgz", "bz2", "tbz", "tbz2", "xz", "txz", "lzma", "tlz", "zst", "tzst", "lz4", "cab", "iso", "lzh", "lha", "cpio",
+    "deb", "rpm", "xar", "jar", "apk", "cbz", "cbr", "cb7", "001", "r00", "z01",
+];
+/// Ảnh nhúng thẳng được vào PDF khi gộp.
+const PICTURE: &[&str] = &["jpg", "jpeg", "png", "webp", "bmp", "tif", "tiff", "heic"];
+/// Metadata nằm trong các định dạng này gỡ được mà không phải nén lại ảnh.
+const TAGGED: &[&str] = &["jpg", "jpeg", "jfif", "png", "webp"];
+
+#[derive(Debug, PartialEq)]
+pub struct Tool {
+    pub id: &'static str,
+    pub english: &'static str,
+    pub vietnamese: &'static str,
+    /// Các nhóm phần mở rộng được nhận; rỗng nghĩa là mọi file.
+    accepts: &'static [&'static [&'static str]],
+    files: bool,
+    folders: bool,
+    pub at_least: usize,
+    pub at_most: usize,
+}
+
+const fn tool(id: &'static str, english: &'static str, vietnamese: &'static str, accepts: &'static [&'static [&'static str]]) -> Tool {
+    Tool { id, english, vietnamese, accepts, files: true, folders: false, at_least: 1, at_most: usize::MAX }
+}
+
+const fn folder(id: &'static str, english: &'static str, vietnamese: &'static str) -> Tool {
+    Tool { files: false, folders: true, ..tool(id, english, vietnamese, &[]) }
+}
+
+pub const TOOLS: &[Tool] = &[
+    tool("crop-ratio", "Crop to 1:1, 4:5, 9:16, 16:9...", "Cắt khung 1:1, 4:5, 9:16, 16:9...", &[IMAGE]),
+    tool("add-logo", "Add a logo...", "Đóng logo...", &[IMAGE]),
+    tool("compress-image", "Compress to a size in KB...", "Nén về đúng số KB...", &[IMAGE]),
+    tool("remove-background", "Remove the background...", "Tách nền...", &[IMAGE]),
+    tool("upscale", "Enlarge and sharpen...", "Phóng nét ảnh mờ...", &[IMAGE]),
+    Tool { at_most: 1, ..tool("erase-object", "Erase an object...", "Xoá vật thể...", &[IMAGE]) },
+    tool("ocr", "Copy text from the picture (OCR)...", "Lấy chữ trong ảnh (OCR)...", &[IMAGE, PDF]),
+    tool("strip-metadata", "Remove EXIF and GPS...", "Xoá EXIF, GPS...", &[TAGGED]),
+    tool("subtitles", "Make subtitles (SRT)...", "Tạo phụ đề SRT...", &[VIDEO, AUDIO]),
+    tool("transcribe", "Speech to text...", "Chép lời thành văn bản...", &[AUDIO, VIDEO]),
+    tool("vocals", "Separate vocals and music...", "Tách lời và nhạc...", &[AUDIO, VIDEO]),
+    tool("cut-silence", "Cut out the silences...", "Cắt khoảng lặng...", &[VIDEO, AUDIO]),
+    tool("vertical", "Landscape to vertical...", "Đổi ngang sang dọc...", &[VIDEO]),
+    tool("loudness", "Normalize loudness (-14 LUFS)...", "Chuẩn âm lượng (-14 LUFS)...", &[VIDEO, AUDIO]),
+    tool("thumbnails", "Extract frames for a thumbnail...", "Trích khung hình làm thumbnail...", &[VIDEO]),
+    tool("proxy", "Make an editing proxy...", "Tạo proxy để dựng...", &[VIDEO]),
+    tool("compress-video", "Compress to send on Zalo...", "Nén để gửi Zalo...", &[VIDEO]),
+    tool("denoise", "Reduce noise...", "Lọc ồn...", &[AUDIO, VIDEO]),
+    Tool { at_least: 2, ..tool("pdf-merge", "Merge into one PDF...", "Gộp thành một PDF...", &[PDF, OFFICE, PICTURE]) },
+    tool("pdf-split", "Split into PDFs...", "Tách thành nhiều PDF...", &[PDF, OFFICE]),
+    tool("pdf-compress", "Compress the document...", "Nén tài liệu...", &[PDF, &["docx", "pptx"]]),
+    tool("spelling", "Check the spelling...", "Soi chính tả...", &[PDF, OFFICE, TEXT]),
+    tool("read-aloud", "Read aloud to an audio file...", "Đọc thành giọng nói...", &[PDF, OFFICE, TEXT]),
+    Tool { at_least: 2, ..tool("table-merge", "Merge the tables...", "Gộp nhiều bảng...", &[TABLE]) },
+    tool("table-dedupe", "Remove duplicate rows...", "Lọc dòng trùng...", &[TABLE]),
+    tool("table-split", "Split by column...", "Tách theo cột...", &[TABLE]),
+    tool("table-chart", "Quick chart...", "Vẽ nhanh biểu đồ...", &[TABLE]),
+    tool("unpack", "Extract now", "Giải nén ngay", &[ARCHIVE]),
+    tool("extract", "Extract with options...", "Giải nén có tuỳ chọn...", &[ARCHIVE]),
+    tool("archive-test", "Test the archive", "Kiểm tra file nén có hỏng không", &[ARCHIVE]),
+    folder("duplicates", "Find duplicate files...", "Tìm file trùng..."),
+    folder("disk-usage", "What takes up the space...", "Xem gì chiếm ổ..."),
+    folder("organize", "Sort files by date or type...", "Xếp file theo ngày, loại..."),
+    folder("project-tree", "Create a project folder tree...", "Tạo cây thư mục dự án..."),
+    folder("list-files", "Export the file list...", "Xuất danh sách file..."),
+    Tool { folders: true, ..tool("drive-link", "Copy to Google Drive and get the link...", "Đưa lên Google Drive, copy link...", &[]) },
+    tool("send-zalo", "Send on Zalo...", "Gửi vào Zalo...", &[]),
+    tool("send-telegram", "Send on Telegram...", "Gửi vào Telegram...", &[]),
+    Tool { folders: true, ..tool("compress", "Compress to ZIP, 7Z, TAR.GZ...", "Nén thành ZIP, 7Z, TAR.GZ...", &[]) },
+    Tool { folders: true, ..tool("lock", "Protect with a password...", "Đặt mật khẩu...", &[]) },
+    Tool { at_least: 2, at_most: 2, ..tool("compare", "Compare the two files...", "So sánh 2 file...", &[]) },
+    tool("qr", "Make a QR code...", "Tạo mã QR...", &[]),
+];
+
+pub fn find(id: &str) -> Option<&'static Tool> {
+    TOOLS.iter().find(|t| t.id == id)
+}
+
+pub fn is_archive(extension: &str) -> bool {
+    ARCHIVE.contains(&extension)
+}
+
+/// Những gì menu cần biết về vùng chọn.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Selection {
+    /// Phần mở rộng khác nhau của các file, đã xếp thứ tự.
+    pub extensions: Vec<String>,
+    pub files: usize,
+    pub folders: usize,
+}
+
+impl Selection {
+    pub fn of<P: AsRef<Path>>(paths: &[P]) -> Selection {
+        let mut selection = Selection::default();
+        for path in paths {
+            if path.as_ref().is_dir() {
+                selection.folders += 1;
+            } else {
+                selection.files += 1;
+                selection.extensions.push(extension_of(path.as_ref()));
+            }
+        }
+        selection.extensions.sort();
+        selection.extensions.dedup();
+        selection
+    }
+
+    /// Tên nhóm công cụ hợp với vùng chọn này.
+    pub fn group(&self) -> &'static str {
+        let all = |list: &[&[&str]]| self.folders == 0 && self.extensions.iter().all(|e| list.iter().any(|l| l.contains(&e.as_str())));
+        if self.files == 0 {
+            tr("Folder tools", "Công cụ thư mục")
+        } else if all(&[IMAGE]) {
+            tr("Picture tools", "Công cụ ảnh")
+        } else if all(&[VIDEO]) {
+            tr("Video tools", "Công cụ video")
+        } else if all(&[AUDIO]) {
+            tr("Audio tools", "Công cụ âm thanh")
+        } else if all(&[TABLE]) {
+            tr("Table tools", "Công cụ bảng tính")
+        } else if all(&[ARCHIVE]) {
+            tr("Archive tools", "Công cụ file nén")
+        } else if all(&[PDF, OFFICE, TEXT]) {
+            tr("Document tools", "Công cụ tài liệu")
+        } else {
+            tr("Tools", "Công cụ")
+        }
+    }
+}
+
+impl Tool {
+    pub fn name(&self) -> &'static str {
+        tr(self.english, self.vietnamese)
+    }
+
+    /// Tên không có dấu ba chấm, để làm tiêu đề cửa sổ.
+    pub fn title(&self) -> &'static str {
+        self.name().trim_end_matches("...")
+    }
+
+    /// Dùng được với file bất kỳ, nên nằm ở nhóm "Nén, gửi, khoá".
+    pub fn is_general(&self) -> bool {
+        self.files && self.accepts.is_empty()
+    }
+
+    pub fn accepts(&self, selection: &Selection) -> bool {
+        let count = selection.files + selection.folders;
+        count >= self.at_least.max(1)
+            && count <= self.at_most
+            && (selection.files == 0 || self.files)
+            && (selection.folders == 0 || self.folders)
+            && (self.accepts.is_empty() || selection.extensions.iter().all(|e| self.accepts.iter().any(|l| l.contains(&e.as_str()))))
+    }
+}
+
+/// Các công cụ dùng được, chia thành công cụ riêng của loại file và công cụ cho mọi file.
+pub fn matching(selection: &Selection) -> (Vec<&'static Tool>, Vec<&'static Tool>) {
+    TOOLS.iter().filter(|t| t.accepts(selection)).partition(|t| !t.is_general())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ids(names: &[&str]) -> (Vec<&'static str>, Vec<&'static str>) {
+        let (special, general) = matching(&Selection::of(names));
+        (special.iter().map(|t| t.id).collect(), general.iter().map(|t| t.id).collect())
+    }
+
+    #[test]
+    fn tools_follow_the_selection() {
+        let (special, general) = ids(&["a.PNG"]);
+        assert!(special.contains(&"strip-metadata") && !special.contains(&"pdf-merge") && !special.contains(&"cut-silence"));
+        assert!(general.contains(&"qr") && !general.contains(&"compare"));
+        assert_eq!(ids(&["a.png", "b.docx"]).0, ["pdf-merge"]);
+        assert!(ids(&["a.xyz", "b"]).1.contains(&"compare"));
+        assert!(!ids(&["a", "b", "c"]).1.contains(&"compare"));
+        assert!(ids(&["a.csv", "b.xlsx"]).0.contains(&"table-merge"));
+        assert_eq!(Selection::of(&["a.mp4"]).group(), "Video tools");
+        assert_eq!(Selection::of(&["a.mp4", "b.mp3"]).group(), "Tools");
+    }
+
+    #[test]
+    fn folders_have_their_own_tools() {
+        let folder = tempfile::tempdir().unwrap();
+        let inside = folder.path().join("thư mục.png");
+        std::fs::create_dir(&inside).unwrap();
+        let selection = Selection::of(&[inside.as_path()]);
+        let (special, general) = matching(&selection);
+        assert_eq!(special.len(), 5);
+        assert_eq!(general.iter().map(|t| t.id).collect::<Vec<_>>(), ["drive-link", "compress", "lock"]);
+        assert_eq!(selection.group(), "Folder tools");
+        assert!(matching(&Selection::default()).0.is_empty());
+    }
+
+    #[test]
+    fn identifiers_are_unique() {
+        for (index, tool) in TOOLS.iter().enumerate() {
+            assert_eq!(TOOLS.iter().position(|t| t.id == tool.id), Some(index));
+            // Dấu ba chấm nghĩa là còn phải chọn thêm rồi mới làm.
+            assert_eq!(tool.english.ends_with("..."), tool.vietnamese.ends_with("..."));
+            assert_eq!(tool.english.ends_with("..."), !matches!(tool.id, "unpack" | "archive-test"));
+        }
+    }
+}

@@ -1,0 +1,278 @@
+//! Phân tích dòng lệnh, giữ tương thích với bản .NET.
+
+use std::ffi::OsString;
+use std::path::{Path, PathBuf};
+
+use anyhow::{Context, Result, bail};
+use fc_capture::config::Mode;
+use fc_cut::export::CutMode;
+
+pub const USAGE: &str = "\
+Usage:
+  CtrlAltKit.exe                                       open the main window
+  CtrlAltKit.exe --conversion-preset <name> <files>    convert files
+  CtrlAltKit.exe --settings                            edit presets
+  CtrlAltKit.exe --capture                             show the capture toolbar
+  CtrlAltKit.exe --capture-now <mode>                  capture once (region, object, active-window,
+                                                     full-screen, scrolling, freehand, fixed, text...)
+  CtrlAltKit.exe --edit <pictures>                     open the image editor
+  CtrlAltKit.exe --recorder                            open the screen recorder
+  CtrlAltKit.exe --edit-video <file>                   open the video editor
+  CtrlAltKit.exe --cut <files>                         cut without re-encoding (video, audio or .llc project)
+  CtrlAltKit.exe --cut <file> --segments <list> --no-window
+                                                     export the segments of a list (csv, llc, srt...)
+  CtrlAltKit.exe --merge <files>                       merge files without re-encoding
+  CtrlAltKit.exe --merge <files> --output <file> --no-window
+  CtrlAltKit.exe --tool <id> <files or folders>        open a tool (see --list-tools)
+  CtrlAltKit.exe --tool <id> <files> --option <name>=<value> --no-window
+                                                     run it right away; repeat --option as needed
+
+Options:
+  --input-files <list.txt>      read input files from a UTF-8 text file, one per line
+  --no-window                   convert without a window and print the results
+  --cut-mode <mode>             with --cut --no-window: keyframe (default), normal or smart
+  --merge-segments              with --cut --no-window: write one file with every segment
+  --list-presets                print the preset names
+  --list-tools                  print the tools and their options
+  --capture-settings            capture and recording settings
+  --record [--start-at HH:MM]   record right away with the saved settings
+  --components                  open Settings > Components (AI models to download or remove)
+  --list-components             print the components and whether they are installed
+  --install-component <id>      download a component
+  --remove-component <id>       delete a component
+  --register-shell-extension    add the Explorer context menu for the current user
+  --register-shell-extension --top-level
+                                also show it in the first Windows 11 menu (asks for administrator)
+  --exit-capture                close the capture toolbar
+  --unregister-shell-extension  remove the Explorer context menu
+  --version, --help";
+
+#[derive(Debug, PartialEq)]
+pub enum Action {
+    Home,
+    Settings,
+    Convert { preset: String, files: Vec<PathBuf> },
+    ListPresets,
+    Capture { background: bool },
+    CaptureNow(Mode),
+    CaptureSettings,
+    Edit { files: Vec<PathBuf>, captured: bool, title: String },
+    EditVideo(PathBuf),
+    /// Không có `segments` thì mở cửa sổ.
+    Cut { files: Vec<PathBuf>, segments: Option<PathBuf>, mode: CutMode, merge: bool },
+    Merge { files: Vec<PathBuf>, output: Option<PathBuf> },
+    Tool { id: String, files: Vec<PathBuf>, values: Vec<(String, String)> },
+    ListTools,
+    Components,
+    ListComponents,
+    InstallComponent(String),
+    RemoveComponent(String),
+    Pin { file: PathBuf, title: String },
+    Recorder,
+    Record { start_at: Option<(u16, u16)> },
+    RegisterShell { top_level: bool },
+    UnregisterShell,
+    InstallMenuPackage,
+    ExitCapture,
+    Version,
+    Help,
+}
+
+#[derive(Debug, PartialEq)]
+pub struct Options {
+    pub action: Action,
+    pub no_window: bool,
+}
+
+pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
+    let mut arguments = arguments.into_iter();
+    let mut files = Vec::new();
+    let mut preset = None;
+    let mut no_window = false;
+    let mut action = None;
+    let mut title = String::new();
+    let mut background = false;
+    let mut start_at = None;
+    let mut top_level = false;
+    let mut segments = None;
+    let mut output = None;
+    let mut cut_mode = CutMode::Keyframe;
+    let mut merge_segments = false;
+    let mut values = Vec::new();
+
+    while let Some(argument) = arguments.next() {
+        let Some(option) = argument.to_str().and_then(|a| a.strip_prefix("--")) else {
+            if !argument.is_empty() {
+                files.push(PathBuf::from(argument));
+            }
+            continue;
+        };
+        let mut value = || arguments.next().with_context(|| format!("--{option} needs a value"));
+        match option.to_ascii_lowercase().as_str() {
+            "conversion-preset" => preset = Some(value()?.to_string_lossy().into_owned()),
+            "input-files" => files.extend(read_list(Path::new(&value()?))?),
+            // Menu chuột phải dùng khi chọn quá nhiều file; danh sách tạm được xoá sau khi đọc.
+            "input-files-once" => {
+                let list = PathBuf::from(value()?);
+                files.extend(read_list(&list)?);
+                let _ = std::fs::remove_file(list);
+            }
+            "no-window" => no_window = true,
+            "title" => title = value()?.to_string_lossy().into_owned(),
+            "background" => background = true,
+            "start-at" => start_at = Some(parse_time(&value()?.to_string_lossy())?),
+            "capture" => action = Some(Action::Capture { background: false }),
+            "capture-now" => {
+                let key = value()?;
+                let mode = key.to_str().and_then(Mode::from_key).with_context(|| format!("unknown capture mode {}", key.to_string_lossy()))?;
+                action = Some(Action::CaptureNow(mode));
+            }
+            "capture-settings" => action = Some(Action::CaptureSettings),
+            "edit" | "edit-captured" => action = Some(Action::Edit { files: Vec::new(), captured: option == "edit-captured", title: String::new() }),
+            "cut" => action = Some(Action::Cut { files: Vec::new(), segments: None, mode: cut_mode, merge: false }),
+            "merge" => action = Some(Action::Merge { files: Vec::new(), output: None }),
+            "tool" => action = Some(Action::Tool { id: value()?.to_string_lossy().into_owned(), files: Vec::new(), values: Vec::new() }),
+            "option" => {
+                let text = value()?.to_string_lossy().into_owned();
+                let (name, value) = text.split_once('=').with_context(|| format!("--option {text} is not <name>=<value>"))?;
+                values.push((name.trim().to_owned(), value.to_owned()));
+            }
+            "components" => action = Some(Action::Components),
+            "list-components" => action = Some(Action::ListComponents),
+            "install-component" => action = Some(Action::InstallComponent(value()?.to_string_lossy().into_owned())),
+            "remove-component" => action = Some(Action::RemoveComponent(value()?.to_string_lossy().into_owned())),
+            "list-tools" => action = Some(Action::ListTools),
+            "segments" => segments = Some(PathBuf::from(value()?)),
+            "output" => output = Some(PathBuf::from(value()?)),
+            "merge-segments" => merge_segments = true,
+            "cut-mode" => {
+                cut_mode = match value()?.to_string_lossy().to_ascii_lowercase().as_str() {
+                    "keyframe" => CutMode::Keyframe,
+                    "normal" => CutMode::Normal,
+                    "smart" => CutMode::Smart,
+                    other => bail!("unknown cut mode {other}"),
+                }
+            }
+            "edit-video" => action = Some(Action::EditVideo(value()?.into())),
+            "pin" => action = Some(Action::Pin { file: value()?.into(), title: String::new() }),
+            "recorder" => action = Some(Action::Recorder),
+            "record" => action = Some(Action::Record { start_at: None }),
+            "settings" => action = Some(Action::Settings),
+            "list-presets" => action = Some(Action::ListPresets),
+            "register-shell-extension" => action = Some(Action::RegisterShell { top_level: false }),
+            "top-level" => top_level = true,
+            "install-menu-package" => action = Some(Action::InstallMenuPackage),
+            "exit-capture" => action = Some(Action::ExitCapture),
+            "unregister-shell-extension" => action = Some(Action::UnregisterShell),
+            "version" => action = Some(Action::Version),
+            "help" => action = Some(Action::Help),
+            _ => bail!("unknown option --{option}"),
+        }
+    }
+
+    let action = match (action, preset) {
+        (Some(Action::RegisterShell { .. }), _) => Action::RegisterShell { top_level },
+        (Some(Action::Capture { .. }), _) => Action::Capture { background },
+        (Some(Action::Edit { captured, .. }), _) => Action::Edit { files, captured, title },
+        (Some(Action::Cut { .. }), _) if no_window && files.len() != 1 => bail!("--cut --no-window needs exactly one file"),
+        (Some(Action::Cut { .. }), _) => Action::Cut { files, segments, mode: cut_mode, merge: merge_segments },
+        (Some(Action::Merge { .. }), _) if no_window && (files.len() < 2 || output.is_none()) => bail!("--merge --no-window needs --output and at least two files"),
+        (Some(Action::Merge { .. }), _) => Action::Merge { files, output },
+        (Some(Action::Tool { id, .. }), _) if fc_model::tools::find(&id).is_none() => bail!("unknown tool {id}"),
+        (Some(Action::Tool { .. }), _) if files.is_empty() => bail!("no input file"),
+        (Some(Action::Tool { id, .. }), _) => Action::Tool { id, files, values },
+        (Some(Action::Pin { file, .. }), _) => Action::Pin { file, title },
+        (Some(Action::Record { .. }), _) => Action::Record { start_at },
+        (Some(action), _) => action,
+        (None, Some(_)) if files.is_empty() => bail!("no input file"),
+        (None, Some(preset)) => Action::Convert { preset, files },
+        (None, None) if files.is_empty() => Action::Home,
+        (None, None) => bail!("--conversion-preset is required to convert files"),
+    };
+    Ok(Options { action, no_window })
+}
+
+fn parse_time(text: &str) -> Result<(u16, u16)> {
+    let time = text.split_once(':').and_then(|(h, m)| Some((h.trim().parse().ok()?, m.trim().parse().ok()?)));
+    time.filter(|(h, m)| *h < 24 && *m < 60).with_context(|| format!("{text} is not a time (HH:MM)"))
+}
+
+fn read_list(path: &Path) -> Result<Vec<PathBuf>> {
+    let content = std::fs::read_to_string(path).with_context(|| format!("cannot read {}", path.display()))?;
+    Ok(content
+        .trim_start_matches('\u{feff}')
+        .lines()
+        .filter(|line| !line.trim().is_empty())
+        .map(PathBuf::from)
+        .collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn run(arguments: &[&str]) -> Result<Options> {
+        parse(arguments.iter().map(OsString::from))
+    }
+
+    #[test]
+    fn conversions() {
+        let options = run(&["--conversion-preset", "To Mp3", "a.wav", "--no-window", "b c.wav"]).unwrap();
+        assert!(options.no_window);
+        assert_eq!(
+            options.action,
+            Action::Convert { preset: "To Mp3".into(), files: vec!["a.wav".into(), "b c.wav".into()] }
+        );
+        assert_eq!(run(&[]).unwrap().action, Action::Home);
+        assert!(run(&["--conversion-preset"]).is_err());
+        assert!(run(&["--conversion-preset", "To Mp3"]).is_err());
+        assert!(run(&["a.wav"]).is_err());
+        assert!(run(&["--nope"]).is_err());
+    }
+
+    #[test]
+    fn capturing() {
+        assert_eq!(run(&["--capture-now", "full-screen"]).unwrap().action, Action::CaptureNow(Mode::FullScreen));
+        assert!(run(&["--capture-now", "nothing"]).is_err());
+        assert_eq!(run(&["--capture", "--background"]).unwrap().action, Action::Capture { background: true });
+        let expected = Action::Edit { files: vec!["a.png".into()], captured: true, title: "Tiêu đề".into() };
+        assert_eq!(run(&["--edit-captured", "a.png", "--title", "Tiêu đề"]).unwrap().action, expected);
+        assert_eq!(run(&["--record", "--start-at", "7:05"]).unwrap().action, Action::Record { start_at: Some((7, 5)) });
+        assert!(run(&["--record", "--start-at", "25:00"]).is_err());
+    }
+
+    #[test]
+    fn cutting() {
+        let expected = Action::Cut { files: vec!["a.mp4".into(), "b.mp4".into()], segments: None, mode: CutMode::Keyframe, merge: false };
+        assert_eq!(run(&["--cut", "a.mp4", "b.mp4"]).unwrap().action, expected);
+        assert_eq!(run(&["--cut"]).unwrap().action, Action::Cut { files: vec![], segments: None, mode: CutMode::Keyframe, merge: false });
+        let options = run(&["--cut", "a.mp4", "--segments", "a.csv", "--cut-mode", "Smart", "--merge-segments", "--no-window"]).unwrap();
+        assert_eq!(options.action, Action::Cut { files: vec!["a.mp4".into()], segments: Some("a.csv".into()), mode: CutMode::Smart, merge: true });
+        assert!(run(&["--cut", "--no-window"]).is_err());
+        assert!(run(&["--cut", "a.mp4", "--cut-mode", "x"]).is_err());
+        assert!(run(&["--merge", "a.mp4", "b.mp4", "--no-window"]).is_err());
+        assert_eq!(run(&["--merge", "a.mp4", "--output", "c.mp4", "b.mp4", "--no-window"]).unwrap().action, Action::Merge { files: vec!["a.mp4".into(), "b.mp4".into()], output: Some("c.mp4".into()) });
+    }
+
+    #[test]
+    fn tools() {
+        let expected = Action::Tool { id: "qr".into(), files: vec!["a.txt".into()], values: vec![("text".into(), "a=b".into())] };
+        assert_eq!(run(&["--tool", "qr", "a.txt", "--option", "text=a=b"]).unwrap().action, expected);
+        assert!(run(&["--tool", "nope", "a.txt"]).is_err());
+        assert!(run(&["--tool", "qr"]).is_err());
+        assert!(run(&["--tool", "qr", "a.txt", "--option", "text"]).is_err());
+    }
+
+    #[test]
+    fn temporary_list_is_deleted() {
+        let list = std::env::temp_dir().join(format!("fileconverter-test-{}.txt", std::process::id()));
+        std::fs::write(&list, "\u{feff}C:\\ả b.wav\r\n\r\nC:\\c.wav\n").unwrap();
+        let path = list.to_str().unwrap();
+        let expected = vec![PathBuf::from("C:\\ả b.wav"), PathBuf::from("C:\\c.wav")];
+        for option in ["--input-files", "--input-files-once"] {
+            let options = run(&["--conversion-preset", "x", option, path]).unwrap();
+            assert_eq!(options.action, Action::Convert { preset: "x".into(), files: expected.clone() });
+        }
+        assert!(!list.exists());
+    }
+}

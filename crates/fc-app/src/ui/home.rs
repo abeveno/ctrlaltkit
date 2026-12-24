@@ -1,0 +1,284 @@
+//! Màn hình chính: kéo thả file, chọn preset và bật menu chuột phải.
+
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use eframe::egui;
+use fc_engine::Job;
+use fc_model::tools::{Selection, matching};
+use fc_model::{Preset, Settings, paths};
+
+use super::{FAILURE, Next, file_name, primary_button, settings_button, logo};
+use crate::i18n::{T, t};
+use crate::{capture, shell_menu, top_menu};
+
+/// Danh sách file đi qua một file tạm, vì dòng lệnh của Windows có giới hạn độ dài.
+fn open_tool(id: &str, files: &[PathBuf]) -> anyhow::Result<()> {
+    let list = fc_engine::platform::temporary_file("files.txt");
+    std::fs::write(&list, files.iter().map(|f| f.display().to_string()).collect::<Vec<_>>().join("\r\n"))?;
+    capture::launch([Path::new("--tool"), Path::new(id), Path::new("--input-files-once"), &list])
+}
+
+#[derive(Default)]
+pub struct Home {
+    files: Vec<PathBuf>,
+    preset: Option<String>,
+    registered: Option<bool>,
+    /// Windows 11 đang giấu mục này trong "Show more options".
+    hidden: Option<bool>,
+    /// Thanh chụp ẩn có tự bật cùng Windows không.
+    startup: Option<bool>,
+    /// Vừa bấm bật hoặc tắt thanh: vẽ lại đều cho tới lúc này để thấy trạng thái mới.
+    refresh_until: Option<Instant>,
+    error: Option<String>,
+}
+
+impl Home {
+    pub fn files(&self) -> &[PathBuf] {
+        &self.files
+    }
+
+    fn add(&mut self, files: impl IntoIterator<Item = PathBuf>) {
+        for file in files {
+            if file.exists() && !self.files.contains(&file) {
+                self.files.push(file);
+            }
+        }
+    }
+
+    fn compatible<'a>(&self, settings: &'a Settings) -> Vec<&'a Preset> {
+        let mut extensions: Vec<String> = self.files.iter().map(|f| paths::extension_of(f)).collect();
+        extensions.sort();
+        extensions.dedup();
+        settings
+            .presets
+            .iter()
+            .filter(|p| extensions.iter().all(|e| p.input_types.contains(e)))
+            .collect()
+    }
+
+    pub fn show(&mut self, context: &egui::Context, settings: &Settings) -> Next {
+        let mut next = Next::Stay;
+        self.add(context.input(|i| {
+            i.raw.dropped_files.iter().filter_map(|f| f.path.clone()).collect::<Vec<_>>()
+        }));
+
+        egui::TopBottomPanel::top("title").show(context, |ui| {
+            ui.add_space(6.0);
+            ui.horizontal(|ui| {
+                logo(ui, 32.0);
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if settings_button(ui) {
+                        next = Next::Settings;
+                    }
+                });
+            });
+            ui.add_space(4.0);
+        });
+        egui::TopBottomPanel::bottom("menu").show(context, |ui| self.context_menu(ui));
+        egui::CentralPanel::default().show(context, |ui| {
+            if self.files.is_empty() {
+                self.drop_zone(ui);
+            } else if let Some(jobs) = self.selection(ui, settings) {
+                next = Next::Convert(jobs);
+            }
+        });
+        next
+    }
+
+    fn drop_zone(&mut self, ui: &mut egui::Ui) {
+        let hovering = ui.input(|i| !i.raw.hovered_files.is_empty());
+        let size = ui.available_size();
+        let (rect, _) = ui.allocate_exact_size(size, egui::Sense::hover());
+        let stroke = if hovering {
+            egui::Stroke::new(2.0, super::ACCENT)
+        } else {
+            egui::Stroke::new(1.5, ui.visuals().weak_text_color())
+        };
+        let outline = rect.shrink(10.0);
+        let corners = [
+            outline.left_top(), outline.right_top(), outline.right_bottom(), outline.left_bottom(), outline.left_top(),
+        ];
+        ui.painter().extend(egui::Shape::dashed_line(&corners, stroke, 8.0, 6.0));
+
+        let content = egui::Rect::from_center_size(rect.center(), egui::vec2(rect.width() - 40.0, 80.0));
+        ui.scope_builder(egui::UiBuilder::new().max_rect(content), |ui| {
+            ui.vertical_centered(|ui| {
+                ui.label(egui::RichText::new(t(T::DropHere)).size(20.0));
+                ui.add_space(6.0);
+                if ui.button(t(T::ChooseFiles)).clicked() {
+                    self.choose_files();
+                }
+            });
+        });
+    }
+
+    fn choose_files(&mut self) {
+        if let Some(files) = rfd::FileDialog::new().pick_files() {
+            self.add(files);
+        }
+    }
+
+    fn selection(&mut self, ui: &mut egui::Ui, settings: &Settings) -> Option<Vec<Arc<Job>>> {
+        let compatible = self.compatible(settings);
+        let selected = self
+            .preset
+            .as_ref()
+            .and_then(|name| compatible.iter().find(|p| p.full_name() == *name))
+            .or(compatible.first())
+            .copied();
+
+        let mut start = false;
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            let Some(selected) = selected else {
+                ui.label(t(T::NoCompatiblePreset));
+                return;
+            };
+            ui.label(t(T::ConvertWith));
+            egui::ComboBox::from_id_salt("preset").width(260.0).height(360.0).selected_text(selected.full_name()).show_ui(
+                ui,
+                |ui| {
+                    for preset in &compatible {
+                        let name = preset.full_name();
+                        if ui.selectable_label(std::ptr::eq(*preset, selected), &name).clicked() {
+                            self.preset = Some(name);
+                        }
+                    }
+                },
+            );
+            start = ui.add(primary_button(t(T::Convert))).clicked();
+        });
+        ui.horizontal(|ui| {
+            if ui.button(t(T::ChooseFiles)).clicked() {
+                self.choose_files();
+            }
+            if ui.button(t(T::Clear)).clicked() {
+                self.files.clear();
+            }
+            self.tools_menu(ui);
+        });
+        ui.separator();
+        egui::ScrollArea::vertical().auto_shrink(false).show_rows(ui, 20.0, self.files.len(), |ui, rows| {
+            for file in &self.files[rows] {
+                ui.add(egui::Label::new(file_name(file)).truncate()).on_hover_text(file.display().to_string());
+            }
+        });
+
+        let selected = selected.filter(|_| start && !self.files.is_empty())?;
+        let preset = Arc::new(selected.clone());
+        Some(self.files.iter().map(|f| Job::new(f.clone(), Arc::clone(&preset))).collect())
+    }
+
+    /// Các công cụ hợp với những file đang có, như trong menu chuột phải.
+    fn tools_menu(&mut self, ui: &mut egui::Ui) {
+        let response = ui.menu_button(t(T::Tools), |ui| {
+            let (special, general) = matching(&Selection::of(&self.files));
+            let mut chosen = None;
+            for (index, group) in [special, general].iter().enumerate() {
+                if index == 1 && !group.is_empty() {
+                    ui.separator();
+                }
+                for tool in group {
+                    if ui.button(tool.name()).clicked() {
+                        chosen = Some(tool.id);
+                        ui.close_menu();
+                    }
+                }
+            }
+            chosen
+        });
+        if let Some(id) = response.inner.flatten() {
+            self.error = open_tool(id, &self.files).err().map(|e| format!("{e:#}"));
+        }
+    }
+
+    /// Mở cửa sổ cắt hoặc ghép, kèm các file đang có nếu chúng là video, âm thanh.
+    fn cut_tools(&mut self, ui: &mut egui::Ui) {
+        let extensions: Vec<String> = self.files.iter().map(|f| paths::extension_of(f)).collect();
+        let files = if fc_model::menu::can_cut(&extensions) { self.files.as_slice() } else { &[] };
+        let mut error = None;
+        ui.horizontal(|ui| {
+            ui.strong(t(T::CutTitle));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                for (name, option) in [(T::Merge, "--merge"), (T::Cut, "--cut")] {
+                    if ui.button(t(name)).clicked() {
+                        let arguments = std::iter::once(PathBuf::from(option)).chain(files.iter().cloned());
+                        error = Some(capture::launch(arguments).err().map(|e| format!("{e:#}")));
+                    }
+                }
+            });
+        });
+        if let Some(result) = error {
+            self.error = result;
+        }
+    }
+
+    fn capture_tools(&mut self, ui: &mut egui::Ui) {
+        let running = fc_capture::panel::is_running();
+        ui.horizontal(|ui| {
+            ui.strong(t(T::CaptureTitle));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.button(t(if running { T::ToolbarStop } else { T::ToolbarStart })).clicked() {
+                    self.error = None;
+                    if running {
+                        capture::exit_panel();
+                    } else {
+                        self.error = capture::launch(["--capture"]).err().map(|e| format!("{e:#}"));
+                    }
+                    self.refresh_until = Some(Instant::now() + Duration::from_secs(3));
+                }
+                for (name, option) in [(T::ScreenRecorder, "--recorder"), (T::ImageEditor, "--edit")] {
+                    if ui.button(t(name)).clicked() {
+                        self.error = capture::launch([option]).err().map(|e| format!("{e:#}"));
+                    }
+                }
+            });
+        });
+        ui.horizontal(|ui| {
+            ui.label(t(if running { T::ToolbarOn } else { T::ToolbarOff }));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                let mut startup = *self.startup.get_or_insert_with(capture::starts_with_windows);
+                if ui.checkbox(&mut startup, t(T::ToolbarStartup)).changed() {
+                    self.error = capture::start_with_windows(startup).err().map(|e| format!("{e:#}"));
+                    self.startup = None;
+                }
+            });
+        });
+        if self.refresh_until.is_some_and(|t| Instant::now() < t) {
+            ui.ctx().request_repaint_after(Duration::from_millis(200));
+        }
+    }
+
+    fn context_menu(&mut self, ui: &mut egui::Ui) {
+        let registered = *self.registered.get_or_insert_with(shell_menu::is_registered);
+        let hidden = registered && *self.hidden.get_or_insert_with(|| top_menu::is_supported() && !top_menu::has_folders());
+        ui.add_space(6.0);
+        self.cut_tools(ui);
+        ui.separator();
+        self.capture_tools(ui);
+        ui.separator();
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            ui.strong(t(T::ContextMenu));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.button(t(if registered { T::Disable } else { T::Enable })).clicked() {
+                    let result = if registered { shell_menu::unregister() } else { shell_menu::register() };
+                    self.error = result.err().map(|e| format!("{e:#}"));
+                    self.registered = None;
+                    self.hidden = None;
+                }
+                if hidden && ui.button(t(T::MoveToTop)).on_hover_text(t(T::MoveToTopHint)).clicked() {
+                    self.error = shell_menu::move_to_top_level().err().map(|e| format!("{e:#}"));
+                    self.hidden = None;
+                }
+            });
+        });
+        ui.label(t(if hidden { T::ContextMenuHidden } else if registered { T::ContextMenuOn } else { T::ContextMenuOff }));
+        if let Some(error) = &self.error {
+            ui.colored_label(FAILURE, error);
+        }
+        ui.add_space(8.0);
+    }
+}

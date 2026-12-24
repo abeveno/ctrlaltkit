@@ -1,0 +1,3569 @@
+# Bản dịch giao diện Ctrl-Alt-Kit. msgctxt là câu tiếng Việt, chỉ có khi một câu tiếng Anh mang nhiều nghĩa.
+msgid ""
+msgstr "Language: pt-BR\nContent-Type: text/plain; charset=UTF-8\n"
+
+msgid "Cuts people and objects out of pictures."
+msgstr "Recorta pessoas e objetos das imagens."
+
+msgid "Enlarges small or blurry pictures 2 to 4 times."
+msgstr "Amplia imagens pequenas ou desfocadas de 2 a 4 vezes."
+
+msgid "Fills in the place of things you paint over."
+msgstr "Apaga o que você pintar por cima e reconstrói o fundo."
+
+msgid "Makes subtitles and transcripts, Vietnamese included."
+msgstr "Cria legendas e transcrições, inclusive em vietnamita."
+
+msgid "Splits a song into the singing and the music."
+msgstr "Separa uma música em voz e instrumental."
+
+msgid "Reads Vietnamese text in pictures, scans and screenshots."
+msgstr "Lê texto em vietnamita em imagens, digitalizações e capturas de tela."
+
+msgid "Runs the models above."
+msgstr "Executa os modelos acima."
+
+msgid "Background removal"
+msgstr "Remoção de fundo"
+
+msgid "Picture upscaling"
+msgstr "Ampliação de imagens"
+
+msgid "Object eraser"
+msgstr "Apagador de objetos"
+
+msgid "Speech to text"
+msgstr "Fala para texto"
+
+msgid "Vocal separation"
+msgstr "Separação de voz"
+
+msgid "Vietnamese text recognition"
+msgstr "Reconhecimento de texto vietnamita"
+
+msgid "ONNX Runtime"
+msgstr "ONNX Runtime"
+
+msgid "length"
+msgstr "duração"
+
+msgid "start time"
+msgstr "hora inicial"
+
+msgid "end time"
+msgstr "hora final"
+
+msgid "current time in milliseconds"
+msgstr "hora atual em milissegundos"
+
+msgid "extension with a dot (added automatically)"
+msgstr "extensão com ponto (adicionada automaticamente)"
+
+msgid "source file name"
+msgstr "nome do arquivo de origem"
+
+msgid "segment label"
+msgstr "rótulo do segmento"
+
+msgid "segment number"
+msgstr "número do segmento"
+
+msgid "label or number, with a dash"
+msgstr "rótulo ou número, com hífen"
+
+msgid "tag XX of the segment"
+msgstr "tag XX do segmento"
+
+msgid "number among the exported segments"
+msgstr "número entre os segmentos exportados"
+
+msgid "Saved:"
+msgstr "Salvo:"
+
+msgid "moved to an archive folder"
+msgstr "movido para uma pasta de arquivamento"
+
+msgid "moved to the Recycle Bin"
+msgstr "movido para a Lixeira"
+
+msgid "kept"
+msgstr "mantido"
+
+msgid "After a successful conversion, the input file is"
+msgstr "Após uma conversão bem-sucedida, o arquivo de origem é"
+
+msgid "All conversions are done."
+msgstr "Todas as conversões foram concluídas."
+
+msgid "Application"
+msgstr "Aplicativo"
+
+msgid "Conversion Archives"
+msgstr "Arquivamento de conversões"
+
+msgid "Audio"
+msgstr "Áudio"
+
+msgid "Automatic"
+msgstr "Automático"
+
+msgid "Bitrate"
+msgstr "Taxa de bits"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Cancel all"
+msgstr "Cancelar tudo"
+
+msgid "Cannot read your settings file. The defaults are shown; saving will replace it."
+msgstr "Não foi possível ler o arquivo de configurações. Os padrões são exibidos; salvar irá substituí-lo."
+
+msgid "Screen capture and recording"
+msgstr "Captura e gravação de tela"
+
+msgid "Animated images"
+msgstr "Imagens animadas"
+
+msgid "Documents"
+msgstr "Documentos"
+
+msgid "Images"
+msgstr "Imagens"
+
+msgid "Other"
+msgstr "Outros"
+
+msgid "Video"
+msgstr "Vídeo"
+
+msgid "Channels"
+msgstr "Canais"
+
+msgid "Choose files..."
+msgstr "Escolher arquivos..."
+
+msgid "Clear"
+msgstr "Limpar lista"
+
+msgctxt "Xoá hết nét tô"
+msgid "Clear"
+msgstr "Limpar pintura"
+
+msgid "Close"
+msgstr "Fechar"
+
+msgid "Closing in"
+msgstr "Fechando em"
+
+msgid "Constant bitrate (CBR)"
+msgstr "Taxa de bits constante (CBR)"
+
+msgid "Explorer context menu"
+msgstr "Menu de contexto do Explorer"
+
+msgid "Enabled, but Windows 11 keeps it under Show more options."
+msgstr "Ativado, mas o Windows 11 o mantém em Mostrar mais opções."
+
+msgid "Not enabled."
+msgstr "Não ativado."
+
+msgid "Enabled. Right-click files in Explorer and pick Ctrl-Alt-Kit."
+msgstr "Ativado. Clique com o botão direito em arquivos no Explorer e escolha Ctrl-Alt-Kit."
+
+msgid "Convert"
+msgstr "Converter"
+
+msgid "Convert more..."
+msgstr "Converter mais..."
+
+msgid "Convert with"
+msgstr "Converter com"
+
+msgid "Converting"
+msgstr "Convertendo"
+
+msgid "Copy converted files to the clipboard"
+msgstr "Copiar arquivos convertidos para a área de transferência"
+
+msgid "Custom ffmpeg arguments"
+msgstr "Argumentos personalizados do ffmpeg"
+
+msgid "Replaces all settings above."
+msgstr "Substitui todas as configurações acima."
+
+msgid "Cut..."
+msgstr "Cortar..."
+
+msgid "Cut and merge without re-encoding"
+msgstr "Cortar e juntar sem recodificar"
+
+msgid "Delete"
+msgstr "Excluir"
+
+msgid "Disable"
+msgstr "Desativar"
+
+msgid "Done"
+msgstr "Concluído"
+
+msgctxt "Xong"
+msgid "Done"
+msgstr "Concluir"
+
+msgid "Drop files here"
+msgstr "Solte os arquivos aqui"
+
+msgid "Duplicate"
+msgstr "Duplicar"
+
+msgid "Two presets have the same name:"
+msgstr "Duas predefinições têm o mesmo nome:"
+
+msgid "A preset has no name."
+msgstr "Há uma predefinição sem nome."
+
+msgid "Enable"
+msgstr "Ativar"
+
+msgid "Keep audio"
+msgstr "Manter áudio"
+
+msgid "Encoding"
+msgstr "Codificação"
+
+msgid "Encoding speed"
+msgstr "Velocidade de codificação"
+
+msgid "Slower gives a smaller file at the same quality."
+msgstr "Mais lento gera um arquivo menor com a mesma qualidade."
+
+msgid "Canceled."
+msgstr "Cancelado."
+
+msgid "Audio CD extraction is not supported."
+msgstr "Não há suporte à extração de CD de áudio."
+
+msgid "ffmpeg.exe was not found. Put it next to CtrlAltKit.exe or add it to PATH."
+msgstr "ffmpeg.exe não foi encontrado. Coloque-o ao lado de CtrlAltKit.exe ou adicione-o ao PATH."
+
+msgid "Cannot create the output folder:"
+msgstr "Não foi possível criar a pasta de saída:"
+
+msgid "This input type cannot be converted to the preset's output type."
+msgstr "Este tipo de entrada não pode ser convertido no tipo de saída da predefinição."
+
+msgid "The input file does not exist."
+msgstr "O arquivo de origem não existe."
+
+msgid "The output file was not created."
+msgstr "O arquivo de saída não foi criado."
+
+msgid "This document needs Microsoft Office. Missing:"
+msgstr "Este documento precisa do Microsoft Office. Falta:"
+
+msgid "Invalid output path:"
+msgstr "Caminho de saída inválido:"
+
+msgid "Converted, but the input file could not be moved:"
+msgstr "Convertido, mas não foi possível mover o arquivo de origem:"
+
+msgid "Example"
+msgstr "Exemplo"
+
+msgid "Delay before closing (seconds)"
+msgstr "Espera antes de fechar (segundos)"
+
+msgid "Close the window when all conversions succeed"
+msgstr "Fechar a janela quando todas as conversões derem certo"
+
+msgid "Export..."
+msgstr "Exportar..."
+
+msgctxt "Xuất video..."
+msgid "Export..."
+msgstr "Exportar vídeo..."
+
+msgid "Export all..."
+msgstr "Exportar tudo..."
+
+msgid "Failed"
+msgstr "Falhou"
+
+msgid "Output file name"
+msgstr "Nome do arquivo de saída"
+
+msgid "Files to convert"
+msgstr "Arquivos a converter"
+
+msgid "Folder"
+msgstr "Pasta"
+
+msgid "optional, use / for subfolders"
+msgstr "opcional, use / para subpastas"
+
+msgid "Frames per second"
+msgstr "Quadros por segundo"
+
+msgid "Hardware acceleration (MP4, MKV)"
+msgstr "Aceleração de hardware (MP4, MKV)"
+
+msgid "Much faster, but larger files than CPU encoding at the same quality."
+msgstr "Muito mais rápido, mas os arquivos ficam maiores que na codificação por CPU com a mesma qualidade."
+
+msgid "Image editor"
+msgstr "Editor de imagens"
+
+msgid "Import..."
+msgstr "Importar..."
+
+msgid "In queue"
+msgstr "Na fila"
+
+msgid "Input formats"
+msgstr "Formatos de entrada"
+
+msgid "This template gives an invalid path."
+msgstr "Este modelo gera um caminho inválido."
+
+msgid "Keep open"
+msgstr "Manter aberta"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Same as Windows"
+msgstr "Igual ao Windows"
+
+msgid "Simultaneous video and audio conversions"
+msgstr "Conversões simultâneas de vídeo e áudio"
+
+msgid "Images always use all CPU cores."
+msgstr "Imagens sempre usam todos os núcleos da CPU."
+
+msgid "Maximum size (px, 0 = none)"
+msgstr "Tamanho máximo (px, 0 = sem limite)"
+
+msgid "Merge..."
+msgstr "Juntar..."
+
+msgid "Mono"
+msgstr "Mono"
+
+msgid "Move down"
+msgstr "Mover para baixo"
+
+msgid "Show it in the first menu"
+msgstr "Mostrar no primeiro menu"
+
+msgid "Windows asks for administrator permission once."
+msgstr "O Windows pede permissão de administrador uma única vez."
+
+msgid "Move up"
+msgstr "Mover para cima"
+
+msgid "Name"
+msgstr "Nome"
+
+msgid "New"
+msgstr "Novo"
+
+msgid "New preset"
+msgstr "Nova predefinição"
+
+msgid "No preset accepts all of these files."
+msgstr "Nenhuma predefinição aceita todos estes arquivos."
+
+msgid "No preset selected"
+msgstr "Nenhuma predefinição selecionada"
+
+msgid "None"
+msgstr "Nenhum"
+
+msgid "Off (CPU)"
+msgstr "Desativada (CPU)"
+
+msgid "Output format"
+msgstr "Formato de saída"
+
+msgid "Fit in the largest power of 2 square"
+msgstr "Ajustar ao maior quadrado potência de 2"
+
+msgid "Presets"
+msgstr "Predefinições"
+
+msgid "Quality"
+msgstr "Qualidade"
+
+msgid "Reading"
+msgstr "Lendo"
+
+msgid "left"
+msgstr "restantes"
+
+msgid "Restore default presets"
+msgstr "Restaurar predefinições padrão"
+
+msgid "Adds back missing default presets. Your presets are kept."
+msgstr "Recoloca as predefinições padrão ausentes. As suas são mantidas."
+
+msgid "180°"
+msgstr "180°"
+
+msgid "90° left"
+msgstr "90° à esquerda"
+
+msgid "90° right"
+msgstr "90° à direita"
+
+msgid "Rotation"
+msgstr "Rotação"
+
+msgid "Same as input"
+msgstr "Igual à origem"
+
+msgid "Save"
+msgstr "Salvar"
+
+msgid "Scale"
+msgstr "Escala"
+
+msgid "Screen recorder"
+msgstr "Gravar tela"
+
+msgid "Settings"
+msgstr "Configurações"
+
+msgid "Show in folder"
+msgstr "Mostrar na pasta"
+
+msgid "Some conversions failed."
+msgstr "Algumas conversões falharam."
+
+msgid "Stereo"
+msgstr "Estéreo"
+
+msgid "(p) input folder   (f) file name   (F) FILE NAME   (i) input type   (o) output type\n(d0) parent folder, (d1) its parent...   (n:i) page number   (n:c) page count\n(d:yyyy-MM-dd) date   (p:d) Documents   (p:m) Music   (p:v) Videos   (p:p) Pictures"
+msgstr "(p) pasta de origem   (f) nome do arquivo   (F) NOME DO ARQUIVO   (i) tipo de entrada   (o) tipo de saída\n(d0) pasta do arquivo, (d1) a pasta acima...   (n:i) número da página   (n:c) total de páginas\n(d:yyyy-MM-dd) data   (p:d) Documents   (p:m) Music   (p:v) Videos   (p:p) Pictures"
+
+msgid "The hidden toolbar and its shortcuts are off."
+msgstr "A barra de ferramentas oculta e seus atalhos estão desativados."
+
+msgid "On. Move the mouse to the top edge of the screen."
+msgstr "Ativada. Leve o mouse até a borda superior da tela."
+
+msgid "Turn on the hidden toolbar"
+msgstr "Ativar barra oculta"
+
+msgid "Turn it on when Windows starts"
+msgstr "Ativar quando o Windows iniciar"
+
+msgid "Turn off the hidden toolbar"
+msgstr "Desativar barra oculta"
+
+msgid "Tools"
+msgstr "Ferramentas"
+
+msgid "Variable bitrate (VBR)"
+msgstr "Taxa de bits variável (VBR)"
+
+msgid "Administrator permission was not given."
+msgstr "A permissão de administrador não foi concedida."
+
+msgid "Windows did not accept the menu package."
+msgstr "O Windows não aceitou o pacote do menu."
+
+msgid "The menu package was installed for another account."
+msgstr "O pacote do menu foi instalado para outra conta."
+
+msgid "Capture settings"
+msgstr "Configurações de captura"
+
+msgid "Send captures to"
+msgstr "Enviar capturas para"
+
+msgid "Always copy to the clipboard too"
+msgstr "Sempre copiar também para a área de transferência"
+
+msgid "File name"
+msgstr "Nome do arquivo"
+
+msgid "(f): window title    (d:yyyy-MM-dd HH.mm.ss): date and time"
+msgstr "(f): título da janela    (d:yyyy-MM-dd HH.mm.ss): data e hora"
+
+msgid "Quality (JPG, WebP, AVIF)"
+msgstr "Qualidade (JPG, WebP, AVIF)"
+
+msgid "External editor"
+msgstr "Editor externo"
+
+msgid "Include the mouse pointer"
+msgstr "Incluir o ponteiro do mouse"
+
+msgid "Full screen covers every monitor"
+msgstr "Tela inteira abrange todos os monitores"
+
+msgid "Show the magnifier while selecting"
+msgstr "Mostrar a lupa durante a seleção"
+
+msgid "Add date and time to the picture"
+msgstr "Adicionar data e hora à imagem"
+
+msgid "Delay before capture"
+msgstr "Atraso antes da captura"
+
+msgid "Automatic capture every"
+msgstr "Captura automática a cada"
+
+msgid "Fixed size"
+msgstr "Tamanho fixo"
+
+msgid "Color format"
+msgstr "Formato de cor"
+
+msgid "Start with Windows"
+msgstr "Iniciar com o Windows"
+
+msgid "Hide automatically at the top of the screen"
+msgstr "Ocultar automaticamente no topo da tela"
+
+msgid "Show after"
+msgstr "Mostrar após"
+
+msgid "Hide after"
+msgstr "Ocultar após"
+
+msgid "Lock position"
+msgstr "Bloquear posição"
+
+msgid "Larger buttons"
+msgstr "Botões maiores"
+
+msgid "Hide while recording"
+msgstr "Ocultar durante a gravação"
+
+msgid "Buttons"
+msgstr "Botões"
+
+msgid "Recorder: stop"
+msgstr "Gravador: parar"
+
+msgid "Recorder: pause"
+msgstr "Gravador: pausar"
+
+msgid "Recorder: zoom"
+msgstr "Gravador: zoom"
+
+msgid "Restore defaults"
+msgstr "Restaurar padrões"
+
+msgid "Used twice:"
+msgstr "Atalho repetido:"
+
+msgid "Output"
+msgstr "Saída"
+
+msgid "Capture"
+msgstr "Captura"
+
+msgid "Toolbar"
+msgstr "Barra de ferramentas"
+
+msgid "Shortcuts"
+msgstr "Atalhos"
+
+msgid "Recordings"
+msgstr "Gravações"
+
+msgid "Canceling..."
+msgstr "Cancelando..."
+
+msgid "Checking..."
+msgstr "Verificando..."
+
+msgid "Extra parts for the AI tools. Download what you need and remove it at any time; everything runs on this computer and no file is sent away."
+msgstr "Partes extras para as ferramentas de IA. Baixe o que precisar e remova quando quiser; tudo roda neste computador e nenhum arquivo é enviado."
+
+msgid "Space used:"
+msgstr "Espaço usado:"
+
+msgid "Open the folder"
+msgstr "Abrir a pasta"
+
+msgid "Delete unfinished downloads"
+msgstr "Excluir downloads incompletos"
+
+msgid "Installed"
+msgstr "Instalado"
+
+msgid "Needs an update"
+msgstr "Precisa de atualização"
+
+msgid "Do not download"
+msgstr "Não baixar"
+
+msgid "Waiting..."
+msgstr "Aguardando..."
+
+msgid "Removed along with the last part that needs it"
+msgstr "Removido junto com a última parte que o usa"
+
+msgid "Keep"
+msgstr "Manter"
+
+msgid "Remove"
+msgstr "Remover"
+
+msgid "Remove..."
+msgstr "Remover..."
+
+msgid "Download"
+msgstr "Baixar"
+
+msgid "the author states no licence"
+msgstr "o autor não informa licença"
+
+msgid "Source"
+msgstr "Origem"
+
+msgid "Play or pause"
+msgstr "Reproduzir ou pausar"
+
+msgid "Slower / faster (with Shift: more)"
+msgstr "Mais lento / mais rápido (com Shift: mais)"
+
+msgid "Repeat the segment / play what will be exported"
+msgstr "Repetir o segmento / reproduzir o que será exportado"
+
+msgid "Back / forward 1 second"
+msgstr "Voltar / avançar 1 segundo"
+
+msgid "Previous / next frame"
+msgstr "Quadro anterior / seguinte"
+
+msgid "Previous / next keyframe"
+msgstr "Quadro-chave anterior / seguinte"
+
+msgid "Back / forward 1% of the file"
+msgstr "Voltar / avançar 1% do arquivo"
+
+msgid "Start / end of the segment"
+msgstr "Início / fim do segmento"
+
+msgid "Start / end of the file"
+msgstr "Início / fim do arquivo"
+
+msgid "Go to a time"
+msgstr "Ir para um tempo"
+
+msgid "Start / end the segment here"
+msgstr "Iniciar / encerrar o segmento aqui"
+
+msgid "New segment from here"
+msgstr "Novo segmento a partir daqui"
+
+msgid "Split here"
+msgstr "Dividir aqui"
+
+msgid "Remove the segment"
+msgstr "Remover o segmento"
+
+msgid "Name the segment"
+msgstr "Nomear o segmento"
+
+msgid "Previous / next segment"
+msgstr "Segmento anterior / seguinte"
+
+msgid "First / last segment"
+msgstr "Primeiro / último segmento"
+
+msgid "Undo / redo"
+msgstr "Desfazer / refazer"
+
+msgid "Zoom the timeline in or out"
+msgstr "Ampliar ou reduzir a linha do tempo"
+
+msgid "Zoom step by step (or Ctrl + wheel)"
+msgstr "Zoom passo a passo (ou Ctrl + roda)"
+
+msgid "Previous / next file in the list"
+msgstr "Arquivo anterior / seguinte na lista"
+
+msgid "Save / copy this frame"
+msgstr "Salvar / copiar este quadro"
+
+msgid "Rotate 90°"
+msgstr "Girar 90°"
+
+msgid "Show the tracks"
+msgstr "Mostrar as faixas"
+
+msgid "Mute"
+msgstr "Silenciar"
+
+msgid "Export"
+msgstr "Exportar"
+
+msgid "Move the original to the Recycle Bin"
+msgstr "Mover o original para a Lixeira"
+
+msgid "Full screen"
+msgstr "Tela inteira"
+
+msgid "Open"
+msgstr "Abrir arquivo"
+
+msgctxt "Mở"
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Only inside the current segment"
+msgstr "Somente dentro do segmento atual"
+
+msgid "Equal parts"
+msgstr "Partes iguais"
+
+msgid "Each part lasts"
+msgstr "Cada parte dura"
+
+msgid "Number of parts"
+msgstr "Número de partes"
+
+msgid "Divide"
+msgstr "Dividir"
+
+msgid "Random parts"
+msgstr "Partes aleatórias"
+
+msgid "Length"
+msgstr "Duração"
+
+msgid "Distance"
+msgstr "Distância"
+
+msgid "Make"
+msgstr "Criar"
+
+msgid "Shift the times of the selected segments"
+msgstr "Deslocar os tempos dos segmentos selecionados"
+
+msgid "Start"
+msgstr "Início"
+
+msgid "End"
+msgstr "Fim"
+
+msgid "Negative numbers move to the left."
+msgstr "Números negativos deslocam para trás."
+
+msgid "Shift"
+msgstr "Deslocar"
+
+msgid "Select segments"
+msgstr "Selecionar segmentos"
+
+msgid "The label contains"
+msgstr "O rótulo contém"
+
+msgid "At least"
+msgstr "No mínimo"
+
+msgid "At most (0: any)"
+msgstr "No máximo (0: qualquer)"
+
+msgid "Select"
+msgstr "Selecionar"
+
+msgid "Go"
+msgstr "Ir"
+
+msgid "Open a stream from the web"
+msgstr "Abrir um stream da web"
+
+msgid "Address of a video or HLS playlist (.m3u8). It is saved without re-encoding, then opened."
+msgstr "Endereço de um vídeo ou de uma playlist HLS (.m3u8). Ele é salvo sem recodificar e depois aberto."
+
+msgid "Only save what you are allowed to."
+msgstr "Salve somente o que você tem permissão para salvar."
+
+msgid "Save as..."
+msgstr "Salvar como..."
+
+msgid "Move the original to the Recycle Bin?"
+msgstr "Mover o original para a Lixeira?"
+
+msgid "Also"
+msgstr "Também"
+
+msgid "Move to the Recycle Bin"
+msgstr "Mover para a Lixeira"
+
+msgid "FFmpeg commands"
+msgstr "Comandos do FFmpeg"
+
+msgid "Nothing has been run yet."
+msgstr "Nada foi executado ainda."
+
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "Find black pictures"
+msgstr "Encontrar imagens pretas"
+
+msgid "Lasts at least"
+msgstr "Dura pelo menos"
+
+msgid "Brightness counted as black"
+msgstr "Brilho considerado preto"
+
+msgid "Keep the parts between them"
+msgstr "Manter as partes entre elas"
+
+msgid "Find silence"
+msgstr "Encontrar silêncio"
+
+msgid "Volume counted as silence"
+msgstr "Volume considerado silêncio"
+
+msgid "Keep the parts with sound"
+msgstr "Manter as partes com som"
+
+msgid "Find scene changes"
+msgstr "Encontrar mudanças de cena"
+
+msgid "Difference (lower finds more)"
+msgstr "Diferença (menor encontra mais)"
+
+msgid "The result replaces the current list; undo brings it back."
+msgstr "O resultado substitui a lista atual; desfazer a traz de volta."
+
+msgid "Find"
+msgstr "Encontrar"
+
+msgid "Save frames as pictures"
+msgstr "Salvar quadros como imagens"
+
+msgid "Every so many frames"
+msgstr "A cada tantos quadros"
+
+msgid "Every so many seconds"
+msgstr "A cada tantos segundos"
+
+msgid "When the scene changes"
+msgstr "Quando a cena muda"
+
+msgid "The best one in every so many seconds"
+msgstr "A melhor a cada tantos segundos"
+
+msgid "pictures, in a new folder"
+msgstr "imagens, em uma nova pasta"
+
+msgid "Searching..."
+msgstr "Procurando..."
+
+msgid "Saving the pictures..."
+msgstr "Salvando as imagens..."
+
+msgid "frames"
+msgstr "quadros"
+
+msgid "Saving the stream..."
+msgstr "Salvando o stream..."
+
+msgid "is in the Recycle Bin."
+msgstr "está na Lixeira."
+
+msgid "No segment: the whole file is written with the tracks and tags you chose."
+msgstr "Sem segmentos: o arquivo inteiro é gravado com as faixas e tags escolhidas."
+
+msgid "segments"
+msgstr "segmentos"
+
+msgid "File type"
+msgstr "Tipo de arquivo"
+
+msgid "Same as the original"
+msgstr "Igual ao original"
+
+msgctxt "Như ảnh gốc"
+msgid "Same as the original"
+msgstr "Igual à original"
+
+msgid "cannot hold these tracks, they will be left out"
+msgstr "não comporta estas faixas, elas ficarão de fora"
+
+msgid "Result"
+msgstr "Resultado"
+
+msgid "One file per segment"
+msgstr "Um arquivo por segmento"
+
+msgid "One file with every segment"
+msgstr "Um arquivo com todos os segmentos"
+
+msgid "Both"
+msgstr "Ambos"
+
+msgid "Whole file, segments become chapters"
+msgstr "Arquivo inteiro, segmentos viram capítulos"
+
+msgid "Where the picture is cut"
+msgstr "Onde o vídeo é cortado"
+
+msgid "From the keyframe before (recommended)"
+msgstr "Do quadro-chave anterior (recomendado)"
+
+msgid "Always plays well, but may start a little early."
+msgstr "Sempre reproduz bem, mas pode começar um pouco antes."
+
+msgid "Exact sound, picture from the next keyframe"
+msgstr "Som exato, imagem do próximo quadro-chave"
+
+msgid "There may be no picture for a moment at the start."
+msgstr "Pode ficar sem imagem por um instante no início."
+
+msgid "Exact picture: re-encode only the first moment (experimental)"
+msgstr "Imagem exata: recodificar só o primeiro instante (experimental)"
+
+msgid "Not available for this codec"
+msgstr "Não disponível para este codec"
+
+msgid "The first segment will start earlier by"
+msgstr "O primeiro segmento começará antes em"
+
+msgid "Beside the original"
+msgstr "Ao lado do original"
+
+msgid "Choose..."
+msgstr "Escolher..."
+
+msgid "Back to the default"
+msgstr "Voltar ao padrão"
+
+msgid "This name cannot be used."
+msgstr "Este nome não pode ser usado."
+
+msgid "What can be written in the name"
+msgstr "O que pode ser escrito no nome"
+
+msgid "Keep the tags of the file"
+msgstr "Manter as tags do arquivo"
+
+msgid "Keep the chapters"
+msgstr "Manter os capítulos"
+
+msgid "Each merged segment becomes a chapter"
+msgstr "Cada segmento unido vira um capítulo"
+
+msgid "Keep the file dates of the original"
+msgstr "Manter as datas do arquivo original"
+
+msgid "Overwrite files with the same name"
+msgstr "Substituir arquivos com o mesmo nome"
+
+msgid "The original is never overwritten."
+msgstr "O original nunca é substituído."
+
+msgid "Picture without re-encoding"
+msgstr "Imagem sem recodificar"
+
+msgid "Crop: left, top, right, bottom"
+msgstr "Cortar bordas: esquerda, topo, direita, base"
+
+msgid "Shape (width : height)"
+msgstr "Proporção (largura : altura)"
+
+msgid "changes the speed, without sound"
+msgstr "muda a velocidade, sem som"
+
+msgid "Keep only the keyframes (time lapse, without sound)"
+msgstr "Manter só os quadros-chave (time-lapse, sem som)"
+
+msgid "More"
+msgstr "Mais"
+
+msgid "Plays before it is fully downloaded (MP4, MOV)"
+msgstr "Reproduz antes de terminar de baixar (MP4, MOV)"
+
+msgid "Keep the private tags of cameras (MP4, MOV)"
+msgstr "Manter as tags privadas das câmeras (MP4, MOV)"
+
+msgid "Allow experimental codecs"
+msgstr "Permitir codecs experimentais"
+
+msgid "Times below zero"
+msgstr "Tempos abaixo de zero"
+
+msgid "Tick at least one segment."
+msgstr "Marque pelo menos um segmento."
+
+msgid "Merge files - Ctrl-Alt-Kit"
+msgstr "Juntar arquivos - Ctrl-Alt-Kit"
+
+msgid "Merging..."
+msgstr "Juntando..."
+
+msgid "Merge files"
+msgstr "Juntar arquivos"
+
+msgid "Add files..."
+msgstr "Adicionar arquivos..."
+
+msgid "Sort by name"
+msgstr "Ordenar por nome"
+
+msgid "These files differ, so the merged file may not play well. Convert them to the same settings first."
+msgstr "Estes arquivos são diferentes, e o arquivo unido pode não reproduzir bem. Converta-os antes para as mesmas configurações."
+
+msgid "Each file becomes a chapter"
+msgstr "Cada arquivo vira um capítulo"
+
+msgid "Keep the tags of the first file"
+msgstr "Manter as tags do primeiro arquivo"
+
+msgid "Drop files here, in the order you want"
+msgstr "Solte os arquivos aqui, na ordem desejada"
+
+msgid "Video and audio"
+msgstr "Vídeo e áudio"
+
+msgid "All files"
+msgstr "Todos os arquivos"
+
+msgid "The video of this project was not found:"
+msgstr "O vídeo deste projeto não foi encontrado:"
+
+msgid "Open a video first, then its list of segments."
+msgstr "Abra um vídeo primeiro e depois a lista de segmentos dele."
+
+msgid "There is no video or sound to cut in"
+msgstr "Não há vídeo nem som para cortar em"
+
+msgid "The segments cannot be saved beside the video"
+msgstr "Não foi possível salvar os segmentos ao lado do vídeo"
+
+msgid "There is no segment in this file."
+msgstr "Não há segmentos neste arquivo."
+
+msgid "segments were read."
+msgstr "segmentos foram lidos."
+
+msgid "Segment lists"
+msgstr "Listas de segmentos"
+
+msgid "Saving the picture..."
+msgstr "Salvando a imagem..."
+
+msgid "Taking the cover..."
+msgstr "Obtendo a capa..."
+
+msgid "Saving every track..."
+msgstr "Salvando todas as faixas..."
+
+msgid "Exporting..."
+msgstr "Exportando..."
+
+msgid "Reading the subtitles..."
+msgstr "Lendo as legendas..."
+
+msgid "Nothing was found."
+msgstr "Nada foi encontrado."
+
+msgid "segments. Press Ctrl+Z to go back."
+msgstr "segmentos. Pressione Ctrl+Z para voltar."
+
+msgid "files"
+msgstr "arquivos"
+
+msgid "The picture is in the clipboard."
+msgstr "A imagem está na área de transferência."
+
+msgid "The end must come after the start."
+msgstr "O fim deve vir depois do início."
+
+msgid "File"
+msgstr "Arquivo"
+
+msgctxt "File nguồn"
+msgid "File"
+msgstr "Arquivo de origem"
+
+msgid "Open..."
+msgstr "Abrir..."
+
+msgctxt "Mở file..."
+msgid "Open..."
+msgstr "Abrir arquivo..."
+
+msgid "Open a stream from the web..."
+msgstr "Abrir um stream da web..."
+
+msgid "Merge files..."
+msgstr "Juntar arquivos..."
+
+msgid "Read segments from a file..."
+msgstr "Ler segmentos de um arquivo..."
+
+msgid "Save the segments as"
+msgstr "Salvar os segmentos como"
+
+msgid "Keep the segments beside the video (.llc)"
+msgstr "Guardar os segmentos ao lado do vídeo (.llc)"
+
+msgid "Move the original to the Recycle Bin..."
+msgstr "Mover o original para a Lixeira..."
+
+msgid "Close this file"
+msgstr "Fechar este arquivo"
+
+msgid "Segments"
+msgstr "Segmentos"
+
+msgid "Save this frame as a picture"
+msgstr "Salvar este quadro como imagem"
+
+msgid "Copy this frame"
+msgstr "Copiar este quadro"
+
+msgid "Save many frames as pictures..."
+msgstr "Salvar vários quadros como imagens..."
+
+msgid "Picture type"
+msgstr "Tipo de imagem"
+
+msgid "Save every ticked track as its own file"
+msgstr "Salvar cada faixa marcada em um arquivo"
+
+msgid "Rotate 90° (no re-encoding)"
+msgstr "Girar 90° (sem recodificar)"
+
+msgid "FFmpeg commands that were run"
+msgstr "Comandos do FFmpeg executados"
+
+msgid "View"
+msgstr "Exibir"
+
+msgid "Pictures on the timeline"
+msgstr "Miniaturas na linha do tempo"
+
+msgid "Sound wave"
+msgstr "Forma de onda do som"
+
+msgid "Show subtitles"
+msgstr "Mostrar legendas"
+
+msgid "Open a video first."
+msgstr "Abra um vídeo primeiro."
+
+msgid "Add a segment from here"
+msgstr "Adicionar um segmento a partir daqui"
+
+msgid "Add a marker here"
+msgstr "Adicionar um marcador aqui"
+
+msgid "All"
+msgstr "Todos"
+
+msgid "The others"
+msgstr "Inverter"
+
+msgid "By name or length..."
+msgstr "Por nome ou duração..."
+
+msgid "Change"
+msgstr "Alterar"
+
+msgid "Keep the gaps instead (invert)"
+msgstr "Manter os intervalos (inverter)"
+
+msgid "Fill the gaps"
+msgstr "Preencher os intervalos"
+
+msgid "Join overlapping segments"
+msgstr "Unir segmentos sobrepostos"
+
+msgid "Join the selected segments"
+msgstr "Unir os segmentos selecionados"
+
+msgid "Sort by time"
+msgstr "Ordenar por tempo"
+
+msgid "Shuffle the order"
+msgstr "Embaralhar a ordem"
+
+msgid "Move the ends to the nearest keyframe"
+msgstr "Ajustar as pontas ao quadro-chave mais próximo"
+
+msgid "Shift the times..."
+msgstr "Deslocar os tempos..."
+
+msgid "Make segments from"
+msgstr "Criar segmentos a partir de"
+
+msgid "Equal parts..."
+msgstr "Partes iguais..."
+
+msgid "Random parts..."
+msgstr "Partes aleatórias..."
+
+msgid "Black pictures..."
+msgstr "Imagens pretas..."
+
+msgid "Silence..."
+msgstr "Silêncio..."
+
+msgid "Scene changes..."
+msgstr "Mudanças de cena..."
+
+msgid "Keyframes"
+msgstr "Quadros-chave"
+
+msgid "Chapters of the file"
+msgstr "Capítulos do arquivo"
+
+msgid "Lines of the subtitles"
+msgstr "Linhas das legendas"
+
+msgid "Remove all segments"
+msgstr "Remover todos os segmentos"
+
+msgid "Play or pause (Space)"
+msgstr "Reproduzir ou pausar (Espaço)"
+
+msgid "Repeat this segment (P)"
+msgstr "Repetir este segmento (P)"
+
+msgid "Previous keyframe (Alt+Left)"
+msgstr "Quadro-chave anterior (Alt+Esquerda)"
+
+msgid "Previous frame (,)"
+msgstr "Quadro anterior (,)"
+
+msgid "Next frame (.)"
+msgstr "Próximo quadro (.)"
+
+msgid "Next keyframe (Alt+Right)"
+msgstr "Próximo quadro-chave (Alt+Direita)"
+
+msgid "Go to a time (G)"
+msgstr "Ir para um tempo (G)"
+
+msgid "Start the segment here (I)"
+msgstr "Iniciar o segmento aqui (I)"
+
+msgid "End the segment here (O)"
+msgstr "Encerrar o segmento aqui (O)"
+
+msgid "New segment from here (+)"
+msgstr "Novo segmento a partir daqui (+)"
+
+msgid "Split here (B)"
+msgstr "Dividir aqui (B)"
+
+msgid "Remove this segment (Backspace)"
+msgstr "Remover este segmento (Backspace)"
+
+msgid "Undo (Ctrl+Z)"
+msgstr "Desfazer (Ctrl+Z)"
+
+msgid "Redo (Ctrl+Shift+Z)"
+msgstr "Refazer (Ctrl+Shift+Z)"
+
+msgid "Save this frame as a picture (C)"
+msgstr "Salvar este quadro como imagem (C)"
+
+msgid "Rotate 90° (R)"
+msgstr "Girar 90° (R)"
+
+msgid "Volume (M: mute)"
+msgstr "Volume (M: silenciar)"
+
+msgid "Volume"
+msgstr "Volume"
+
+msgid "Speed"
+msgstr "Velocidade"
+
+msgid "Tracks"
+msgstr "Faixas"
+
+msgid "Information"
+msgstr "Informações"
+
+msgctxt "Thông tin ảnh"
+msgid "Information"
+msgstr "Informações da imagem"
+
+msgid "Drop a video or audio file here"
+msgstr "Solte um arquivo de vídeo ou áudio aqui"
+
+msgid "Cut and merge without re-encoding: fast, and the quality stays the same."
+msgstr "Corte e junte sem recodificar: rápido, e a qualidade não muda."
+
+msgid "name"
+msgstr "nome"
+
+msgid "Add"
+msgstr "Adicionar"
+
+msgid "value"
+msgstr "valor"
+
+msgid "Remove this tag"
+msgstr "Remover esta tag"
+
+msgid "segments to export"
+msgstr "segmentos a exportar"
+
+msgid "No segment yet: the whole file is exported.\nGo to a point and press I to start a segment, then O to end it."
+msgstr "Ainda sem segmentos: o arquivo inteiro será exportado.\nVá até um ponto e pressione I para iniciar um segmento e O para encerrá-lo."
+
+msgid "Export this segment"
+msgstr "Exportar este segmento"
+
+msgid "Play"
+msgstr "Reproduzir"
+
+msgid "Export only this one"
+msgstr "Exportar somente este"
+
+msgid "Label of the segment"
+msgstr "Rótulo do segmento"
+
+msgid "marker"
+msgstr "marcador"
+
+msgid "Previous keyframe:"
+msgstr "Quadro-chave anterior:"
+
+msgid "start there"
+msgstr "começar ali"
+
+msgid "Tags of the segment"
+msgstr "Tags do segmento"
+
+msgid "Shift..."
+msgstr "Deslocar..."
+
+msgid "Select by..."
+msgstr "Selecionar por..."
+
+msgid "Cover"
+msgstr "Capa"
+
+msgid "Subtitles"
+msgstr "Legendas"
+
+msgid "Data"
+msgstr "Dados"
+
+msgid "Attachment"
+msgstr "Anexo"
+
+msgid "default"
+msgstr "padrão"
+
+msgid "original language"
+msgstr "idioma original"
+
+msgid "dubbed"
+msgstr "dublado"
+
+msgid "commentary"
+msgstr "comentários"
+
+msgid "forced"
+msgstr "forçada"
+
+msgid "hearing impaired"
+msgstr "deficientes auditivos"
+
+msgid "visually impaired"
+msgstr "deficientes visuais"
+
+msgid "captions"
+msgstr "legendas ocultas"
+
+msgid "descriptions"
+msgstr "descrições"
+
+msgid "cover picture"
+msgstr "imagem de capa"
+
+msgid "Add tracks from a file..."
+msgstr "Adicionar faixas de um arquivo..."
+
+msgid "Sound, subtitles, or a cover picture"
+msgstr "Som, legendas ou imagem de capa"
+
+msgid "Cover from this frame"
+msgstr "Capa a partir deste quadro"
+
+msgid "Remove this file"
+msgstr "Remover este arquivo"
+
+msgid "Shift by"
+msgstr "Deslocar em"
+
+msgid "Keep this track in the output"
+msgstr "Manter esta faixa na saída"
+
+msgid "Listen"
+msgstr "Ouvir"
+
+msgid "Details"
+msgstr "Detalhes"
+
+msgid "Language (3 letters)"
+msgstr "Idioma (3 letras, por)"
+
+msgid "Title"
+msgstr "Nome da faixa"
+
+msgctxt "Tiêu đề"
+msgid "Title"
+msgstr "Título"
+
+msgid "Codec tag"
+msgstr "Tag do codec"
+
+msgid "Chapter"
+msgstr "Capítulo"
+
+msgid "still reading"
+msgstr "ainda lendo"
+
+msgid "Tags of the file"
+msgstr "Tags do arquivo"
+
+msgid "Chapters"
+msgstr "Capítulos"
+
+msgid "Rectangle"
+msgstr "Retângulo"
+
+msgid "Rounded rectangle"
+msgstr "Retângulo arredondado"
+
+msgid "Ellipse"
+msgstr "Elipse"
+
+msgid "Line"
+msgstr "Linha"
+
+msgctxt "Đường thẳng"
+msgid "Line"
+msgstr "Linha reta"
+
+msgid "Arrow"
+msgstr "Seta"
+
+msgid "Double arrow"
+msgstr "Seta dupla"
+
+msgid "Pencil"
+msgstr "Lápis"
+
+msgid "Polyline (double-click to finish)"
+msgstr "Linha poligonal (clique duplo para concluir)"
+
+msgid "Polygon (double-click to finish)"
+msgstr "Polígono (clique duplo para concluir)"
+
+msgid "Bracket"
+msgstr "Colchete"
+
+msgid "Highlighter pen"
+msgstr "Marca-texto"
+
+msgid "Highlight area"
+msgstr "Realçar área"
+
+msgid "Text"
+msgstr "Texto"
+
+msgid "Callout (drag from the target)"
+msgstr "Balão (arraste a partir do alvo)"
+
+msgid "Step number"
+msgstr "Número de passo"
+
+msgid "Blur area"
+msgstr "Desfocar área"
+
+msgid "Pixelate area"
+msgstr "Pixelar área"
+
+msgid "Picture"
+msgstr "Imagem"
+
+msgid "Type here"
+msgstr "Digite aqui"
+
+msgid "Esc or Ctrl+Enter"
+msgstr "Esc ou Ctrl+Enter"
+
+msgid "Resize"
+msgstr "Redimensionar"
+
+msgid "Rotate by any angle"
+msgstr "Girar em qualquer ângulo"
+
+msgid "Canvas size"
+msgstr "Tamanho da tela de pintura"
+
+msgid "Adjust colors"
+msgstr "Ajustar cores"
+
+msgid "Blur"
+msgstr "Desfocar"
+
+msgid "Sharpen"
+msgstr "Nitidez"
+
+msgid "Pixelate"
+msgstr "Pixelar"
+
+msgid "Oil painting"
+msgstr "Pintura a óleo"
+
+msgid "Drop shadow"
+msgstr "Sombra projetada"
+
+msgid "Torn edges"
+msgstr "Bordas rasgadas"
+
+msgid "Fade edges"
+msgstr "Bordas esmaecidas"
+
+msgid "Frame"
+msgstr "Moldura"
+
+msgctxt "Khung"
+msgid "Frame"
+msgstr "Quadro"
+
+msgid "Reflection"
+msgstr "Reflexo"
+
+msgid "Spotlight"
+msgstr "Holofote"
+
+msgid "Reduce colors"
+msgstr "Reduzir cores"
+
+msgid "Caption"
+msgstr "Legenda"
+
+msgid "Watermark"
+msgstr "Marca-d'água"
+
+msgid "Transparent color"
+msgstr "Cor transparente"
+
+msgid "Width"
+msgstr "Largura"
+
+msgctxt "Bề dày"
+msgid "Width"
+msgstr "Espessura"
+
+msgctxt "Nét"
+msgid "Width"
+msgstr "Traço"
+
+msgid "Height"
+msgstr "Altura"
+
+msgid "Keep the proportions"
+msgstr "Manter as proporções"
+
+msgid "Background"
+msgstr "Cor de fundo"
+
+msgid "Left"
+msgstr "Esquerda"
+
+msgid "Top"
+msgstr "Superior"
+
+msgid "Right"
+msgstr "Direita"
+
+msgid "Bottom"
+msgstr "Inferior"
+
+msgid "Color"
+msgstr "Cor"
+
+msgid "Brightness"
+msgstr "Brilho"
+
+msgid "Contrast"
+msgstr "Contraste"
+
+msgid "Saturation"
+msgstr "Saturação"
+
+msgid "Hue"
+msgstr "Matiz"
+
+msgid "Red"
+msgstr "Vermelho"
+
+msgid "Green"
+msgstr "Verde"
+
+msgid "Blue"
+msgstr "Azul"
+
+msgid "Strength"
+msgstr "Intensidade"
+
+msgid "Size"
+msgstr "Tamanho"
+
+msgctxt "Cỡ cọ"
+msgid "Size"
+msgstr "Tamanho do pincel"
+
+msgid "Brush"
+msgstr "Pincel"
+
+msgid "Raised look"
+msgstr "Em relevo"
+
+msgid "Height (%)"
+msgstr "Altura (%)"
+
+msgid "Oval"
+msgstr "Oval"
+
+msgid "Darkness"
+msgstr "Escuridão"
+
+msgid "Soft edge"
+msgstr "Borda suave"
+
+msgid "Colors"
+msgstr "Cores"
+
+msgid "Text size"
+msgstr "Tamanho do texto"
+
+msgid "Text color"
+msgstr "Cor do texto"
+
+msgid "Above the picture"
+msgstr "Acima da imagem"
+
+msgid "Use a picture..."
+msgstr "Usar uma imagem..."
+
+msgid "Use text"
+msgstr "Usar texto"
+
+msgid "Opacity (%)"
+msgstr "Opacidade (%)"
+
+msgid "Position"
+msgstr "Posição"
+
+msgid "Color to remove"
+msgstr "Cor a remover"
+
+msgid "Tolerance"
+msgstr "Tolerância"
+
+msgid "Apply"
+msgstr "Aplicar"
+
+msgid "Editor - Ctrl-Alt-Kit"
+msgstr "Editor - Ctrl-Alt-Kit"
+
+msgid "Pictures"
+msgstr "Imagens"
+
+msgid "Working..."
+msgstr "Processando..."
+
+msgid "Project (keeps objects editable)"
+msgstr "Projeto (mantém os objetos editáveis)"
+
+msgid "Joined"
+msgstr "Imagem unida"
+
+msgid "Copied to the clipboard."
+msgstr "Copiado para a área de transferência."
+
+msgid "There is no picture in the clipboard."
+msgstr "Não há imagem na área de transferência."
+
+msgid "Quick save (automatic name)"
+msgstr "Salvamento rápido (nome automático)"
+
+msgid "Save all tabs as one PDF..."
+msgstr "Salvar todas as guias em um PDF..."
+
+msgid "Print..."
+msgstr "Imprimir..."
+
+msgid "Close tab"
+msgstr "Fechar guia"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Undo"
+msgstr "Desfazer"
+
+msgid "Redo"
+msgstr "Refazer"
+
+msgid "Copy picture"
+msgstr "Copiar imagem"
+
+msgid "Paste picture"
+msgstr "Colar imagem"
+
+msgid "Paste as a new tab"
+msgstr "Colar como nova guia"
+
+msgid "Insert a picture..."
+msgstr "Inserir uma imagem..."
+
+msgid "Duplicate object"
+msgstr "Duplicar objeto"
+
+msgid "Bring to front"
+msgstr "Trazer para a frente"
+
+msgid "Send to back"
+msgstr "Enviar para trás"
+
+msgid "Delete object"
+msgstr "Excluir objeto"
+
+msgid "Image"
+msgstr "Imagem"
+
+msgid "Resize..."
+msgstr "Redimensionar..."
+
+msgid "Canvas size..."
+msgstr "Tamanho da tela de pintura..."
+
+msgid "Rotate right"
+msgstr "Girar para a direita"
+
+msgid "Rotate left"
+msgstr "Girar para a esquerda"
+
+msgid "Rotate 180°"
+msgstr "Girar 180°"
+
+msgid "Rotate by any angle..."
+msgstr "Girar em qualquer ângulo..."
+
+msgid "Flip horizontally"
+msgstr "Inverter horizontalmente"
+
+msgid "Flip vertically"
+msgstr "Inverter verticalmente"
+
+msgid "Join all tabs side by side"
+msgstr "Unir todas as guias lado a lado"
+
+msgid "Join all tabs top to bottom"
+msgstr "Unir todas as guias de cima para baixo"
+
+msgid "Effects"
+msgstr "Efeitos"
+
+msgid "Grayscale"
+msgstr "Tons de cinza"
+
+msgid "Sepia"
+msgstr "Sépia"
+
+msgid "Negative"
+msgstr "Negativo"
+
+msgid "Pencil sketch"
+msgstr "Esboço a lápis"
+
+msgid "Send to"
+msgstr "Enviar para"
+
+msgid "Pin to screen"
+msgstr "Fixar na tela"
+
+msgid "Recognize text (OCR)"
+msgstr "Reconhecer texto (OCR)"
+
+msgid "Sent to"
+msgstr "Enviado para"
+
+msgid "New capture"
+msgstr "Nova captura"
+
+msgid "Sent to the printer."
+msgstr "Enviado para a impressora."
+
+msgid "Size:"
+msgstr "Tamanho:"
+
+msgid "Different colors:"
+msgstr "Cores diferentes:"
+
+msgid "Average color:"
+msgstr "Cor média:"
+
+msgid "Select and move"
+msgstr "Selecionar e mover"
+
+msgid "Select an area"
+msgstr "Selecionar uma área"
+
+msgid "Fill with color"
+msgstr "Preencher com cor"
+
+msgid "Pick a color"
+msgstr "Capturar uma cor"
+
+msgid "Crop"
+msgstr "Recortar"
+
+msgid "Erase"
+msgstr "Apagar"
+
+msgid "Cut out rows"
+msgstr "Remover faixa horizontal"
+
+msgid "Cut out columns"
+msgstr "Remover faixa vertical"
+
+msgid "Screenshot"
+msgstr "Captura de tela"
+
+msgid "Fit"
+msgstr "Ajustar"
+
+msgid "Recognized text"
+msgstr "Texto reconhecido"
+
+msgid "Copy all"
+msgstr "Copiar tudo"
+
+msgid "Save this picture before closing?"
+msgstr "Salvar esta imagem antes de fechar?"
+
+msgid "pictures are not saved. Close anyway?"
+msgstr "imagens não foram salvas. Fechar mesmo assim?"
+
+msgid "Don't save"
+msgstr "Não salvar"
+
+msgid "Save all"
+msgstr "Salvar tudo"
+
+msgid "Close without saving"
+msgstr "Fechar sem salvar"
+
+msgid "Drop pictures here"
+msgstr "Solte imagens aqui"
+
+msgid "Paste from the clipboard"
+msgstr "Colar da área de transferência"
+
+msgid "Shadow"
+msgstr "Sombra"
+
+msgid "Bold"
+msgstr "Negrito"
+
+msgid "Italic"
+msgstr "Itálico"
+
+msgid "Fill"
+msgstr "Preencher"
+
+msgid "Solid"
+msgstr "Contínua"
+
+msgid "Dashed"
+msgstr "Tracejada"
+
+msgid "Dotted"
+msgstr "Pontilhada"
+
+msgid "Outline"
+msgstr "Contorno"
+
+msgid "Opacity"
+msgstr "Opacidade"
+
+msgid "No text was found."
+msgstr "Nenhum texto foi encontrado."
+
+msgid "Copied:"
+msgstr "Copiado:"
+
+msgid "Recovered:"
+msgstr "Recuperado:"
+
+msgid "A recording was interrupted"
+msgstr "Uma gravação foi interrompida"
+
+msgid "Recover"
+msgstr "Recuperar"
+
+msgid "Delete it"
+msgstr "Excluir"
+
+msgid "Area"
+msgstr "Área"
+
+msgid "Sound"
+msgstr "Som"
+
+msgid "Computer sound"
+msgstr "Som do computador"
+
+msgid "Microphone"
+msgstr "Microfone"
+
+msgid "Windows default microphone"
+msgstr "Microfone padrão do Windows"
+
+msgid "Mouse and webcam"
+msgstr "Mouse e webcam"
+
+msgid "Show the pointer"
+msgstr "Mostrar o ponteiro"
+
+msgid "Highlight the pointer"
+msgstr "Realçar o ponteiro"
+
+msgid "Highlight clicks"
+msgstr "Realçar cliques"
+
+msgid "Click sound"
+msgstr "Som de clique"
+
+msgid "Top left"
+msgstr "Superior esquerdo"
+
+msgid "Top right"
+msgstr "Superior direito"
+
+msgid "Bottom left"
+msgstr "Inferior esquerdo"
+
+msgid "Bottom right"
+msgstr "Inferior direito"
+
+msgid "Small file"
+msgstr "Arquivo pequeno"
+
+msgid "Balanced"
+msgstr "Equilibrado"
+
+msgid "High quality"
+msgstr "Alta qualidade"
+
+msgid "Use the graphics card"
+msgstr "Usar a placa gráfica"
+
+msgid "Start and stop"
+msgstr "Iniciar e parar"
+
+msgid "Countdown"
+msgstr "Contagem regressiva"
+
+msgid "Stop after"
+msgstr "Parar após"
+
+msgid " min"
+msgstr " min"
+
+msgid "0: no limit"
+msgstr "0: sem limite"
+
+msgid "Start at"
+msgstr "Iniciar às"
+
+msgid "Open the video editor when done"
+msgstr "Abrir o editor de vídeo ao terminar"
+
+msgid "Stop:"
+msgstr "Parar:"
+
+msgid "Pause:"
+msgstr "Pausar:"
+
+msgid "Zoom:"
+msgstr "Zoom:"
+
+msgid "Record"
+msgstr "Gravar"
+
+msgid "Open the video editor"
+msgstr "Abrir o editor de vídeo"
+
+msgid "Components"
+msgstr "Componentes"
+
+msgid "The task stopped unexpectedly."
+msgstr "A tarefa parou inesperadamente."
+
+msgid "items"
+msgstr "itens"
+
+msgid "Run"
+msgstr "Executar"
+
+msgid "Back"
+msgstr "Voltar"
+
+msgid "This tool needs the component"
+msgstr "Esta ferramenta precisa do componente"
+
+msgid "It has not been downloaded yet. Size:"
+msgstr "Ainda não foi baixado. Tamanho:"
+
+msgid "It runs on this computer; your files are not sent anywhere. You can remove it in Settings > Components."
+msgstr "Ele roda neste computador; seus arquivos não são enviados a lugar nenhum. Você pode removê-lo em Configurações > Componentes."
+
+msgid "Where it comes from"
+msgstr "Ver a origem"
+
+msgid "(none)"
+msgstr "(nenhum)"
+
+msgid "Files"
+msgstr "Arquivos"
+
+msgid "Paint with the brush or draw a rectangle on the picture. Cover the whole thing, its shadow too."
+msgstr "Pinte com o pincel ou desenhe um retângulo na imagem. Cubra a coisa toda, inclusive a sombra."
+
+msgid "Copy the text"
+msgstr "Copiar o texto"
+
+msgid "Nothing is left after the cuts."
+msgstr "Não sobra nada após os cortes."
+
+msgid "This video has no sound."
+msgstr "Este vídeo não tem som."
+
+msgid "Choose another file name: the original is still in use."
+msgstr "Escolha outro nome de arquivo: o original ainda está em uso."
+
+msgid "This file has no video:"
+msgstr "Este arquivo não tem vídeo:"
+
+msgid "Start here"
+msgstr "Começar aqui"
+
+msgid "End here"
+msgstr "Terminar aqui"
+
+msgid "Remove the selected part"
+msgstr "Remover a parte selecionada"
+
+msgid "Drag on the lower strip to select a part"
+msgstr "Arraste na faixa inferior para selecionar um trecho"
+
+msgid "Restore the last cut"
+msgstr "Restaurar o último corte"
+
+msgid "Result:"
+msgstr "Resultado:"
+
+msgid "Annotations"
+msgstr "Anotações"
+
+msgid "Pick a drawing tool, then draw on the video."
+msgstr "Escolha uma ferramenta e desenhe no vídeo."
+
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "Zoom into the selected area"
+msgstr "Ampliar a área selecionada"
+
+msgid "Select an area on the video first"
+msgstr "Selecione antes uma área no vídeo"
+
+msgid "Title page at the start"
+msgstr "Página de título no início"
+
+msgid "Sound and speed"
+msgstr "Som e velocidade"
+
+msgid "Save as"
+msgstr "Salvar como"
+
+msgid "Small"
+msgstr "Pequena"
+
+msgid "High"
+msgstr "Alta"
+
+msgid "Select an area to zoom into"
+msgstr "Selecione uma área para ampliar"
+
+msgid "Insert a picture"
+msgstr "Inserir uma imagem"
+
+msgid "Esc: cancel"
+msgstr "Esc: cancelar"
+
+msgid "The area is outside the screen."
+msgstr "A área está fora da tela."
+
+msgid "Nothing has been captured yet."
+msgstr "Nada foi capturado ainda."
+
+msgid "Scrolling... Esc: stop here"
+msgstr "Rolando... Esc: parar aqui"
+
+msgid "Part of the page changed while scrolling, so the picture may stop early."
+msgstr "Parte da página mudou durante a rolagem, e a imagem pode terminar antes."
+
+msgid "Active window"
+msgstr "Janela ativa"
+
+msgid "Window or object"
+msgstr "Janela ou objeto"
+
+msgid "Rectangular region"
+msgstr "Região retangular"
+
+msgid "Freehand region"
+msgstr "Região à mão livre"
+
+msgid "Scrolling window"
+msgstr "Janela com rolagem"
+
+msgid "Fixed-size region"
+msgstr "Região de tamanho fixo"
+
+msgid "Repeat last capture"
+msgstr "Repetir última captura"
+
+msgid "Capture text (OCR)"
+msgstr "Capturar texto (OCR)"
+
+msgid "Import from clipboard"
+msgstr "Importar da área de transferência"
+
+msgid "Color picker"
+msgstr "Seletor de cores"
+
+msgid "Magnifier"
+msgstr "Lupa"
+
+msgid "Ruler"
+msgstr "Régua"
+
+msgid "Crosshair"
+msgstr "Mira"
+
+msgid "Focus"
+msgstr "Foco"
+
+msgid "Show or hide the toolbar"
+msgstr "Mostrar ou ocultar a barra de ferramentas"
+
+msgid "Editor"
+msgstr "Editor"
+
+msgid "File (automatic name)"
+msgstr "Arquivo (nome automático)"
+
+msgid "Printer"
+msgstr "Impressora"
+
+msgid "Follow the mouse pointer"
+msgstr "Seguir o ponteiro do mouse"
+
+msgid "Audio only (MP3)"
+msgstr "Somente áudio (MP3)"
+
+msgid "Drag, or click two corners.  Arrows: move 1 px  ·  Tab: other corner  ·  Ctrl+Z: start over  ·  Esc: cancel"
+msgstr "Arraste ou clique em dois cantos.  Setas: mover 1 px  ·  Tab: outro canto  ·  Ctrl+Z: recomeçar  ·  Esc: cancelar"
+
+msgid "Draw around the area.  Esc: cancel"
+msgstr "Desenhe em volta da área.  Esc: cancelar"
+
+msgid "Click to capture.  Shift+arrows or wheel: resize  ·  Esc: cancel"
+msgstr "Clique para capturar.  Shift+setas ou roda: redimensionar  ·  Esc: cancelar"
+
+msgid "Click an object, or drag a region.  Wheel: larger or smaller  ·  Ctrl+click: several  ·  Esc: cancel"
+msgstr "Clique em um objeto ou arraste uma região.  Roda: maior ou menor  ·  Ctrl+clique: vários  ·  Esc: cancelar"
+
+msgid "Click to copy the color.  Arrows: move 1 px  ·  Esc: close"
+msgstr "Clique para copiar a cor.  Setas: mover 1 px  ·  Esc: fechar"
+
+msgid "Click to copy the coordinates.  Esc: close"
+msgstr "Clique para copiar as coordenadas.  Esc: fechar"
+
+msgid "These shortcuts are used by another program:"
+msgstr "Estes atalhos estão em uso por outro programa:"
+
+msgid "This toolbar hides by itself. Move the mouse to the top edge of the screen, right here, to bring it back."
+msgstr "Esta barra se oculta sozinha. Leve o mouse à borda superior da tela, bem aqui, para trazê-la de volta."
+
+msgid "Open the editor"
+msgstr "Abrir o editor"
+
+msgid "Send captures to:"
+msgstr "Enviar capturas para:"
+
+msgid "Menu and settings"
+msgstr "Menu e configurações"
+
+msgid "Add date and time"
+msgstr "Adicionar data e hora"
+
+msgid "Capture automatically every"
+msgstr "Capturar automaticamente a cada"
+
+msgid "Move to the top center"
+msgstr "Mover para o centro superior"
+
+msgid "Hide to the notification area"
+msgstr "Ocultar na área de notificação"
+
+msgid "Show the toolbar"
+msgstr "Mostrar a barra de ferramentas"
+
+msgid "Open the converter"
+msgstr "Abrir o conversor"
+
+msgid "Settings..."
+msgstr "Configurações..."
+
+msgid "Exit"
+msgstr "Sair"
+
+msgid "Saving to"
+msgstr "Salvando em"
+
+msgid "Automatic captures:"
+msgstr "Capturas automáticas:"
+
+msgid "Text copied:"
+msgstr "Texto copiado:"
+
+msgid "Start now"
+msgstr "Iniciar agora"
+
+msgid "Pause or resume"
+msgstr "Pausar ou retomar"
+
+msgid "Zoom in on the pointer"
+msgstr "Ampliar no ponteiro"
+
+msgid "Stop and save"
+msgstr "Parar e salvar"
+
+msgid "Stop without saving"
+msgstr "Parar sem salvar"
+
+msgid "Another recording is in progress."
+msgstr "Outra gravação está em andamento."
+
+msgid "Choose at least one sound source."
+msgstr "Escolha pelo menos uma fonte de som."
+
+msgid "Saving the recording..."
+msgstr "Salvando a gravação..."
+
+msgid "Nothing was recorded."
+msgstr "Nada foi gravado."
+
+msgid "The recording is kept in"
+msgstr "A gravação foi mantida em"
+
+msgid "The area is too small to record."
+msgstr "A área é pequena demais para gravar."
+
+msgid "Sound:"
+msgstr "Som:"
+
+msgid "Actual size"
+msgstr "Tamanho real"
+
+msgid "Magnifier:  + / -  zoom   ·   N  invert   ·   Esc  close"
+msgstr "Lupa:  + / -  zoom   ·   N  inverter   ·   Esc  fechar"
+
+msgid "Horizontal"
+msgstr "Horizontal"
+
+msgid "Vertical"
+msgstr "Vertical"
+
+msgid "Protractor"
+msgstr "Transferidor"
+
+msgid "Copy the measurement"
+msgstr "Copiar a medida"
+
+msgid "Close (Esc)"
+msgstr "Fechar (Esc)"
+
+msgid "Cannot write"
+msgstr "Não foi possível gravar"
+
+msgid "There is no keyframe inside a segment. Use another cut mode."
+msgstr "Há um segmento sem quadro-chave. Use outro modo de corte."
+
+msgid "Smart cut does not support"
+msgstr "O corte inteligente não suporta"
+
+msgid "This file name template cannot be used:"
+msgstr "Este modelo de nome de arquivo não pode ser usado:"
+
+msgid "Cannot create"
+msgstr "Não foi possível criar"
+
+msgid "No enabled track can be written to"
+msgstr "Nenhuma faixa ativada pode ser gravada em"
+
+msgid "cannot hold these tracks, they were left out"
+msgstr "não comporta estas faixas, elas ficaram de fora"
+
+msgid "Sound was left out because the speed changed."
+msgstr "O som foi removido porque a velocidade mudou."
+
+msgid "Select the segments to turn into chapters."
+msgstr "Selecione os segmentos que virarão capítulos."
+
+msgid "No segment is selected."
+msgstr "Nenhum segmento selecionado."
+
+msgid "LosslessCut project (.llc)"
+msgstr "Projeto do LosslessCut (.llc)"
+
+msgid "CSV, times in seconds"
+msgstr "CSV, tempos em segundos"
+
+msgid "CSV, times as HH:MM:SS"
+msgstr "CSV, tempos como HH:MM:SS"
+
+msgid "Tab separated text (.tsv)"
+msgstr "Texto separado por tabulações (.tsv)"
+
+msgid "Subtitles (.srt)"
+msgstr "Legendas (.srt)"
+
+msgid "YouTube chapters (.txt)"
+msgstr "Capítulos do YouTube (.txt)"
+
+msgid "FFmpeg chapters (.txt)"
+msgstr "Capítulos do FFmpeg (.txt)"
+
+msgid "Cannot open"
+msgstr "Não foi possível abrir"
+
+msgid "This list format is not supported:"
+msgstr "Este formato de lista não é suportado:"
+
+msgid "No cut point in this file fits the open video."
+msgstr "Nenhum ponto de corte deste arquivo se ajusta ao vídeo aberto."
+
+msgid "Part"
+msgstr "Parte"
+
+msgid "This is not a LosslessCut project."
+msgstr "Este não é um projeto do LosslessCut."
+
+msgid "Cannot read line"
+msgstr "Não foi possível ler a linha"
+
+msgid "This XML file is damaged."
+msgstr "Este arquivo XML está danificado."
+
+msgid "This OTIO file is damaged."
+msgstr "Este arquivo OTIO está danificado."
+
+msgid "There is no picture at this time."
+msgstr "Não há imagem neste momento."
+
+msgid "No track is ticked."
+msgstr "Nenhuma faixa marcada."
+
+msgid "different number or order of tracks"
+msgstr "número ou ordem de faixas diferente"
+
+msgid "size"
+msgstr "tamanho"
+
+msgid "pixel format"
+msgstr "formato de pixel"
+
+msgid "rotation"
+msgstr "rotação"
+
+msgid "sample rate"
+msgstr "taxa de amostragem"
+
+msgid "Enter an address that starts with http:// or https://."
+msgstr "Digite um endereço que comece com http:// ou https://."
+
+msgid "ffmpeg.exe was not found."
+msgstr "ffmpeg.exe não foi encontrado."
+
+msgid "Folder tools"
+msgstr "Ferramentas de pasta"
+
+msgid "Picture tools"
+msgstr "Ferramentas de imagem"
+
+msgid "Video tools"
+msgstr "Ferramentas de vídeo"
+
+msgid "Audio tools"
+msgstr "Ferramentas de áudio"
+
+msgid "Table tools"
+msgstr "Ferramentas de tabela"
+
+msgid "Archive tools"
+msgstr "Ferramentas de arquivo compactado"
+
+msgid "Document tools"
+msgstr "Ferramentas de documento"
+
+msgid "Cut without re-encoding..."
+msgstr "Cortar sem recodificar..."
+
+msgid "Merge into one file..."
+msgstr "Juntar em um arquivo..."
+
+msgid "Compress, send, lock"
+msgstr "Compactar, enviar, bloquear"
+
+msgid "Configure presets..."
+msgstr "Configurar predefinições..."
+
+msgid "Password"
+msgstr "Senha"
+
+msgid "Format"
+msgstr "Formato"
+
+msgid "Compression"
+msgstr "Compactação"
+
+msgid "Fast"
+msgstr "Rápida"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Smallest"
+msgstr "Menor tamanho"
+
+msgid "Password (empty = none)"
+msgstr "Senha (vazio = sem senha)"
+
+msgid "Only these (nothing ticked = everything)"
+msgstr "Somente estes (nada marcado = tudo)"
+
+msgid "Put the files"
+msgstr "Colocar os arquivos"
+
+msgid "In a folder of their own"
+msgstr "Em uma pasta própria"
+
+msgid "Straight into the destination"
+msgstr "Direto no destino"
+
+msgid "Destination (empty = next to the archive)"
+msgstr "Destino (vazio = ao lado do compactado)"
+
+msgid "Afterwards"
+msgstr "Depois"
+
+msgid "Keep the archive"
+msgstr "Manter o compactado"
+
+msgid "Move it to the Recycle Bin"
+msgstr "Movê-lo para a Lixeira"
+
+msgid "This is not an archive, or it is damaged."
+msgstr "Este não é um arquivo compactado ou está danificado."
+
+msgid "The first part is missing:"
+msgstr "Falta a primeira parte:"
+
+msgid "This archive needs a password."
+msgstr "Este arquivo compactado precisa de senha."
+
+msgid "Wrong password."
+msgstr "Senha incorreta."
+
+msgid "Damaged data"
+msgstr "Dados danificados"
+
+msgid "The archive is damaged or incomplete."
+msgstr "O arquivo compactado está danificado ou incompleto."
+
+msgid "This kind of archive is not supported."
+msgstr "Este tipo de arquivo compactado não é suportado."
+
+msgid "This is not an archive, or its format is too old."
+msgstr "Este não é um arquivo compactado ou o formato é antigo demais."
+
+msgid "is stored as a copy of"
+msgstr "está armazenado como cópia de"
+
+msgid "Not enough free space."
+msgstr "Não há espaço livre suficiente."
+
+msgid "damaged data"
+msgstr "dados danificados"
+
+msgid "Choosing files is not possible with this format."
+msgstr "Não é possível escolher arquivos com este formato."
+
+msgid "Windows cannot read this archive."
+msgstr "O Windows não consegue ler este arquivo compactado."
+
+msgid "Cannot write to"
+msgstr "Não foi possível gravar em"
+
+msgid "Links skipped:"
+msgstr "Links ignorados:"
+
+msgid "no damage found"
+msgstr "nenhum dano encontrado"
+
+msgid "Cannot read"
+msgstr "Não foi possível ler"
+
+msgid "Nobody can open the archive if the password is lost."
+msgstr "Se a senha for perdida, ninguém conseguirá abrir o arquivo."
+
+msgid "Windows Explorer cannot open AES archives: use Ctrl-Alt-Kit or 7-Zip."
+msgstr "O Explorer do Windows não abre arquivos AES: use o Ctrl-Alt-Kit ou o 7-Zip."
+
+msgid "Download \"{}\" in Settings > Components first."
+msgstr "Primeiro baixe \"{}\" em Configurações > Componentes."
+
+msgid "Another window is downloading or removing components."
+msgstr "Outra janela está baixando ou removendo componentes."
+
+msgid "The downloaded file is damaged; try again"
+msgstr "O arquivo baixado está danificado; tente novamente"
+
+msgid "It is in use. Close the Ctrl-Alt-Kit windows that are using it, then try again."
+msgstr "Está em uso. Feche as janelas do Ctrl-Alt-Kit que o usam e tente novamente."
+
+msgid "Cannot delete"
+msgstr "Não foi possível excluir"
+
+msgid "Name of the new file"
+msgstr "Nome do novo arquivo"
+
+msgid "merged"
+msgstr "unido"
+
+msgid "Order"
+msgstr "Ordem"
+
+msgid "By name"
+msgstr "Por nome"
+
+msgid "As selected"
+msgstr "Como selecionados"
+
+msgid "How"
+msgstr "Como dividir"
+
+msgctxt "Cách làm"
+msgid "How"
+msgstr "Como"
+
+msgctxt "Cách gộp"
+msgid "How"
+msgstr "Como juntar"
+
+msgid "One file per page"
+msgstr "Um arquivo por página"
+
+msgid "Every few pages"
+msgstr "A cada tantas páginas"
+
+msgid "The pages I choose"
+msgstr "As páginas que eu escolher"
+
+msgid "Pages in each file"
+msgstr "Páginas em cada arquivo"
+
+msgid "Pages, one file for each part"
+msgstr "Páginas, um arquivo por parte"
+
+msgid "Pictures in the document"
+msgstr "Imagens no documento"
+
+msgid "Sharp enough to print (200 dpi)"
+msgstr "Nítido o bastante para imprimir (200 dpi)"
+
+msgid "For reading on screen (130 dpi)"
+msgstr "Para ler na tela (130 dpi)"
+
+msgid "As small as possible (90 dpi)"
+msgstr "O menor possível (90 dpi)"
+
+msgid "Also save the list in a .txt file"
+msgstr "Salvar também a lista em um arquivo .txt"
+
+msgid "Match the language of the text"
+msgstr "Conforme o idioma do texto"
+
+msgid "Voice"
+msgstr "Voz"
+
+msgid "pages"
+msgstr "páginas"
+
+msgid "files written"
+msgstr "arquivos gerados"
+
+msgid "cannot be made smaller"
+msgstr "não é possível reduzir mais"
+
+msgid "no mistake was found"
+msgstr "nenhum erro encontrado"
+
+msgid "suspicious spellings"
+msgstr "grafias suspeitas"
+
+msgid "_spelling"
+msgstr "_ortografia"
+
+msgid "Windows returned no sound."
+msgstr "O Windows não retornou nenhum som."
+
+msgid "Cannot download"
+msgstr "Não foi possível baixar"
+
+msgid "The server cannot resume."
+msgstr "O servidor não permite retomar o download."
+
+msgid "The connection was closed early."
+msgstr "A conexão foi encerrada antes do fim."
+
+msgid "Skip files smaller than"
+msgstr "Ignorar arquivos menores que"
+
+msgid "What to do"
+msgstr "O que fazer"
+
+msgid "Only list them"
+msgstr "Apenas listar"
+
+msgid "Keep one, move the others to the Recycle Bin"
+msgstr "Manter um, mover os outros para a Lixeira"
+
+msgid "The oldest"
+msgstr "O mais antigo"
+
+msgid "The newest"
+msgstr "O mais recente"
+
+msgid "The shortest path"
+msgstr "O caminho mais curto"
+
+msgid "Lines in each list"
+msgstr "Linhas em cada lista"
+
+msgid "Sort by"
+msgstr "Ordenar por"
+
+msgid "Month (2026\\2026-03)"
+msgstr "Mês (2026\\2026-03)"
+
+msgid "Day (2026-03-07)"
+msgstr "Dia (2026-03-07)"
+
+msgid "Year"
+msgstr "Ano"
+
+msgid "Kind (Pictures, Videos...)"
+msgstr "Categoria (Imagens, Vídeos...)"
+
+msgid "Extension (jpg, pdf...)"
+msgstr "Extensão (jpg, pdf...)"
+
+msgid "Only show what would happen"
+msgstr "Só mostrar o que aconteceria"
+
+msgid "Move the files"
+msgstr "Mover os arquivos"
+
+msgid "Copy the files"
+msgstr "Copiar os arquivos"
+
+msgid "Project name"
+msgstr "Nome do projeto"
+
+msgid "New project"
+msgstr "Novo projeto"
+
+msgid "Template"
+msgstr "Modelo"
+
+msgid "Design"
+msgstr "Design"
+
+msgid "Marketing campaign"
+msgstr "Campanha de marketing"
+
+msgid "Software"
+msgstr "Software"
+
+msgid "My own"
+msgstr "Personalizado"
+
+msgid "Folders, one per line; use \\ for subfolders"
+msgstr "Pastas, uma por linha; use \\ para subpastas"
+
+msgid "Text, as a tree"
+msgstr "Texto, em árvore"
+
+msgid "Include subfolders"
+msgstr "Incluir subpastas"
+
+msgid "folders or files could not be read (no permission)."
+msgstr "pastas ou arquivos não puderam ser lidos (sem permissão)."
+
+msgid "online-only files were skipped so they are not downloaded."
+msgstr "arquivos somente online foram ignorados para não serem baixados."
+
+msgid "No duplicate files."
+msgstr "Nenhum arquivo duplicado."
+
+msgid "files checked"
+msgstr "arquivos verificados"
+
+msgid "groups"
+msgstr "grupos de duplicados"
+
+msgid "extra copies"
+msgstr "cópias extras"
+
+msgid "the file has just changed"
+msgstr "o arquivo acabou de mudar"
+
+msgid "files moved to the Recycle Bin"
+msgstr "arquivos movidos para a Lixeira"
+
+msgid "Spreadsheets"
+msgstr "Planilhas"
+
+msgid "Design files"
+msgstr "Arquivos de design"
+
+msgid "Archives"
+msgstr "Compactados"
+
+msgid "Programs"
+msgstr "Programas"
+
+msgid "Fonts"
+msgstr "Fontes"
+
+msgid "(files directly inside)"
+msgstr "(arquivos diretamente dentro)"
+
+msgid "more"
+msgstr "a mais"
+
+msgid "FOLDERS"
+msgstr "PASTAS"
+
+msgid "KINDS"
+msgstr "CATEGORIAS"
+
+msgid "LARGEST FILES"
+msgstr "MAIORES ARQUIVOS"
+
+msgid "There are no files directly inside this folder."
+msgstr "Não há arquivos diretamente dentro desta pasta."
+
+msgid "no extension"
+msgstr "sem extensão"
+
+msgid "files moved"
+msgstr "arquivos movidos"
+
+msgid "files copied"
+msgstr "arquivos copiados"
+
+msgid "files would be sorted; nothing was changed yet"
+msgstr "arquivos seriam organizados; nada foi alterado ainda"
+
+msgid "folders"
+msgstr "pastas"
+
+msgid "01 Brief\n02 Assets\\Photos\n02 Assets\\Logo\n02 Assets\\Fonts\n03 Working\n04 Review\n05 Final\\Print\n05 Final\\Web"
+msgstr "01 Briefing\n02 Materiais\\Fotos\n02 Materiais\\Logotipo\n02 Materiais\\Fontes\n03 Em andamento\n04 Revisão\n05 Final\\Impressão\n05 Final\\Web"
+
+msgid "01 Plan\n02 Brief\n03 Content\\Social\n03 Content\\Email\n03 Content\\Website\n04 Design\n05 Video\n06 Ads\n07 Reports\n08 Contracts"
+msgstr "01 Plano\n02 Briefing\n03 Conteúdo\\Redes sociais\n03 Conteúdo\\E-mail\n03 Conteúdo\\Site\n04 Design\n05 Vídeo\n06 Anúncios\n07 Relatórios\n08 Contratos"
+
+msgid "01 Incoming\n02 Drafts\n03 Review\n04 Signed\n05 Archive"
+msgstr "01 Recebidos\n02 Rascunhos\n03 Revisão\n04 Assinados\n05 Arquivo morto"
+
+msgid "01 Script\n02 Footage\\Camera A\n02 Footage\\Camera B\n02 Footage\\Phone\n03 Audio\\Voice\n03 Audio\\Music\n03 Audio\\SFX\n04 Graphics\n05 Project\n06 Proxy\n07 Export\\Draft\n07 Export\\Final\n08 Thumbnail"
+msgstr "01 Roteiro\n02 Gravações\\Câmera A\n02 Gravações\\Câmera B\n02 Gravações\\Celular\n03 Áudio\\Voz\n03 Áudio\\Música\n03 Áudio\\SFX\n04 Gráficos\n05 Projeto\n06 Proxy\n07 Exportação\\Rascunho\n07 Exportação\\Final\n08 Thumbnail"
+
+msgid "Enter the project name."
+msgstr "Digite o nome do projeto."
+
+msgid "Drive"
+msgstr "Unidade"
+
+msgid "File list"
+msgstr "Lista de arquivos"
+
+msgid "Kind"
+msgstr "Categoria"
+
+msgctxt "Kiểu"
+msgid "Kind"
+msgstr "Tipo"
+
+msgid "Extension"
+msgstr "Extensão"
+
+msgid "Size (bytes)"
+msgstr "Tamanho (bytes)"
+
+msgid "Modified"
+msgstr "Modificado"
+
+msgid "Created"
+msgstr "Criado"
+
+msgid "Excel cannot hold this many rows; choose CSV."
+msgstr "O Excel não comporta tantas linhas; escolha CSV."
+
+msgid "Unknown option"
+msgstr "Opção desconhecida"
+
+msgid "invalid value"
+msgstr "valor inválido"
+
+msgid "Unknown tool"
+msgstr "Ferramenta desconhecida"
+
+msgid "Not found:"
+msgstr "Não encontrado:"
+
+msgid "This tool does not work with these files."
+msgstr "Esta ferramenta não funciona com estes arquivos."
+
+msgid "Spoken language"
+msgstr "Idioma falado"
+
+msgid "Detect"
+msgstr "Detectar"
+
+msgid "Longest subtitle (0 = whole sentences)"
+msgstr "Legenda mais longa (0 = frases inteiras)"
+
+msgid "characters"
+msgstr "caracteres"
+
+msgid "Write the time of each line"
+msgstr "Anotar o tempo de cada linha"
+
+msgid "Names and terms to recognize (optional)"
+msgstr "Nomes e termos a reconhecer (opcional)"
+
+msgid "Nguyen Van A, Garmin..."
+msgstr "João da Silva, Garmin..."
+
+msgid "There is no sound in this file."
+msgstr "Não há som neste arquivo."
+
+msgid "This computer needs Microsoft Visual C++ Redistributable (free, from Microsoft):"
+msgstr "Este computador precisa do Microsoft Visual C++ Redistributable (gratuito, da Microsoft):"
+
+msgid "no speech was heard"
+msgstr "nenhuma fala foi ouvida"
+
+msgid "Silence is quieter than"
+msgstr "Silêncio é abaixo de"
+
+msgid "Cut silences longer than"
+msgstr "Cortar silêncios maiores que"
+
+msgid "s"
+msgstr "s"
+
+msgid "Keep around the speech"
+msgstr "Manter em torno da fala"
+
+msgid "Keep all, blurred background"
+msgstr "Imagem inteira, fundo desfocado"
+
+msgid "Fill the frame, crop the sides"
+msgstr "Preencher o quadro, cortar as laterais"
+
+msgid "Keep all, black background"
+msgstr "Imagem inteira, fundo preto"
+
+msgid "Part to keep (0 = left, 100 = right)"
+msgstr "Parte a manter (0 = esquerda, 100 = direita)"
+
+msgid "Loudness"
+msgstr "Volume"
+
+msgid "Highest peak"
+msgstr "Pico máximo"
+
+msgid "Number of frames"
+msgstr "Número de quadros"
+
+msgid "Original"
+msgstr "Original"
+
+msgid "Same"
+msgstr "Igual"
+
+msgid "Codec"
+msgstr "Codec"
+
+msgid "At most"
+msgstr "No máximo"
+
+msgid "Largest height"
+msgstr "Altura máxima"
+
+msgid "Light"
+msgstr "Leve"
+
+msgid "Medium"
+msgstr "Média"
+
+msgid "Strong"
+msgstr "Forte"
+
+msgid "ffmpeg wrote nothing."
+msgstr "o ffmpeg não gravou nada."
+
+msgid "There is no sound."
+msgstr "Não há som."
+
+msgid "no silence was found"
+msgstr "nenhum silêncio encontrado"
+
+msgid "Everything is quieter than this level."
+msgstr "Tudo está abaixo deste nível."
+
+msgid "silences removed"
+msgstr "silêncios removidos"
+
+msgid "There is no picture."
+msgstr "Não há imagem."
+
+msgid "The sound could not be measured."
+msgstr "Não foi possível medir o som."
+
+msgid "The sound is silent."
+msgstr "O som é mudo."
+
+msgid "peak"
+msgstr "pico"
+
+msgid "frames written"
+msgstr "quadros salvos"
+
+msgid "already small enough"
+msgstr "já é pequeno o bastante"
+
+msgid "The video is too long for this size; it needs at least"
+msgstr "O vídeo é longo demais para este tamanho; precisa de pelo menos"
+
+msgid "Cannot get below"
+msgstr "Não é possível ficar abaixo de"
+
+msgid "Only JPEG, PNG and WebP pictures are supported."
+msgstr "Somente imagens JPEG, PNG e WebP são suportadas."
+
+msgid "The JPEG file is damaged."
+msgstr "O arquivo JPEG está danificado."
+
+msgid "data after the picture"
+msgstr "dados após a imagem"
+
+msgid "camera data"
+msgstr "dados da câmera"
+
+msgid "comments"
+msgstr "comentários"
+
+msgid "The PNG file is damaged."
+msgstr "O arquivo PNG está danificado."
+
+msgid "time"
+msgstr "hora"
+
+msgid "The WebP file is damaged."
+msgstr "O arquivo WebP está danificado."
+
+msgid "Cannot open the model"
+msgstr "Não foi possível abrir o modelo"
+
+msgid "the PDF is protected (password or editing restrictions)"
+msgstr "o PDF está protegido (senha ou restrições de edição)"
+
+msgid "There are no pages."
+msgstr "Não há páginas."
+
+msgid "Invalid pages"
+msgstr "Páginas inválidas"
+
+msgid "the document has"
+msgstr "o documento tem"
+
+msgid "Enter the pages, for example 1-3, 5, 8-"
+msgstr "Digite as páginas, por exemplo 1-3, 5, 8-"
+
+msgid "Page"
+msgstr "Página"
+
+msgid "Other ratio"
+msgstr "Outra proporção"
+
+msgid "Keep all, blurred bars"
+msgstr "Imagem inteira, barras desfocadas"
+
+msgid "Keep all, white bars"
+msgstr "Imagem inteira, barras brancas"
+
+msgid "Part to keep (0 = left/top, 100 = right/bottom)"
+msgstr "Parte a manter (0 = esquerda/topo, 100 = direita/base)"
+
+msgid "Width in pixels (0 = keep)"
+msgstr "Largura em pixels (0 = manter)"
+
+msgid "Logo picture"
+msgstr "Imagem do logotipo"
+
+msgid "Width, % of the picture"
+msgstr "Largura, % da imagem"
+
+msgid "Distance from the edge"
+msgstr "Distância da borda"
+
+msgid "Reduce the dimensions if needed"
+msgstr "Reduzir as dimensões se necessário"
+
+msgid "Vietnamese (extra component)"
+msgstr "Vietnamita (componente extra)"
+
+msgid "Windows language"
+msgstr "Idioma do Windows"
+
+msgid "Language of the text"
+msgstr "Idioma do texto"
+
+msgid "Also write a searchable PDF"
+msgstr "Gravar também um PDF pesquisável"
+
+msgid "Also save the text in a .txt file"
+msgstr "Salvar também o texto em um arquivo .txt"
+
+msgid "New file next to the original"
+msgstr "Novo arquivo ao lado do original"
+
+msgid "Replace the original (kept in the Recycle Bin)"
+msgstr "Substituir o original (mantido na Lixeira)"
+
+msgid "Invalid ratio"
+msgstr "Proporção inválida"
+
+msgid "The result would be too large."
+msgstr "O resultado ficaria grande demais."
+
+msgid "Choose the logo picture first."
+msgstr "Escolha primeiro a imagem do logotipo."
+
+msgid "This size is too small for the picture."
+msgstr "Este tamanho é pequeno demais para a imagem."
+
+msgid "nothing to remove"
+msgstr "nada a remover"
+
+msgid "removed"
+msgstr "removido"
+
+msgid "no text was found"
+msgstr "nenhum texto encontrado"
+
+msgid "New background"
+msgstr "Novo fundo"
+
+msgid "Transparent (PNG)"
+msgstr "Transparente (PNG)"
+
+msgid "White"
+msgstr "Branco"
+
+msgid "Another colour"
+msgstr "Outra cor"
+
+msgid "Colour"
+msgstr "Código da cor"
+
+msgid "Trim the empty space around"
+msgstr "Aparar o espaço vazio ao redor"
+
+msgid "Enlarge"
+msgstr "Ampliar"
+
+msgid "Paint over what to erase"
+msgstr "Pinte sobre o que apagar"
+
+msgid "Paint over what to erase first."
+msgstr "Primeiro pinte sobre o que apagar."
+
+msgid "Invalid colour; write it like #ED2125:"
+msgstr "Cor inválida; escreva como #ED2125:"
+
+msgid "No clear subject was found in this picture."
+msgstr "Nenhum objeto principal nítido foi encontrado nesta imagem."
+
+msgid "Invalid mask"
+msgstr "Máscara inválida"
+
+msgid "Google Drive was not found"
+msgstr "O Google Drive não foi encontrado"
+
+msgid "Folder in Drive"
+msgstr "Pasta no Drive"
+
+msgid "PDF that asks for the password"
+msgstr "PDF que pede a senha ao abrir"
+
+msgid "Type it again"
+msgstr "Digite novamente"
+
+msgid "Link or text"
+msgstr "Link ou texto"
+
+msgid "Cannot copy"
+msgstr "Não foi possível copiar"
+
+msgid "Google Drive for desktop was not found. Install it and sign in, then try again."
+msgstr "O Google Drive para computador não foi encontrado. Instale-o, faça login e tente novamente."
+
+msgid "Drive has not finished uploading it yet"
+msgstr "o Drive ainda não terminou de enviá-lo"
+
+msgid "The link was copied."
+msgstr "O link foi copiado."
+
+msgid "Others can open it only if you share the file or its folder in Google Drive. Sharing the folder once is enough for everything put there later."
+msgstr "Outras pessoas só conseguem abri-lo se você compartilhar o arquivo ou a pasta dele no Google Drive. Compartilhar a pasta uma vez vale para tudo o que for colocado nela depois."
+
+msgid "Zalo for Windows is not installed."
+msgstr "O Zalo para Windows não está instalado."
+
+msgid "Zalo could not be opened."
+msgstr "Não foi possível abrir o Zalo."
+
+msgid "files copied. In Zalo, open the conversation, press Ctrl+V, then send."
+msgstr "arquivos copiados. No Zalo, abra a conversa, pressione Ctrl+V e envie."
+
+msgid "Telegram Desktop is not installed."
+msgstr "O Telegram Desktop não está instalado."
+
+msgid "Choose who to send it to in Telegram."
+msgstr "Escolha no Telegram para quem enviar."
+
+msgid "The files were copied. In Telegram, open the chat, press Ctrl+V, then send."
+msgstr "Os arquivos foram copiados. No Telegram, abra a conversa, pressione Ctrl+V e envie."
+
+msgid "Telegram could not be opened."
+msgstr "Não foi possível abrir o Telegram."
+
+msgid "Type a password."
+msgstr "Digite uma senha."
+
+msgid "The two passwords are different."
+msgstr "As duas senhas são diferentes."
+
+msgid "The original is still there without a password; delete it yourself if needed."
+msgstr "O original sem senha continua lá; exclua-o você mesmo, se necessário."
+
+msgid "Nobody can recover the file if the password is lost."
+msgstr "Se a senha for perdida, ninguém conseguirá recuperar o arquivo."
+
+msgid "_locked"
+msgstr "_protegido"
+
+msgid "Open it with 7-Zip or WinRAR: Windows Explorer cannot open AES archives. File names stay visible."
+msgstr "Abra com 7-Zip ou WinRAR: o Explorer do Windows não abre arquivos AES. Os nomes dos arquivos continuam visíveis."
+
+msgid "Choose two files."
+msgstr "Escolha dois arquivos."
+
+msgid "The two files are identical, byte for byte."
+msgstr "Os dois arquivos são idênticos, byte por byte."
+
+msgid "The files are different. Their contents are not text, so the differences cannot be listed."
+msgstr "Os arquivos são diferentes. O conteúdo não é texto, portanto não é possível listar as diferenças."
+
+msgid "The text is the same; only the formatting or hidden data differs."
+msgstr "O texto é o mesmo; só a formatação ou os dados ocultos diferem."
+
+msgid "_compare"
+msgstr "_comparação"
+
+msgid "lines added"
+msgstr "linhas adicionadas"
+
+msgid "lines removed"
+msgstr "linhas removidas"
+
+msgid "The pictures have different dimensions."
+msgstr "As imagens têm dimensões diferentes."
+
+msgid "The pictures look the same."
+msgstr "As imagens parecem iguais."
+
+msgid "Different area:"
+msgstr "Área diferente:"
+
+msgid "marked in red"
+msgstr "marcada em vermelho"
+
+msgid "Enter the link or text."
+msgstr "Digite o link ou o texto."
+
+msgid "The text is too long for a QR code."
+msgstr "O texto é longo demais para um código QR."
+
+msgid "Windows has no Vietnamese voice yet. Add it in Settings > Time & language > Speech > Add voices > Vietnamese, then try again."
+msgstr "O Windows ainda não tem voz em vietnamita. Adicione-a em Configurações > Hora e idioma > Fala > Adicionar vozes > Vietnamita e tente novamente."
+
+msgid "Windows has no voice installed."
+msgstr "O Windows não tem nenhuma voz instalada."
+
+msgid "This voice is not installed."
+msgstr "Esta voz não está instalada."
+
+msgid "There is no text to read."
+msgstr "Não há texto para ler."
+
+msgid "the table is empty"
+msgstr "a tabela está vazia"
+
+msgid "Column"
+msgstr "Coluna"
+
+msgid "Same kind as the original"
+msgstr "Mesmo tipo do original"
+
+msgid "One table, columns matched by name"
+msgstr "Uma tabela, colunas combinadas por nome"
+
+msgid "One Excel file, each table on its own sheet"
+msgstr "Um arquivo Excel, cada tabela em sua planilha"
+
+msgid "Take every sheet, not only the first"
+msgstr "Usar todas as planilhas, não só a primeira"
+
+msgid "Add a column with the file name"
+msgstr "Adicionar uma coluna com o nome do arquivo"
+
+msgid "Choose a table first."
+msgstr "Escolha primeiro uma tabela."
+
+msgid "Compare these columns (none = whole row)"
+msgstr "Comparar estas colunas (nenhuma = linha inteira)"
+
+msgid "The first row"
+msgstr "A primeira linha"
+
+msgid "The last row"
+msgstr "A última linha"
+
+msgid "Ignore upper case and extra spaces"
+msgstr "Ignorar maiúsculas e espaços extras"
+
+msgid "Also save the removed rows"
+msgstr "Salvar também as linhas removidas"
+
+msgid "Into"
+msgstr "Dividir em"
+
+msgid "Separate files"
+msgstr "Arquivos separados"
+
+msgid "Sheets of one Excel file"
+msgstr "Planilhas de um arquivo Excel"
+
+msgid "Names from column"
+msgstr "Nomes da coluna"
+
+msgid "Numbers from columns (none = count rows)"
+msgstr "Números das colunas (nenhuma = contar linhas)"
+
+msgid "Horizontal bars"
+msgstr "Barras horizontais"
+
+msgid "Columns"
+msgstr "Colunas"
+
+msgid "Largest first"
+msgstr "Maiores primeiro"
+
+msgid "As in the table"
+msgstr "Como na tabela"
+
+msgid "The new file holds values only: formulas became results and colours were not copied. The original is unchanged."
+msgstr "O novo arquivo contém só valores: as fórmulas viraram resultados e as cores não foram copiadas. O original não foi alterado."
+
+msgid "sheets"
+msgstr "planilhas"
+
+msgid "tables"
+msgstr "tabelas"
+
+msgid "rows"
+msgstr "linhas"
+
+msgid "columns"
+msgstr "colunas"
+
+msgid "Merged"
+msgstr "Unido"
+
+msgid "There is no column"
+msgstr "Não existe a coluna"
+
+msgid "no duplicate rows"
+msgstr "nenhuma linha duplicada"
+
+msgid "duplicate rows removed"
+msgstr "linhas duplicadas removidas"
+
+msgid "rows kept"
+msgstr "linhas mantidas"
+
+msgid "_unique"
+msgstr "_sem-duplicatas"
+
+msgid "_removed"
+msgstr "_removidos"
+
+msgid "Removed"
+msgstr "Removidos"
+
+msgid "(empty)"
+msgstr "(vazio)"
+
+msgid "This column has too many different values."
+msgstr "Esta coluna tem valores diferentes demais."
+
+msgid "at most"
+msgstr "no máximo"
+
+msgid "parts"
+msgstr "partes"
+
+msgid "_split"
+msgstr "_dividido"
+
+msgid "Choose at most 4 columns of numbers."
+msgstr "Escolha no máximo 4 colunas de números."
+
+msgid "not numbers"
+msgstr "não são números"
+
+msgid "Number of rows"
+msgstr "Número de linhas"
+
+msgid "The table has no rows under the header."
+msgstr "A tabela não tem linhas abaixo do cabeçalho."
+
+msgid "by"
+msgstr "por"
+
+msgid "_chart"
+msgstr "_gráfico"
+
+msgid "Others"
+msgstr "Outros"
+
+msgid "The picture groups the small items under \"Others\":"
+msgstr "A imagem agrupa os itens pequenos em \"Outros\":"
+
+msgid "B"
+msgstr " bi"
+
+msgid "M"
+msgstr " mi"
+
+msgid ","
+msgstr "."
+
+msgid "."
+msgstr ","
+
+msgid "The PDF has no text; it is probably a scan. Use the OCR tool first."
+msgstr "O PDF não tem texto; provavelmente é uma digitalização. Use antes a ferramenta de OCR."
+
+msgid "Write"
+msgstr "Extrair"
+
+msgid "Vocals and music"
+msgstr "Voz e música"
+
+msgid "Vocals only"
+msgstr "Somente voz"
+
+msgid "Music only (karaoke)"
+msgstr "Somente música (karaokê)"
+
+msgid "_vocals"
+msgstr "_voz"
+
+msgid "_music"
+msgstr "_música"
+
+msgid "Crop to 1:1, 4:5, 9:16, 16:9..."
+msgstr "Cortar em 1:1, 4:5, 9:16, 16:9..."
+
+msgid "Add a logo..."
+msgstr "Adicionar um logotipo..."
+
+msgid "Compress to a size in KB..."
+msgstr "Compactar para um tamanho em KB..."
+
+msgid "Remove the background..."
+msgstr "Remover o fundo..."
+
+msgid "Enlarge and sharpen..."
+msgstr "Ampliar e dar nitidez..."
+
+msgid "Erase an object..."
+msgstr "Apagar um objeto..."
+
+msgid "Copy text from the picture (OCR)..."
+msgstr "Copiar o texto da imagem (OCR)..."
+
+msgid "Remove EXIF and GPS..."
+msgstr "Remover EXIF e GPS..."
+
+msgid "Make subtitles (SRT)..."
+msgstr "Criar legendas (SRT)..."
+
+msgid "Speech to text..."
+msgstr "Fala para texto..."
+
+msgid "Separate vocals and music..."
+msgstr "Separar voz e música..."
+
+msgid "Cut out the silences..."
+msgstr "Cortar os silêncios..."
+
+msgid "Landscape to vertical..."
+msgstr "Horizontal para vertical..."
+
+msgid "Normalize loudness (-14 LUFS)..."
+msgstr "Normalizar volume (-14 LUFS)..."
+
+msgid "Extract frames for a thumbnail..."
+msgstr "Extrair quadros para thumbnail..."
+
+msgid "Make an editing proxy..."
+msgstr "Criar um proxy de edição..."
+
+msgid "Compress to send on Zalo..."
+msgstr "Compactar para enviar no Zalo..."
+
+msgid "Reduce noise..."
+msgstr "Reduzir ruído..."
+
+msgid "Merge into one PDF..."
+msgstr "Juntar em um PDF..."
+
+msgid "Split into PDFs..."
+msgstr "Dividir em PDFs..."
+
+msgid "Compress the document..."
+msgstr "Compactar o documento..."
+
+msgid "Check the spelling..."
+msgstr "Verificar a ortografia..."
+
+msgid "Read aloud to an audio file..."
+msgstr "Ler em voz alta para um arquivo de áudio..."
+
+msgid "Merge the tables..."
+msgstr "Juntar as tabelas..."
+
+msgid "Remove duplicate rows..."
+msgstr "Remover linhas duplicadas..."
+
+msgid "Split by column..."
+msgstr "Dividir por coluna..."
+
+msgid "Quick chart..."
+msgstr "Gráfico rápido..."
+
+msgid "Extract now"
+msgstr "Extrair agora"
+
+msgid "Extract with options..."
+msgstr "Extrair com opções..."
+
+msgid "Test the archive"
+msgstr "Testar o arquivo compactado"
+
+msgid "Find duplicate files..."
+msgstr "Encontrar arquivos duplicados..."
+
+msgid "What takes up the space..."
+msgstr "O que está ocupando espaço..."
+
+msgid "Sort files by date or type..."
+msgstr "Organizar arquivos por data ou tipo..."
+
+msgid "Create a project folder tree..."
+msgstr "Criar árvore de pastas de projeto..."
+
+msgid "Export the file list..."
+msgstr "Exportar a lista de arquivos..."
+
+msgid "Copy to Google Drive and get the link..."
+msgstr "Copiar para o Google Drive e obter o link..."
+
+msgid "Send on Zalo..."
+msgstr "Enviar no Zalo..."
+
+msgid "Send on Telegram..."
+msgstr "Enviar no Telegram..."
+
+msgid "Compress to ZIP, 7Z, TAR.GZ..."
+msgstr "Compactar em ZIP, 7Z, TAR.GZ..."
+
+msgid "Protect with a password..."
+msgstr "Proteger com senha..."
+
+msgid "Compare the two files..."
+msgstr "Comparar os dois arquivos..."
+
+msgid "Make a QR code..."
+msgstr "Criar um código QR..."

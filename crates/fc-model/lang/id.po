@@ -1,0 +1,3597 @@
+# Bản dịch giao diện Ctrl-Alt-Kit. msgctxt là câu tiếng Việt, chỉ có khi một câu tiếng Anh mang nhiều nghĩa.
+msgid ""
+msgstr "Language: id\nContent-Type: text/plain; charset=UTF-8\n"
+
+msgid "Cuts people and objects out of pictures."
+msgstr "Memisahkan orang dan objek dari latar gambar."
+
+msgid "Enlarges small or blurry pictures 2 to 4 times."
+msgstr "Memperbesar gambar kecil atau buram 2 hingga 4 kali."
+
+msgid "Fills in the place of things you paint over."
+msgstr "Menghapus yang Anda warnai lalu mengisi latar di belakangnya."
+
+msgid "Makes subtitles and transcripts, Vietnamese included."
+msgstr "Membuat subtitel SRT dan transkrip, termasuk bahasa Vietnam."
+
+msgid "Splits a song into the singing and the music."
+msgstr "Memisahkan lagu menjadi vokal dan musik (karaoke)."
+
+msgid "Reads Vietnamese text in pictures, scans and screenshots."
+msgstr "Membaca teks Vietnam di gambar, hasil pindai, dan tangkapan layar."
+
+msgid "Runs the models above."
+msgstr "Menjalankan model-model di atas."
+
+msgid "Background removal"
+msgstr "Penghapusan latar"
+
+msgid "Picture upscaling"
+msgstr "Peningkatan resolusi gambar"
+
+msgid "Object eraser"
+msgstr "Penghapus objek"
+
+msgid "Speech to text"
+msgstr "Ucapan ke teks"
+
+msgid "Vocal separation"
+msgstr "Pemisahan vokal dan musik"
+
+msgid "Vietnamese text recognition"
+msgstr "Pengenalan teks Vietnam (OCR)"
+
+msgid "ONNX Runtime"
+msgstr "ONNX Runtime"
+
+msgid "length"
+msgstr "durasi"
+
+msgid "start time"
+msgstr "waktu mulai"
+
+msgid "end time"
+msgstr "waktu selesai"
+
+msgid "current time in milliseconds"
+msgstr "waktu saat ini dalam milidetik"
+
+msgid "extension with a dot (added automatically)"
+msgstr "ekstensi dengan titik (ditambahkan otomatis)"
+
+msgid "source file name"
+msgstr "nama file sumber"
+
+msgid "segment label"
+msgstr "label segmen"
+
+msgid "segment number"
+msgstr "nomor segmen"
+
+msgid "label or number, with a dash"
+msgstr "label atau nomor, dengan tanda hubung"
+
+msgid "tag XX of the segment"
+msgstr "tag XX dari segmen"
+
+msgid "number among the exported segments"
+msgstr "nomor urut di antara segmen yang diekspor"
+
+msgid "Saved:"
+msgstr "Disimpan:"
+
+msgid "moved to an archive folder"
+msgstr "dipindahkan ke folder arsip"
+
+msgid "moved to the Recycle Bin"
+msgstr "dipindahkan ke Keranjang Sampah"
+
+msgid "kept"
+msgstr "dipertahankan"
+
+msgid "After a successful conversion, the input file is"
+msgstr "Setelah konversi berhasil, file asli akan"
+
+msgid "All conversions are done."
+msgstr "Semua konversi selesai."
+
+msgid "Application"
+msgstr "Aplikasi"
+
+msgid "Conversion Archives"
+msgstr "Arsip Konversi"
+
+msgid "Audio"
+msgstr "Audio"
+
+msgid "Automatic"
+msgstr "Otomatis"
+
+msgid "Bitrate"
+msgstr "Bitrate"
+
+msgid "Cancel"
+msgstr "Batal"
+
+msgid "Cancel all"
+msgstr "Batalkan semua"
+
+msgid "Cannot read your settings file. The defaults are shown; saving will replace it."
+msgstr "Tidak dapat membaca file pengaturan. Nilai default ditampilkan; menyimpan akan menggantinya."
+
+msgid "Screen capture and recording"
+msgstr "Tangkap dan rekam layar"
+
+msgid "Animated images"
+msgstr "Gambar animasi"
+
+msgid "Documents"
+msgstr "Dokumen"
+
+msgctxt "Hồ sơ, tài liệu"
+msgid "Documents"
+msgstr "Arsip dokumen"
+
+msgid "Images"
+msgstr "Gambar"
+
+msgid "Other"
+msgstr "Lainnya"
+
+msgid "Video"
+msgstr "Video"
+
+msgctxt "Dựng video"
+msgid "Video"
+msgstr "Produksi video"
+
+msgid "Channels"
+msgstr "Saluran"
+
+msgid "Choose files..."
+msgstr "Pilih file..."
+
+msgid "Clear"
+msgstr "Kosongkan daftar"
+
+msgctxt "Xoá hết nét tô"
+msgid "Clear"
+msgstr "Hapus semua sapuan"
+
+msgid "Close"
+msgstr "Tutup"
+
+msgid "Closing in"
+msgstr "Menutup otomatis dalam"
+
+msgid "Constant bitrate (CBR)"
+msgstr "Bitrate konstan (CBR)"
+
+msgid "Explorer context menu"
+msgstr "Menu klik kanan Explorer"
+
+msgid "Enabled, but Windows 11 keeps it under Show more options."
+msgstr "Aktif, tetapi Windows 11 menaruhnya di Tampilkan opsi lainnya."
+
+msgid "Not enabled."
+msgstr "Belum aktif."
+
+msgid "Enabled. Right-click files in Explorer and pick Ctrl-Alt-Kit."
+msgstr "Aktif. Klik kanan file di Explorer lalu pilih Ctrl-Alt-Kit."
+
+msgid "Convert"
+msgstr "Konversi"
+
+msgid "Convert more..."
+msgstr "Konversi lagi..."
+
+msgid "Convert with"
+msgstr "Konversi dengan"
+
+msgid "Converting"
+msgstr "Mengonversi"
+
+msgid "Copy converted files to the clipboard"
+msgstr "Salin file hasil konversi ke papan klip"
+
+msgid "Custom ffmpeg arguments"
+msgstr "Argumen ffmpeg kustom"
+
+msgid "Replaces all settings above."
+msgstr "Menggantikan semua pengaturan di atas."
+
+msgid "Cut..."
+msgstr "Potong..."
+
+msgid "Cut and merge without re-encoding"
+msgstr "Potong dan gabung tanpa enkode ulang"
+
+msgid "Delete"
+msgstr "Hapus"
+
+msgid "Disable"
+msgstr "Nonaktifkan"
+
+msgid "Done"
+msgstr "Selesai"
+
+msgid "Drop files here"
+msgstr "Seret file ke sini"
+
+msgid "Duplicate"
+msgstr "Duplikat"
+
+msgid "Two presets have the same name:"
+msgstr "Ada dua preset dengan nama sama:"
+
+msgid "A preset has no name."
+msgstr "Ada preset yang belum diberi nama."
+
+msgid "Enable"
+msgstr "Aktifkan"
+
+msgid "Keep audio"
+msgstr "Pertahankan audio"
+
+msgid "Encoding"
+msgstr "Pengodean"
+
+msgid "Encoding speed"
+msgstr "Kecepatan pengodean"
+
+msgid "Slower gives a smaller file at the same quality."
+msgstr "Makin lambat, file makin kecil pada kualitas yang sama."
+
+msgid "Canceled."
+msgstr "Dibatalkan."
+
+msgid "Audio CD extraction is not supported."
+msgstr "Ekstraksi CD audio belum didukung."
+
+msgid "ffmpeg.exe was not found. Put it next to CtrlAltKit.exe or add it to PATH."
+msgstr "ffmpeg.exe tidak ditemukan. Letakkan di samping CtrlAltKit.exe atau tambahkan ke PATH."
+
+msgid "Cannot create the output folder:"
+msgstr "Tidak dapat membuat folder keluaran:"
+
+msgid "This input type cannot be converted to the preset's output type."
+msgstr "Jenis file ini tidak dapat dikonversi ke jenis keluaran preset."
+
+msgid "The input file does not exist."
+msgstr "File asli tidak ada."
+
+msgid "The output file was not created."
+msgstr "File keluaran tidak berhasil dibuat."
+
+msgid "This document needs Microsoft Office. Missing:"
+msgstr "Dokumen ini memerlukan Microsoft Office. Yang belum ada:"
+
+msgid "Invalid output path:"
+msgstr "Jalur keluaran tidak valid:"
+
+msgid "Converted, but the input file could not be moved:"
+msgstr "Sudah dikonversi, tetapi file asli tidak dapat dipindahkan:"
+
+msgid "Example"
+msgstr "Contoh"
+
+msgid "Delay before closing (seconds)"
+msgstr "Jeda sebelum menutup (detik)"
+
+msgid "Close the window when all conversions succeed"
+msgstr "Tutup jendela jika semua konversi berhasil"
+
+msgid "Export..."
+msgstr "Ekspor..."
+
+msgctxt "Xuất video..."
+msgid "Export..."
+msgstr "Ekspor video..."
+
+msgid "Export all..."
+msgstr "Ekspor semua..."
+
+msgid "Failed"
+msgstr "Gagal"
+
+msgid "Output file name"
+msgstr "Nama file keluaran"
+
+msgid "Files to convert"
+msgstr "File yang akan dikonversi"
+
+msgid "Folder"
+msgstr "Folder"
+
+msgid "optional, use / for subfolders"
+msgstr "opsional, gunakan / untuk subfolder"
+
+msgid "Frames per second"
+msgstr "Frame per detik"
+
+msgid "Hardware acceleration (MP4, MKV)"
+msgstr "Akselerasi perangkat keras (MP4, MKV)"
+
+msgid "Much faster, but larger files than CPU encoding at the same quality."
+msgstr "Jauh lebih cepat, tetapi file lebih besar daripada pengodean CPU pada kualitas yang sama."
+
+msgid "Image editor"
+msgstr "Editor gambar"
+
+msgid "Import..."
+msgstr "Impor..."
+
+msgid "In queue"
+msgstr "Dalam antrean"
+
+msgid "Input formats"
+msgstr "Format masukan"
+
+msgid "This template gives an invalid path."
+msgstr "Templat ini menghasilkan jalur yang tidak valid."
+
+msgid "Keep open"
+msgstr "Biarkan terbuka"
+
+msgid "Language"
+msgstr "Bahasa"
+
+msgid "Same as Windows"
+msgstr "Ikuti Windows"
+
+msgid "Simultaneous video and audio conversions"
+msgstr "Konversi video dan audio bersamaan"
+
+msgid "Images always use all CPU cores."
+msgstr "Gambar selalu memakai semua inti CPU."
+
+msgid "Maximum size (px, 0 = none)"
+msgstr "Ukuran maksimum (px, 0 = tanpa batas)"
+
+msgid "Merge..."
+msgstr "Gabungkan..."
+
+msgid "Mono"
+msgstr "Mono"
+
+msgid "Move down"
+msgstr "Turunkan"
+
+msgid "Show it in the first menu"
+msgstr "Tampilkan di menu pertama"
+
+msgid "Windows asks for administrator permission once."
+msgstr "Windows meminta izin administrator satu kali."
+
+msgid "Move up"
+msgstr "Naikkan"
+
+msgid "Name"
+msgstr "Nama"
+
+msgid "New"
+msgstr "Baru"
+
+msgid "New preset"
+msgstr "Preset baru"
+
+msgid "No preset accepts all of these files."
+msgstr "Tidak ada preset yang menerima semua file ini."
+
+msgid "No preset selected"
+msgstr "Belum ada preset dipilih"
+
+msgid "None"
+msgstr "Tidak ada"
+
+msgid "Off (CPU)"
+msgstr "Mati (CPU)"
+
+msgid "Output format"
+msgstr "Format keluaran"
+
+msgid "Fit in the largest power of 2 square"
+msgstr "Muatkan ke persegi pangkat 2 terbesar"
+
+msgid "Presets"
+msgstr "Preset"
+
+msgid "Quality"
+msgstr "Kualitas"
+
+msgid "Reading"
+msgstr "Membaca"
+
+msgid "left"
+msgstr "tersisa"
+
+msgid "Restore default presets"
+msgstr "Pulihkan preset default"
+
+msgid "Adds back missing default presets. Your presets are kept."
+msgstr "Menambahkan kembali preset default yang hilang. Preset Anda tetap ada."
+
+msgid "180°"
+msgstr "180°"
+
+msgid "90° left"
+msgstr "90° ke kiri"
+
+msgid "90° right"
+msgstr "90° ke kanan"
+
+msgid "Rotation"
+msgstr "Rotasi"
+
+msgctxt "Góc xoay"
+msgid "Rotation"
+msgstr "Sudut rotasi"
+
+msgid "Same as input"
+msgstr "Sama seperti asli"
+
+msgid "Save"
+msgstr "Simpan"
+
+msgctxt "Xuất ảnh"
+msgid "Save"
+msgstr "Ekspor"
+
+msgid "Scale"
+msgstr "Skala"
+
+msgid "Screen recorder"
+msgstr "Perekam layar"
+
+msgid "Settings"
+msgstr "Pengaturan"
+
+msgid "Show in folder"
+msgstr "Tampilkan di folder"
+
+msgid "Some conversions failed."
+msgstr "Beberapa konversi gagal."
+
+msgid "Stereo"
+msgstr "Stereo"
+
+msgid "(p) input folder   (f) file name   (F) FILE NAME   (i) input type   (o) output type\n(d0) parent folder, (d1) its parent...   (n:i) page number   (n:c) page count\n(d:yyyy-MM-dd) date   (p:d) Documents   (p:m) Music   (p:v) Videos   (p:p) Pictures"
+msgstr "(p) folder asal   (f) nama file   (F) NAMA FILE   (i) jenis masukan   (o) jenis keluaran\n(d0) folder induk, (d1) induk di atasnya...   (n:i) nomor halaman   (n:c) jumlah halaman\n(d:yyyy-MM-dd) tanggal   (p:d) Documents   (p:m) Music   (p:v) Videos   (p:p) Pictures"
+
+msgid "The hidden toolbar and its shortcuts are off."
+msgstr "Bilah alat tersembunyi dan pintasannya nonaktif."
+
+msgid "On. Move the mouse to the top edge of the screen."
+msgstr "Aktif. Arahkan mouse ke tepi atas layar."
+
+msgid "Turn on the hidden toolbar"
+msgstr "Aktifkan bilah alat tersembunyi"
+
+msgid "Turn it on when Windows starts"
+msgstr "Aktifkan saat Windows dimulai"
+
+msgid "Turn off the hidden toolbar"
+msgstr "Matikan bilah alat tersembunyi"
+
+msgid "Tools"
+msgstr "Alat"
+
+msgid "Variable bitrate (VBR)"
+msgstr "Bitrate variabel (VBR)"
+
+msgid "Administrator permission was not given."
+msgstr "Izin administrator tidak diberikan."
+
+msgid "Windows did not accept the menu package."
+msgstr "Windows tidak menerima paket menu."
+
+msgid "The menu package was installed for another account."
+msgstr "Paket menu terpasang untuk akun lain."
+
+msgid "Capture settings"
+msgstr "Pengaturan tangkapan layar"
+
+msgid "Send captures to"
+msgstr "Kirim tangkapan ke"
+
+msgid "Always copy to the clipboard too"
+msgstr "Selalu salin juga ke papan klip"
+
+msgid "File name"
+msgstr "Nama file"
+
+msgid "(f): window title    (d:yyyy-MM-dd HH.mm.ss): date and time"
+msgstr "(f): judul jendela    (d:yyyy-MM-dd HH.mm.ss): tanggal dan waktu"
+
+msgid "Quality (JPG, WebP, AVIF)"
+msgstr "Kualitas (JPG, WebP, AVIF)"
+
+msgid "External editor"
+msgstr "Editor eksternal"
+
+msgid "Include the mouse pointer"
+msgstr "Sertakan penunjuk mouse"
+
+msgid "Full screen covers every monitor"
+msgstr "Layar penuh mencakup semua monitor"
+
+msgid "Show the magnifier while selecting"
+msgstr "Tampilkan kaca pembesar saat memilih"
+
+msgid "Add date and time to the picture"
+msgstr "Bubuhkan tanggal dan waktu pada gambar"
+
+msgid "Delay before capture"
+msgstr "Tunda sebelum menangkap"
+
+msgid "Automatic capture every"
+msgstr "Tangkap otomatis setiap"
+
+msgid "Fixed size"
+msgstr "Ukuran tetap"
+
+msgid "Color format"
+msgstr "Format kode warna"
+
+msgid "Start with Windows"
+msgstr "Mulai bersama Windows"
+
+msgid "Hide automatically at the top of the screen"
+msgstr "Sembunyikan otomatis di tepi atas layar"
+
+msgid "Show after"
+msgstr "Tampilkan setelah"
+
+msgid "Hide after"
+msgstr "Sembunyikan setelah"
+
+msgid "Lock position"
+msgstr "Kunci posisi"
+
+msgid "Larger buttons"
+msgstr "Tombol lebih besar"
+
+msgid "Hide while recording"
+msgstr "Sembunyikan saat merekam"
+
+msgid "Buttons"
+msgstr "Tombol-tombol"
+
+msgid "Recorder: stop"
+msgstr "Perekam: berhenti"
+
+msgid "Recorder: pause"
+msgstr "Perekam: jeda"
+
+msgid "Recorder: zoom"
+msgstr "Perekam: perbesar"
+
+msgid "Restore defaults"
+msgstr "Pulihkan default"
+
+msgid "Used twice:"
+msgstr "Dipakai dua kali:"
+
+msgid "Output"
+msgstr "Keluaran"
+
+msgid "Capture"
+msgstr "Tangkapan"
+
+msgid "Toolbar"
+msgstr "Bilah alat"
+
+msgid "Shortcuts"
+msgstr "Pintasan"
+
+msgid "Recordings"
+msgstr "Rekaman"
+
+msgid "Canceling..."
+msgstr "Membatalkan..."
+
+msgid "Checking..."
+msgstr "Memeriksa..."
+
+msgid "Extra parts for the AI tools. Download what you need and remove it at any time; everything runs on this computer and no file is sent away."
+msgstr "Bagian tambahan untuk alat AI. Unduh yang diperlukan dan hapus kapan saja; semuanya berjalan di komputer ini dan tidak ada file yang dikirim."
+
+msgid "Space used:"
+msgstr "Ruang terpakai:"
+
+msgid "Open the folder"
+msgstr "Buka folder"
+
+msgid "Delete unfinished downloads"
+msgstr "Hapus unduhan belum selesai"
+
+msgid "Installed"
+msgstr "Terpasang"
+
+msgid "Needs an update"
+msgstr "Perlu diperbarui"
+
+msgid "Do not download"
+msgstr "Jangan unduh"
+
+msgid "Waiting..."
+msgstr "Menunggu..."
+
+msgid "Removed along with the last part that needs it"
+msgstr "Terhapus bersama bagian terakhir yang memerlukannya"
+
+msgid "Keep"
+msgstr "Pertahankan"
+
+msgid "Remove"
+msgstr "Hapus permanen"
+
+msgctxt "Bỏ đoạn này"
+msgid "Remove"
+msgstr "Hapus segmen"
+
+msgid "Remove..."
+msgstr "Hapus..."
+
+msgid "Download"
+msgstr "Unduh"
+
+msgid "the author states no licence"
+msgstr "pembuat tidak mencantumkan lisensi"
+
+msgid "Source"
+msgstr "Sumber"
+
+msgid "Play or pause"
+msgstr "Putar atau jeda"
+
+msgid "Slower / faster (with Shift: more)"
+msgstr "Lebih lambat / cepat (dengan Shift: lebih besar)"
+
+msgid "Repeat the segment / play what will be exported"
+msgstr "Ulangi segmen / putar yang akan diekspor"
+
+msgid "Back / forward 1 second"
+msgstr "Mundur / maju 1 detik"
+
+msgid "Previous / next frame"
+msgstr "Frame sebelumnya / berikutnya"
+
+msgid "Previous / next keyframe"
+msgstr "Keyframe sebelumnya / berikutnya"
+
+msgid "Back / forward 1% of the file"
+msgstr "Mundur / maju 1% dari file"
+
+msgid "Start / end of the segment"
+msgstr "Awal / akhir segmen"
+
+msgid "Start / end of the file"
+msgstr "Awal / akhir file"
+
+msgid "Go to a time"
+msgstr "Lompat ke waktu tertentu"
+
+msgctxt "Tới giờ"
+msgid "Go to a time"
+msgstr "Lompat ke waktu"
+
+msgid "Start / end the segment here"
+msgstr "Mulai / akhiri segmen di sini"
+
+msgid "New segment from here"
+msgstr "Segmen baru dari sini"
+
+msgid "Split here"
+msgstr "Belah di sini"
+
+msgid "Remove the segment"
+msgstr "Hapus segmen"
+
+msgid "Name the segment"
+msgstr "Beri label segmen"
+
+msgid "Previous / next segment"
+msgstr "Segmen sebelumnya / berikutnya"
+
+msgid "First / last segment"
+msgstr "Segmen pertama / terakhir"
+
+msgid "Undo / redo"
+msgstr "Urungkan / ulangi"
+
+msgid "Zoom the timeline in or out"
+msgstr "Perbesar / perkecil lini masa"
+
+msgid "Zoom step by step (or Ctrl + wheel)"
+msgstr "Zum bertahap (atau Ctrl + roda)"
+
+msgid "Previous / next file in the list"
+msgstr "File sebelumnya / berikutnya di daftar"
+
+msgid "Save / copy this frame"
+msgstr "Simpan / salin frame ini"
+
+msgid "Rotate 90°"
+msgstr "Putar 90°"
+
+msgid "Show the tracks"
+msgstr "Tampilkan trek"
+
+msgid "Mute"
+msgstr "Bisukan"
+
+msgid "Export"
+msgstr "Ekspor"
+
+msgid "Move the original to the Recycle Bin"
+msgstr "Pindahkan file asli ke Keranjang Sampah"
+
+msgid "Full screen"
+msgstr "Layar penuh"
+
+msgid "Open"
+msgstr "Buka file"
+
+msgctxt "Mở"
+msgid "Open"
+msgstr "Buka"
+
+msgid "Only inside the current segment"
+msgstr "Hanya di dalam segmen saat ini"
+
+msgid "Equal parts"
+msgstr "Bagian sama panjang"
+
+msgid "Each part lasts"
+msgstr "Panjang tiap bagian"
+
+msgid "Number of parts"
+msgstr "Jumlah bagian"
+
+msgid "Divide"
+msgstr "Bagi"
+
+msgid "Random parts"
+msgstr "Bagian acak"
+
+msgid "Length"
+msgstr "Durasi"
+
+msgid "Distance"
+msgstr "Jarak"
+
+msgid "Make"
+msgstr "Buat"
+
+msgid "Shift the times of the selected segments"
+msgstr "Geser waktu segmen terpilih"
+
+msgid "Start"
+msgstr "Awal"
+
+msgid "End"
+msgstr "Akhir"
+
+msgid "Negative numbers move to the left."
+msgstr "Angka negatif menggeser ke belakang."
+
+msgid "Shift"
+msgstr "Geser"
+
+msgid "Select segments"
+msgstr "Pilih segmen"
+
+msgid "The label contains"
+msgstr "Label berisi"
+
+msgid "At least"
+msgstr "Minimal"
+
+msgid "At most (0: any)"
+msgstr "Maksimal (0: bebas)"
+
+msgid "Select"
+msgstr "Pilih"
+
+msgctxt "Chọn đoạn để xuất"
+msgid "Select"
+msgstr "Pilih untuk diekspor"
+
+msgid "Go"
+msgstr "Lompat"
+
+msgid "Open a stream from the web"
+msgstr "Buka streaming dari web"
+
+msgid "Address of a video or HLS playlist (.m3u8). It is saved without re-encoding, then opened."
+msgstr "Alamat video atau daftar putar HLS (.m3u8). Disimpan tanpa enkode ulang, lalu dibuka."
+
+msgid "Only save what you are allowed to."
+msgstr "Simpan hanya yang diizinkan untuk Anda."
+
+msgid "Save as..."
+msgstr "Simpan sebagai..."
+
+msgid "Move the original to the Recycle Bin?"
+msgstr "Pindahkan file asli ke Keranjang Sampah?"
+
+msgid "Also"
+msgstr "Juga"
+
+msgid "Move to the Recycle Bin"
+msgstr "Pindahkan ke Keranjang Sampah"
+
+msgid "FFmpeg commands"
+msgstr "Perintah FFmpeg"
+
+msgid "Nothing has been run yet."
+msgstr "Belum ada perintah dijalankan."
+
+msgid "Copy"
+msgstr "Salin"
+
+msgid "Find black pictures"
+msgstr "Cari gambar hitam"
+
+msgid "Lasts at least"
+msgstr "Berlangsung minimal"
+
+msgid "Brightness counted as black"
+msgstr "Kecerahan yang dianggap hitam"
+
+msgid "Keep the parts between them"
+msgstr "Ambil bagian di antaranya"
+
+msgid "Find silence"
+msgstr "Cari keheningan"
+
+msgid "Volume counted as silence"
+msgstr "Volume yang dianggap hening"
+
+msgid "Keep the parts with sound"
+msgstr "Ambil bagian bersuara"
+
+msgid "Find scene changes"
+msgstr "Cari pergantian adegan"
+
+msgid "Difference (lower finds more)"
+msgstr "Perbedaan (rendah: lebih banyak)"
+
+msgid "The result replaces the current list; undo brings it back."
+msgstr "Hasil menggantikan daftar saat ini; bisa diurungkan."
+
+msgid "Find"
+msgstr "Cari"
+
+msgid "Save frames as pictures"
+msgstr "Simpan frame sebagai gambar"
+
+msgid "Every so many frames"
+msgstr "Setiap sekian frame"
+
+msgid "Every so many seconds"
+msgstr "Setiap sekian detik"
+
+msgid "When the scene changes"
+msgstr "Saat adegan berganti"
+
+msgid "The best one in every so many seconds"
+msgstr "Yang terbaik dalam tiap sekian detik"
+
+msgid "pictures, in a new folder"
+msgstr "gambar, di folder baru"
+
+msgid "Searching..."
+msgstr "Mencari..."
+
+msgid "Saving the pictures..."
+msgstr "Menyimpan gambar..."
+
+msgid "frames"
+msgstr "frame"
+
+msgid "Saving the stream..."
+msgstr "Menyimpan streaming..."
+
+msgid "is in the Recycle Bin."
+msgstr "ada di Keranjang Sampah."
+
+msgid "No segment: the whole file is written with the tracks and tags you chose."
+msgstr "Tanpa segmen: seluruh file ditulis dengan trek dan tag pilihan Anda."
+
+msgid "segments"
+msgstr "segmen"
+
+msgid "File type"
+msgstr "Jenis file"
+
+msgid "Same as the original"
+msgstr "Sama seperti asli"
+
+msgid "cannot hold these tracks, they will be left out"
+msgstr "tidak dapat memuat trek ini, jadi akan dilewati"
+
+msgid "Result"
+msgstr "Hasil"
+
+msgid "One file per segment"
+msgstr "Satu file per segmen"
+
+msgid "One file with every segment"
+msgstr "Satu file berisi semua segmen"
+
+msgid "Both"
+msgstr "Keduanya"
+
+msgid "Whole file, segments become chapters"
+msgstr "Seluruh file, segmen menjadi bab"
+
+msgid "Where the picture is cut"
+msgstr "Cara memotong gambar"
+
+msgid "From the keyframe before (recommended)"
+msgstr "Dari keyframe sebelumnya (disarankan)"
+
+msgid "Always plays well, but may start a little early."
+msgstr "Selalu lancar diputar, tetapi bisa mulai sedikit lebih awal."
+
+msgid "Exact sound, picture from the next keyframe"
+msgstr "Suara tepat, gambar dari keyframe berikutnya"
+
+msgid "There may be no picture for a moment at the start."
+msgstr "Gambar mungkin tidak muncul sesaat di awal."
+
+msgid "Exact picture: re-encode only the first moment (experimental)"
+msgstr "Gambar tepat: enkode ulang bagian awal saja (eksperimental)"
+
+msgid "Not available for this codec"
+msgstr "Belum tersedia untuk codec ini"
+
+msgid "The first segment will start earlier by"
+msgstr "Segmen pertama akan mulai lebih awal sebesar"
+
+msgid "Beside the original"
+msgstr "Di samping file asli"
+
+msgid "Choose..."
+msgstr "Pilih..."
+
+msgid "Back to the default"
+msgstr "Kembali ke default"
+
+msgid "This name cannot be used."
+msgstr "Nama ini tidak dapat dipakai."
+
+msgid "What can be written in the name"
+msgstr "Variabel yang bisa dipakai dalam nama"
+
+msgid "Keep the tags of the file"
+msgstr "Pertahankan tag file"
+
+msgid "Keep the chapters"
+msgstr "Pertahankan bab"
+
+msgid "Each merged segment becomes a chapter"
+msgstr "Setiap segmen gabungan menjadi bab"
+
+msgid "Keep the file dates of the original"
+msgstr "Pertahankan tanggal file asli"
+
+msgid "Overwrite files with the same name"
+msgstr "Timpa file bernama sama"
+
+msgid "The original is never overwritten."
+msgstr "File asli tidak pernah ditimpa."
+
+msgid "Picture without re-encoding"
+msgstr "Ubah gambar tanpa enkode ulang"
+
+msgid "Crop: left, top, right, bottom"
+msgstr "Pangkas: kiri, atas, kanan, bawah"
+
+msgid "Shape (width : height)"
+msgstr "Rasio (lebar : tinggi)"
+
+msgid "changes the speed, without sound"
+msgstr "mengubah kecepatan, tanpa suara"
+
+msgid "Keep only the keyframes (time lapse, without sound)"
+msgstr "Simpan keyframe saja (selang waktu, tanpa suara)"
+
+msgid "More"
+msgstr "Lainnya"
+
+msgid "Plays before it is fully downloaded (MP4, MOV)"
+msgstr "Bisa diputar sebelum selesai diunduh (MP4, MOV)"
+
+msgid "Keep the private tags of cameras (MP4, MOV)"
+msgstr "Pertahankan tag khusus kamera (MP4, MOV)"
+
+msgid "Allow experimental codecs"
+msgstr "Izinkan codec eksperimental"
+
+msgid "Times below zero"
+msgstr "Waktu di bawah nol"
+
+msgid "Tick at least one segment."
+msgstr "Centang minimal satu segmen."
+
+msgid "Merge files - Ctrl-Alt-Kit"
+msgstr "Gabungkan file - Ctrl-Alt-Kit"
+
+msgid "Merging..."
+msgstr "Menggabungkan..."
+
+msgid "Merge files"
+msgstr "Gabungkan file"
+
+msgid "Add files..."
+msgstr "Tambah file..."
+
+msgid "Sort by name"
+msgstr "Urutkan menurut nama"
+
+msgid "These files differ, so the merged file may not play well. Convert them to the same settings first."
+msgstr "File-file ini berbeda, sehingga hasil gabungan mungkin bermasalah saat diputar. Konversi dulu ke pengaturan yang sama."
+
+msgid "Each file becomes a chapter"
+msgstr "Setiap file menjadi bab"
+
+msgid "Keep the tags of the first file"
+msgstr "Pertahankan tag file pertama"
+
+msgid "Drop files here, in the order you want"
+msgstr "Seret file ke sini, sesuai urutan yang diinginkan"
+
+msgid "Video and audio"
+msgstr "Video dan audio"
+
+msgid "All files"
+msgstr "Semua file"
+
+msgid "The video of this project was not found:"
+msgstr "Video proyek ini tidak ditemukan:"
+
+msgid "Open a video first, then its list of segments."
+msgstr "Buka video dulu, baru daftar segmennya."
+
+msgid "There is no video or sound to cut in"
+msgstr "Tidak ada gambar atau suara untuk dipotong di"
+
+msgid "The segments cannot be saved beside the video"
+msgstr "Segmen tidak dapat disimpan di samping video"
+
+msgid "There is no segment in this file."
+msgstr "Tidak ada segmen di file ini."
+
+msgid "segments were read."
+msgstr "segmen telah dibaca."
+
+msgid "Segment lists"
+msgstr "Daftar segmen"
+
+msgid "Saving the picture..."
+msgstr "Menyimpan gambar..."
+
+msgid "Taking the cover..."
+msgstr "Mengambil gambar sampul..."
+
+msgid "Saving every track..."
+msgstr "Menyimpan setiap trek..."
+
+msgid "Exporting..."
+msgstr "Mengekspor..."
+
+msgid "Reading the subtitles..."
+msgstr "Membaca subtitel..."
+
+msgid "Nothing was found."
+msgstr "Tidak ditemukan apa pun."
+
+msgid "segments. Press Ctrl+Z to go back."
+msgstr "segmen. Tekan Ctrl+Z untuk kembali."
+
+msgid "files"
+msgstr "file"
+
+msgid "The picture is in the clipboard."
+msgstr "Gambar ada di papan klip."
+
+msgid "The end must come after the start."
+msgstr "Akhir harus setelah awal."
+
+msgid "File"
+msgstr "File"
+
+msgctxt "File nguồn"
+msgid "File"
+msgstr "File sumber"
+
+msgid "Open..."
+msgstr "Buka..."
+
+msgctxt "Mở file..."
+msgid "Open..."
+msgstr "Buka file..."
+
+msgid "Open a stream from the web..."
+msgstr "Buka streaming dari web..."
+
+msgid "Merge files..."
+msgstr "Gabungkan file..."
+
+msgid "Read segments from a file..."
+msgstr "Baca segmen dari file..."
+
+msgid "Save the segments as"
+msgstr "Simpan daftar segmen sebagai"
+
+msgid "Keep the segments beside the video (.llc)"
+msgstr "Simpan segmen di samping video (.llc)"
+
+msgid "Move the original to the Recycle Bin..."
+msgstr "Pindahkan file asli ke Keranjang Sampah..."
+
+msgid "Close this file"
+msgstr "Tutup file ini"
+
+msgid "Segments"
+msgstr "Segmen"
+
+msgid "Save this frame as a picture"
+msgstr "Simpan frame ini sebagai gambar"
+
+msgid "Copy this frame"
+msgstr "Salin frame ini"
+
+msgid "Save many frames as pictures..."
+msgstr "Simpan banyak frame sebagai gambar..."
+
+msgid "Picture type"
+msgstr "Jenis gambar"
+
+msgid "Save every ticked track as its own file"
+msgstr "Simpan tiap trek tercentang sebagai file terpisah"
+
+msgid "Rotate 90° (no re-encoding)"
+msgstr "Putar 90° (tanpa enkode ulang)"
+
+msgid "FFmpeg commands that were run"
+msgstr "Perintah FFmpeg yang telah dijalankan"
+
+msgid "View"
+msgstr "Tampilan"
+
+msgid "Pictures on the timeline"
+msgstr "Gambar mini di lini masa"
+
+msgid "Sound wave"
+msgstr "Gelombang suara"
+
+msgid "Show subtitles"
+msgstr "Tampilkan subtitel"
+
+msgid "Open a video first."
+msgstr "Buka video dulu."
+
+msgid "Add a segment from here"
+msgstr "Tambah segmen dari sini"
+
+msgid "Add a marker here"
+msgstr "Tambah penanda di sini"
+
+msgid "All"
+msgstr "Semua"
+
+msgid "The others"
+msgstr "Balik pilihan"
+
+msgid "By name or length..."
+msgstr "Menurut nama atau durasi..."
+
+msgid "Change"
+msgstr "Ubah daftar"
+
+msgid "Keep the gaps instead (invert)"
+msgstr "Balik bagian disimpan dan dibuang"
+
+msgid "Fill the gaps"
+msgstr "Isi celah dengan segmen"
+
+msgid "Join overlapping segments"
+msgstr "Gabungkan segmen yang tumpang tindih"
+
+msgid "Join the selected segments"
+msgstr "Gabungkan segmen terpilih"
+
+msgid "Sort by time"
+msgstr "Urutkan menurut waktu"
+
+msgid "Shuffle the order"
+msgstr "Acak urutan"
+
+msgid "Move the ends to the nearest keyframe"
+msgstr "Geser ujung ke keyframe terdekat"
+
+msgid "Shift the times..."
+msgstr "Geser waktu..."
+
+msgid "Make segments from"
+msgstr "Buat segmen dari"
+
+msgid "Equal parts..."
+msgstr "Bagian sama panjang..."
+
+msgid "Random parts..."
+msgstr "Bagian acak..."
+
+msgid "Black pictures..."
+msgstr "Gambar hitam..."
+
+msgid "Silence..."
+msgstr "Keheningan..."
+
+msgid "Scene changes..."
+msgstr "Pergantian adegan..."
+
+msgid "Keyframes"
+msgstr "Keyframe"
+
+msgid "Chapters of the file"
+msgstr "Bab dalam file"
+
+msgid "Lines of the subtitles"
+msgstr "Baris subtitel"
+
+msgid "Remove all segments"
+msgstr "Hapus semua segmen"
+
+msgid "Play or pause (Space)"
+msgstr "Putar atau jeda (Spasi)"
+
+msgid "Repeat this segment (P)"
+msgstr "Ulangi segmen ini (P)"
+
+msgid "Previous keyframe (Alt+Left)"
+msgstr "Keyframe sebelumnya (Alt+Kiri)"
+
+msgid "Previous frame (,)"
+msgstr "Frame sebelumnya (,)"
+
+msgid "Next frame (.)"
+msgstr "Frame berikutnya (.)"
+
+msgid "Next keyframe (Alt+Right)"
+msgstr "Keyframe berikutnya (Alt+Kanan)"
+
+msgid "Go to a time (G)"
+msgstr "Lompat ke waktu (G)"
+
+msgid "Start the segment here (I)"
+msgstr "Mulai segmen di sini (I)"
+
+msgid "End the segment here (O)"
+msgstr "Akhiri segmen di sini (O)"
+
+msgid "New segment from here (+)"
+msgstr "Segmen baru dari sini (+)"
+
+msgid "Split here (B)"
+msgstr "Belah di sini (B)"
+
+msgid "Remove this segment (Backspace)"
+msgstr "Hapus segmen ini (Backspace)"
+
+msgid "Undo (Ctrl+Z)"
+msgstr "Urungkan (Ctrl+Z)"
+
+msgid "Redo (Ctrl+Shift+Z)"
+msgstr "Ulangi (Ctrl+Shift+Z)"
+
+msgid "Save this frame as a picture (C)"
+msgstr "Simpan frame ini sebagai gambar (C)"
+
+msgid "Rotate 90° (R)"
+msgstr "Putar 90° (R)"
+
+msgid "Volume (M: mute)"
+msgstr "Volume (M: bisukan)"
+
+msgid "Volume"
+msgstr "Volume"
+
+msgid "Speed"
+msgstr "Kecepatan"
+
+msgid "Tracks"
+msgstr "Trek"
+
+msgid "Information"
+msgstr "Informasi"
+
+msgctxt "Thông tin ảnh"
+msgid "Information"
+msgstr "Informasi gambar"
+
+msgid "Drop a video or audio file here"
+msgstr "Seret file video atau audio ke sini"
+
+msgid "Cut and merge without re-encoding: fast, and the quality stays the same."
+msgstr "Potong dan gabung tanpa enkode ulang: cepat, kualitas tetap sama."
+
+msgid "name"
+msgstr "nama tag"
+
+msgid "Add"
+msgstr "Tambah"
+
+msgid "value"
+msgstr "nilai"
+
+msgid "Remove this tag"
+msgstr "Hapus tag ini"
+
+msgid "segments to export"
+msgstr "segmen akan diekspor"
+
+msgid "No segment yet: the whole file is exported.\nGo to a point and press I to start a segment, then O to end it."
+msgstr "Belum ada segmen: seluruh file diekspor.\nPergi ke suatu titik lalu tekan I untuk memulai segmen, kemudian O untuk mengakhirinya."
+
+msgid "Export this segment"
+msgstr "Ekspor segmen ini"
+
+msgid "Play"
+msgstr "Putar segmen"
+
+msgid "Export only this one"
+msgstr "Ekspor hanya ini"
+
+msgid "Label of the segment"
+msgstr "Label segmen"
+
+msgid "marker"
+msgstr "penanda"
+
+msgid "Previous keyframe:"
+msgstr "Keyframe sebelumnya:"
+
+msgid "start there"
+msgstr "mulai dari sana"
+
+msgid "Tags of the segment"
+msgstr "Tag segmen"
+
+msgid "Shift..."
+msgstr "Geser..."
+
+msgid "Select by..."
+msgstr "Pilih menurut..."
+
+msgid "Cover"
+msgstr "Sampul"
+
+msgid "Subtitles"
+msgstr "Subtitel"
+
+msgid "Data"
+msgstr "Data"
+
+msgid "Attachment"
+msgstr "Lampiran"
+
+msgid "default"
+msgstr "default"
+
+msgid "original language"
+msgstr "bahasa asli"
+
+msgid "dubbed"
+msgstr "sulih suara"
+
+msgid "commentary"
+msgstr "komentar"
+
+msgid "forced"
+msgstr "selalu tampil"
+
+msgid "hearing impaired"
+msgstr "untuk tunarungu"
+
+msgid "visually impaired"
+msgstr "untuk tunanetra"
+
+msgid "captions"
+msgstr "teks tertutup"
+
+msgid "descriptions"
+msgstr "deskripsi"
+
+msgid "cover picture"
+msgstr "gambar sampul"
+
+msgid "Add tracks from a file..."
+msgstr "Tambah trek dari file lain..."
+
+msgid "Sound, subtitles, or a cover picture"
+msgstr "Suara, subtitel, atau gambar sampul"
+
+msgid "Cover from this frame"
+msgstr "Jadikan frame ini sampul"
+
+msgid "Remove this file"
+msgstr "Hapus file ini"
+
+msgid "Shift by"
+msgstr "Geser sebesar"
+
+msgid "Keep this track in the output"
+msgstr "Sertakan trek ini di keluaran"
+
+msgid "Listen"
+msgstr "Dengarkan"
+
+msgid "Details"
+msgstr "Detail"
+
+msgid "Language (3 letters)"
+msgstr "Bahasa (3 huruf, ind)"
+
+msgid "Title"
+msgstr "Judul trek"
+
+msgctxt "Tiêu đề"
+msgid "Title"
+msgstr "Judul"
+
+msgid "Codec tag"
+msgstr "Tag codec"
+
+msgid "Chapter"
+msgstr "Bab"
+
+msgid "still reading"
+msgstr "masih membaca"
+
+msgid "Tags of the file"
+msgstr "Tag file"
+
+msgid "Chapters"
+msgstr "Bab"
+
+msgid "Rectangle"
+msgstr "Persegi panjang"
+
+msgctxt "Khung"
+msgid "Rectangle"
+msgstr "Kotak"
+
+msgid "Rounded rectangle"
+msgstr "Persegi panjang tumpul"
+
+msgid "Ellipse"
+msgstr "Elips"
+
+msgid "Line"
+msgstr "Garis"
+
+msgctxt "Dòng"
+msgid "Line"
+msgstr "Baris"
+
+msgid "Arrow"
+msgstr "Panah"
+
+msgid "Double arrow"
+msgstr "Panah ganda"
+
+msgid "Pencil"
+msgstr "Pensil"
+
+msgid "Polyline (double-click to finish)"
+msgstr "Garis patah (klik ganda untuk selesai)"
+
+msgid "Polygon (double-click to finish)"
+msgstr "Poligon (klik ganda untuk selesai)"
+
+msgid "Bracket"
+msgstr "Kurung"
+
+msgid "Highlighter pen"
+msgstr "Stabilo"
+
+msgid "Highlight area"
+msgstr "Sorot area"
+
+msgid "Text"
+msgstr "Teks"
+
+msgid "Callout (drag from the target)"
+msgstr "Balon teks (seret dari sasaran)"
+
+msgid "Step number"
+msgstr "Nomor langkah"
+
+msgid "Blur area"
+msgstr "Buramkan area"
+
+msgid "Pixelate area"
+msgstr "Pikselkan area"
+
+msgid "Picture"
+msgstr "Gambar"
+
+msgid "Type here"
+msgstr "Ketik di sini"
+
+msgid "Esc or Ctrl+Enter"
+msgstr "Esc atau Ctrl+Enter"
+
+msgid "Resize"
+msgstr "Ubah ukuran"
+
+msgid "Rotate by any angle"
+msgstr "Putar sudut bebas"
+
+msgid "Canvas size"
+msgstr "Ukuran kanvas"
+
+msgid "Adjust colors"
+msgstr "Sesuaikan warna"
+
+msgid "Blur"
+msgstr "Buramkan"
+
+msgid "Sharpen"
+msgstr "Pertajam"
+
+msgid "Pixelate"
+msgstr "Pikselasi"
+
+msgid "Oil painting"
+msgstr "Lukisan minyak"
+
+msgid "Drop shadow"
+msgstr "Bayangan jatuh"
+
+msgid "Torn edges"
+msgstr "Tepi sobek"
+
+msgid "Fade edges"
+msgstr "Tepi memudar"
+
+msgid "Frame"
+msgstr "Bingkai"
+
+msgid "Reflection"
+msgstr "Pantulan"
+
+msgid "Spotlight"
+msgstr "Sorot area"
+
+msgctxt "Làm nổi"
+msgid "Spotlight"
+msgstr "Sorot"
+
+msgid "Reduce colors"
+msgstr "Kurangi warna"
+
+msgid "Caption"
+msgstr "Keterangan"
+
+msgid "Watermark"
+msgstr "Tanda air"
+
+msgid "Transparent color"
+msgstr "Warna jadi transparan"
+
+msgid "Width"
+msgstr "Lebar"
+
+msgctxt "Bề dày"
+msgid "Width"
+msgstr "Tebal"
+
+msgctxt "Nét"
+msgid "Width"
+msgstr "Tebal"
+
+msgid "Height"
+msgstr "Tinggi"
+
+msgid "Keep the proportions"
+msgstr "Pertahankan proporsi"
+
+msgid "Background"
+msgstr "Warna latar"
+
+msgid "Left"
+msgstr "Kiri"
+
+msgid "Top"
+msgstr "Atas"
+
+msgid "Right"
+msgstr "Kanan"
+
+msgid "Bottom"
+msgstr "Bawah"
+
+msgid "Color"
+msgstr "Warna"
+
+msgid "Brightness"
+msgstr "Kecerahan"
+
+msgid "Contrast"
+msgstr "Kontras"
+
+msgid "Saturation"
+msgstr "Saturasi"
+
+msgid "Hue"
+msgstr "Rona"
+
+msgid "Red"
+msgstr "Merah"
+
+msgid "Green"
+msgstr "Hijau"
+
+msgid "Blue"
+msgstr "Biru"
+
+msgid "Strength"
+msgstr "Kekuatan"
+
+msgctxt "Mức lọc"
+msgid "Strength"
+msgstr "Tingkat filter"
+
+msgid "Size"
+msgstr "Ukuran"
+
+msgctxt "Cỡ cọ"
+msgid "Size"
+msgstr "Ukuran kuas"
+
+msgid "Brush"
+msgstr "Ukuran kuas"
+
+msgctxt "Cọ"
+msgid "Brush"
+msgstr "Kuas"
+
+msgid "Raised look"
+msgstr "Efek timbul"
+
+msgid "Height (%)"
+msgstr "Tinggi (%)"
+
+msgid "Oval"
+msgstr "Oval"
+
+msgid "Darkness"
+msgstr "Kegelapan"
+
+msgid "Soft edge"
+msgstr "Tepi lembut"
+
+msgid "Colors"
+msgstr "Jumlah warna"
+
+msgid "Text size"
+msgstr "Ukuran teks"
+
+msgid "Text color"
+msgstr "Warna teks"
+
+msgid "Above the picture"
+msgstr "Di atas gambar"
+
+msgid "Use a picture..."
+msgstr "Pakai gambar..."
+
+msgid "Use text"
+msgstr "Pakai teks"
+
+msgid "Opacity (%)"
+msgstr "Opasitas (%)"
+
+msgid "Position"
+msgstr "Posisi"
+
+msgid "Color to remove"
+msgstr "Warna yang dibuang"
+
+msgid "Tolerance"
+msgstr "Toleransi"
+
+msgid "Apply"
+msgstr "Terapkan"
+
+msgid "Editor - Ctrl-Alt-Kit"
+msgstr "Editor gambar - Ctrl-Alt-Kit"
+
+msgid "Pictures"
+msgstr "Gambar"
+
+msgid "Working..."
+msgstr "Memproses..."
+
+msgid "Project (keeps objects editable)"
+msgstr "Proyek (objek tetap bisa diedit)"
+
+msgid "Joined"
+msgstr "Gambar gabungan"
+
+msgid "Copied to the clipboard."
+msgstr "Disalin ke papan klip."
+
+msgid "There is no picture in the clipboard."
+msgstr "Tidak ada gambar di papan klip."
+
+msgid "Quick save (automatic name)"
+msgstr "Simpan cepat (nama otomatis)"
+
+msgid "Save all tabs as one PDF..."
+msgstr "Simpan semua tab sebagai satu PDF..."
+
+msgid "Print..."
+msgstr "Cetak..."
+
+msgid "Close tab"
+msgstr "Tutup tab"
+
+msgid "Edit"
+msgstr "Edit"
+
+msgid "Undo"
+msgstr "Urungkan"
+
+msgid "Redo"
+msgstr "Ulangi"
+
+msgid "Copy picture"
+msgstr "Salin gambar"
+
+msgid "Paste picture"
+msgstr "Tempel gambar"
+
+msgid "Paste as a new tab"
+msgstr "Tempel sebagai tab baru"
+
+msgid "Insert a picture..."
+msgstr "Sisipkan gambar..."
+
+msgid "Duplicate object"
+msgstr "Duplikat objek"
+
+msgid "Bring to front"
+msgstr "Bawa ke depan"
+
+msgid "Send to back"
+msgstr "Kirim ke belakang"
+
+msgid "Delete object"
+msgstr "Hapus objek"
+
+msgid "Image"
+msgstr "Gambar"
+
+msgid "Resize..."
+msgstr "Ubah ukuran..."
+
+msgid "Canvas size..."
+msgstr "Ukuran kanvas..."
+
+msgid "Rotate right"
+msgstr "Putar ke kanan"
+
+msgid "Rotate left"
+msgstr "Putar ke kiri"
+
+msgid "Rotate 180°"
+msgstr "Putar 180°"
+
+msgid "Rotate by any angle..."
+msgstr "Putar sudut bebas..."
+
+msgid "Flip horizontally"
+msgstr "Balik horizontal"
+
+msgid "Flip vertically"
+msgstr "Balik vertikal"
+
+msgid "Join all tabs side by side"
+msgstr "Gabungkan semua tab menyamping"
+
+msgid "Join all tabs top to bottom"
+msgstr "Gabungkan semua tab ke bawah"
+
+msgid "Effects"
+msgstr "Efek"
+
+msgid "Grayscale"
+msgstr "Skala abu-abu"
+
+msgid "Sepia"
+msgstr "Sepia"
+
+msgid "Negative"
+msgstr "Negatif"
+
+msgid "Pencil sketch"
+msgstr "Sketsa pensil"
+
+msgid "Send to"
+msgstr "Kirim ke"
+
+msgid "Pin to screen"
+msgstr "Sematkan ke layar"
+
+msgid "Recognize text (OCR)"
+msgstr "Kenali teks (OCR)"
+
+msgid "Sent to"
+msgstr "Dikirim ke"
+
+msgid "New capture"
+msgstr "Tangkapan baru"
+
+msgid "Sent to the printer."
+msgstr "Dikirim ke printer."
+
+msgid "Size:"
+msgstr "Ukuran:"
+
+msgid "Different colors:"
+msgstr "Jumlah warna berbeda:"
+
+msgid "Average color:"
+msgstr "Warna rata-rata:"
+
+msgid "Select and move"
+msgstr "Pilih dan pindahkan"
+
+msgid "Select an area"
+msgstr "Pilih area"
+
+msgid "Fill with color"
+msgstr "Isi dengan warna"
+
+msgid "Pick a color"
+msgstr "Ambil warna"
+
+msgid "Crop"
+msgstr "Pangkas"
+
+msgid "Erase"
+msgstr "Hapus"
+
+msgid "Cut out rows"
+msgstr "Buang baris piksel"
+
+msgid "Cut out columns"
+msgstr "Buang kolom piksel"
+
+msgid "Screenshot"
+msgstr "Tangkapan layar"
+
+msgid "Fit"
+msgstr "Pas"
+
+msgid "Recognized text"
+msgstr "Teks yang dikenali"
+
+msgid "Copy all"
+msgstr "Salin semua"
+
+msgid "Save this picture before closing?"
+msgstr "Simpan gambar ini sebelum menutup?"
+
+msgid "pictures are not saved. Close anyway?"
+msgstr "gambar belum disimpan. Tetap tutup?"
+
+msgid "Don't save"
+msgstr "Jangan simpan"
+
+msgid "Save all"
+msgstr "Simpan semua"
+
+msgid "Close without saving"
+msgstr "Tutup tanpa menyimpan"
+
+msgid "Drop pictures here"
+msgstr "Seret gambar ke sini"
+
+msgid "Paste from the clipboard"
+msgstr "Tempel dari papan klip"
+
+msgid "Shadow"
+msgstr "Bayangan"
+
+msgid "Bold"
+msgstr "Tebal"
+
+msgid "Italic"
+msgstr "Miring"
+
+msgid "Fill"
+msgstr "Isian"
+
+msgid "Solid"
+msgstr "Utuh"
+
+msgid "Dashed"
+msgstr "Putus-putus"
+
+msgid "Dotted"
+msgstr "Titik-titik"
+
+msgid "Outline"
+msgstr "Garis tepi"
+
+msgid "Opacity"
+msgstr "Opasitas"
+
+msgid "No text was found."
+msgstr "Tidak ada teks ditemukan."
+
+msgid "Copied:"
+msgstr "Disalin:"
+
+msgid "Recovered:"
+msgstr "Dipulihkan:"
+
+msgid "A recording was interrupted"
+msgstr "Ada rekaman yang terputus"
+
+msgid "Recover"
+msgstr "Pulihkan"
+
+msgid "Delete it"
+msgstr "Hapus saja"
+
+msgid "Area"
+msgstr "Area rekam"
+
+msgid "Sound"
+msgstr "Suara"
+
+msgid "Computer sound"
+msgstr "Suara komputer"
+
+msgid "Microphone"
+msgstr "Mikrofon"
+
+msgid "Windows default microphone"
+msgstr "Mikrofon default Windows"
+
+msgid "Mouse and webcam"
+msgstr "Mouse dan webcam"
+
+msgid "Show the pointer"
+msgstr "Tampilkan penunjuk"
+
+msgid "Highlight the pointer"
+msgstr "Sorot penunjuk"
+
+msgid "Highlight clicks"
+msgstr "Sorot klik"
+
+msgid "Click sound"
+msgstr "Bunyi klik"
+
+msgid "Top left"
+msgstr "Kiri atas"
+
+msgid "Top right"
+msgstr "Kanan atas"
+
+msgid "Bottom left"
+msgstr "Kiri bawah"
+
+msgid "Bottom right"
+msgstr "Kanan bawah"
+
+msgid "Small file"
+msgstr "File kecil"
+
+msgid "Balanced"
+msgstr "Seimbang"
+
+msgid "High quality"
+msgstr "Kualitas tinggi"
+
+msgid "Use the graphics card"
+msgstr "Gunakan kartu grafis"
+
+msgid "Start and stop"
+msgstr "Mulai dan berhenti"
+
+msgid "Countdown"
+msgstr "Hitung mundur"
+
+msgid "Stop after"
+msgstr "Berhenti setelah"
+
+msgid " min"
+msgstr " mnt"
+
+msgid "0: no limit"
+msgstr "0: tanpa batas"
+
+msgid "Start at"
+msgstr "Mulai pada"
+
+msgid "Open the video editor when done"
+msgstr "Buka editor video setelah selesai"
+
+msgid "Stop:"
+msgstr "Berhenti:"
+
+msgid "Pause:"
+msgstr "Jeda:"
+
+msgid "Zoom:"
+msgstr "Perbesar:"
+
+msgid "Record"
+msgstr "Rekam"
+
+msgid "Open the video editor"
+msgstr "Buka editor video"
+
+msgid "Components"
+msgstr "Komponen"
+
+msgid "The task stopped unexpectedly."
+msgstr "Tugas berhenti secara tak terduga."
+
+msgid "items"
+msgstr "item"
+
+msgid "Run"
+msgstr "Jalankan"
+
+msgid "Back"
+msgstr "Kembali"
+
+msgid "This tool needs the component"
+msgstr "Alat ini memerlukan komponen"
+
+msgid "It has not been downloaded yet. Size:"
+msgstr "Komponen ini belum diunduh. Ukuran unduhan:"
+
+msgid "It runs on this computer; your files are not sent anywhere. You can remove it in Settings > Components."
+msgstr "Berjalan di komputer ini; file Anda tidak dikirim ke mana pun. Anda bisa menghapusnya di Pengaturan > Komponen."
+
+msgid "Where it comes from"
+msgstr "Lihat asalnya"
+
+msgid "(none)"
+msgstr "(tidak ada)"
+
+msgid "Files"
+msgstr "File"
+
+msgid "Paint with the brush or draw a rectangle on the picture. Cover the whole thing, its shadow too."
+msgstr "Warnai dengan kuas atau gambar kotak pada gambar. Tutupi seluruh objek, termasuk bayangannya."
+
+msgid "Copy the text"
+msgstr "Salin teks"
+
+msgid "Nothing is left after the cuts."
+msgstr "Tidak ada yang tersisa setelah dipotong."
+
+msgid "This video has no sound."
+msgstr "Video ini tidak bersuara."
+
+msgid "Choose another file name: the original is still in use."
+msgstr "Pilih nama file lain: file asli masih digunakan."
+
+msgid "This file has no video:"
+msgstr "File ini tidak berisi video:"
+
+msgid "Start here"
+msgstr "Mulai di sini"
+
+msgid "End here"
+msgstr "Akhiri di sini"
+
+msgid "Remove the selected part"
+msgstr "Hapus bagian terpilih"
+
+msgid "Drag on the lower strip to select a part"
+msgstr "Seret di strip bawah untuk memilih bagian"
+
+msgid "Restore the last cut"
+msgstr "Pulihkan potongan terakhir"
+
+msgid "Result:"
+msgstr "Hasil:"
+
+msgid "Annotations"
+msgstr "Anotasi"
+
+msgid "Pick a drawing tool, then draw on the video."
+msgstr "Pilih alat gambar, lalu gambar pada video."
+
+msgid "Zoom"
+msgstr "Perbesar"
+
+msgid "Zoom into the selected area"
+msgstr "Perbesar area terpilih"
+
+msgid "Select an area on the video first"
+msgstr "Pilih dulu area pada video"
+
+msgid "Title page at the start"
+msgstr "Halaman judul di awal"
+
+msgid "Sound and speed"
+msgstr "Suara dan kecepatan"
+
+msgid "Save as"
+msgstr "Simpan sebagai"
+
+msgid "Small"
+msgstr "Kecil"
+
+msgid "High"
+msgstr "Tinggi"
+
+msgid "Select an area to zoom into"
+msgstr "Pilih area untuk diperbesar"
+
+msgid "Insert a picture"
+msgstr "Sisipkan gambar"
+
+msgid "Esc: cancel"
+msgstr "Esc: batal"
+
+msgid "The area is outside the screen."
+msgstr "Area berada di luar layar."
+
+msgid "Nothing has been captured yet."
+msgstr "Belum ada tangkapan untuk diulang."
+
+msgid "Scrolling... Esc: stop here"
+msgstr "Menggulir... Esc: berhenti di sini"
+
+msgid "Part of the page changed while scrolling, so the picture may stop early."
+msgstr "Sebagian halaman berubah saat digulir, jadi gambar mungkin berhenti lebih awal."
+
+msgid "Active window"
+msgstr "Jendela aktif"
+
+msgid "Window or object"
+msgstr "Jendela atau objek"
+
+msgid "Rectangular region"
+msgstr "Area persegi"
+
+msgid "Freehand region"
+msgstr "Area bebas"
+
+msgid "Scrolling window"
+msgstr "Jendela bergulir"
+
+msgid "Fixed-size region"
+msgstr "Area ukuran tetap"
+
+msgid "Repeat last capture"
+msgstr "Ulangi tangkapan terakhir"
+
+msgid "Capture text (OCR)"
+msgstr "Tangkap teks (OCR)"
+
+msgid "Import from clipboard"
+msgstr "Impor dari papan klip"
+
+msgid "Color picker"
+msgstr "Pengambil warna"
+
+msgid "Magnifier"
+msgstr "Kaca pembesar"
+
+msgid "Ruler"
+msgstr "Penggaris"
+
+msgid "Crosshair"
+msgstr "Garis bidik"
+
+msgid "Focus"
+msgstr "Fokus"
+
+msgid "Show or hide the toolbar"
+msgstr "Tampilkan/sembunyikan bilah alat"
+
+msgid "Editor"
+msgstr "Editor"
+
+msgid "File (automatic name)"
+msgstr "File (nama otomatis)"
+
+msgid "Printer"
+msgstr "Printer"
+
+msgid "Follow the mouse pointer"
+msgstr "Ikuti penunjuk mouse"
+
+msgid "Audio only (MP3)"
+msgstr "Audio saja (MP3)"
+
+msgid "Drag, or click two corners.  Arrows: move 1 px  ·  Tab: other corner  ·  Ctrl+Z: start over  ·  Esc: cancel"
+msgstr "Seret, atau klik dua sudut.  Panah: geser 1 px  ·  Tab: sudut lain  ·  Ctrl+Z: ulang dari awal  ·  Esc: batal"
+
+msgid "Draw around the area.  Esc: cancel"
+msgstr "Gambar garis mengelilingi area.  Esc: batal"
+
+msgid "Click to capture.  Shift+arrows or wheel: resize  ·  Esc: cancel"
+msgstr "Klik untuk menangkap.  Shift+panah atau roda: ubah ukuran  ·  Esc: batal"
+
+msgid "Click an object, or drag a region.  Wheel: larger or smaller  ·  Ctrl+click: several  ·  Esc: cancel"
+msgstr "Klik objek, atau seret area.  Roda: lebih besar atau kecil  ·  Ctrl+klik: pilih beberapa  ·  Esc: batal"
+
+msgid "Click to copy the color.  Arrows: move 1 px  ·  Esc: close"
+msgstr "Klik untuk menyalin warna.  Panah: geser 1 px  ·  Esc: tutup"
+
+msgid "Click to copy the coordinates.  Esc: close"
+msgstr "Klik untuk menyalin koordinat.  Esc: tutup"
+
+msgid "These shortcuts are used by another program:"
+msgstr "Pintasan ini sedang dipakai program lain:"
+
+msgid "This toolbar hides by itself. Move the mouse to the top edge of the screen, right here, to bring it back."
+msgstr "Bilah alat ini bersembunyi sendiri. Arahkan mouse ke tepi atas layar, tepat di sini, untuk memunculkannya lagi."
+
+msgid "Open the editor"
+msgstr "Buka editor"
+
+msgid "Send captures to:"
+msgstr "Kirim tangkapan ke:"
+
+msgid "Menu and settings"
+msgstr "Menu dan pengaturan"
+
+msgid "Add date and time"
+msgstr "Bubuhkan tanggal dan waktu"
+
+msgid "Capture automatically every"
+msgstr "Tangkap otomatis setiap"
+
+msgid "Move to the top center"
+msgstr "Pindahkan ke tengah atas"
+
+msgid "Hide to the notification area"
+msgstr "Sembunyikan ke area notifikasi"
+
+msgid "Show the toolbar"
+msgstr "Tampilkan bilah alat"
+
+msgid "Open the converter"
+msgstr "Buka pengonversi"
+
+msgid "Settings..."
+msgstr "Pengaturan..."
+
+msgid "Exit"
+msgstr "Keluar"
+
+msgid "Saving to"
+msgstr "Menyimpan ke"
+
+msgid "Automatic captures:"
+msgstr "Tangkapan otomatis:"
+
+msgid "Text copied:"
+msgstr "Teks disalin:"
+
+msgid "Start now"
+msgstr "Mulai sekarang"
+
+msgid "Pause or resume"
+msgstr "Jeda atau lanjutkan"
+
+msgid "Zoom in on the pointer"
+msgstr "Perbesar di sekitar penunjuk"
+
+msgid "Stop and save"
+msgstr "Berhenti dan simpan"
+
+msgid "Stop without saving"
+msgstr "Berhenti tanpa menyimpan"
+
+msgid "Another recording is in progress."
+msgstr "Rekaman lain sedang berlangsung."
+
+msgid "Choose at least one sound source."
+msgstr "Pilih minimal satu sumber suara."
+
+msgid "Saving the recording..."
+msgstr "Menyimpan rekaman..."
+
+msgid "Nothing was recorded."
+msgstr "Tidak ada yang terekam."
+
+msgid "The recording is kept in"
+msgstr "Rekaman masih disimpan di"
+
+msgid "The area is too small to record."
+msgstr "Area terlalu kecil untuk direkam."
+
+msgid "Sound:"
+msgstr "Suara:"
+
+msgid "Actual size"
+msgstr "Ukuran asli"
+
+msgid "Magnifier:  + / -  zoom   ·   N  invert   ·   Esc  close"
+msgstr "Kaca pembesar:  + / -  zum   ·   N  balik warna   ·   Esc  tutup"
+
+msgid "Horizontal"
+msgstr "Horizontal"
+
+msgid "Vertical"
+msgstr "Vertikal"
+
+msgid "Protractor"
+msgstr "Busur derajat"
+
+msgid "Copy the measurement"
+msgstr "Salin hasil ukur"
+
+msgid "Close (Esc)"
+msgstr "Tutup (Esc)"
+
+msgid "Cannot write"
+msgstr "Tidak dapat menulis"
+
+msgid "There is no keyframe inside a segment. Use another cut mode."
+msgstr "Ada segmen tanpa keyframe. Gunakan mode potong lain."
+
+msgid "Smart cut does not support"
+msgstr "Potong cerdas tidak mendukung"
+
+msgid "This file name template cannot be used:"
+msgstr "Templat nama file ini tidak dapat dipakai:"
+
+msgid "Cannot create"
+msgstr "Tidak dapat membuat"
+
+msgid "No enabled track can be written to"
+msgstr "Tidak ada trek aktif yang dapat ditulis ke"
+
+msgid "cannot hold these tracks, they were left out"
+msgstr "tidak dapat memuat trek ini, jadi dilewati"
+
+msgid "Sound was left out because the speed changed."
+msgstr "Suara dibuang karena kecepatan diubah."
+
+msgid "Select the segments to turn into chapters."
+msgstr "Pilih segmen untuk dijadikan bab."
+
+msgid "No segment is selected."
+msgstr "Tidak ada segmen dipilih."
+
+msgid "LosslessCut project (.llc)"
+msgstr "Proyek LosslessCut (.llc)"
+
+msgid "CSV, times in seconds"
+msgstr "CSV, waktu dalam detik"
+
+msgid "CSV, times as HH:MM:SS"
+msgstr "CSV, waktu berformat HH:MM:SS"
+
+msgid "Tab separated text (.tsv)"
+msgstr "Teks dipisah tab (.tsv)"
+
+msgid "Subtitles (.srt)"
+msgstr "Subtitel (.srt)"
+
+msgid "YouTube chapters (.txt)"
+msgstr "Bab YouTube (.txt)"
+
+msgid "FFmpeg chapters (.txt)"
+msgstr "Bab FFmpeg (.txt)"
+
+msgid "Cannot open"
+msgstr "Tidak dapat membuka"
+
+msgid "This list format is not supported:"
+msgstr "Format daftar ini tidak didukung:"
+
+msgid "No cut point in this file fits the open video."
+msgstr "Tidak ada titik potong di file ini yang cocok dengan video terbuka."
+
+msgid "Part"
+msgstr "Bagian"
+
+msgid "This is not a LosslessCut project."
+msgstr "Ini bukan proyek LosslessCut."
+
+msgid "Cannot read line"
+msgstr "Tidak dapat membaca baris"
+
+msgid "This XML file is damaged."
+msgstr "File XML ini rusak."
+
+msgid "This OTIO file is damaged."
+msgstr "File OTIO ini rusak."
+
+msgid "There is no picture at this time."
+msgstr "Tidak ada gambar pada waktu ini."
+
+msgid "No track is ticked."
+msgstr "Tidak ada trek yang dicentang."
+
+msgid "different number or order of tracks"
+msgstr "jumlah atau urutan trek berbeda"
+
+msgid "size"
+msgstr "ukuran gambar"
+
+msgid "pixel format"
+msgstr "format piksel"
+
+msgid "rotation"
+msgstr "rotasi"
+
+msgid "sample rate"
+msgstr "laju sampel"
+
+msgid "Enter an address that starts with http:// or https://."
+msgstr "Masukkan alamat yang diawali http:// atau https://."
+
+msgid "ffmpeg.exe was not found."
+msgstr "ffmpeg.exe tidak ditemukan."
+
+msgid "Folder tools"
+msgstr "Alat folder"
+
+msgid "Picture tools"
+msgstr "Alat gambar"
+
+msgid "Video tools"
+msgstr "Alat video"
+
+msgid "Audio tools"
+msgstr "Alat audio"
+
+msgid "Table tools"
+msgstr "Alat tabel"
+
+msgid "Archive tools"
+msgstr "Alat arsip"
+
+msgid "Document tools"
+msgstr "Alat dokumen"
+
+msgid "Cut without re-encoding..."
+msgstr "Potong tanpa enkode ulang..."
+
+msgid "Merge into one file..."
+msgstr "Gabungkan jadi satu file..."
+
+msgid "Compress, send, lock"
+msgstr "Kompres, kirim, kunci"
+
+msgid "Configure presets..."
+msgstr "Atur preset..."
+
+msgid "Password"
+msgstr "Kata sandi"
+
+msgid "Format"
+msgstr "Format"
+
+msgid "Compression"
+msgstr "Tingkat kompresi"
+
+msgid "Fast"
+msgstr "Cepat"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Smallest"
+msgstr "Terkecil"
+
+msgid "Password (empty = none)"
+msgstr "Kata sandi (kosong = tanpa)"
+
+msgid "Only these (nothing ticked = everything)"
+msgstr "Hanya ini (tanpa centang = semua)"
+
+msgid "Put the files"
+msgstr "Taruh file"
+
+msgid "In a folder of their own"
+msgstr "Di folder tersendiri"
+
+msgid "Straight into the destination"
+msgstr "Langsung ke tujuan"
+
+msgid "Destination (empty = next to the archive)"
+msgstr "Tujuan (kosong = di samping arsip)"
+
+msgid "Afterwards"
+msgstr "Sesudahnya"
+
+msgid "Keep the archive"
+msgstr "Simpan arsip"
+
+msgid "Move it to the Recycle Bin"
+msgstr "Pindahkan ke Keranjang Sampah"
+
+msgid "This is not an archive, or it is damaged."
+msgstr "Ini bukan arsip, atau arsipnya rusak."
+
+msgid "The first part is missing:"
+msgstr "Bagian pertama tidak ada:"
+
+msgid "This archive needs a password."
+msgstr "Arsip ini memerlukan kata sandi."
+
+msgid "Wrong password."
+msgstr "Kata sandi salah."
+
+msgid "Damaged data"
+msgstr "Data rusak"
+
+msgid "The archive is damaged or incomplete."
+msgstr "Arsip rusak atau tidak lengkap."
+
+msgid "This kind of archive is not supported."
+msgstr "Jenis arsip ini tidak didukung."
+
+msgid "This is not an archive, or its format is too old."
+msgstr "Ini bukan arsip, atau formatnya terlalu lama."
+
+msgid "is stored as a copy of"
+msgstr "disimpan sebagai salinan dari"
+
+msgid "Not enough free space."
+msgstr "Ruang kosong tidak cukup."
+
+msgid "damaged data"
+msgstr "data rusak"
+
+msgid "Choosing files is not possible with this format."
+msgstr "Format ini tidak mendukung pemilihan file satu per satu."
+
+msgid "Windows cannot read this archive."
+msgstr "Windows tidak dapat membaca arsip ini."
+
+msgid "Cannot write to"
+msgstr "Tidak dapat menulis ke"
+
+msgid "Links skipped:"
+msgstr "Tautan dilewati:"
+
+msgid "no damage found"
+msgstr "tidak ditemukan kerusakan"
+
+msgid "Cannot read"
+msgstr "Tidak dapat membaca"
+
+msgid "Nobody can open the archive if the password is lost."
+msgstr "Jika kata sandi hilang, tidak ada yang bisa membuka arsip."
+
+msgid "Windows Explorer cannot open AES archives: use Ctrl-Alt-Kit or 7-Zip."
+msgstr "Windows Explorer tidak dapat membuka arsip AES: gunakan Ctrl-Alt-Kit atau 7-Zip."
+
+msgid "Download \"{}\" in Settings > Components first."
+msgstr "Unduh \"{}\" di Pengaturan > Komponen dulu."
+
+msgid "Another window is downloading or removing components."
+msgstr "Jendela lain sedang mengunduh atau menghapus komponen."
+
+msgid "The downloaded file is damaged; try again"
+msgstr "File unduhan rusak; coba lagi"
+
+msgid "It is in use. Close the Ctrl-Alt-Kit windows that are using it, then try again."
+msgstr "Sedang dipakai. Tutup jendela Ctrl-Alt-Kit yang memakainya, lalu coba lagi."
+
+msgid "Cannot delete"
+msgstr "Tidak dapat menghapus"
+
+msgid "Name of the new file"
+msgstr "Nama file baru"
+
+msgid "merged"
+msgstr "gabungan"
+
+msgid "Order"
+msgstr "Urutan"
+
+msgid "By name"
+msgstr "Menurut nama"
+
+msgid "As selected"
+msgstr "Sesuai urutan pilihan"
+
+msgid "How"
+msgstr "Cara memisah"
+
+msgctxt "Cách làm"
+msgid "How"
+msgstr "Cara"
+
+msgctxt "Cách gộp"
+msgid "How"
+msgstr "Cara menggabungkan"
+
+msgid "One file per page"
+msgstr "Satu file per halaman"
+
+msgid "Every few pages"
+msgstr "Setiap beberapa halaman"
+
+msgid "The pages I choose"
+msgstr "Halaman pilihan saya"
+
+msgid "Pages in each file"
+msgstr "Halaman per file"
+
+msgid "Pages, one file for each part"
+msgstr "Halaman, satu file per bagian"
+
+msgid "Pictures in the document"
+msgstr "Gambar dalam dokumen"
+
+msgid "Sharp enough to print (200 dpi)"
+msgstr "Cukup tajam untuk dicetak (200 dpi)"
+
+msgid "For reading on screen (130 dpi)"
+msgstr "Untuk dibaca di layar (130 dpi)"
+
+msgid "As small as possible (90 dpi)"
+msgstr "Sekecil mungkin (90 dpi)"
+
+msgid "Also save the list in a .txt file"
+msgstr "Simpan juga daftar ke file .txt"
+
+msgid "Match the language of the text"
+msgstr "Sesuai bahasa teks"
+
+msgid "Voice"
+msgstr "Suara"
+
+msgid "pages"
+msgstr "halaman"
+
+msgid "files written"
+msgstr "file dibuat"
+
+msgid "cannot be made smaller"
+msgstr "tidak bisa diperkecil lagi"
+
+msgid "no mistake was found"
+msgstr "tidak ditemukan kesalahan"
+
+msgid "suspicious spellings"
+msgstr "ejaan mencurigakan"
+
+msgid "_spelling"
+msgstr "_ejaan"
+
+msgid "Windows returned no sound."
+msgstr "Windows tidak menghasilkan suara."
+
+msgid "Cannot download"
+msgstr "Tidak dapat mengunduh"
+
+msgid "The server cannot resume."
+msgstr "Server tidak bisa melanjutkan unduhan."
+
+msgid "The connection was closed early."
+msgstr "Koneksi terputus sebelum selesai."
+
+msgid "Skip files smaller than"
+msgstr "Lewati file lebih kecil dari"
+
+msgid "What to do"
+msgstr "Tindakan"
+
+msgid "Only list them"
+msgstr "Hanya daftarkan"
+
+msgid "Keep one, move the others to the Recycle Bin"
+msgstr "Simpan satu, sisanya ke Keranjang Sampah"
+
+msgid "The oldest"
+msgstr "Yang terlama"
+
+msgid "The newest"
+msgstr "Yang terbaru"
+
+msgid "The shortest path"
+msgstr "Jalur terpendek"
+
+msgid "Lines in each list"
+msgstr "Baris per daftar"
+
+msgid "Sort by"
+msgstr "Urutkan menurut"
+
+msgid "Month (2026\\2026-03)"
+msgstr "Bulan (2026\\2026-03)"
+
+msgid "Day (2026-03-07)"
+msgstr "Hari (2026-03-07)"
+
+msgid "Year"
+msgstr "Tahun"
+
+msgid "Kind (Pictures, Videos...)"
+msgstr "Kategori (Gambar, Video...)"
+
+msgid "Extension (jpg, pdf...)"
+msgstr "Ekstensi (jpg, pdf...)"
+
+msgid "Only show what would happen"
+msgstr "Hanya pratinjau"
+
+msgid "Move the files"
+msgstr "Pindahkan file"
+
+msgid "Copy the files"
+msgstr "Salin file"
+
+msgid "Project name"
+msgstr "Nama proyek"
+
+msgid "New project"
+msgstr "Proyek baru"
+
+msgid "Template"
+msgstr "Templat"
+
+msgid "Design"
+msgstr "Desain"
+
+msgid "Marketing campaign"
+msgstr "Kampanye pemasaran"
+
+msgid "Software"
+msgstr "Perangkat lunak"
+
+msgid "My own"
+msgstr "Buat sendiri"
+
+msgid "Folders, one per line; use \\ for subfolders"
+msgstr "Folder, satu per baris; gunakan \\ untuk subfolder"
+
+msgid "Text, as a tree"
+msgstr "Teks, berbentuk pohon"
+
+msgid "Include subfolders"
+msgstr "Sertakan subfolder"
+
+msgid "folders or files could not be read (no permission)."
+msgstr "folder atau file tidak dapat dibaca (tanpa izin)."
+
+msgid "online-only files were skipped so they are not downloaded."
+msgstr "file khusus online dilewati agar tidak terunduh."
+
+msgid "No duplicate files."
+msgstr "Tidak ada file duplikat."
+
+msgid "files checked"
+msgstr "file diperiksa"
+
+msgid "groups"
+msgstr "grup duplikat"
+
+msgid "extra copies"
+msgstr "salinan berlebih"
+
+msgid "the file has just changed"
+msgstr "file baru saja berubah"
+
+msgid "files moved to the Recycle Bin"
+msgstr "file dipindahkan ke Keranjang Sampah"
+
+msgid "Spreadsheets"
+msgstr "Spreadsheet"
+
+msgid "Design files"
+msgstr "File desain"
+
+msgid "Archives"
+msgstr "Arsip"
+
+msgid "Programs"
+msgstr "Program"
+
+msgid "Fonts"
+msgstr "Font"
+
+msgid "(files directly inside)"
+msgstr "(file langsung di dalamnya)"
+
+msgid "more"
+msgstr "lainnya"
+
+msgid "FOLDERS"
+msgstr "FOLDER"
+
+msgid "KINDS"
+msgstr "JENIS FILE"
+
+msgid "LARGEST FILES"
+msgstr "FILE TERBESAR"
+
+msgid "There are no files directly inside this folder."
+msgstr "Tidak ada file langsung di dalam folder ini."
+
+msgid "no extension"
+msgstr "tanpa ekstensi"
+
+msgid "files moved"
+msgstr "file dipindahkan"
+
+msgid "files copied"
+msgstr "file disalin"
+
+msgid "files would be sorted; nothing was changed yet"
+msgstr "file akan diurutkan; belum ada yang diubah"
+
+msgid "folders"
+msgstr "folder"
+
+msgid "01 Brief\n02 Assets\\Photos\n02 Assets\\Logo\n02 Assets\\Fonts\n03 Working\n04 Review\n05 Final\\Print\n05 Final\\Web"
+msgstr "01 Brief\n02 Aset\\Foto\n02 Aset\\Logo\n02 Aset\\Font\n03 Pengerjaan\n04 Tinjauan\n05 Final\\Cetak\n05 Final\\Web"
+
+msgid "01 Plan\n02 Brief\n03 Content\\Social\n03 Content\\Email\n03 Content\\Website\n04 Design\n05 Video\n06 Ads\n07 Reports\n08 Contracts"
+msgstr "01 Rencana\n02 Brief\n03 Konten\\Media Sosial\n03 Konten\\Email\n03 Konten\\Situs Web\n04 Desain\n05 Video\n06 Iklan\n07 Laporan\n08 Kontrak"
+
+msgid "01 Incoming\n02 Drafts\n03 Review\n04 Signed\n05 Archive"
+msgstr "01 Masuk\n02 Draf\n03 Tinjauan\n04 Ditandatangani\n05 Arsip"
+
+msgid "01 Script\n02 Footage\\Camera A\n02 Footage\\Camera B\n02 Footage\\Phone\n03 Audio\\Voice\n03 Audio\\Music\n03 Audio\\SFX\n04 Graphics\n05 Project\n06 Proxy\n07 Export\\Draft\n07 Export\\Final\n08 Thumbnail"
+msgstr "01 Naskah\n02 Footage\\Kamera A\n02 Footage\\Kamera B\n02 Footage\\Ponsel\n03 Audio\\Narasi\n03 Audio\\Musik\n03 Audio\\SFX\n04 Grafis\n05 Project\n06 Proxy\n07 Ekspor\\Draf\n07 Ekspor\\Final\n08 Thumbnail"
+
+msgid "Enter the project name."
+msgstr "Masukkan nama proyek."
+
+msgid "Drive"
+msgstr "Drive"
+
+msgid "File list"
+msgstr "Daftar file"
+
+msgid "Kind"
+msgstr "Jenis"
+
+msgid "Extension"
+msgstr "Ekstensi"
+
+msgid "Size (bytes)"
+msgstr "Ukuran (byte)"
+
+msgid "Modified"
+msgstr "Diubah"
+
+msgid "Created"
+msgstr "Dibuat"
+
+msgid "Excel cannot hold this many rows; choose CSV."
+msgstr "Excel tidak dapat menampung baris sebanyak ini; pilih CSV."
+
+msgid "Unknown option"
+msgstr "Opsi tidak dikenal"
+
+msgid "invalid value"
+msgstr "nilai tidak valid"
+
+msgid "Unknown tool"
+msgstr "Alat tidak dikenal"
+
+msgid "Not found:"
+msgstr "Tidak ditemukan:"
+
+msgid "This tool does not work with these files."
+msgstr "Alat ini tidak bisa dipakai untuk file tersebut."
+
+msgid "Spoken language"
+msgstr "Bahasa ucapan"
+
+msgid "Detect"
+msgstr "Deteksi otomatis"
+
+msgid "Longest subtitle (0 = whole sentences)"
+msgstr "Subtitel terpanjang (0 = kalimat utuh)"
+
+msgid "characters"
+msgstr "karakter"
+
+msgid "Write the time of each line"
+msgstr "Tulis waktu di tiap baris"
+
+msgid "Names and terms to recognize (optional)"
+msgstr "Nama dan istilah yang perlu dikenali (opsional)"
+
+msgid "Nguyen Van A, Garmin..."
+msgstr "Budi Santoso, Garmin..."
+
+msgid "There is no sound in this file."
+msgstr "File ini tidak bersuara."
+
+msgid "This computer needs Microsoft Visual C++ Redistributable (free, from Microsoft):"
+msgstr "Komputer ini memerlukan Microsoft Visual C++ Redistributable (gratis, dari Microsoft):"
+
+msgid "no speech was heard"
+msgstr "tidak terdengar ucapan"
+
+msgid "Silence is quieter than"
+msgstr "Dianggap hening jika di bawah"
+
+msgid "Cut silences longer than"
+msgstr "Potong jeda hening lebih dari"
+
+msgid "s"
+msgstr "dtk"
+
+msgid "Keep around the speech"
+msgstr "Sisakan di sekitar ucapan"
+
+msgid "Keep all, blurred background"
+msgstr "Gambar utuh, latar buram"
+
+msgid "Fill the frame, crop the sides"
+msgstr "Penuhi bingkai, pangkas sisi"
+
+msgid "Keep all, black background"
+msgstr "Gambar utuh, latar hitam"
+
+msgid "Part to keep (0 = left, 100 = right)"
+msgstr "Bagian dipertahankan (0 = kiri, 100 = kanan)"
+
+msgid "Loudness"
+msgstr "Kenyaringan"
+
+msgid "Highest peak"
+msgstr "Puncak tertinggi"
+
+msgid "Number of frames"
+msgstr "Jumlah frame"
+
+msgid "Original"
+msgstr "Ukuran asli"
+
+msgid "Same"
+msgstr "Sama seperti asli"
+
+msgid "Codec"
+msgstr "Codec"
+
+msgid "At most"
+msgstr "Maksimal"
+
+msgid "Largest height"
+msgstr "Tinggi maksimum"
+
+msgid "Light"
+msgstr "Ringan"
+
+msgid "Medium"
+msgstr "Sedang"
+
+msgid "Strong"
+msgstr "Kuat"
+
+msgid "ffmpeg wrote nothing."
+msgstr "ffmpeg tidak menghasilkan apa pun."
+
+msgid "There is no sound."
+msgstr "File tidak bersuara."
+
+msgid "no silence was found"
+msgstr "tidak ada jeda hening"
+
+msgid "Everything is quieter than this level."
+msgstr "Seluruh file lebih pelan daripada tingkat ini."
+
+msgid "silences removed"
+msgstr "jeda hening dipotong"
+
+msgid "There is no picture."
+msgstr "File tidak berisi gambar."
+
+msgid "The sound could not be measured."
+msgstr "Suara tidak dapat diukur."
+
+msgid "The sound is silent."
+msgstr "Tidak ada suara yang terdengar di file."
+
+msgid "peak"
+msgstr "puncak"
+
+msgid "frames written"
+msgstr "frame disimpan"
+
+msgid "already small enough"
+msgstr "sudah cukup kecil"
+
+msgid "The video is too long for this size; it needs at least"
+msgstr "Video terlalu panjang untuk ukuran ini; perlu minimal"
+
+msgid "Cannot get below"
+msgstr "Tidak bisa lebih kecil dari"
+
+msgid "Only JPEG, PNG and WebP pictures are supported."
+msgstr "Hanya gambar JPEG, PNG, dan WebP yang didukung."
+
+msgid "The JPEG file is damaged."
+msgstr "File JPEG rusak."
+
+msgid "data after the picture"
+msgstr "data tambahan setelah gambar"
+
+msgid "camera data"
+msgstr "data kamera"
+
+msgid "comments"
+msgstr "komentar"
+
+msgid "The PNG file is damaged."
+msgstr "File PNG rusak."
+
+msgid "time"
+msgstr "waktu"
+
+msgid "The WebP file is damaged."
+msgstr "File WebP rusak."
+
+msgid "Cannot open the model"
+msgstr "Tidak dapat membuka model"
+
+msgid "the PDF is protected (password or editing restrictions)"
+msgstr "PDF dilindungi (kata sandi atau pembatasan edit)"
+
+msgid "There are no pages."
+msgstr "Tidak ada halaman."
+
+msgid "Invalid pages"
+msgstr "Nomor halaman tidak valid"
+
+msgid "the document has"
+msgstr "dokumen berisi"
+
+msgid "Enter the pages, for example 1-3, 5, 8-"
+msgstr "Masukkan halaman, misalnya 1-3, 5, 8-"
+
+msgid "Page"
+msgstr "Halaman"
+
+msgid "Other ratio"
+msgstr "Rasio lain"
+
+msgid "Keep all, blurred bars"
+msgstr "Gambar utuh, sisi buram"
+
+msgid "Keep all, white bars"
+msgstr "Gambar utuh, sisi putih"
+
+msgid "Part to keep (0 = left/top, 100 = right/bottom)"
+msgstr "Bagian dipertahankan (0 = kiri/atas, 100 = kanan/bawah)"
+
+msgid "Width in pixels (0 = keep)"
+msgstr "Lebar dalam piksel (0 = tetap)"
+
+msgid "Logo picture"
+msgstr "Gambar logo"
+
+msgid "Width, % of the picture"
+msgstr "Lebar, % dari gambar"
+
+msgid "Distance from the edge"
+msgstr "Jarak dari tepi"
+
+msgid "Reduce the dimensions if needed"
+msgstr "Perkecil dimensi gambar jika perlu"
+
+msgid "Vietnamese (extra component)"
+msgstr "Vietnam (komponen tambahan)"
+
+msgid "Windows language"
+msgstr "Bahasa Windows"
+
+msgid "Language of the text"
+msgstr "Bahasa teks"
+
+msgid "Also write a searchable PDF"
+msgstr "Buat juga PDF yang bisa dicari"
+
+msgid "Also save the text in a .txt file"
+msgstr "Simpan juga teks ke file .txt"
+
+msgid "New file next to the original"
+msgstr "File baru di samping asli"
+
+msgid "Replace the original (kept in the Recycle Bin)"
+msgstr "Ganti file asli (disimpan di Keranjang Sampah)"
+
+msgid "Invalid ratio"
+msgstr "Rasio tidak valid"
+
+msgid "The result would be too large."
+msgstr "Hasilnya akan terlalu besar."
+
+msgid "Choose the logo picture first."
+msgstr "Pilih gambar logo dulu."
+
+msgid "This size is too small for the picture."
+msgstr "Ukuran ini terlalu kecil untuk gambar ini."
+
+msgid "nothing to remove"
+msgstr "tidak ada yang perlu dihapus"
+
+msgid "removed"
+msgstr "dihapus"
+
+msgid "no text was found"
+msgstr "tidak ditemukan teks"
+
+msgid "New background"
+msgstr "Latar baru"
+
+msgid "Transparent (PNG)"
+msgstr "Transparan (PNG)"
+
+msgid "White"
+msgstr "Putih"
+
+msgid "Another colour"
+msgstr "Warna lain"
+
+msgid "Colour"
+msgstr "Kode warna"
+
+msgid "Trim the empty space around"
+msgstr "Pangkas ruang kosong di sekeliling"
+
+msgid "Enlarge"
+msgstr "Perbesar"
+
+msgid "Paint over what to erase"
+msgstr "Warnai yang akan dihapus"
+
+msgid "Paint over what to erase first."
+msgstr "Warnai dulu yang akan dihapus."
+
+msgid "Invalid colour; write it like #ED2125:"
+msgstr "Kode warna tidak valid; tulis seperti #ED2125:"
+
+msgid "No clear subject was found in this picture."
+msgstr "Tidak ditemukan objek yang jelas di gambar ini."
+
+msgid "Invalid mask"
+msgstr "Area hapus tidak valid"
+
+msgid "Google Drive was not found"
+msgstr "Google Drive tidak ditemukan"
+
+msgid "Folder in Drive"
+msgstr "Folder di Drive"
+
+msgid "PDF that asks for the password"
+msgstr "PDF yang meminta kata sandi saat dibuka"
+
+msgid "Type it again"
+msgstr "Ketik ulang"
+
+msgid "Link or text"
+msgstr "Tautan atau teks"
+
+msgid "Cannot copy"
+msgstr "Tidak dapat menyalin"
+
+msgid "Google Drive for desktop was not found. Install it and sign in, then try again."
+msgstr "Google Drive untuk desktop tidak ditemukan. Instal lalu masuk, kemudian coba lagi."
+
+msgid "Drive has not finished uploading it yet"
+msgstr "Drive belum selesai mengunggahnya"
+
+msgid "The link was copied."
+msgstr "Tautan telah disalin."
+
+msgid "Others can open it only if you share the file or its folder in Google Drive. Sharing the folder once is enough for everything put there later."
+msgstr "Orang lain hanya bisa membukanya jika Anda membagikan file atau foldernya di Google Drive. Cukup bagikan folder sekali untuk semua file yang ditaruh di sana nanti."
+
+msgid "Zalo for Windows is not installed."
+msgstr "Zalo untuk Windows belum terinstal."
+
+msgid "Zalo could not be opened."
+msgstr "Zalo tidak dapat dibuka."
+
+msgid "files copied. In Zalo, open the conversation, press Ctrl+V, then send."
+msgstr "file disalin. Di Zalo, buka percakapan, tekan Ctrl+V, lalu kirim."
+
+msgid "Telegram Desktop is not installed."
+msgstr "Telegram Desktop belum terinstal."
+
+msgid "Choose who to send it to in Telegram."
+msgstr "Pilih penerima di Telegram."
+
+msgid "The files were copied. In Telegram, open the chat, press Ctrl+V, then send."
+msgstr "File telah disalin. Di Telegram, buka obrolan, tekan Ctrl+V, lalu kirim."
+
+msgid "Telegram could not be opened."
+msgstr "Telegram tidak dapat dibuka."
+
+msgid "Type a password."
+msgstr "Ketik kata sandi."
+
+msgid "The two passwords are different."
+msgstr "Kedua kata sandi tidak sama."
+
+msgid "The original is still there without a password; delete it yourself if needed."
+msgstr "File asli tanpa kata sandi masih ada; hapus sendiri jika perlu."
+
+msgid "Nobody can recover the file if the password is lost."
+msgstr "Jika kata sandi hilang, tidak ada yang bisa memulihkan file."
+
+msgid "_locked"
+msgstr "_terkunci"
+
+msgid "Open it with 7-Zip or WinRAR: Windows Explorer cannot open AES archives. File names stay visible."
+msgstr "Buka dengan 7-Zip atau WinRAR: Windows Explorer tidak dapat membuka arsip AES. Nama file tetap terlihat."
+
+msgid "Choose two files."
+msgstr "Pilih dua file."
+
+msgid "The two files are identical, byte for byte."
+msgstr "Kedua file identik, byte demi byte."
+
+msgid "The files are different. Their contents are not text, so the differences cannot be listed."
+msgstr "Kedua file berbeda. Isinya bukan teks, jadi perbedaannya tidak bisa didaftar."
+
+msgid "The text is the same; only the formatting or hidden data differs."
+msgstr "Teksnya sama; hanya format atau data tersembunyi yang berbeda."
+
+msgid "_compare"
+msgstr "_banding"
+
+msgid "lines added"
+msgstr "baris ditambah"
+
+msgid "lines removed"
+msgstr "baris dihapus"
+
+msgid "The pictures have different dimensions."
+msgstr "Ukuran kedua gambar berbeda."
+
+msgid "The pictures look the same."
+msgstr "Kedua gambar terlihat sama."
+
+msgid "Different area:"
+msgstr "Area berbeda:"
+
+msgid "marked in red"
+msgstr "ditandai merah pada gambar"
+
+msgid "Enter the link or text."
+msgstr "Masukkan tautan atau teks."
+
+msgid "The text is too long for a QR code."
+msgstr "Teks terlalu panjang untuk kode QR."
+
+msgid "Windows has no Vietnamese voice yet. Add it in Settings > Time & language > Speech > Add voices > Vietnamese, then try again."
+msgstr "Windows belum memiliki suara bahasa Vietnam. Tambahkan di Pengaturan > Waktu & bahasa > Ucapan > Tambahkan suara > Vietnam, lalu coba lagi."
+
+msgid "Windows has no voice installed."
+msgstr "Windows belum memiliki suara terinstal."
+
+msgid "This voice is not installed."
+msgstr "Suara ini belum terinstal."
+
+msgid "There is no text to read."
+msgstr "Tidak ada teks untuk dibaca."
+
+msgid "the table is empty"
+msgstr "tabel kosong"
+
+msgid "Column"
+msgstr "Kolom"
+
+msgid "Same kind as the original"
+msgstr "Jenis sama dengan asli"
+
+msgid "One table, columns matched by name"
+msgstr "Satu tabel, kolom dicocokkan menurut nama"
+
+msgid "One Excel file, each table on its own sheet"
+msgstr "Satu file Excel, tiap tabel di lembar sendiri"
+
+msgid "Take every sheet, not only the first"
+msgstr "Ambil semua lembar, bukan hanya yang pertama"
+
+msgid "Add a column with the file name"
+msgstr "Tambah kolom berisi nama file"
+
+msgid "Choose a table first."
+msgstr "Pilih tabel dulu."
+
+msgid "Compare these columns (none = whole row)"
+msgstr "Bandingkan kolom ini (kosong = seluruh baris)"
+
+msgid "The first row"
+msgstr "Baris pertama"
+
+msgid "The last row"
+msgstr "Baris terakhir"
+
+msgid "Ignore upper case and extra spaces"
+msgstr "Abaikan huruf besar/kecil dan spasi berlebih"
+
+msgid "Also save the removed rows"
+msgstr "Simpan juga baris yang dibuang"
+
+msgid "Into"
+msgstr "Pisah menjadi"
+
+msgid "Separate files"
+msgstr "File terpisah"
+
+msgid "Sheets of one Excel file"
+msgstr "Beberapa lembar dalam satu file Excel"
+
+msgid "Names from column"
+msgstr "Label dari kolom"
+
+msgid "Numbers from columns (none = count rows)"
+msgstr "Angka dari kolom (kosong = hitung baris)"
+
+msgid "Horizontal bars"
+msgstr "Batang horizontal"
+
+msgid "Columns"
+msgstr "Kolom tegak"
+
+msgid "Largest first"
+msgstr "Terbesar dulu"
+
+msgid "As in the table"
+msgstr "Sesuai tabel"
+
+msgid "The new file holds values only: formulas became results and colours were not copied. The original is unchanged."
+msgstr "File baru hanya berisi nilai: rumus menjadi hasilnya dan warna tidak disalin. File asli tidak berubah."
+
+msgid "sheets"
+msgstr "lembar"
+
+msgid "tables"
+msgstr "tabel"
+
+msgid "rows"
+msgstr "baris"
+
+msgid "columns"
+msgstr "kolom"
+
+msgid "Merged"
+msgstr "Gabungan"
+
+msgid "There is no column"
+msgstr "Tidak ada kolom"
+
+msgid "no duplicate rows"
+msgstr "tidak ada baris duplikat"
+
+msgid "duplicate rows removed"
+msgstr "baris duplikat dibuang"
+
+msgid "rows kept"
+msgstr "baris tersisa"
+
+msgid "_unique"
+msgstr "_unik"
+
+msgid "_removed"
+msgstr "_terbuang"
+
+msgid "Removed"
+msgstr "Dibuang"
+
+msgid "(empty)"
+msgstr "(kosong)"
+
+msgid "This column has too many different values."
+msgstr "Kolom ini memiliki terlalu banyak nilai berbeda."
+
+msgid "at most"
+msgstr "maksimal"
+
+msgid "parts"
+msgstr "bagian"
+
+msgid "_split"
+msgstr "_pisah"
+
+msgid "Choose at most 4 columns of numbers."
+msgstr "Pilih maksimal 4 kolom angka."
+
+msgid "not numbers"
+msgstr "bukan angka"
+
+msgid "Number of rows"
+msgstr "Jumlah baris"
+
+msgid "The table has no rows under the header."
+msgstr "Tabel tidak memiliki baris di bawah judul kolom."
+
+msgid "by"
+msgstr "menurut"
+
+msgid "_chart"
+msgstr "_grafik"
+
+msgid "Others"
+msgstr "Lainnya"
+
+msgid "The picture groups the small items under \"Others\":"
+msgstr "Gambar menggabungkan item kecil ke \"Lainnya\":"
+
+msgid "B"
+msgstr " M"
+
+msgid "M"
+msgstr " jt"
+
+msgid ","
+msgstr "."
+
+msgid "."
+msgstr ","
+
+msgid "The PDF has no text; it is probably a scan. Use the OCR tool first."
+msgstr "PDF ini tidak berisi teks; mungkin hasil pindai. Gunakan alat OCR dulu."
+
+msgid "Write"
+msgstr "Ambil"
+
+msgid "Vocals and music"
+msgstr "Vokal dan musik"
+
+msgid "Vocals only"
+msgstr "Vokal saja"
+
+msgid "Music only (karaoke)"
+msgstr "Musik saja (karaoke)"
+
+msgid "_vocals"
+msgstr "_vokal"
+
+msgid "_music"
+msgstr "_musik"
+
+msgid "Crop to 1:1, 4:5, 9:16, 16:9..."
+msgstr "Pangkas ke 1:1, 4:5, 9:16, 16:9..."
+
+msgid "Add a logo..."
+msgstr "Tambah logo..."
+
+msgid "Compress to a size in KB..."
+msgstr "Kompres ke ukuran KB tertentu..."
+
+msgid "Remove the background..."
+msgstr "Hapus latar..."
+
+msgid "Enlarge and sharpen..."
+msgstr "Perbesar dan pertajam..."
+
+msgid "Erase an object..."
+msgstr "Hapus objek..."
+
+msgid "Copy text from the picture (OCR)..."
+msgstr "Salin teks dari gambar (OCR)..."
+
+msgid "Remove EXIF and GPS..."
+msgstr "Hapus EXIF dan GPS..."
+
+msgid "Make subtitles (SRT)..."
+msgstr "Buat subtitel (SRT)..."
+
+msgid "Speech to text..."
+msgstr "Ucapan ke teks..."
+
+msgid "Separate vocals and music..."
+msgstr "Pisahkan vokal dan musik..."
+
+msgid "Cut out the silences..."
+msgstr "Potong jeda hening..."
+
+msgid "Landscape to vertical..."
+msgstr "Ubah lanskap ke vertikal..."
+
+msgid "Normalize loudness (-14 LUFS)..."
+msgstr "Normalkan kenyaringan (-14 LUFS)..."
+
+msgid "Extract frames for a thumbnail..."
+msgstr "Ekstrak frame untuk thumbnail..."
+
+msgid "Make an editing proxy..."
+msgstr "Buat proxy untuk penyuntingan..."
+
+msgid "Compress to send on Zalo..."
+msgstr "Kompres untuk dikirim di Zalo..."
+
+msgid "Reduce noise..."
+msgstr "Kurangi derau..."
+
+msgid "Merge into one PDF..."
+msgstr "Gabungkan jadi satu PDF..."
+
+msgid "Split into PDFs..."
+msgstr "Pisahkan jadi beberapa PDF..."
+
+msgid "Compress the document..."
+msgstr "Kompres dokumen..."
+
+msgid "Check the spelling..."
+msgstr "Periksa ejaan..."
+
+msgid "Read aloud to an audio file..."
+msgstr "Bacakan ke file audio..."
+
+msgid "Merge the tables..."
+msgstr "Gabungkan tabel..."
+
+msgid "Remove duplicate rows..."
+msgstr "Hapus baris duplikat..."
+
+msgid "Split by column..."
+msgstr "Pisahkan menurut kolom..."
+
+msgid "Quick chart..."
+msgstr "Grafik cepat..."
+
+msgid "Extract now"
+msgstr "Ekstrak sekarang"
+
+msgid "Extract with options..."
+msgstr "Ekstrak dengan opsi..."
+
+msgid "Test the archive"
+msgstr "Uji keutuhan arsip"
+
+msgid "Find duplicate files..."
+msgstr "Cari file duplikat..."
+
+msgid "What takes up the space..."
+msgstr "Lihat yang memakan ruang..."
+
+msgid "Sort files by date or type..."
+msgstr "Urutkan file menurut tanggal atau jenis..."
+
+msgid "Create a project folder tree..."
+msgstr "Buat struktur folder proyek..."
+
+msgid "Export the file list..."
+msgstr "Ekspor daftar file..."
+
+msgid "Copy to Google Drive and get the link..."
+msgstr "Salin ke Google Drive dan ambil tautan..."
+
+msgid "Send on Zalo..."
+msgstr "Kirim lewat Zalo..."
+
+msgid "Send on Telegram..."
+msgstr "Kirim lewat Telegram..."
+
+msgid "Compress to ZIP, 7Z, TAR.GZ..."
+msgstr "Kompres ke ZIP, 7Z, TAR.GZ..."
+
+msgid "Protect with a password..."
+msgstr "Lindungi dengan kata sandi..."
+
+msgid "Compare the two files..."
+msgstr "Bandingkan kedua file..."
+
+msgid "Make a QR code..."
+msgstr "Buat kode QR..."

@@ -1,0 +1,29 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.6.0"
+edition = "2024"
+rust-version = "1.87"
+license = "GPL-3.0-or-later"
+
+[workspace.dependencies]
+fc-model = { path = "crates/fc-model" }
+fc-engine = { path = "crates/fc-engine" }
+fc-capture = { path = "crates/fc-capture" }
+fc-cut = { path = "crates/fc-cut" }
+fc-tools = { path = "crates/fc-tools" }
+anyhow = "1"
+windows = "0.61"
+windows-core = "0.61"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true
+
+# Ảnh được giải mã/mã hoá bằng Rust: bật tối ưu cho thư viện cả khi build debug.
+[profile.dev.package."*"]
+opt-level = 2

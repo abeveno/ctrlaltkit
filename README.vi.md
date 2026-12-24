@@ -1,0 +1,230 @@
+<p align="center"><img src="assets/logo.png" width="420" alt="Ctrl-Alt-Kit"></p>
+
+# Ctrl-Alt-Kit
+
+[English](README.md) · **Tiếng Việt**
+
+Bộ công cụ trong menu chuột phải của Windows Explorer: bấm phải vào file hoặc thư mục, chọn việc cần làm. Gồm chuyển đổi và
+nén file (viết lại bằng Rust từ [Tichau/FileConverter](https://github.com/Tichau/FileConverter)), công cụ theo từng loại
+file, chụp và quay màn hình kiểu FastStone Capture, cắt ghép video không mã hoá lại kiểu LosslessCut.
+
+Trước bản 0.4.0 ứng dụng tên là File Converter (Rust). Bản mới cài đè lên bản cũ và giữ nguyên thiết lập. Vài tên bên trong
+vẫn như cũ để cài đè được: `FileConverterShell.dll`, `FileConverterMenu.msix`, thư mục `%LOCALAPPDATA%\FileConverterRust`.
+
+## Cài đặt
+
+| File trong `release\` | Dành cho |
+|---|---|
+| `CtrlAltKit-<phiên bản>-setup.exe` | Cài cho người dùng hiện tại, không cần quyền quản trị. Bật sẵn menu chuột phải |
+| `CtrlAltKit-<phiên bản>-portable.zip` | Giải nén rồi chạy. Thiết lập lưu ngay trong thư mục nhờ file `portable.txt` |
+
+- Cần Windows 10 hoặc 11 bản 64 bit. ffmpeg đã có sẵn trong cả hai gói.
+- Trên Windows 11, mục Ctrl-Alt-Kit hiện ngay ở menu chuột phải đầu tiên. Windows chỉ cho chương trình có định danh gói
+  vào menu này, nên lúc bật có một hộp thoại UAC. Nếu từ chối, hoặc cài im lặng, mục vẫn có trong *Show more options*, và
+  bật lại được bằng nút "Đưa ra menu đầu tiên" trong ứng dụng.
+- Bản portable không tự bật menu chuột phải. Nếu bật (mục "Menu chuột phải trong Explorer"), hãy tắt trước khi xoá hoặc
+  chuyển thư mục, vì Explorer nạp DLL từ đó.
+- Chỉ một bản giữ được menu tại một thời điểm: bật ở bản này thì bản kia thôi giữ.
+- Cài im lặng: `setup.exe /S`, thêm `/D=C:\thư mục` ở cuối để đổi nơi cài. Gỡ im lặng: `Uninstall.exe /S` (giữ lại thiết lập, xoá mô hình AI đã tải).
+- Các file chưa có chữ ký số nên SmartScreen có thể cảnh báo khi tải từ mạng về.
+
+## Ngôn ngữ
+
+Giao diện, menu chuột phải và bộ cài có 8 ngôn ngữ: Tiếng Anh, Tiếng Việt, Trung (Phồn thể), Trung (Giản thể), Indonesia, Bồ Đào Nha
+(Brazil), Hàn và Nhật. Ứng dụng theo ngôn ngữ của Windows; đổi trong *Cài đặt > Ứng dụng > Ngôn ngữ*.
+
+Tiếng Anh và tiếng Việt nằm trong mã nguồn, các ngôn ngữ khác nằm ở `crates/fc-model/lang/*.po` (sửa được bằng Poedit) và
+`installer/languages.nsh`. `cargo test -p fc-model` báo câu nào còn thiếu bản dịch.
+
+## Công cụ theo loại file
+
+Bấm phải vào file, chọn *Ctrl-Alt-Kit*, rồi nhóm công cụ. Mỗi công cụ mở một cửa sổ nhỏ để chọn cách làm và nhớ lựa chọn cho lần
+sau. Kết quả luôn là file mới cạnh file gốc, trừ các mục ghi rõ "thay file gốc", "di chuyển" hoặc "Thùng rác". Cũng mở được từ
+nút "Công cụ" ở màn hình chính sau khi kéo thả file hoặc thư mục vào.
+
+| Bấm phải vào | Có thể làm |
+|---|---|
+| Ảnh | Tách nền\*, phóng nét\*, xoá vật thể\*, cắt khung 1:1, 4:5, 9:16, 16:9 (cắt bớt hoặc thêm nền mờ), đóng logo, nén về đúng số KB, lấy chữ (OCR), xoá EXIF và GPS |
+| Video | Tạo phụ đề SRT\*, chép lời\*, tách lời và nhạc\*, cắt khoảng lặng, đổi ngang sang dọc, chuẩn âm lượng -14 LUFS, trích khung hình làm thumbnail, tạo proxy, nén để gửi Zalo, lọc ồn |
+| Âm thanh | Chép lời\*, phụ đề\*, tách lời và nhạc\*, lọc ồn, cắt khoảng lặng, chuẩn âm lượng, cắt đoạn |
+| PDF, Word | Gộp (kèm được ảnh), tách, nén, OCR bản scan thành PDF tìm được chữ, soi chính tả, đọc thành giọng nói |
+| Excel, CSV | Gộp nhiều file, lọc dòng trùng, tách theo cột, vẽ nhanh biểu đồ (ảnh PNG và Excel sửa được) |
+| File nén | Giải nén ngay, giải nén có tuỳ chọn (chọn file, mật khẩu, nơi giải nén), kiểm tra file nén có hỏng không |
+| Thư mục | Tìm file trùng, xem gì chiếm ổ, xếp file theo ngày hoặc loại, tạo cây thư mục dự án, xuất danh sách file |
+| File bất kỳ | Nén thành ZIP, 7Z, TAR.GZ, đưa lên Google Drive và copy link, tạo mã QR, đặt mật khẩu, so sánh hai file, gửi vào Zalo hoặc Telegram |
+
+Tất cả chạy trên máy, không gửi file đi đâu, trừ "Đưa lên Google Drive". Những điều nên biết:
+
+- **OCR** tiếng Việt cần thành phần "Đọc chữ tiếng Việt" (18 MB); tải rồi thì OCR trong phần chụp màn hình cũng dùng nó. Các
+  ngôn ngữ khác dùng bộ đọc chữ của Windows.
+- **Đọc thành giọng nói** dùng giọng của Windows. Văn bản tiếng Việt cần giọng Việt: *Cài đặt > Thời gian và ngôn ngữ > Giọng nói*.
+- **Soi chính tả** tiếng Việt bắt âm tiết viết sai quy tắc và các cụm hay nhầm ("sử lý", "chia sẽ"), không bắt từ đúng chính tả nhưng
+  dùng sai nghĩa. Tiếng Anh dùng từ điển của Windows.
+- **Bảng tính**: file mới chỉ có giá trị; công thức thành kết quả và màu sắc không chép theo.
+- **Google Drive** cần Google Drive cho máy tính đã đăng nhập. Người khác chỉ mở được link khi file hoặc thư mục được chia sẻ.
+- **Zalo** không nhận file từ chương trình khác, nên file được chép sẵn: chọn người nhận rồi bấm Ctrl+V. Telegram cần Telegram Desktop.
+- **Đặt mật khẩu**: PDF thành PDF có mật khẩu; file khác thành ZIP mã hoá AES-256, mở bằng 7-Zip hoặc WinRAR. File gốc vẫn còn.
+- **PDF bị khoá** quyền chỉnh sửa hoặc có mật khẩu thì không gộp, tách, nén được.
+
+Chưa có: tóm tắt và dịch (cần dịch vụ AI).
+
+### Thành phần tải thêm
+
+Công cụ có dấu \* cần mô hình AI, không kèm sẵn trong bộ cài. Tải và xoá trong *Cài đặt > Thành phần*, hoặc bấm "Tải về" ngay khi mở
+công cụ lần đầu. Mọi thứ chạy trên máy (dùng CPU), không gửi file đi đâu.
+
+| Thành phần | Tải về | Dùng cho | Mô hình |
+|---|---|---|---|
+| Tách nền ảnh | 214 MB | Tách nền | BiRefNet lite |
+| Phóng nét ảnh | 5 MB | Phóng to 2x, 3x, 4x | Real-ESRGAN |
+| Xoá vật thể trong ảnh | 198 MB | Xoá vật thể | LaMa |
+| Nghe và chép lời | 557 MB | Phụ đề, chép lời | Whisper large-v3-turbo |
+| Tách lời và nhạc | 64 MB | Tách giọng hát và nhạc | UVR MDX-Net Voc FT (tác giả không ghi giấy phép) |
+| Đọc chữ tiếng Việt | 17 MB | OCR tiếng Việt | Tesseract |
+
+Bốn thành phần về ảnh và nhạc dùng chung ONNX Runtime (tải 92 MB, còn 20 MB trên ổ đĩa), tự tải và tự xoá theo. Các thành phần nằm trong
+thư mục `Components` cạnh file thiết lập. Mỗi file được kiểm tra bằng mã SHA-256; rớt mạng thì tải tiếp từ chỗ dở. Nếu máy báo thiếu
+Microsoft Visual C++ Redistributable, cài tại <https://aka.ms/vs/17/release/vc_redist.x64.exe>.
+
+### File nén
+
+| Định dạng | Giải nén | Nén |
+|---|---|---|
+| ZIP, 7Z, TAR.GZ | Có, cả mật khẩu và file chia phần (ZIP, 7Z) | Có |
+| RAR (từ bản 2.9 trở đi) | Có, cả mật khẩu và file chia phần | |
+| TAR, GZ, BZ2, XZ, ZST, LZ4, LZMA và bản nén của TAR | Có | |
+| ISO, CAB, CPIO, XAR, LZH, DEB, RPM | Có, nhờ công cụ sẵn có của Windows | |
+
+Liên kết (symlink) trong file nén được bỏ qua và báo lại. File hỏng một phần thì vẫn lấy ra những gì còn đọc được.
+
+## Chụp và quay màn hình
+
+Thanh công cụ ẩn nằm giữa mép trên màn hình: tự trượt lên, chỉ còn một vạch xanh mảnh, và hiện lại khi đưa chuột chạm mép
+đúng chỗ đó. Bản cài bật sẵn thanh này và cho chạy cùng Windows (bỏ chọn được lúc cài; cài im lặng thì không bật). Bật tắt
+bằng nút "Bật thanh chụp ẩn" ở màn hình chính, hoặc mở bằng lối tắt "Chụp màn hình", `CtrlAltKit.exe --capture`.
+Tự ẩn, độ trễ, nút trên thanh và phím tắt chỉnh trong menu ☰ của thanh hoặc biểu tượng ở khay.
+
+| Phím mặc định | Việc |
+|---|---|
+| PrtSc | Toàn màn hình |
+| Alt + PrtSc | Cửa sổ đang dùng |
+| Shift + PrtSc | Cửa sổ hoặc đối tượng |
+| Ctrl + PrtSc | Vùng chữ nhật |
+| Ctrl + Alt + PrtSc | Cửa sổ cuộn |
+| Ctrl + Alt + Shift + PrtSc | Chụp lại vùng vừa rồi |
+| Ctrl + Shift + PrtSc | Quay màn hình |
+| Ctrl + Shift + F10, Ctrl + Shift + F9, F5 | Khi quay: dừng, tạm dừng, phóng to |
+
+Nếu FastStone Capture hoặc chương trình khác đang giữ các phím này, thanh công cụ sẽ báo; hãy thoát chương trình kia hoặc
+đổi phím trong cài đặt.
+
+- **Chụp**: thêm khoanh tự do, cỡ cố định, đọc chữ trong ảnh (OCR), chụp định kỳ, chọn màu, kính lúp, thước, ghim ảnh lên màn hình.
+- **Chỉnh sửa ảnh**: chú thích, làm mờ, viền, đóng dấu, đổi cỡ, chỉnh màu; lưu ảnh hoặc PDF, in, gửi email, Word, Excel, PowerPoint.
+- **Quay**: vùng, cửa sổ, toàn màn hình, chạy theo chuột hoặc chỉ ghi âm; tiếng máy và micro, webcam, làm nổi chuột, hẹn giờ.
+  Quay dở mà máy tắt thì khôi phục được trong cửa sổ quay.
+- **Cắt video**: bỏ đoạn, chú thích, phóng to, trang tiêu đề, đổi tốc độ; xuất MP4, WebM, GIF, MP3, M4A.
+
+Chưa có so với FastStone Capture: máy quét, gửi FTP và OneNote, định dạng WMV và PCX, chữ uốn cong, công cụ nhân bản, vẽ
+trực tiếp trong lúc quay.
+
+## Cắt và ghép không mã hoá lại
+
+Chọn video hoặc file âm thanh trong Explorer rồi bấm *Ctrl-Alt-Kit > Cắt không mã hoá lại...*, hoặc chọn từ hai file để có
+*Ghép thành một file...*. Cũng mở được từ màn hình chính. Hình và tiếng được chép nguyên nên nhanh và không giảm chất lượng.
+
+| Phím | Việc |
+|---|---|
+| Space, ← →, , . | Phát hoặc dừng, tua, từng khung hình |
+| I, O | Đầu và cuối đoạn |
+| B, Backspace | Tách đoạn, bỏ đoạn |
+| E | Xuất |
+
+Danh sách phím đầy đủ nằm ở menu "Phím tắt".
+
+- **Đoạn cắt**: nhiều đoạn, nhãn, thẻ, hoàn tác; chia đều, ngẫu nhiên, tìm chỗ hình đen, chỗ im lặng, đổi cảnh, theo chương,
+  phụ đề, keyframe; nhập và xuất danh sách.
+- **Xuất**: từng đoạn, ghép các đoạn, hoặc bỏ các đoạn đã chọn; mẫu tên file, chương, đổi định dạng chứa.
+- **Track**: bỏ, tách riêng, thêm từ file khác, ảnh bìa, thẻ, xoay hình không mã hoá lại.
+- **Khác**: lưu khung hình thành ảnh, ghép nhiều file, tải video từ địa chỉ HTTP hoặc HLS, xem lại lệnh ffmpeg đã chạy.
+
+Cắt không mã hoá lại chỉ bắt đầu được ở keyframe, nên đầu đoạn có thể sớm hơn chỗ chọn. Kiểu "smart" (thử nghiệm) mã hoá
+lại riêng phần từ chỗ cắt tới keyframe kế tiếp. Các đoạn đang làm được tự lưu cạnh video thành `<tên>-proj.llc`, cùng kiểu file
+dự án của LosslessCut. File gốc không bị sửa.
+
+Chưa có so với LosslessCut: biểu thức JavaScript, HTTP API, bản đồ GPS, nhập từ DV Analyzer.
+
+## Đóng gói
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\package.ps1
+```
+
+Cần [NSIS](https://nsis.sourceforge.io) 3 (script cũng tìm bản mà Tauri đã tải về, hoặc chỉ định bằng `-MakeNsis`). Số phiên
+bản lấy từ `Cargo.toml`. Gói `FileConverterMenu.msix` cho menu Windows 11 cần `makeappx.exe` của Windows SDK. Các file chưa nén nằm trong `dist\`.
+
+Script lấy `ffmpeg.exe` trong PATH, hoặc file chỉ định bằng `-Ffmpeg`. Đừng dùng bản 8.0.1 kèm File Converter gốc: bộ mã
+hoá Theora của nó tạo video OGV vỡ hình. Script tự kiểm tra và cảnh báo lỗi này.
+
+## Dòng lệnh
+
+```powershell
+CtrlAltKit.exe --conversion-preset "To Mp3" --no-window a.wav b.flac
+CtrlAltKit.exe --list-presets
+CtrlAltKit.exe --capture-now region
+CtrlAltKit.exe --cut phim.mp4 --segments doan.csv --cut-mode keyframe --no-window
+CtrlAltKit.exe --merge a.mp4 b.mp4 --output ghep.mp4 --no-window
+CtrlAltKit.exe --list-tools
+CtrlAltKit.exe --tool crop-ratio --option ratio=9:16 --option mode=blur --no-window anh.jpg
+CtrlAltKit.exe --list-components
+CtrlAltKit.exe --install-component speech
+CtrlAltKit.exe --remove-component speech
+CtrlAltKit.exe --help
+```
+
+## Cấu trúc
+
+| Crate | Vai trò |
+|---|---|
+| `fc-model` | Preset, thiết lập (XML tương thích bản .NET), mẫu tên file, cây menu, bản dịch |
+| `fc-engine` | Chuyển đổi và hàng đợi |
+| `fc-capture` | Chụp, quay màn hình, chú thích ảnh, thanh công cụ (Win32) |
+| `fc-cut` | Cắt, ghép, sửa track không mã hoá lại; đọc file bằng ffmpeg |
+| `fc-tools` | Công cụ theo loại file: ảnh, video, tài liệu, bảng tính, thư mục, file nén, gửi và khoá; thành phần AI tải thêm |
+| `fc-app` | `CtrlAltKit.exe`: giao diện egui và dòng lệnh |
+| `fc-shell` | `FileConverterShell.dll`: menu chuột phải (`IExplorerCommand`) |
+
+| Loại file | Cách xử lý |
+|---|---|
+| Ảnh | Rust; HEIC và RAW qua Windows (WIC); PSD và loại lạ qua ffmpeg |
+| SVG | resvg |
+| Video, âm thanh, ghi AVIF | ffmpeg (cạnh file exe hoặc trong PATH) |
+| Đọc PDF | Windows.Data.Pdf, không cần Ghostscript |
+| Word, Excel, PowerPoint | Microsoft Office đã cài trên máy |
+
+Trừ bản portable, thiết lập nằm ở `%LOCALAPPDATA%\FileConverterRust\Settings.user.xml` (phần chụp và quay ở `Capture.json`, phần công cụ ở `Tools.json` cùng thư mục). Lần đầu chạy, thiết lập của bản .NET được đọc
+sang nếu có; file của bản .NET không bao giờ bị sửa.
+
+Ứng dụng từng tên là File Converter (Rust) rồi RightKit. Vài mã bên trong (`FileConverterShell.dll`, thư mục `FileConverterRust`) giữ tên
+cũ để bản mới cài đè lên được và không mất thiết lập.
+
+## Khác với bản gốc
+
+- Chưa có: trích xuất đĩa CD âm thanh (`.cda`), đọc `.xcf`, tự kiểm tra cập nhật.
+- "Xoá file gốc" đưa file vào Thùng rác thay vì xoá hẳn.
+- Ảnh trong suốt chuyển sang JPG có nền trắng.
+- Ảnh có thẻ hướng EXIF được xoay thật.
+- File ICO chứa nhiều cỡ, từ 16 đến 256.
+- WAV 8 bit dùng `pcm_u8`, vì định dạng WAV không chứa được `pcm_s8le`.
+- Giới hạn số lượt chạy song song chỉ áp dụng cho ffmpeg; ảnh luôn dùng tối đa 8 luồng.
+
+## Kiểm thử
+
+```powershell
+cargo test --workspace
+cargo build; cargo test --workspace -- --ignored   # mở cửa sổ thật và dùng Thùng rác
+cargo build --features fc-app/screenshots          # cửa sổ tự lưu khung hình, để thử giao diện trên desktop ẩn
+```
+
+## Giấy phép
+
+GPL v3, theo dự án gốc của Adrien Allard. Preset mặc định lấy từ dự án gốc.

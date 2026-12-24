@@ -1,0 +1,47 @@
+[package]
+name = "fc-tools"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+fc-model.workspace = true
+fc-engine.workspace = true
+fc-capture.workspace = true
+fc-cut.workspace = true
+anyhow.workspace = true
+blake3 = "1"
+bzip2 = "0.6"
+calamine = "0.35"
+csv = "1"
+encoding_rs = "0.8"
+flate2 = "1"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "bmp"] }
+lz4_flex = { version = "0.13", default-features = false, features = ["frame", "std"] }
+lzma-rust2 = { version = "0.25", default-features = false, features = ["std", "xz", "optimization"] }
+lopdf = { version = "0.40", default-features = false }
+ort = { version = "=2.0.0-rc.10", default-features = false, features = ["load-dynamic", "std"] }
+qrcode = { version = "0.15", default-features = false }
+rarchive = "0.1.2"
+realfft = "3.5"
+roxmltree = "0.20"
+rust_xlsxwriter = "0.96"
+sha2 = "0.11"
+# 0.21 trở đi cần Rust 1.93.
+sevenz-rust2 = { version = "0.20.2", default-features = false, features = ["aes256", "compress", "util"] }
+similar = { version = "3", features = ["inline"] }
+tar = { version = "0.4", default-features = false }
+zip = { version = "7", default-features = false, features = ["aes-crypto", "deflate"] }
+zstd = { version = "0.14", default-features = false }
+
+[dependencies.windows]
+workspace = true
+features = [
+  "Foundation", "Foundation_Collections", "Media_Core", "Media_SpeechSynthesis", "Storage_Streams", "Win32_Foundation", "Win32_Globalization", "Win32_Networking_WinHttp",
+  "Win32_Security_Cryptography", "Win32_Storage_FileSystem", "Win32_Storage_Vhd", "Win32_System_Com", "Win32_System_IO", "Win32_System_LibraryLoader", "Win32_System_Registry", "Win32_System_Threading", "Win32_System_Time", "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+]
+
+[dev-dependencies]
+tempfile = "3"

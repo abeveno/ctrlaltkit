@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gói chỉ chứa định danh ("sparse package"): Windows 11 chỉ cho mục có định danh gói vào menu chuột phải cấp đầu.
+     Chương trình vẫn nằm ở thư mục cài đặt (external location). OID trong Publisher đánh dấu gói không ký. -->
+<Package
+    xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+    xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+    xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+    xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+    xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+    xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+    xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
+    IgnorableNamespaces="uap uap10 rescap com desktop4 desktop5">
+  <Identity Name="FileConverterRust" Version="1.2.0.0" ProcessorArchitecture="x64"
+      Publisher="CN=FileConverterRust, OID.2.25.311729368913984317654407730594956997722=1" />
+  <Properties>
+    <DisplayName>Ctrl-Alt-Kit</DisplayName>
+    <PublisherDisplayName>Ctrl-Alt-Kit</PublisherDisplayName>
+    <Logo>logo.png</Logo>
+    <uap10:AllowExternalContent>true</uap10:AllowExternalContent>
+  </Properties>
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+    <rescap:Capability Name="unvirtualizedResources" />
+  </Capabilities>
+  <Applications>
+    <Application Id="App" Executable="CtrlAltKit.exe" uap10:TrustLevel="mediumIL" uap10:RuntimeBehavior="win32App">
+      <uap:VisualElements AppListEntry="none" DisplayName="Ctrl-Alt-Kit" Description="Ctrl-Alt-Kit"
+          BackgroundColor="transparent" Square150x150Logo="logo.png" Square44x44Logo="logo.png" />
+      <Extensions>
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:SurrogateServer DisplayName="Ctrl-Alt-Kit context menu">
+              <com:Class Id="6B0E7D53-2C1A-4F7E-9D0B-8A54F1C3E2D7" Path="FileConverterShell.dll" ThreadingModel="STA" />
+            </com:SurrogateServer>
+          </com:ComServer>
+        </com:Extension>
+        <desktop4:Extension Category="windows.fileExplorerContextMenus">
+          <desktop4:FileExplorerContextMenus>
+            <desktop4:ItemType Type="*">
+              <desktop4:Verb Id="FileConverterRust" Clsid="6B0E7D53-2C1A-4F7E-9D0B-8A54F1C3E2D7" />
+            </desktop4:ItemType>
+            <desktop5:ItemType Type="Directory">
+              <desktop5:Verb Id="FileConverterRustFolder" Clsid="6B0E7D53-2C1A-4F7E-9D0B-8A54F1C3E2D7" />
+            </desktop5:ItemType>
+          </desktop4:FileExplorerContextMenus>
+        </desktop4:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+</Package>

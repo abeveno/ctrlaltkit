@@ -1,0 +1,3605 @@
+# Bản dịch giao diện Ctrl-Alt-Kit. msgctxt là câu tiếng Việt, chỉ có khi một câu tiếng Anh mang nhiều nghĩa.
+msgid ""
+msgstr "Language: ja\nContent-Type: text/plain; charset=UTF-8\n"
+
+msgid "Cuts people and objects out of pictures."
+msgstr "画像から人物や物を切り抜きます。"
+
+msgid "Enlarges small or blurry pictures 2 to 4 times."
+msgstr "小さい画像やぼやけた画像を 2～4 倍に拡大します。"
+
+msgid "Fills in the place of things you paint over."
+msgstr "塗りつぶした部分を消して、背景を補います。"
+
+msgid "Makes subtitles and transcripts, Vietnamese included."
+msgstr "字幕と文字起こしを作成します。ベトナム語にも対応しています。"
+
+msgid "Splits a song into the singing and the music."
+msgstr "曲をボーカルと伴奏に分離します。"
+
+msgid "Reads Vietnamese text in pictures, scans and screenshots."
+msgstr "画像、スキャン、スクリーンショットのベトナム語の文字を読み取ります。"
+
+msgid "Runs the models above."
+msgstr "上記のモデルを実行します。"
+
+msgid "Background removal"
+msgstr "背景の除去"
+
+msgid "Picture upscaling"
+msgstr "画像の高画質拡大"
+
+msgid "Object eraser"
+msgstr "オブジェクト消去"
+
+msgid "Speech to text"
+msgstr "音声の文字起こし"
+
+msgid "Vocal separation"
+msgstr "ボーカル分離"
+
+msgid "Vietnamese text recognition"
+msgstr "ベトナム語の文字認識 (OCR)"
+
+msgid "ONNX Runtime"
+msgstr "ONNX Runtime"
+
+msgid "length"
+msgstr "長さ"
+
+msgid "start time"
+msgstr "開始時刻"
+
+msgid "end time"
+msgstr "終了時刻"
+
+msgid "current time in milliseconds"
+msgstr "現在時刻（ミリ秒）"
+
+msgid "extension with a dot (added automatically)"
+msgstr "ドット付きの拡張子（自動で追加）"
+
+msgid "source file name"
+msgstr "元のファイル名"
+
+msgid "segment label"
+msgstr "セグメントのラベル"
+
+msgid "segment number"
+msgstr "セグメント番号"
+
+msgid "label or number, with a dash"
+msgstr "ラベルまたは番号（ハイフン付き）"
+
+msgid "tag XX of the segment"
+msgstr "セグメントのタグ XX"
+
+msgid "number among the exported segments"
+msgstr "出力するセグメント内の番号"
+
+msgid "Saved:"
+msgstr "保存しました:"
+
+msgid "moved to an archive folder"
+msgstr "アーカイブ フォルダーに移動する"
+
+msgid "moved to the Recycle Bin"
+msgstr "ごみ箱に移動する"
+
+msgid "kept"
+msgstr "そのまま残す"
+
+msgid "After a successful conversion, the input file is"
+msgstr "変換に成功した後、元のファイルを"
+
+msgid "All conversions are done."
+msgstr "すべての変換が完了しました。"
+
+msgid "Application"
+msgstr "アプリケーション"
+
+msgid "Conversion Archives"
+msgstr "変換アーカイブ"
+
+msgid "Audio"
+msgstr "オーディオ"
+
+msgctxt "Tiếng"
+msgid "Audio"
+msgstr "音声"
+
+msgid "Automatic"
+msgstr "自動"
+
+msgid "Bitrate"
+msgstr "ビットレート"
+
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgid "Cancel all"
+msgstr "すべてキャンセル"
+
+msgid "Cannot read your settings file. The defaults are shown; saving will replace it."
+msgstr "設定ファイルを読み込めません。既定値を表示しています。保存すると、このファイルは置き換えられます。"
+
+msgid "Screen capture and recording"
+msgstr "画面のキャプチャと録画"
+
+msgid "Animated images"
+msgstr "アニメーション画像"
+
+msgid "Documents"
+msgstr "ドキュメント"
+
+msgctxt "Hồ sơ, tài liệu"
+msgid "Documents"
+msgstr "文書管理"
+
+msgid "Images"
+msgstr "画像"
+
+msgid "Other"
+msgstr "その他"
+
+msgid "Video"
+msgstr "ビデオ"
+
+msgctxt "Hình"
+msgid "Video"
+msgstr "映像"
+
+msgctxt "Dựng video"
+msgid "Video"
+msgstr "動画制作"
+
+msgid "Channels"
+msgstr "チャンネル数"
+
+msgid "Choose files..."
+msgstr "ファイルを選択..."
+
+msgid "Clear"
+msgstr "一覧を消去"
+
+msgctxt "Xoá hết nét tô"
+msgid "Clear"
+msgstr "塗りを消去"
+
+msgid "Close"
+msgstr "閉じる"
+
+msgid "Closing in"
+msgstr "自動で閉じるまで"
+
+msgid "Constant bitrate (CBR)"
+msgstr "固定ビットレート (CBR)"
+
+msgid "Explorer context menu"
+msgstr "Explorer の右クリック メニュー"
+
+msgid "Enabled, but Windows 11 keeps it under Show more options."
+msgstr "有効ですが、Windows 11 では「その他のオプションを確認」の中に表示されます。"
+
+msgid "Not enabled."
+msgstr "無効です。"
+
+msgid "Enabled. Right-click files in Explorer and pick Ctrl-Alt-Kit."
+msgstr "有効です。Explorer でファイルを右クリックして Ctrl-Alt-Kit を選んでください。"
+
+msgid "Convert"
+msgstr "変換"
+
+msgid "Convert more..."
+msgstr "さらに変換..."
+
+msgid "Convert with"
+msgstr "変換に使う形式"
+
+msgid "Converting"
+msgstr "変換中"
+
+msgid "Copy converted files to the clipboard"
+msgstr "変換したファイルをクリップボードにコピー"
+
+msgid "Custom ffmpeg arguments"
+msgstr "カスタム ffmpeg 引数"
+
+msgid "Replaces all settings above."
+msgstr "上の設定はすべて置き換えられます。"
+
+msgid "Cut..."
+msgstr "カット..."
+
+msgid "Cut and merge without re-encoding"
+msgstr "再エンコードなしでカット・結合"
+
+msgid "Delete"
+msgstr "削除"
+
+msgid "Disable"
+msgstr "無効にする"
+
+msgid "Done"
+msgstr "完了"
+
+msgid "Drop files here"
+msgstr "ここにファイルをドロップ"
+
+msgid "Duplicate"
+msgstr "複製"
+
+msgid "Two presets have the same name:"
+msgstr "同じ名前のプリセットが 2 つあります:"
+
+msgid "A preset has no name."
+msgstr "名前のないプリセットがあります。"
+
+msgid "Enable"
+msgstr "有効にする"
+
+msgid "Keep audio"
+msgstr "音声を残す"
+
+msgid "Encoding"
+msgstr "エンコード"
+
+msgid "Encoding speed"
+msgstr "エンコード速度"
+
+msgid "Slower gives a smaller file at the same quality."
+msgstr "遅くするほど、同じ品質でファイルが小さくなります。"
+
+msgid "Canceled."
+msgstr "キャンセルしました。"
+
+msgid "Audio CD extraction is not supported."
+msgstr "音楽 CD の取り込みには対応していません。"
+
+msgid "ffmpeg.exe was not found. Put it next to CtrlAltKit.exe or add it to PATH."
+msgstr "ffmpeg.exe が見つかりません。CtrlAltKit.exe と同じ場所に置くか、PATH に追加してください。"
+
+msgid "Cannot create the output folder:"
+msgstr "出力フォルダーを作成できません:"
+
+msgid "This input type cannot be converted to the preset's output type."
+msgstr "この種類のファイルは、プリセットの出力形式に変換できません。"
+
+msgid "The input file does not exist."
+msgstr "入力ファイルが存在しません。"
+
+msgid "The output file was not created."
+msgstr "出力ファイルが作成されませんでした。"
+
+msgid "This document needs Microsoft Office. Missing:"
+msgstr "このドキュメントには Microsoft Office が必要です。不足:"
+
+msgid "Invalid output path:"
+msgstr "出力パスが無効です:"
+
+msgid "Converted, but the input file could not be moved:"
+msgstr "変換しましたが、元のファイルを移動できませんでした:"
+
+msgid "Example"
+msgstr "例"
+
+msgid "Delay before closing (seconds)"
+msgstr "自動で閉じるまでの時間（秒）"
+
+msgid "Close the window when all conversions succeed"
+msgstr "すべての変換に成功したらウィンドウを閉じる"
+
+msgid "Export..."
+msgstr "エクスポート..."
+
+msgctxt "Xuất video..."
+msgid "Export..."
+msgstr "ビデオを出力..."
+
+msgid "Export all..."
+msgstr "すべてエクスポート..."
+
+msgid "Failed"
+msgstr "失敗"
+
+msgid "Output file name"
+msgstr "出力ファイル名"
+
+msgid "Files to convert"
+msgstr "変換するファイル"
+
+msgid "Folder"
+msgstr "フォルダー"
+
+msgid "optional, use / for subfolders"
+msgstr "省略可。サブフォルダーは / で区切る"
+
+msgid "Frames per second"
+msgstr "フレーム レート"
+
+msgid "Hardware acceleration (MP4, MKV)"
+msgstr "ハードウェア アクセラレーション (MP4, MKV)"
+
+msgid "Much faster, but larger files than CPU encoding at the same quality."
+msgstr "大幅に高速ですが、同じ品質では CPU エンコードよりファイルが大きくなります。"
+
+msgid "Image editor"
+msgstr "画像エディター"
+
+msgid "Import..."
+msgstr "インポート..."
+
+msgid "In queue"
+msgstr "待機中"
+
+msgid "Input formats"
+msgstr "入力形式"
+
+msgid "This template gives an invalid path."
+msgstr "このテンプレートでは無効なパスになります。"
+
+msgid "Keep open"
+msgstr "開いたままにする"
+
+msgid "Language"
+msgstr "言語"
+
+msgid "Same as Windows"
+msgstr "Windows と同じ"
+
+msgid "Simultaneous video and audio conversions"
+msgstr "ビデオ・音声の同時変換数"
+
+msgid "Images always use all CPU cores."
+msgstr "画像は常にすべての CPU コアを使います。"
+
+msgid "Maximum size (px, 0 = none)"
+msgstr "最大サイズ（px、0 = 制限なし）"
+
+msgid "Merge..."
+msgstr "結合..."
+
+msgid "Mono"
+msgstr "モノラル"
+
+msgid "Move down"
+msgstr "下へ移動"
+
+msgid "Show it in the first menu"
+msgstr "最初のメニューに表示する"
+
+msgid "Windows asks for administrator permission once."
+msgstr "Windows が管理者の許可を一度だけ求めます。"
+
+msgid "Move up"
+msgstr "上へ移動"
+
+msgid "Name"
+msgstr "名前"
+
+msgid "New"
+msgstr "新規"
+
+msgid "New preset"
+msgstr "新しいプリセット"
+
+msgid "No preset accepts all of these files."
+msgstr "これらすべてのファイルに対応するプリセットはありません。"
+
+msgid "No preset selected"
+msgstr "プリセットが未選択です"
+
+msgid "None"
+msgstr "なし"
+
+msgctxt "Không đoạn nào"
+msgid "None"
+msgstr "すべて解除"
+
+msgid "Off (CPU)"
+msgstr "オフ (CPU)"
+
+msgid "Output format"
+msgstr "出力形式"
+
+msgid "Fit in the largest power of 2 square"
+msgstr "2 の累乗の正方形に収まるよう縮小"
+
+msgid "Presets"
+msgstr "プリセット"
+
+msgid "Quality"
+msgstr "品質"
+
+msgid "Reading"
+msgstr "読み込み中"
+
+msgid "left"
+msgstr "残り"
+
+msgid "Restore default presets"
+msgstr "既定のプリセットを復元"
+
+msgid "Adds back missing default presets. Your presets are kept."
+msgstr "足りない既定のプリセットを追加します。ご自身のプリセットは残ります。"
+
+msgid "180°"
+msgstr "180°"
+
+msgid "90° left"
+msgstr "左に 90°"
+
+msgid "90° right"
+msgstr "右に 90°"
+
+msgid "Rotation"
+msgstr "回転"
+
+msgctxt "Góc xoay"
+msgid "Rotation"
+msgstr "回転角度"
+
+msgid "Same as input"
+msgstr "入力と同じ"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Scale"
+msgstr "拡大率"
+
+msgid "Screen recorder"
+msgstr "画面録画"
+
+msgid "Settings"
+msgstr "設定"
+
+msgid "Show in folder"
+msgstr "フォルダーを開く"
+
+msgid "Some conversions failed."
+msgstr "一部の変換に失敗しました。"
+
+msgid "Stereo"
+msgstr "ステレオ"
+
+msgid "(p) input folder   (f) file name   (F) FILE NAME   (i) input type   (o) output type\n(d0) parent folder, (d1) its parent...   (n:i) page number   (n:c) page count\n(d:yyyy-MM-dd) date   (p:d) Documents   (p:m) Music   (p:v) Videos   (p:p) Pictures"
+msgstr "(p) 入力フォルダー   (f) ファイル名   (F) ファイル名（大文字）   (i) 入力形式   (o) 出力形式\n(d0) 親フォルダー、(d1) その親...   (n:i) ページ番号   (n:c) 総ページ数\n(d:yyyy-MM-dd) 日付   (p:d) Documents   (p:m) Music   (p:v) Videos   (p:p) Pictures"
+
+msgid "The hidden toolbar and its shortcuts are off."
+msgstr "隠しツールバーとショートカットはオフです。"
+
+msgid "On. Move the mouse to the top edge of the screen."
+msgstr "オンです。マウスを画面の上端に移動すると表示されます。"
+
+msgid "Turn on the hidden toolbar"
+msgstr "隠しツールバーをオンにする"
+
+msgid "Turn it on when Windows starts"
+msgstr "Windows の起動時にオンにする"
+
+msgid "Turn off the hidden toolbar"
+msgstr "隠しツールバーをオフにする"
+
+msgid "Tools"
+msgstr "ツール"
+
+msgid "Variable bitrate (VBR)"
+msgstr "可変ビットレート (VBR)"
+
+msgid "Administrator permission was not given."
+msgstr "管理者の許可が得られませんでした。"
+
+msgid "Windows did not accept the menu package."
+msgstr "Windows がメニュー パッケージを受け付けませんでした。"
+
+msgid "The menu package was installed for another account."
+msgstr "メニュー パッケージは別のアカウントにインストールされています。"
+
+msgid "Capture settings"
+msgstr "キャプチャの設定"
+
+msgid "Send captures to"
+msgstr "キャプチャの送り先"
+
+msgid "Always copy to the clipboard too"
+msgstr "常にクリップボードにもコピー"
+
+msgid "File name"
+msgstr "ファイル名"
+
+msgid "(f): window title    (d:yyyy-MM-dd HH.mm.ss): date and time"
+msgstr "(f): ウィンドウ タイトル    (d:yyyy-MM-dd HH.mm.ss): 日時"
+
+msgid "Quality (JPG, WebP, AVIF)"
+msgstr "品質 (JPG, WebP, AVIF)"
+
+msgid "External editor"
+msgstr "外部エディター"
+
+msgid "Include the mouse pointer"
+msgstr "マウス ポインターを含める"
+
+msgid "Full screen covers every monitor"
+msgstr "全画面はすべてのモニターを対象にする"
+
+msgid "Show the magnifier while selecting"
+msgstr "範囲選択中に拡大鏡を表示"
+
+msgid "Add date and time to the picture"
+msgstr "画像に日時を入れる"
+
+msgid "Delay before capture"
+msgstr "キャプチャ前の待ち時間"
+
+msgid "Automatic capture every"
+msgstr "自動キャプチャの間隔"
+
+msgid "Fixed size"
+msgstr "固定サイズ"
+
+msgid "Color format"
+msgstr "色コードの形式"
+
+msgid "Start with Windows"
+msgstr "Windows の起動時に開始"
+
+msgid "Hide automatically at the top of the screen"
+msgstr "画面の上端では自動的に隠す"
+
+msgid "Show after"
+msgstr "表示までの時間"
+
+msgid "Hide after"
+msgstr "隠すまでの時間"
+
+msgid "Lock position"
+msgstr "位置を固定"
+
+msgid "Larger buttons"
+msgstr "大きいボタン"
+
+msgid "Hide while recording"
+msgstr "録画中は隠す"
+
+msgid "Buttons"
+msgstr "ボタン"
+
+msgid "Recorder: stop"
+msgstr "録画: 停止"
+
+msgid "Recorder: pause"
+msgstr "録画: 一時停止"
+
+msgid "Recorder: zoom"
+msgstr "録画: ズーム"
+
+msgid "Restore defaults"
+msgstr "既定値に戻す"
+
+msgid "Used twice:"
+msgstr "キーが重複しています:"
+
+msgid "Output"
+msgstr "出力"
+
+msgid "Capture"
+msgstr "キャプチャ"
+
+msgid "Toolbar"
+msgstr "ツールバー"
+
+msgid "Shortcuts"
+msgstr "ショートカット"
+
+msgid "Recordings"
+msgstr "録画"
+
+msgid "Canceling..."
+msgstr "キャンセル中..."
+
+msgid "Checking..."
+msgstr "確認中..."
+
+msgid "Extra parts for the AI tools. Download what you need and remove it at any time; everything runs on this computer and no file is sent away."
+msgstr "AI ツール用の追加部品です。必要なものをダウンロードし、いつでも削除できます。すべてこのコンピューター上で動作し、ファイルが外部に送られることはありません。"
+
+msgid "Space used:"
+msgstr "使用容量:"
+
+msgid "Open the folder"
+msgstr "フォルダーを開く"
+
+msgid "Delete unfinished downloads"
+msgstr "未完了のダウンロードを削除"
+
+msgid "Installed"
+msgstr "インストール済み"
+
+msgid "Needs an update"
+msgstr "更新が必要"
+
+msgid "Do not download"
+msgstr "ダウンロードしない"
+
+msgid "Waiting..."
+msgstr "待機中..."
+
+msgid "Removed along with the last part that needs it"
+msgstr "必要とする部品がなくなると一緒に削除されます"
+
+msgid "Keep"
+msgstr "残す"
+
+msgid "Remove"
+msgstr "削除する"
+
+msgctxt "Bỏ đoạn này"
+msgid "Remove"
+msgstr "セグメントを削除"
+
+msgid "Remove..."
+msgstr "削除..."
+
+msgid "Download"
+msgstr "ダウンロード"
+
+msgid "the author states no licence"
+msgstr "作者はライセンスを明記していません"
+
+msgid "Source"
+msgstr "入手元"
+
+msgid "Play or pause"
+msgstr "再生/一時停止"
+
+msgid "Slower / faster (with Shift: more)"
+msgstr "遅く / 速く（Shift 併用で大きく変更）"
+
+msgid "Repeat the segment / play what will be exported"
+msgstr "セグメントをリピート / 出力する内容を再生"
+
+msgid "Back / forward 1 second"
+msgstr "1 秒戻る / 進む"
+
+msgid "Previous / next frame"
+msgstr "前 / 次のフレーム"
+
+msgid "Previous / next keyframe"
+msgstr "前 / 次のキーフレーム"
+
+msgid "Back / forward 1% of the file"
+msgstr "ファイルの 1% 戻る / 進む"
+
+msgid "Start / end of the segment"
+msgstr "セグメントの先頭 / 末尾"
+
+msgid "Start / end of the file"
+msgstr "ファイルの先頭 / 末尾"
+
+msgid "Go to a time"
+msgstr "指定の時刻へ移動"
+
+msgctxt "Tới giờ"
+msgid "Go to a time"
+msgstr "時刻へ移動"
+
+msgid "Start / end the segment here"
+msgstr "ここをセグメントの開始 / 終了にする"
+
+msgid "New segment from here"
+msgstr "ここから新しいセグメント"
+
+msgid "Split here"
+msgstr "ここで分割"
+
+msgid "Remove the segment"
+msgstr "セグメントを削除"
+
+msgid "Name the segment"
+msgstr "セグメントに名前を付ける"
+
+msgid "Previous / next segment"
+msgstr "前 / 次のセグメント"
+
+msgid "First / last segment"
+msgstr "最初 / 最後のセグメント"
+
+msgid "Undo / redo"
+msgstr "元に戻す / やり直す"
+
+msgid "Zoom the timeline in or out"
+msgstr "タイムラインを拡大 / 縮小"
+
+msgid "Zoom step by step (or Ctrl + wheel)"
+msgstr "段階的にズーム（または Ctrl + ホイール）"
+
+msgid "Previous / next file in the list"
+msgstr "一覧の前 / 次のファイル"
+
+msgid "Save / copy this frame"
+msgstr "このフレームを保存 / コピー"
+
+msgid "Rotate 90°"
+msgstr "90° 回転"
+
+msgid "Show the tracks"
+msgstr "トラックを表示"
+
+msgid "Mute"
+msgstr "ミュート"
+
+msgid "Export"
+msgstr "エクスポート"
+
+msgid "Move the original to the Recycle Bin"
+msgstr "元のファイルをごみ箱に移動"
+
+msgid "Full screen"
+msgstr "全画面表示"
+
+msgid "Open"
+msgstr "ファイルを開く"
+
+msgctxt "Mở"
+msgid "Open"
+msgstr "開く"
+
+msgid "Only inside the current segment"
+msgstr "現在のセグメント内のみ"
+
+msgid "Equal parts"
+msgstr "等分割"
+
+msgid "Each part lasts"
+msgstr "1 区切りの長さ"
+
+msgid "Number of parts"
+msgstr "分割数"
+
+msgid "Divide"
+msgstr "分割"
+
+msgid "Random parts"
+msgstr "ランダムな区切り"
+
+msgid "Length"
+msgstr "長さ"
+
+msgid "Distance"
+msgstr "間隔"
+
+msgid "Make"
+msgstr "作成"
+
+msgid "Shift the times of the selected segments"
+msgstr "選択したセグメントの時刻をずらす"
+
+msgid "Start"
+msgstr "開始点"
+
+msgid "End"
+msgstr "終了点"
+
+msgid "Negative numbers move to the left."
+msgstr "負の値は前にずらします。"
+
+msgid "Shift"
+msgstr "ずらす"
+
+msgid "Select segments"
+msgstr "セグメントを選択"
+
+msgid "The label contains"
+msgstr "ラベルに含む文字"
+
+msgid "At least"
+msgstr "最短の長さ"
+
+msgid "At most (0: any)"
+msgstr "最長の長さ (0: 指定なし)"
+
+msgid "Select"
+msgstr "選択"
+
+msgctxt "Chọn đoạn để xuất"
+msgid "Select"
+msgstr "出力するセグメントの選択"
+
+msgid "Go"
+msgstr "移動"
+
+msgid "Open a stream from the web"
+msgstr "Web のストリームを開く"
+
+msgid "Address of a video or HLS playlist (.m3u8). It is saved without re-encoding, then opened."
+msgstr "ビデオまたは HLS プレイリスト (.m3u8) のアドレス。再エンコードせずに保存してから開きます。"
+
+msgid "Only save what you are allowed to."
+msgstr "保存を許可されているコンテンツのみ保存してください。"
+
+msgid "Save as..."
+msgstr "名前を付けて保存..."
+
+msgid "Move the original to the Recycle Bin?"
+msgstr "元のファイルをごみ箱に移動しますか?"
+
+msgid "Also"
+msgstr "併せて:"
+
+msgid "Move to the Recycle Bin"
+msgstr "ごみ箱に移動"
+
+msgid "FFmpeg commands"
+msgstr "FFmpeg コマンド"
+
+msgid "Nothing has been run yet."
+msgstr "まだ何も実行していません。"
+
+msgid "Copy"
+msgstr "コピー"
+
+msgid "Find black pictures"
+msgstr "黒い映像を検出"
+
+msgid "Lasts at least"
+msgstr "最短の継続時間"
+
+msgid "Brightness counted as black"
+msgstr "黒とみなす明るさ"
+
+msgid "Keep the parts between them"
+msgstr "黒い部分を除いて間を残す"
+
+msgid "Find silence"
+msgstr "無音を検出"
+
+msgid "Volume counted as silence"
+msgstr "無音とみなす音量"
+
+msgid "Keep the parts with sound"
+msgstr "無音を除いて音のある部分を残す"
+
+msgid "Find scene changes"
+msgstr "シーンの切り替わりを検出"
+
+msgid "Difference (lower finds more)"
+msgstr "差の大きさ（小さいほど多く検出）"
+
+msgid "The result replaces the current list; undo brings it back."
+msgstr "結果は現在の一覧と置き換わります。元に戻すこともできます。"
+
+msgid "Find"
+msgstr "検出"
+
+msgid "Save frames as pictures"
+msgstr "フレームを画像として保存"
+
+msgid "Every so many frames"
+msgstr "一定のフレーム数ごと"
+
+msgid "Every so many seconds"
+msgstr "一定の秒数ごと"
+
+msgid "When the scene changes"
+msgstr "シーンが切り替わるとき"
+
+msgid "The best one in every so many seconds"
+msgstr "一定の秒数ごとに最も鮮明な 1 枚"
+
+msgid "pictures, in a new folder"
+msgstr "枚（新しいフォルダーに保存）"
+
+msgid "Searching..."
+msgstr "検出中..."
+
+msgid "Saving the pictures..."
+msgstr "画像を保存中..."
+
+msgid "frames"
+msgstr "フレーム"
+
+msgid "Saving the stream..."
+msgstr "ストリームを保存中..."
+
+msgid "is in the Recycle Bin."
+msgstr "はごみ箱に移動しました。"
+
+msgid "No segment: the whole file is written with the tracks and tags you chose."
+msgstr "セグメントがないため、選んだトラックとタグでファイル全体を書き出します。"
+
+msgid "segments"
+msgstr "個のセグメント"
+
+msgid "File type"
+msgstr "ファイルの種類"
+
+msgid "Same as the original"
+msgstr "元と同じ"
+
+msgid "cannot hold these tracks, they will be left out"
+msgstr "に格納できないため除外されるトラック"
+
+msgid "Result"
+msgstr "出力方法"
+
+msgid "One file per segment"
+msgstr "セグメントごとに 1 ファイル"
+
+msgid "One file with every segment"
+msgstr "全セグメントを 1 ファイルに結合"
+
+msgid "Both"
+msgstr "両方"
+
+msgid "Whole file, segments become chapters"
+msgstr "ファイル全体（セグメントはチャプター化）"
+
+msgid "Where the picture is cut"
+msgstr "映像の切り位置"
+
+msgid "From the keyframe before (recommended)"
+msgstr "直前のキーフレームから（推奨）"
+
+msgid "Always plays well, but may start a little early."
+msgstr "常に正しく再生できますが、少し早く始まることがあります。"
+
+msgid "Exact sound, picture from the next keyframe"
+msgstr "音声は正確、映像は次のキーフレームから"
+
+msgid "There may be no picture for a moment at the start."
+msgstr "冒頭に一瞬、映像が出ないことがあります。"
+
+msgid "Exact picture: re-encode only the first moment (experimental)"
+msgstr "映像も正確: 冒頭のみ再エンコード（試験的）"
+
+msgid "Not available for this codec"
+msgstr "このコーデックには未対応です"
+
+msgid "The first segment will start earlier by"
+msgstr "最初のセグメントの開始が早まる時間:"
+
+msgid "Beside the original"
+msgstr "元のファイルと同じ場所"
+
+msgid "Choose..."
+msgstr "選択..."
+
+msgid "Back to the default"
+msgstr "既定に戻す"
+
+msgid "This name cannot be used."
+msgstr "この名前は使用できません。"
+
+msgid "What can be written in the name"
+msgstr "名前に使える変数"
+
+msgid "Keep the tags of the file"
+msgstr "ファイルのタグを保持"
+
+msgid "Keep the chapters"
+msgstr "チャプターを保持"
+
+msgid "Each merged segment becomes a chapter"
+msgstr "結合した各セグメントをチャプターにする"
+
+msgid "Keep the file dates of the original"
+msgstr "元のファイルの日時を保持"
+
+msgid "Overwrite files with the same name"
+msgstr "同じ名前のファイルを上書き"
+
+msgid "The original is never overwritten."
+msgstr "元のファイルは上書きされません。"
+
+msgid "Picture without re-encoding"
+msgstr "再エンコードなしの映像調整"
+
+msgid "Crop: left, top, right, bottom"
+msgstr "切り抜き: 左、上、右、下"
+
+msgid "Shape (width : height)"
+msgstr "アスペクト比（幅 : 高さ）"
+
+msgid "changes the speed, without sound"
+msgstr "再生速度が変わり、音声はなくなります"
+
+msgid "Keep only the keyframes (time lapse, without sound)"
+msgstr "キーフレームのみ残す（タイムラプス、音声なし）"
+
+msgid "More"
+msgstr "その他"
+
+msgid "Plays before it is fully downloaded (MP4, MOV)"
+msgstr "ダウンロード完了前に再生可能にする (MP4, MOV)"
+
+msgid "Keep the private tags of cameras (MP4, MOV)"
+msgstr "カメラ独自のタグを保持 (MP4, MOV)"
+
+msgid "Allow experimental codecs"
+msgstr "試験的なコーデックを許可"
+
+msgid "Times below zero"
+msgstr "0 未満の時刻"
+
+msgid "Tick at least one segment."
+msgstr "セグメントを 1 つ以上チェックしてください。"
+
+msgid "Merge files - Ctrl-Alt-Kit"
+msgstr "ファイルの結合 - Ctrl-Alt-Kit"
+
+msgid "Merging..."
+msgstr "結合中..."
+
+msgid "Merge files"
+msgstr "ファイルを結合"
+
+msgid "Add files..."
+msgstr "ファイルを追加..."
+
+msgid "Sort by name"
+msgstr "名前順に並べ替え"
+
+msgid "These files differ, so the merged file may not play well. Convert them to the same settings first."
+msgstr "ファイルの仕様が異なるため、結合後に正しく再生できないことがあります。先に同じ設定に変換してください。"
+
+msgid "Each file becomes a chapter"
+msgstr "各ファイルをチャプターにする"
+
+msgid "Keep the tags of the first file"
+msgstr "最初のファイルのタグを保持"
+
+msgid "Drop files here, in the order you want"
+msgstr "結合する順にファイルをここにドロップ"
+
+msgid "Video and audio"
+msgstr "ビデオと音声"
+
+msgid "All files"
+msgstr "すべてのファイル"
+
+msgid "The video of this project was not found:"
+msgstr "このプロジェクトのビデオが見つかりません:"
+
+msgid "Open a video first, then its list of segments."
+msgstr "先にビデオを開いてから、セグメント一覧を開いてください。"
+
+msgid "There is no video or sound to cut in"
+msgstr "カットできる映像も音声もありません:"
+
+msgid "The segments cannot be saved beside the video"
+msgstr "ビデオと同じ場所にセグメントを保存できません"
+
+msgid "There is no segment in this file."
+msgstr "このファイルにはセグメントがありません。"
+
+msgid "segments were read."
+msgstr "個のセグメントを読み込みました。"
+
+msgid "Segment lists"
+msgstr "セグメント一覧"
+
+msgid "Saving the picture..."
+msgstr "画像を保存中..."
+
+msgid "Taking the cover..."
+msgstr "カバー画像を取り出し中..."
+
+msgid "Saving every track..."
+msgstr "全トラックを保存中..."
+
+msgid "Exporting..."
+msgstr "エクスポート中..."
+
+msgid "Reading the subtitles..."
+msgstr "字幕を読み込み中..."
+
+msgid "Nothing was found."
+msgstr "何も検出されませんでした。"
+
+msgid "segments. Press Ctrl+Z to go back."
+msgstr "個のセグメント。Ctrl+Z で元に戻せます。"
+
+msgid "files"
+msgstr "個のファイル"
+
+msgid "The picture is in the clipboard."
+msgstr "画像をクリップボードにコピーしました。"
+
+msgid "The end must come after the start."
+msgstr "終了点は開始点より後にしてください。"
+
+msgid "File"
+msgstr "ファイル"
+
+msgctxt "File nguồn"
+msgid "File"
+msgstr "元ファイル"
+
+msgid "Open..."
+msgstr "開く..."
+
+msgctxt "Mở file..."
+msgid "Open..."
+msgstr "ファイルを開く..."
+
+msgid "Open a stream from the web..."
+msgstr "Web のストリームを開く..."
+
+msgid "Merge files..."
+msgstr "ファイルを結合..."
+
+msgid "Read segments from a file..."
+msgstr "ファイルからセグメントを読み込む..."
+
+msgid "Save the segments as"
+msgstr "セグメントの保存形式"
+
+msgid "Keep the segments beside the video (.llc)"
+msgstr "ビデオと同じ場所にセグメントを保存 (.llc)"
+
+msgid "Move the original to the Recycle Bin..."
+msgstr "元のファイルをごみ箱に移動..."
+
+msgid "Close this file"
+msgstr "このファイルを閉じる"
+
+msgid "Segments"
+msgstr "セグメント"
+
+msgid "Save this frame as a picture"
+msgstr "このフレームを画像として保存"
+
+msgid "Copy this frame"
+msgstr "このフレームをコピー"
+
+msgid "Save many frames as pictures..."
+msgstr "複数のフレームを画像として保存..."
+
+msgid "Picture type"
+msgstr "画像の種類"
+
+msgid "Save every ticked track as its own file"
+msgstr "チェックした各トラックを別ファイルに保存"
+
+msgid "Rotate 90° (no re-encoding)"
+msgstr "90° 回転（再エンコードなし）"
+
+msgid "FFmpeg commands that were run"
+msgstr "実行した FFmpeg コマンド"
+
+msgid "View"
+msgstr "表示"
+
+msgid "Pictures on the timeline"
+msgstr "タイムラインのサムネイル"
+
+msgid "Sound wave"
+msgstr "音声波形"
+
+msgid "Show subtitles"
+msgstr "字幕を表示"
+
+msgid "Open a video first."
+msgstr "先にビデオを開いてください。"
+
+msgid "Add a segment from here"
+msgstr "ここからセグメントを追加"
+
+msgid "Add a marker here"
+msgstr "ここにマーカーを追加"
+
+msgid "All"
+msgstr "すべて"
+
+msgid "The others"
+msgstr "選択を反転"
+
+msgid "By name or length..."
+msgstr "名前または長さで選択..."
+
+msgid "Change"
+msgstr "一覧の編集"
+
+msgid "Keep the gaps instead (invert)"
+msgstr "残す部分と除く部分を反転"
+
+msgid "Fill the gaps"
+msgstr "すき間をセグメントで埋める"
+
+msgid "Join overlapping segments"
+msgstr "重なるセグメントを結合"
+
+msgid "Join the selected segments"
+msgstr "選択したセグメントを結合"
+
+msgid "Sort by time"
+msgstr "時間順に並べ替え"
+
+msgid "Shuffle the order"
+msgstr "順序をシャッフル"
+
+msgid "Move the ends to the nearest keyframe"
+msgstr "両端を最も近いキーフレームに合わせる"
+
+msgid "Shift the times..."
+msgstr "時刻をずらす..."
+
+msgid "Make segments from"
+msgstr "セグメントの自動作成"
+
+msgid "Equal parts..."
+msgstr "等分割..."
+
+msgid "Random parts..."
+msgstr "ランダムな区切り..."
+
+msgid "Black pictures..."
+msgstr "黒い映像..."
+
+msgid "Silence..."
+msgstr "無音..."
+
+msgid "Scene changes..."
+msgstr "シーンの切り替わり..."
+
+msgid "Keyframes"
+msgstr "キーフレーム"
+
+msgid "Chapters of the file"
+msgstr "ファイルのチャプター"
+
+msgid "Lines of the subtitles"
+msgstr "字幕の各行"
+
+msgid "Remove all segments"
+msgstr "すべてのセグメントを削除"
+
+msgid "Play or pause (Space)"
+msgstr "再生/一時停止 (Space)"
+
+msgid "Repeat this segment (P)"
+msgstr "このセグメントをリピート (P)"
+
+msgid "Previous keyframe (Alt+Left)"
+msgstr "前のキーフレーム (Alt+Left)"
+
+msgid "Previous frame (,)"
+msgstr "前のフレーム (,)"
+
+msgid "Next frame (.)"
+msgstr "次のフレーム (.)"
+
+msgid "Next keyframe (Alt+Right)"
+msgstr "次のキーフレーム (Alt+Right)"
+
+msgid "Go to a time (G)"
+msgstr "時刻へ移動 (G)"
+
+msgid "Start the segment here (I)"
+msgstr "ここをセグメントの開始にする (I)"
+
+msgid "End the segment here (O)"
+msgstr "ここをセグメントの終了にする (O)"
+
+msgid "New segment from here (+)"
+msgstr "ここから新しいセグメント (+)"
+
+msgid "Split here (B)"
+msgstr "ここで分割 (B)"
+
+msgid "Remove this segment (Backspace)"
+msgstr "このセグメントを削除 (Backspace)"
+
+msgid "Undo (Ctrl+Z)"
+msgstr "元に戻す (Ctrl+Z)"
+
+msgid "Redo (Ctrl+Shift+Z)"
+msgstr "やり直す (Ctrl+Shift+Z)"
+
+msgid "Save this frame as a picture (C)"
+msgstr "このフレームを画像として保存 (C)"
+
+msgid "Rotate 90° (R)"
+msgstr "90° 回転 (R)"
+
+msgid "Volume (M: mute)"
+msgstr "音量 (M: ミュート)"
+
+msgid "Volume"
+msgstr "音量"
+
+msgid "Speed"
+msgstr "速度"
+
+msgid "Tracks"
+msgstr "トラック"
+
+msgid "Information"
+msgstr "情報"
+
+msgctxt "Thông tin ảnh"
+msgid "Information"
+msgstr "画像の情報"
+
+msgid "Drop a video or audio file here"
+msgstr "ビデオまたは音声ファイルをここにドロップ"
+
+msgid "Cut and merge without re-encoding: fast, and the quality stays the same."
+msgstr "再エンコードなしでカット・結合。高速で、品質は変わりません。"
+
+msgid "name"
+msgstr "タグ名"
+
+msgid "Add"
+msgstr "追加"
+
+msgid "value"
+msgstr "値"
+
+msgid "Remove this tag"
+msgstr "このタグを削除"
+
+msgid "segments to export"
+msgstr "個のセグメントを出力"
+
+msgid "No segment yet: the whole file is exported.\nGo to a point and press I to start a segment, then O to end it."
+msgstr "セグメントがないため、ファイル全体を出力します。\n目的の位置で I を押すとセグメントが始まり、O で終わります。"
+
+msgid "Export this segment"
+msgstr "このセグメントを出力"
+
+msgid "Play"
+msgstr "再生"
+
+msgid "Export only this one"
+msgstr "これだけを出力"
+
+msgid "Label of the segment"
+msgstr "セグメントのラベル"
+
+msgid "marker"
+msgstr "マーカー"
+
+msgid "Previous keyframe:"
+msgstr "直前のキーフレーム:"
+
+msgid "start there"
+msgstr "そこから開始"
+
+msgid "Tags of the segment"
+msgstr "セグメントのタグ"
+
+msgid "Shift..."
+msgstr "ずらす..."
+
+msgid "Select by..."
+msgstr "条件で選択..."
+
+msgid "Cover"
+msgstr "カバー画像"
+
+msgid "Subtitles"
+msgstr "字幕"
+
+msgid "Data"
+msgstr "データ"
+
+msgid "Attachment"
+msgstr "添付ファイル"
+
+msgid "default"
+msgstr "既定"
+
+msgid "original language"
+msgstr "原語"
+
+msgid "dubbed"
+msgstr "吹き替え"
+
+msgid "commentary"
+msgstr "コメンタリー"
+
+msgid "forced"
+msgstr "強制表示"
+
+msgid "hearing impaired"
+msgstr "聴覚障害者向け"
+
+msgid "visually impaired"
+msgstr "視覚障害者向け"
+
+msgid "captions"
+msgstr "クローズド キャプション"
+
+msgid "descriptions"
+msgstr "説明"
+
+msgid "cover picture"
+msgstr "カバー画像"
+
+msgid "Add tracks from a file..."
+msgstr "別のファイルからトラックを追加..."
+
+msgid "Sound, subtitles, or a cover picture"
+msgstr "音声、字幕、カバー画像"
+
+msgid "Cover from this frame"
+msgstr "このフレームをカバー画像にする"
+
+msgid "Remove this file"
+msgstr "このファイルを除外"
+
+msgid "Shift by"
+msgstr "ずらす量"
+
+msgid "Keep this track in the output"
+msgstr "このトラックを出力に含める"
+
+msgid "Listen"
+msgstr "試聴"
+
+msgid "Details"
+msgstr "詳細"
+
+msgid "Language (3 letters)"
+msgstr "言語（3 文字、jpn）"
+
+msgid "Title"
+msgstr "タイトル"
+
+msgid "Codec tag"
+msgstr "コーデック タグ"
+
+msgid "Chapter"
+msgstr "チャプター"
+
+msgid "still reading"
+msgstr "読み込み中"
+
+msgid "Tags of the file"
+msgstr "ファイルのタグ"
+
+msgid "Chapters"
+msgstr "チャプター"
+
+msgid "Rectangle"
+msgstr "四角形"
+
+msgid "Rounded rectangle"
+msgstr "角丸四角形"
+
+msgid "Ellipse"
+msgstr "楕円"
+
+msgid "Line"
+msgstr "直線"
+
+msgctxt "Dòng"
+msgid "Line"
+msgstr "行"
+
+msgctxt "Đường"
+msgid "Line"
+msgstr "折れ線"
+
+msgid "Arrow"
+msgstr "矢印"
+
+msgid "Double arrow"
+msgstr "両矢印"
+
+msgid "Pencil"
+msgstr "鉛筆"
+
+msgid "Polyline (double-click to finish)"
+msgstr "折れ線（ダブルクリックで終了）"
+
+msgid "Polygon (double-click to finish)"
+msgstr "多角形（ダブルクリックで終了）"
+
+msgid "Bracket"
+msgstr "括弧"
+
+msgid "Highlighter pen"
+msgstr "蛍光ペン"
+
+msgid "Highlight area"
+msgstr "範囲をハイライト"
+
+msgid "Text"
+msgstr "テキスト"
+
+msgid "Callout (drag from the target)"
+msgstr "吹き出し（指す位置からドラッグ）"
+
+msgid "Step number"
+msgstr "連番"
+
+msgid "Blur area"
+msgstr "範囲をぼかす"
+
+msgid "Pixelate area"
+msgstr "範囲をモザイク"
+
+msgid "Picture"
+msgstr "画像"
+
+msgid "Type here"
+msgstr "ここに入力"
+
+msgid "Esc or Ctrl+Enter"
+msgstr "Esc または Ctrl+Enter"
+
+msgid "Resize"
+msgstr "サイズ変更"
+
+msgid "Rotate by any angle"
+msgstr "任意の角度で回転"
+
+msgid "Canvas size"
+msgstr "キャンバス サイズ"
+
+msgid "Adjust colors"
+msgstr "色の調整"
+
+msgid "Blur"
+msgstr "ぼかし"
+
+msgid "Sharpen"
+msgstr "シャープ"
+
+msgid "Pixelate"
+msgstr "モザイク"
+
+msgid "Oil painting"
+msgstr "油絵"
+
+msgid "Drop shadow"
+msgstr "ドロップ シャドウ"
+
+msgid "Torn edges"
+msgstr "破れた縁"
+
+msgid "Fade edges"
+msgstr "縁のぼかし"
+
+msgid "Frame"
+msgstr "枠"
+
+msgctxt "Khung"
+msgid "Frame"
+msgstr "画面比率"
+
+msgid "Reflection"
+msgstr "反射"
+
+msgid "Spotlight"
+msgstr "スポットライト"
+
+msgid "Reduce colors"
+msgstr "減色"
+
+msgid "Caption"
+msgstr "キャプション"
+
+msgid "Watermark"
+msgstr "透かし"
+
+msgid "Transparent color"
+msgstr "透過色"
+
+msgid "Width"
+msgstr "幅"
+
+msgctxt "Bề dày"
+msgid "Width"
+msgstr "太さ"
+
+msgctxt "Nét"
+msgid "Width"
+msgstr "太さ"
+
+msgid "Height"
+msgstr "高さ"
+
+msgid "Keep the proportions"
+msgstr "縦横比を保持"
+
+msgid "Background"
+msgstr "背景色"
+
+msgid "Left"
+msgstr "左"
+
+msgid "Top"
+msgstr "上"
+
+msgid "Right"
+msgstr "右"
+
+msgid "Bottom"
+msgstr "下"
+
+msgid "Color"
+msgstr "色"
+
+msgid "Brightness"
+msgstr "明るさ"
+
+msgid "Contrast"
+msgstr "コントラスト"
+
+msgid "Saturation"
+msgstr "彩度"
+
+msgid "Hue"
+msgstr "色相"
+
+msgid "Red"
+msgstr "赤"
+
+msgid "Green"
+msgstr "緑"
+
+msgid "Blue"
+msgstr "青"
+
+msgid "Strength"
+msgstr "強さ"
+
+msgctxt "Mức lọc"
+msgid "Strength"
+msgstr "強度"
+
+msgid "Size"
+msgstr "サイズ"
+
+msgctxt "Cỡ cọ"
+msgid "Size"
+msgstr "ブラシ サイズ"
+
+msgid "Brush"
+msgstr "ブラシ サイズ"
+
+msgctxt "Cọ"
+msgid "Brush"
+msgstr "ブラシ"
+
+msgid "Raised look"
+msgstr "立体感"
+
+msgid "Height (%)"
+msgstr "高さ (%)"
+
+msgid "Oval"
+msgstr "楕円形"
+
+msgid "Darkness"
+msgstr "暗さ"
+
+msgid "Soft edge"
+msgstr "ぼかした縁"
+
+msgid "Colors"
+msgstr "色数"
+
+msgid "Text size"
+msgstr "文字サイズ"
+
+msgid "Text color"
+msgstr "文字の色"
+
+msgid "Above the picture"
+msgstr "画像の上に配置"
+
+msgid "Use a picture..."
+msgstr "画像を使用..."
+
+msgid "Use text"
+msgstr "テキストを使用"
+
+msgid "Opacity (%)"
+msgstr "不透明度 (%)"
+
+msgid "Position"
+msgstr "位置"
+
+msgid "Color to remove"
+msgstr "透過にする色"
+
+msgid "Tolerance"
+msgstr "許容値"
+
+msgid "Apply"
+msgstr "適用"
+
+msgid "Editor - Ctrl-Alt-Kit"
+msgstr "画像エディター - Ctrl-Alt-Kit"
+
+msgid "Pictures"
+msgstr "画像"
+
+msgid "Working..."
+msgstr "処理中..."
+
+msgid "Project (keeps objects editable)"
+msgstr "プロジェクト（オブジェクトを再編集可能）"
+
+msgid "Joined"
+msgstr "結合画像"
+
+msgid "Copied to the clipboard."
+msgstr "クリップボードにコピーしました。"
+
+msgid "There is no picture in the clipboard."
+msgstr "クリップボードに画像がありません。"
+
+msgid "Quick save (automatic name)"
+msgstr "クイック保存（自動命名）"
+
+msgid "Save all tabs as one PDF..."
+msgstr "すべてのタブを 1 つの PDF に保存..."
+
+msgid "Print..."
+msgstr "印刷..."
+
+msgid "Close tab"
+msgstr "タブを閉じる"
+
+msgid "Edit"
+msgstr "編集"
+
+msgid "Undo"
+msgstr "元に戻す"
+
+msgid "Redo"
+msgstr "やり直す"
+
+msgid "Copy picture"
+msgstr "画像をコピー"
+
+msgid "Paste picture"
+msgstr "画像を貼り付け"
+
+msgid "Paste as a new tab"
+msgstr "新しいタブに貼り付け"
+
+msgid "Insert a picture..."
+msgstr "画像を挿入..."
+
+msgid "Duplicate object"
+msgstr "オブジェクトを複製"
+
+msgid "Bring to front"
+msgstr "最前面へ移動"
+
+msgid "Send to back"
+msgstr "最背面へ移動"
+
+msgid "Delete object"
+msgstr "オブジェクトを削除"
+
+msgid "Image"
+msgstr "画像"
+
+msgid "Resize..."
+msgstr "サイズ変更..."
+
+msgid "Canvas size..."
+msgstr "キャンバス サイズ..."
+
+msgid "Rotate right"
+msgstr "右に回転"
+
+msgid "Rotate left"
+msgstr "左に回転"
+
+msgid "Rotate 180°"
+msgstr "180° 回転"
+
+msgid "Rotate by any angle..."
+msgstr "任意の角度で回転..."
+
+msgid "Flip horizontally"
+msgstr "左右反転"
+
+msgid "Flip vertically"
+msgstr "上下反転"
+
+msgid "Join all tabs side by side"
+msgstr "すべてのタブを横に結合"
+
+msgid "Join all tabs top to bottom"
+msgstr "すべてのタブを縦に結合"
+
+msgid "Effects"
+msgstr "効果"
+
+msgid "Grayscale"
+msgstr "グレースケール"
+
+msgid "Sepia"
+msgstr "セピア"
+
+msgid "Negative"
+msgstr "ネガ"
+
+msgid "Pencil sketch"
+msgstr "鉛筆スケッチ"
+
+msgid "Send to"
+msgstr "送る"
+
+msgid "Pin to screen"
+msgstr "画面にピン留め"
+
+msgid "Recognize text (OCR)"
+msgstr "文字認識 (OCR)"
+
+msgid "Sent to"
+msgstr "送信先:"
+
+msgid "New capture"
+msgstr "新規キャプチャ"
+
+msgid "Sent to the printer."
+msgstr "プリンターに送信しました。"
+
+msgid "Size:"
+msgstr "サイズ:"
+
+msgid "Different colors:"
+msgstr "使用色数:"
+
+msgid "Average color:"
+msgstr "平均色:"
+
+msgid "Select and move"
+msgstr "選択と移動"
+
+msgid "Select an area"
+msgstr "範囲選択"
+
+msgid "Fill with color"
+msgstr "塗りつぶし"
+
+msgid "Pick a color"
+msgstr "色の取得"
+
+msgid "Crop"
+msgstr "切り抜き"
+
+msgid "Erase"
+msgstr "消去"
+
+msgid "Cut out rows"
+msgstr "横の帯を切り取る"
+
+msgid "Cut out columns"
+msgstr "縦の帯を切り取る"
+
+msgid "Screenshot"
+msgstr "スクリーンショット"
+
+msgid "Fit"
+msgstr "全体表示"
+
+msgid "Recognized text"
+msgstr "認識したテキスト"
+
+msgid "Copy all"
+msgstr "すべてコピー"
+
+msgid "Save this picture before closing?"
+msgstr "閉じる前にこの画像を保存しますか?"
+
+msgid "pictures are not saved. Close anyway?"
+msgstr "枚の画像が未保存です。閉じますか?"
+
+msgid "Don't save"
+msgstr "保存しない"
+
+msgid "Save all"
+msgstr "すべて保存"
+
+msgid "Close without saving"
+msgstr "保存せずに閉じる"
+
+msgid "Drop pictures here"
+msgstr "ここに画像をドロップ"
+
+msgid "Paste from the clipboard"
+msgstr "クリップボードから貼り付け"
+
+msgid "Shadow"
+msgstr "影"
+
+msgid "Bold"
+msgstr "太字"
+
+msgid "Italic"
+msgstr "斜体"
+
+msgid "Fill"
+msgstr "塗りつぶし"
+
+msgid "Solid"
+msgstr "実線"
+
+msgid "Dashed"
+msgstr "破線"
+
+msgid "Dotted"
+msgstr "点線"
+
+msgid "Outline"
+msgstr "輪郭"
+
+msgid "Opacity"
+msgstr "不透明度"
+
+msgid "No text was found."
+msgstr "テキストが見つかりませんでした。"
+
+msgid "Copied:"
+msgstr "コピーしました:"
+
+msgid "Recovered:"
+msgstr "復元しました:"
+
+msgid "A recording was interrupted"
+msgstr "中断された録画があります"
+
+msgid "Recover"
+msgstr "復元"
+
+msgid "Delete it"
+msgstr "削除する"
+
+msgid "Area"
+msgstr "録画範囲"
+
+msgid "Sound"
+msgstr "音声"
+
+msgid "Computer sound"
+msgstr "コンピューターの音"
+
+msgid "Microphone"
+msgstr "マイク"
+
+msgid "Windows default microphone"
+msgstr "Windows の既定のマイク"
+
+msgid "Mouse and webcam"
+msgstr "マウスと Web カメラ"
+
+msgid "Show the pointer"
+msgstr "ポインターを表示"
+
+msgid "Highlight the pointer"
+msgstr "ポインターを強調表示"
+
+msgid "Highlight clicks"
+msgstr "クリックを強調表示"
+
+msgid "Click sound"
+msgstr "クリック音"
+
+msgid "Top left"
+msgstr "左上"
+
+msgid "Top right"
+msgstr "右上"
+
+msgid "Bottom left"
+msgstr "左下"
+
+msgid "Bottom right"
+msgstr "右下"
+
+msgid "Small file"
+msgstr "小さいファイル"
+
+msgid "Balanced"
+msgstr "バランス"
+
+msgid "High quality"
+msgstr "高品質"
+
+msgid "Use the graphics card"
+msgstr "グラフィックス カードを使用"
+
+msgid "Start and stop"
+msgstr "開始と停止"
+
+msgid "Countdown"
+msgstr "カウントダウン"
+
+msgid "Stop after"
+msgstr "自動停止まで"
+
+msgid " min"
+msgstr " 分"
+
+msgid "0: no limit"
+msgstr "0: 制限なし"
+
+msgid "Start at"
+msgstr "開始時刻"
+
+msgid "Open the video editor when done"
+msgstr "録画後にビデオ エディターを開く"
+
+msgid "Stop:"
+msgstr "停止:"
+
+msgid "Pause:"
+msgstr "一時停止:"
+
+msgid "Zoom:"
+msgstr "ズーム:"
+
+msgid "Record"
+msgstr "録画"
+
+msgid "Open the video editor"
+msgstr "ビデオ エディターを開く"
+
+msgid "Components"
+msgstr "コンポーネント"
+
+msgid "The task stopped unexpectedly."
+msgstr "処理が予期せず停止しました。"
+
+msgid "items"
+msgstr "項目"
+
+msgid "Run"
+msgstr "実行"
+
+msgid "Back"
+msgstr "戻る"
+
+msgid "This tool needs the component"
+msgstr "このツールに必要なコンポーネント:"
+
+msgid "It has not been downloaded yet. Size:"
+msgstr "まだダウンロードされていません。サイズ:"
+
+msgid "It runs on this computer; your files are not sent anywhere. You can remove it in Settings > Components."
+msgstr "このコンピューター上で動作し、ファイルは外部に送られません。[設定] > [コンポーネント] で削除できます。"
+
+msgid "Where it comes from"
+msgstr "入手元を見る"
+
+msgid "(none)"
+msgstr "(なし)"
+
+msgid "Files"
+msgstr "ファイル"
+
+msgid "Paint with the brush or draw a rectangle on the picture. Cover the whole thing, its shadow too."
+msgstr "画像をブラシで塗るか、四角形で囲んでください。対象全体と、その影も覆ってください。"
+
+msgid "Copy the text"
+msgstr "テキストをコピー"
+
+msgid "Nothing is left after the cuts."
+msgstr "カットすると何も残りません。"
+
+msgid "This video has no sound."
+msgstr "このビデオには音声がありません。"
+
+msgid "Choose another file name: the original is still in use."
+msgstr "元のファイルは使用中のため、別のファイル名を選んでください。"
+
+msgid "This file has no video:"
+msgstr "このファイルには映像がありません:"
+
+msgid "Start here"
+msgstr "ここから開始"
+
+msgid "End here"
+msgstr "ここで終了"
+
+msgid "Remove the selected part"
+msgstr "選択部分を削除"
+
+msgid "Drag on the lower strip to select a part"
+msgstr "下の帯をドラッグして範囲を選択"
+
+msgid "Restore the last cut"
+msgstr "直前のカットを復元"
+
+msgid "Result:"
+msgstr "結果:"
+
+msgid "Annotations"
+msgstr "注釈"
+
+msgid "Pick a drawing tool, then draw on the video."
+msgstr "描画ツールを選んで、ビデオ上に描いてください。"
+
+msgid "Zoom"
+msgstr "ズーム"
+
+msgid "Zoom into the selected area"
+msgstr "選択範囲を拡大"
+
+msgid "Select an area on the video first"
+msgstr "先にビデオ上で範囲を選択してください"
+
+msgid "Title page at the start"
+msgstr "冒頭のタイトル画面"
+
+msgid "Sound and speed"
+msgstr "音量と速度"
+
+msgid "Save as"
+msgstr "名前を付けて保存"
+
+msgid "Small"
+msgstr "小"
+
+msgid "High"
+msgstr "高"
+
+msgid "Select an area to zoom into"
+msgstr "拡大する範囲を選択"
+
+msgid "Insert a picture"
+msgstr "画像を挿入"
+
+msgid "Esc: cancel"
+msgstr "Esc: キャンセル"
+
+msgid "The area is outside the screen."
+msgstr "範囲が画面の外にあります。"
+
+msgid "Nothing has been captured yet."
+msgstr "まだ何もキャプチャしていません。"
+
+msgid "Scrolling... Esc: stop here"
+msgstr "スクロール中... Esc: ここで停止"
+
+msgid "Part of the page changed while scrolling, so the picture may stop early."
+msgstr "スクロール中にページの内容が変わったため、画像が途中で切れている可能性があります。"
+
+msgid "Active window"
+msgstr "アクティブ ウィンドウ"
+
+msgid "Window or object"
+msgstr "ウィンドウまたはオブジェクト"
+
+msgid "Rectangular region"
+msgstr "四角形の範囲"
+
+msgid "Freehand region"
+msgstr "フリーハンドの範囲"
+
+msgid "Scrolling window"
+msgstr "スクロール ウィンドウ"
+
+msgid "Fixed-size region"
+msgstr "固定サイズの範囲"
+
+msgid "Repeat last capture"
+msgstr "前回のキャプチャを繰り返す"
+
+msgid "Capture text (OCR)"
+msgstr "文字をキャプチャ (OCR)"
+
+msgid "Import from clipboard"
+msgstr "クリップボードから取り込む"
+
+msgid "Color picker"
+msgstr "カラー ピッカー"
+
+msgid "Magnifier"
+msgstr "拡大鏡"
+
+msgid "Ruler"
+msgstr "ルーラー"
+
+msgid "Crosshair"
+msgstr "十字線"
+
+msgid "Focus"
+msgstr "フォーカス"
+
+msgid "Show or hide the toolbar"
+msgstr "ツールバーの表示/非表示"
+
+msgid "Editor"
+msgstr "エディター"
+
+msgid "File (automatic name)"
+msgstr "ファイル（自動命名）"
+
+msgid "Printer"
+msgstr "プリンター"
+
+msgid "Follow the mouse pointer"
+msgstr "マウス ポインターを追従"
+
+msgid "Audio only (MP3)"
+msgstr "音声のみ (MP3)"
+
+msgid "Drag, or click two corners.  Arrows: move 1 px  ·  Tab: other corner  ·  Ctrl+Z: start over  ·  Esc: cancel"
+msgstr "ドラッグ、または 2 つの角をクリック  矢印: 1 px 移動  ·  Tab: 反対の角  ·  Ctrl+Z: やり直し  ·  Esc: キャンセル"
+
+msgid "Draw around the area.  Esc: cancel"
+msgstr "キャプチャする範囲を囲んでください。  Esc: キャンセル"
+
+msgid "Click to capture.  Shift+arrows or wheel: resize  ·  Esc: cancel"
+msgstr "クリックでキャプチャ  Shift+矢印またはホイール: サイズ変更  ·  Esc: キャンセル"
+
+msgid "Click an object, or drag a region.  Wheel: larger or smaller  ·  Ctrl+click: several  ·  Esc: cancel"
+msgstr "オブジェクトをクリックするか、範囲をドラッグ  ホイール: 拡大/縮小  ·  Ctrl+クリック: 複数選択  ·  Esc: キャンセル"
+
+msgid "Click to copy the color.  Arrows: move 1 px  ·  Esc: close"
+msgstr "クリックで色コードをコピー  矢印: 1 px 移動  ·  Esc: 閉じる"
+
+msgid "Click to copy the coordinates.  Esc: close"
+msgstr "クリックで座標をコピー  Esc: 閉じる"
+
+msgid "These shortcuts are used by another program:"
+msgstr "次のショートカットは別のプログラムが使用しています:"
+
+msgid "This toolbar hides by itself. Move the mouse to the top edge of the screen, right here, to bring it back."
+msgstr "このツールバーは自動的に隠れます。画面上端のこの位置にマウスを移動すると、再び表示されます。"
+
+msgid "Open the editor"
+msgstr "エディターを開く"
+
+msgid "Send captures to:"
+msgstr "キャプチャの送り先:"
+
+msgid "Menu and settings"
+msgstr "メニューと設定"
+
+msgid "Add date and time"
+msgstr "日時を入れる"
+
+msgid "Capture automatically every"
+msgstr "自動キャプチャの間隔:"
+
+msgid "Move to the top center"
+msgstr "上部中央に移動"
+
+msgid "Hide to the notification area"
+msgstr "通知領域に隠す"
+
+msgid "Show the toolbar"
+msgstr "ツールバーを表示"
+
+msgid "Open the converter"
+msgstr "変換ツールを開く"
+
+msgid "Settings..."
+msgstr "設定..."
+
+msgid "Exit"
+msgstr "終了"
+
+msgid "Saving to"
+msgstr "保存先:"
+
+msgid "Automatic captures:"
+msgstr "自動キャプチャ数:"
+
+msgid "Text copied:"
+msgstr "テキストをコピーしました:"
+
+msgid "Start now"
+msgstr "今すぐ開始"
+
+msgid "Pause or resume"
+msgstr "一時停止/再開"
+
+msgid "Zoom in on the pointer"
+msgstr "ポインター周辺を拡大"
+
+msgid "Stop and save"
+msgstr "停止して保存"
+
+msgid "Stop without saving"
+msgstr "保存せずに停止"
+
+msgid "Another recording is in progress."
+msgstr "別の録画が進行中です。"
+
+msgid "Choose at least one sound source."
+msgstr "音源を 1 つ以上選んでください。"
+
+msgid "Saving the recording..."
+msgstr "録画を保存中..."
+
+msgid "Nothing was recorded."
+msgstr "何も録画されませんでした。"
+
+msgid "The recording is kept in"
+msgstr "録画データの保存場所:"
+
+msgid "The area is too small to record."
+msgstr "範囲が小さすぎて録画できません。"
+
+msgid "Sound:"
+msgstr "音声:"
+
+msgid "Actual size"
+msgstr "実際のサイズ"
+
+msgid "Magnifier:  + / -  zoom   ·   N  invert   ·   Esc  close"
+msgstr "拡大鏡:  + / -  倍率   ·   N  色反転   ·   Esc  閉じる"
+
+msgid "Horizontal"
+msgstr "水平"
+
+msgid "Vertical"
+msgstr "垂直"
+
+msgid "Protractor"
+msgstr "分度器"
+
+msgid "Copy the measurement"
+msgstr "測定値をコピー"
+
+msgid "Close (Esc)"
+msgstr "閉じる (Esc)"
+
+msgid "Cannot write"
+msgstr "書き込めません:"
+
+msgid "There is no keyframe inside a segment. Use another cut mode."
+msgstr "キーフレームを含まないセグメントがあります。別のカット方式を使ってください。"
+
+msgid "Smart cut does not support"
+msgstr "スマート カット未対応:"
+
+msgid "This file name template cannot be used:"
+msgstr "使用できないファイル名テンプレート:"
+
+msgid "Cannot create"
+msgstr "作成できません:"
+
+msgid "No enabled track can be written to"
+msgstr "有効なトラックを書き込めない形式:"
+
+msgid "cannot hold these tracks, they were left out"
+msgstr "に格納できないため除外されたトラック"
+
+msgid "Sound was left out because the speed changed."
+msgstr "速度が変わるため、音声は除外されました。"
+
+msgid "Select the segments to turn into chapters."
+msgstr "チャプターにするセグメントを選択してください。"
+
+msgid "No segment is selected."
+msgstr "セグメントが選択されていません。"
+
+msgid "LosslessCut project (.llc)"
+msgstr "LosslessCut プロジェクト (.llc)"
+
+msgid "CSV, times in seconds"
+msgstr "CSV（時刻は秒）"
+
+msgid "CSV, times as HH:MM:SS"
+msgstr "CSV（時刻は HH:MM:SS）"
+
+msgid "Tab separated text (.tsv)"
+msgstr "タブ区切りテキスト (.tsv)"
+
+msgid "Subtitles (.srt)"
+msgstr "字幕 (.srt)"
+
+msgid "YouTube chapters (.txt)"
+msgstr "YouTube チャプター (.txt)"
+
+msgid "FFmpeg chapters (.txt)"
+msgstr "FFmpeg チャプター (.txt)"
+
+msgid "Cannot open"
+msgstr "開けません:"
+
+msgid "This list format is not supported:"
+msgstr "この一覧形式には対応していません:"
+
+msgid "No cut point in this file fits the open video."
+msgstr "このファイルには、開いているビデオに合うカット位置がありません。"
+
+msgid "Part"
+msgstr "パート"
+
+msgid "This is not a LosslessCut project."
+msgstr "LosslessCut のプロジェクトではありません。"
+
+msgid "Cannot read line"
+msgstr "読み取れない行"
+
+msgid "This XML file is damaged."
+msgstr "この XML ファイルは破損しています。"
+
+msgid "This OTIO file is damaged."
+msgstr "この OTIO ファイルは破損しています。"
+
+msgid "There is no picture at this time."
+msgstr "この時刻には映像がありません。"
+
+msgid "No track is ticked."
+msgstr "トラックがチェックされていません。"
+
+msgid "different number or order of tracks"
+msgstr "トラックの数または順序が異なる"
+
+msgid "size"
+msgstr "映像サイズ"
+
+msgid "pixel format"
+msgstr "ピクセル形式"
+
+msgid "rotation"
+msgstr "回転角度"
+
+msgid "sample rate"
+msgstr "サンプル レート"
+
+msgid "Enter an address that starts with http:// or https://."
+msgstr "http:// または https:// で始まるアドレスを入力してください。"
+
+msgid "ffmpeg.exe was not found."
+msgstr "ffmpeg.exe が見つかりません。"
+
+msgid "Folder tools"
+msgstr "フォルダー ツール"
+
+msgid "Picture tools"
+msgstr "画像ツール"
+
+msgid "Video tools"
+msgstr "ビデオ ツール"
+
+msgid "Audio tools"
+msgstr "オーディオ ツール"
+
+msgid "Table tools"
+msgstr "表計算ツール"
+
+msgid "Archive tools"
+msgstr "圧縮ファイル ツール"
+
+msgid "Document tools"
+msgstr "ドキュメント ツール"
+
+msgid "Cut without re-encoding..."
+msgstr "再エンコードなしでカット..."
+
+msgid "Merge into one file..."
+msgstr "1 つのファイルに結合..."
+
+msgid "Compress, send, lock"
+msgstr "圧縮・送信・ロック・比較"
+
+msgid "Configure presets..."
+msgstr "プリセットの構成..."
+
+msgid "Password"
+msgstr "パスワード"
+
+msgid "Format"
+msgstr "形式"
+
+msgid "Compression"
+msgstr "圧縮レベル"
+
+msgid "Fast"
+msgstr "高速"
+
+msgid "Normal"
+msgstr "標準"
+
+msgid "Smallest"
+msgstr "最小サイズ"
+
+msgid "Password (empty = none)"
+msgstr "パスワード（空欄 = なし）"
+
+msgid "Only these (nothing ticked = everything)"
+msgstr "次の項目のみ（チェックなし = すべて）"
+
+msgid "Put the files"
+msgstr "ファイルの展開方法"
+
+msgid "In a folder of their own"
+msgstr "専用のフォルダーに入れる"
+
+msgid "Straight into the destination"
+msgstr "展開先に直接入れる"
+
+msgid "Destination (empty = next to the archive)"
+msgstr "展開先（空欄 = 圧縮ファイルと同じ場所）"
+
+msgid "Afterwards"
+msgstr "展開後"
+
+msgid "Keep the archive"
+msgstr "圧縮ファイルを残す"
+
+msgid "Move it to the Recycle Bin"
+msgstr "圧縮ファイルをごみ箱に移動"
+
+msgid "This is not an archive, or it is damaged."
+msgstr "圧縮ファイルではないか、破損しています。"
+
+msgid "The first part is missing:"
+msgstr "最初の分割ファイルがありません:"
+
+msgid "This archive needs a password."
+msgstr "この圧縮ファイルにはパスワードが必要です。"
+
+msgid "Wrong password."
+msgstr "パスワードが違います。"
+
+msgid "Damaged data"
+msgstr "データが破損しています"
+
+msgid "The archive is damaged or incomplete."
+msgstr "圧縮ファイルが破損しているか、不完全です。"
+
+msgid "This kind of archive is not supported."
+msgstr "この種類の圧縮形式には対応していません。"
+
+msgid "This is not an archive, or its format is too old."
+msgstr "圧縮ファイルではないか、形式が古すぎます。"
+
+msgid "is stored as a copy of"
+msgstr "次のファイルのコピーとして格納されています:"
+
+msgid "Not enough free space."
+msgstr "空き容量が足りません。"
+
+msgid "damaged data"
+msgstr "データ破損"
+
+msgid "Choosing files is not possible with this format."
+msgstr "この形式では、ファイルを選んで展開できません。"
+
+msgid "Windows cannot read this archive."
+msgstr "Windows ではこの圧縮ファイルを読み込めません。"
+
+msgid "Cannot write to"
+msgstr "書き込めません:"
+
+msgid "Links skipped:"
+msgstr "スキップしたリンク数:"
+
+msgid "no damage found"
+msgstr "破損は見つかりません"
+
+msgid "Cannot read"
+msgstr "読み込めません:"
+
+msgid "Nobody can open the archive if the password is lost."
+msgstr "パスワードを忘れると、誰も圧縮ファイルを開けなくなります。"
+
+msgid "Windows Explorer cannot open AES archives: use Ctrl-Alt-Kit or 7-Zip."
+msgstr "Windows の Explorer は AES 暗号化ファイルを開けません。Ctrl-Alt-Kit か 7-Zip を使ってください。"
+
+msgid "Download \"{}\" in Settings > Components first."
+msgstr "先に [設定] > [コンポーネント] で「{}」をダウンロードしてください。"
+
+msgid "Another window is downloading or removing components."
+msgstr "別のウィンドウでコンポーネントをダウンロードまたは削除しています。"
+
+msgid "The downloaded file is damaged; try again"
+msgstr "ダウンロードしたファイルが破損しています。もう一度お試しください"
+
+msgid "It is in use. Close the Ctrl-Alt-Kit windows that are using it, then try again."
+msgstr "使用中です。これを使っている Ctrl-Alt-Kit のウィンドウを閉じてから、もう一度お試しください。"
+
+msgid "Cannot delete"
+msgstr "削除できません:"
+
+msgid "Name of the new file"
+msgstr "新しいファイルの名前"
+
+msgid "merged"
+msgstr "結合"
+
+msgid "Order"
+msgstr "順序"
+
+msgid "By name"
+msgstr "名前順"
+
+msgid "As selected"
+msgstr "選択した順"
+
+msgid "How"
+msgstr "分割方法"
+
+msgctxt "Cách làm"
+msgid "How"
+msgstr "変換方法"
+
+msgctxt "Cách gộp"
+msgid "How"
+msgstr "結合方法"
+
+msgid "One file per page"
+msgstr "1 ページごとに 1 ファイル"
+
+msgid "Every few pages"
+msgstr "指定ページ数ごとに 1 ファイル"
+
+msgid "The pages I choose"
+msgstr "ページ番号を指定"
+
+msgid "Pages in each file"
+msgstr "1 ファイルのページ数"
+
+msgid "Pages, one file for each part"
+msgstr "ページ番号（区切りごとに 1 ファイル）"
+
+msgid "Pictures in the document"
+msgstr "ドキュメント内の画像"
+
+msgid "Sharp enough to print (200 dpi)"
+msgstr "印刷向けの鮮明さ (200 dpi)"
+
+msgid "For reading on screen (130 dpi)"
+msgstr "画面表示向け (130 dpi)"
+
+msgid "As small as possible (90 dpi)"
+msgstr "できるだけ小さく (90 dpi)"
+
+msgid "Also save the list in a .txt file"
+msgstr "一覧を .txt ファイルにも保存"
+
+msgid "Match the language of the text"
+msgstr "テキストの言語に合わせる"
+
+msgid "Voice"
+msgstr "音声の種類"
+
+msgid "pages"
+msgstr "ページ"
+
+msgid "files written"
+msgstr "個のファイルに分割"
+
+msgid "cannot be made smaller"
+msgstr "これ以上小さくできません"
+
+msgid "no mistake was found"
+msgstr "誤りは見つかりません"
+
+msgid "suspicious spellings"
+msgstr "件のつづり誤りの疑い"
+
+msgid "_spelling"
+msgstr "_誤字"
+
+msgid "Windows returned no sound."
+msgstr "Windows から音声が返されませんでした。"
+
+msgid "Cannot download"
+msgstr "ダウンロードできません:"
+
+msgid "The server cannot resume."
+msgstr "サーバーがダウンロードの再開に対応していません。"
+
+msgid "The connection was closed early."
+msgstr "接続が途中で切断されました。"
+
+msgid "Skip files smaller than"
+msgstr "これより小さいファイルは除外"
+
+msgid "What to do"
+msgstr "処理内容"
+
+msgid "Only list them"
+msgstr "一覧表示のみ"
+
+msgid "Keep one, move the others to the Recycle Bin"
+msgstr "1 つ残して他はごみ箱に移動"
+
+msgid "The oldest"
+msgstr "最も古いもの"
+
+msgid "The newest"
+msgstr "最も新しいもの"
+
+msgid "The shortest path"
+msgstr "パスが最も短いもの"
+
+msgid "Lines in each list"
+msgstr "各一覧の行数"
+
+msgid "Sort by"
+msgstr "並べ替え"
+
+msgid "Month (2026\\2026-03)"
+msgstr "月 (2026\\2026-03)"
+
+msgid "Day (2026-03-07)"
+msgstr "日 (2026-03-07)"
+
+msgid "Year"
+msgstr "年"
+
+msgid "Kind (Pictures, Videos...)"
+msgstr "種類（画像、ビデオなど）"
+
+msgid "Extension (jpg, pdf...)"
+msgstr "拡張子 (jpg, pdf...)"
+
+msgid "Only show what would happen"
+msgstr "プレビューのみ"
+
+msgid "Move the files"
+msgstr "ファイルを移動"
+
+msgid "Copy the files"
+msgstr "ファイルをコピー"
+
+msgid "Project name"
+msgstr "プロジェクト名"
+
+msgid "New project"
+msgstr "新しいプロジェクト"
+
+msgid "Template"
+msgstr "テンプレート"
+
+msgid "Design"
+msgstr "デザイン"
+
+msgid "Marketing campaign"
+msgstr "マーケティング キャンペーン"
+
+msgid "Software"
+msgstr "ソフトウェア"
+
+msgid "My own"
+msgstr "カスタム"
+
+msgid "Folders, one per line; use \\ for subfolders"
+msgstr "フォルダー（1 行に 1 つ。サブフォルダーは \\ で区切る）"
+
+msgid "Text, as a tree"
+msgstr "テキスト（ツリー形式）"
+
+msgid "Include subfolders"
+msgstr "サブフォルダーを含める"
+
+msgid "folders or files could not be read (no permission)."
+msgstr "個のフォルダーまたはファイルを読み取れませんでした（権限がありません）。"
+
+msgid "online-only files were skipped so they are not downloaded."
+msgstr "個のオンライン専用ファイルは、ダウンロードを避けるためスキップしました。"
+
+msgid "No duplicate files."
+msgstr "重複ファイルはありません。"
+
+msgid "files checked"
+msgstr "件を確認"
+
+msgid "groups"
+msgstr "組の重複"
+
+msgid "extra copies"
+msgstr "個の余分なコピー"
+
+msgid "the file has just changed"
+msgstr "ファイルが直前に変更されました"
+
+msgid "files moved to the Recycle Bin"
+msgstr "個のファイルをごみ箱に移動"
+
+msgid "Spreadsheets"
+msgstr "表計算ファイル"
+
+msgid "Design files"
+msgstr "デザイン ファイル"
+
+msgid "Archives"
+msgstr "圧縮ファイル"
+
+msgid "Programs"
+msgstr "プログラム"
+
+msgid "Fonts"
+msgstr "フォント"
+
+msgid "(files directly inside)"
+msgstr "（直下のファイル）"
+
+msgid "more"
+msgstr "件は省略"
+
+msgid "FOLDERS"
+msgstr "フォルダー"
+
+msgid "KINDS"
+msgstr "種類"
+
+msgid "LARGEST FILES"
+msgstr "サイズの大きいファイル"
+
+msgid "There are no files directly inside this folder."
+msgstr "このフォルダーの直下にファイルはありません。"
+
+msgid "no extension"
+msgstr "拡張子なし"
+
+msgid "files moved"
+msgstr "個のファイルを移動しました"
+
+msgid "files copied"
+msgstr "個のファイルをコピーしました"
+
+msgid "files would be sorted; nothing was changed yet"
+msgstr "個のファイルが整理対象です。まだ何も変更していません"
+
+msgid "folders"
+msgstr "個のフォルダー"
+
+msgid "01 Brief\n02 Assets\\Photos\n02 Assets\\Logo\n02 Assets\\Fonts\n03 Working\n04 Review\n05 Final\\Print\n05 Final\\Web"
+msgstr "01 Brief\n02 素材\\写真\n02 素材\\ロゴ\n02 素材\\フォント\n03 作業\n04 確認\n05 完成版\\印刷\n05 完成版\\Web"
+
+msgid "01 Plan\n02 Brief\n03 Content\\Social\n03 Content\\Email\n03 Content\\Website\n04 Design\n05 Video\n06 Ads\n07 Reports\n08 Contracts"
+msgstr "01 計画\n02 Brief\n03 コンテンツ\\SNS\n03 コンテンツ\\メール\n03 コンテンツ\\Web サイト\n04 デザイン\n05 ビデオ\n06 広告\n07 レポート\n08 契約書"
+
+msgid "01 Incoming\n02 Drafts\n03 Review\n04 Signed\n05 Archive"
+msgstr "01 受領\n02 下書き\n03 確認中\n04 署名済み\n05 保管"
+
+msgid "01 Script\n02 Footage\\Camera A\n02 Footage\\Camera B\n02 Footage\\Phone\n03 Audio\\Voice\n03 Audio\\Music\n03 Audio\\SFX\n04 Graphics\n05 Project\n06 Proxy\n07 Export\\Draft\n07 Export\\Final\n08 Thumbnail"
+msgstr "01 台本\n02 映像素材\\カメラ A\n02 映像素材\\カメラ B\n02 映像素材\\スマートフォン\n03 音声\\ナレーション\n03 音声\\音楽\n03 音声\\効果音\n04 グラフィック\n05 プロジェクト\n06 プロキシ\n07 書き出し\\下書き\n07 書き出し\\完成版\n08 サムネイル"
+
+msgid "Enter the project name."
+msgstr "プロジェクト名を入力してください。"
+
+msgid "Drive"
+msgstr "ドライブ"
+
+msgid "File list"
+msgstr "ファイル一覧"
+
+msgid "Kind"
+msgstr "種類"
+
+msgctxt "Kiểu"
+msgid "Kind"
+msgstr "グラフの種類"
+
+msgid "Extension"
+msgstr "拡張子"
+
+msgid "Size (bytes)"
+msgstr "サイズ（バイト）"
+
+msgid "Modified"
+msgstr "更新日時"
+
+msgid "Created"
+msgstr "作成日時"
+
+msgid "Excel cannot hold this many rows; choose CSV."
+msgstr "Excel ではこれほど多くの行を扱えません。CSV を選んでください。"
+
+msgid "Unknown option"
+msgstr "不明なオプション"
+
+msgid "invalid value"
+msgstr "無効な値"
+
+msgid "Unknown tool"
+msgstr "不明なツール"
+
+msgid "Not found:"
+msgstr "見つかりません:"
+
+msgid "This tool does not work with these files."
+msgstr "このツールは選択したファイルに対応していません。"
+
+msgid "Spoken language"
+msgstr "話されている言語"
+
+msgid "Detect"
+msgstr "自動検出"
+
+msgid "Longest subtitle (0 = whole sentences)"
+msgstr "字幕の最大長（0 = 文単位）"
+
+msgid "characters"
+msgstr "文字"
+
+msgid "Write the time of each line"
+msgstr "各行に時刻を付ける"
+
+msgid "Names and terms to recognize (optional)"
+msgstr "認識させたい固有名詞や用語（省略可）"
+
+msgid "Nguyen Van A, Garmin..."
+msgstr "山田太郎、Garmin..."
+
+msgid "There is no sound in this file."
+msgstr "このファイルには音声がありません。"
+
+msgid "This computer needs Microsoft Visual C++ Redistributable (free, from Microsoft):"
+msgstr "このコンピューターには Microsoft Visual C++ Redistributable（Microsoft 提供の無料ソフト）が必要です:"
+
+msgid "no speech was heard"
+msgstr "音声は検出されませんでした"
+
+msgid "Silence is quieter than"
+msgstr "無音とみなす音量の上限"
+
+msgid "Cut silences longer than"
+msgstr "これより長い無音をカット"
+
+msgid "s"
+msgstr "秒"
+
+msgid "Keep around the speech"
+msgstr "発話の前後に残す時間"
+
+msgid "Keep all, blurred background"
+msgstr "全体を表示（背景ぼかし）"
+
+msgid "Fill the frame, crop the sides"
+msgstr "画面いっぱいに表示（左右を切り取り）"
+
+msgid "Keep all, black background"
+msgstr "全体を表示（背景は黒）"
+
+msgid "Part to keep (0 = left, 100 = right)"
+msgstr "残す位置（0 = 左、100 = 右）"
+
+msgid "Loudness"
+msgstr "ラウドネス"
+
+msgid "Highest peak"
+msgstr "最大ピーク"
+
+msgid "Number of frames"
+msgstr "フレーム数"
+
+msgid "Original"
+msgstr "元のサイズ"
+
+msgid "Same"
+msgstr "元と同じ"
+
+msgid "Codec"
+msgstr "コーデック"
+
+msgid "At most"
+msgstr "上限"
+
+msgid "Largest height"
+msgstr "高さの上限"
+
+msgid "Light"
+msgstr "弱"
+
+msgid "Medium"
+msgstr "中"
+
+msgid "Strong"
+msgstr "強"
+
+msgid "ffmpeg wrote nothing."
+msgstr "ffmpeg の出力がありません。"
+
+msgid "There is no sound."
+msgstr "音声がありません。"
+
+msgid "no silence was found"
+msgstr "無音は見つかりませんでした"
+
+msgid "Everything is quieter than this level."
+msgstr "全体がこのレベルより小さい音量です。"
+
+msgid "silences removed"
+msgstr "か所の無音をカット"
+
+msgid "There is no picture."
+msgstr "映像がありません。"
+
+msgid "The sound could not be measured."
+msgstr "音量を測定できませんでした。"
+
+msgid "The sound is silent."
+msgstr "音声が無音です。"
+
+msgid "peak"
+msgstr "ピーク"
+
+msgid "frames written"
+msgstr "枚のフレームを保存"
+
+msgid "already small enough"
+msgstr "すでに十分小さいサイズです"
+
+msgid "The video is too long for this size; it needs at least"
+msgstr "このサイズにするには動画が長すぎます。必要な最小サイズ:"
+
+msgid "Cannot get below"
+msgstr "これより小さくできません:"
+
+msgid "Only JPEG, PNG and WebP pictures are supported."
+msgstr "対応している画像は JPEG、PNG、WebP のみです。"
+
+msgid "The JPEG file is damaged."
+msgstr "JPEG ファイルが破損しています。"
+
+msgid "data after the picture"
+msgstr "画像の後ろの付加データ"
+
+msgid "camera data"
+msgstr "カメラ情報"
+
+msgid "comments"
+msgstr "コメント"
+
+msgid "The PNG file is damaged."
+msgstr "PNG ファイルが破損しています。"
+
+msgid "time"
+msgstr "時刻"
+
+msgid "The WebP file is damaged."
+msgstr "WebP ファイルが破損しています。"
+
+msgid "Cannot open the model"
+msgstr "モデルを開けません:"
+
+msgid "the PDF is protected (password or editing restrictions)"
+msgstr "PDF は保護されています（パスワードまたは編集制限）"
+
+msgid "There are no pages."
+msgstr "ページがありません。"
+
+msgid "Invalid pages"
+msgstr "ページ指定が無効です"
+
+msgid "the document has"
+msgstr "文書は全"
+
+msgid "Enter the pages, for example 1-3, 5, 8-"
+msgstr "ページを入力してください（例: 1-3, 5, 8-）"
+
+msgid "Page"
+msgstr "ページ"
+
+msgid "Other ratio"
+msgstr "その他の比率"
+
+msgid "Keep all, blurred bars"
+msgstr "全体を表示（余白ぼかし）"
+
+msgid "Keep all, white bars"
+msgstr "全体を表示（余白は白）"
+
+msgid "Part to keep (0 = left/top, 100 = right/bottom)"
+msgstr "残す位置（0 = 左/上、100 = 右/下）"
+
+msgid "Width in pixels (0 = keep)"
+msgstr "幅（ピクセル、0 = 変更なし）"
+
+msgid "Logo picture"
+msgstr "ロゴ画像"
+
+msgid "Width, % of the picture"
+msgstr "幅（画像に対する %）"
+
+msgid "Distance from the edge"
+msgstr "端からの距離"
+
+msgid "Reduce the dimensions if needed"
+msgstr "必要に応じて画像の寸法を縮小"
+
+msgid "Vietnamese (extra component)"
+msgstr "ベトナム語（追加コンポーネント）"
+
+msgid "Windows language"
+msgstr "Windows の言語"
+
+msgid "Language of the text"
+msgstr "テキストの言語"
+
+msgid "Also write a searchable PDF"
+msgstr "検索可能な PDF も出力"
+
+msgid "Also save the text in a .txt file"
+msgstr "テキストを .txt ファイルにも保存"
+
+msgid "New file next to the original"
+msgstr "元のファイルと同じ場所に新規作成"
+
+msgid "Replace the original (kept in the Recycle Bin)"
+msgstr "元のファイルを置き換え（旧版はごみ箱へ）"
+
+msgid "Invalid ratio"
+msgstr "比率が無効です"
+
+msgid "The result would be too large."
+msgstr "出力される画像が大きすぎます。"
+
+msgid "Choose the logo picture first."
+msgstr "先にロゴ画像を選んでください。"
+
+msgid "This size is too small for the picture."
+msgstr "このファイル サイズは画像に対して小さすぎます。"
+
+msgid "nothing to remove"
+msgstr "削除するものはありません"
+
+msgid "removed"
+msgstr "削除した情報:"
+
+msgid "no text was found"
+msgstr "テキストは見つかりません"
+
+msgid "New background"
+msgstr "新しい背景"
+
+msgid "Transparent (PNG)"
+msgstr "透明 (PNG)"
+
+msgid "White"
+msgstr "白"
+
+msgid "Another colour"
+msgstr "その他の色"
+
+msgid "Colour"
+msgstr "色コード"
+
+msgid "Trim the empty space around"
+msgstr "周囲の余白を切り取る"
+
+msgid "Enlarge"
+msgstr "拡大"
+
+msgid "Paint over what to erase"
+msgstr "消したい部分を塗る"
+
+msgid "Paint over what to erase first."
+msgstr "先に消したい部分を塗ってください。"
+
+msgid "Invalid colour; write it like #ED2125:"
+msgstr "色コードが無効です。#ED2125 の形式で入力してください:"
+
+msgid "No clear subject was found in this picture."
+msgstr "この画像にははっきりした被写体が見つかりません。"
+
+msgid "Invalid mask"
+msgstr "マスクが無効です"
+
+msgid "Google Drive was not found"
+msgstr "Google Drive が見つかりません"
+
+msgid "Folder in Drive"
+msgstr "Drive 内のフォルダー"
+
+msgid "PDF that asks for the password"
+msgstr "開くときにパスワードが必要な PDF"
+
+msgid "Type it again"
+msgstr "もう一度入力"
+
+msgid "Link or text"
+msgstr "リンクまたはテキスト"
+
+msgid "Cannot copy"
+msgstr "コピーできません:"
+
+msgid "Google Drive for desktop was not found. Install it and sign in, then try again."
+msgstr "パソコン版 Google Drive が見つかりません。インストールしてログインしてから、もう一度お試しください。"
+
+msgid "Drive has not finished uploading it yet"
+msgstr "Drive へのアップロードがまだ完了していません"
+
+msgid "The link was copied."
+msgstr "リンクをコピーしました。"
+
+msgid "Others can open it only if you share the file or its folder in Google Drive. Sharing the folder once is enough for everything put there later."
+msgstr "ほかの人が開けるのは、Google Drive でファイルまたはそのフォルダーを共有した場合のみです。フォルダーを一度共有すれば、後から入れるファイルもすべて共有されます。"
+
+msgid "Zalo for Windows is not installed."
+msgstr "Windows 版 Zalo がインストールされていません。"
+
+msgid "Zalo could not be opened."
+msgstr "Zalo を開けませんでした。"
+
+msgid "files copied. In Zalo, open the conversation, press Ctrl+V, then send."
+msgstr "個のファイルをコピーしました。Zalo でトークを開き、Ctrl+V を押して送信してください。"
+
+msgid "Telegram Desktop is not installed."
+msgstr "Telegram Desktop がインストールされていません。"
+
+msgid "Choose who to send it to in Telegram."
+msgstr "Telegram で送信先を選んでください。"
+
+msgid "The files were copied. In Telegram, open the chat, press Ctrl+V, then send."
+msgstr "ファイルをコピーしました。Telegram でチャットを開き、Ctrl+V を押して送信してください。"
+
+msgid "Telegram could not be opened."
+msgstr "Telegram を開けませんでした。"
+
+msgid "Type a password."
+msgstr "パスワードを入力してください。"
+
+msgid "The two passwords are different."
+msgstr "2 つのパスワードが一致しません。"
+
+msgid "The original is still there without a password; delete it yourself if needed."
+msgstr "パスワードのない元のファイルは残っています。必要に応じて削除してください。"
+
+msgid "Nobody can recover the file if the password is lost."
+msgstr "パスワードを忘れると、誰もファイルを復元できません。"
+
+msgid "_locked"
+msgstr "_ロック"
+
+msgid "Open it with 7-Zip or WinRAR: Windows Explorer cannot open AES archives. File names stay visible."
+msgstr "7-Zip または WinRAR で開いてください。Windows の Explorer は AES 暗号化ファイルを開けません。ファイル名は見える状態です。"
+
+msgid "Choose two files."
+msgstr "ファイルを 2 つ選んでください。"
+
+msgid "The two files are identical, byte for byte."
+msgstr "2 つのファイルはバイト単位で完全に一致します。"
+
+msgid "The files are different. Their contents are not text, so the differences cannot be listed."
+msgstr "2 つのファイルは異なります。内容がテキストではないため、違いを一覧表示できません。"
+
+msgid "The text is the same; only the formatting or hidden data differs."
+msgstr "テキストは同じです。書式または非表示データのみが異なります。"
+
+msgid "_compare"
+msgstr "_比較"
+
+msgid "lines added"
+msgstr "行追加"
+
+msgid "lines removed"
+msgstr "行削除"
+
+msgid "The pictures have different dimensions."
+msgstr "画像の寸法が異なります。"
+
+msgid "The pictures look the same."
+msgstr "画像は見た目が同じです。"
+
+msgid "Different area:"
+msgstr "異なる領域:"
+
+msgid "marked in red"
+msgstr "赤で表示"
+
+msgid "Enter the link or text."
+msgstr "リンクまたはテキストを入力してください。"
+
+msgid "The text is too long for a QR code."
+msgstr "テキストが長すぎて QR コードにできません。"
+
+msgid "Windows has no Vietnamese voice yet. Add it in Settings > Time & language > Speech > Add voices > Vietnamese, then try again."
+msgstr "Windows にベトナム語の音声がありません。[設定] > [時刻と言語] > [音声認識] > [音声の追加] > [ベトナム語] で追加してから、もう一度お試しください。"
+
+msgid "Windows has no voice installed."
+msgstr "Windows に音声がインストールされていません。"
+
+msgid "This voice is not installed."
+msgstr "この音声はインストールされていません。"
+
+msgid "There is no text to read."
+msgstr "読み上げるテキストがありません。"
+
+msgid "the table is empty"
+msgstr "表が空です"
+
+msgid "Column"
+msgstr "列"
+
+msgid "Same kind as the original"
+msgstr "元と同じ種類"
+
+msgid "One table, columns matched by name"
+msgstr "1 つの表（列を名前で対応付け）"
+
+msgid "One Excel file, each table on its own sheet"
+msgstr "1 つの Excel ファイル（表ごとにシート）"
+
+msgid "Take every sheet, not only the first"
+msgstr "最初だけでなくすべてのシートを読み込む"
+
+msgid "Add a column with the file name"
+msgstr "ファイル名の列を追加"
+
+msgid "Choose a table first."
+msgstr "先に表を選んでください。"
+
+msgid "Compare these columns (none = whole row)"
+msgstr "比較する列（指定なし = 行全体）"
+
+msgid "The first row"
+msgstr "最初の行"
+
+msgid "The last row"
+msgstr "最後の行"
+
+msgid "Ignore upper case and extra spaces"
+msgstr "大文字と小文字、余分な空白を区別しない"
+
+msgid "Also save the removed rows"
+msgstr "除外した行も保存"
+
+msgid "Into"
+msgstr "分割先"
+
+msgid "Separate files"
+msgstr "別々のファイル"
+
+msgid "Sheets of one Excel file"
+msgstr "1 つの Excel ファイルの各シート"
+
+msgid "Names from column"
+msgstr "ラベルに使う列"
+
+msgid "Numbers from columns (none = count rows)"
+msgstr "値に使う列（指定なし = 行数を集計）"
+
+msgid "Horizontal bars"
+msgstr "横棒"
+
+msgid "Columns"
+msgstr "縦棒"
+
+msgid "Largest first"
+msgstr "大きい順"
+
+msgid "As in the table"
+msgstr "表の順"
+
+msgid "The new file holds values only: formulas became results and colours were not copied. The original is unchanged."
+msgstr "新しいファイルには値のみが含まれます。数式は計算結果になり、色はコピーされません。元のファイルは変更されません。"
+
+msgid "sheets"
+msgstr "シート"
+
+msgid "tables"
+msgstr "個の表"
+
+msgid "rows"
+msgstr "行"
+
+msgid "columns"
+msgstr "列"
+
+msgid "Merged"
+msgstr "結合"
+
+msgid "There is no column"
+msgstr "存在しない列"
+
+msgid "no duplicate rows"
+msgstr "重複行はありません"
+
+msgid "duplicate rows removed"
+msgstr "件の重複行を削除"
+
+msgid "rows kept"
+msgstr "行を保持"
+
+msgid "_unique"
+msgstr "_重複なし"
+
+msgid "_removed"
+msgstr "_除外分"
+
+msgid "Removed"
+msgstr "除外"
+
+msgid "(empty)"
+msgstr "(空)"
+
+msgid "This column has too many different values."
+msgstr "この列は値の種類が多すぎます。"
+
+msgid "at most"
+msgstr "最大"
+
+msgid "parts"
+msgstr "個に分割"
+
+msgid "_split"
+msgstr "_分割"
+
+msgid "Choose at most 4 columns of numbers."
+msgstr "数値の列は 4 つまで選んでください。"
+
+msgid "not numbers"
+msgstr "数値ではありません"
+
+msgid "Number of rows"
+msgstr "行数"
+
+msgid "The table has no rows under the header."
+msgstr "見出しより下に行がありません。"
+
+msgid "by"
+msgstr "／"
+
+msgid "_chart"
+msgstr "_グラフ"
+
+msgid "Others"
+msgstr "その他"
+
+msgid "The picture groups the small items under \"Others\":"
+msgstr "グラフでは小さい項目を「その他」にまとめています:"
+
+msgid "B"
+msgstr "十億"
+
+msgid "M"
+msgstr "百万"
+
+msgid ","
+msgstr ","
+
+msgid "."
+msgstr "."
+
+msgid "The PDF has no text; it is probably a scan. Use the OCR tool first."
+msgstr "PDF にテキストがありません。スキャン画像と思われます。先に OCR ツールを使ってください。"
+
+msgid "Write"
+msgstr "出力内容"
+
+msgid "Vocals and music"
+msgstr "ボーカルと伴奏"
+
+msgid "Vocals only"
+msgstr "ボーカルのみ"
+
+msgid "Music only (karaoke)"
+msgstr "伴奏のみ（カラオケ）"
+
+msgid "_vocals"
+msgstr "_ボーカル"
+
+msgid "_music"
+msgstr "_伴奏"
+
+msgid "Crop to 1:1, 4:5, 9:16, 16:9..."
+msgstr "1:1、4:5、9:16、16:9 に切り抜き..."
+
+msgid "Add a logo..."
+msgstr "ロゴを入れる..."
+
+msgid "Compress to a size in KB..."
+msgstr "指定の KB に圧縮..."
+
+msgid "Remove the background..."
+msgstr "背景を除去..."
+
+msgid "Enlarge and sharpen..."
+msgstr "拡大して鮮明化..."
+
+msgid "Erase an object..."
+msgstr "オブジェクトを消去..."
+
+msgid "Copy text from the picture (OCR)..."
+msgstr "画像の文字をコピー (OCR)..."
+
+msgid "Remove EXIF and GPS..."
+msgstr "EXIF と GPS を削除..."
+
+msgid "Make subtitles (SRT)..."
+msgstr "字幕 (SRT) を作成..."
+
+msgid "Speech to text..."
+msgstr "音声を文字起こし..."
+
+msgid "Separate vocals and music..."
+msgstr "ボーカルと伴奏を分離..."
+
+msgid "Cut out the silences..."
+msgstr "無音部分をカット..."
+
+msgid "Landscape to vertical..."
+msgstr "横長を縦長に変換..."
+
+msgid "Normalize loudness (-14 LUFS)..."
+msgstr "音量を正規化 (-14 LUFS)..."
+
+msgid "Extract frames for a thumbnail..."
+msgstr "サムネイル用のフレームを抽出..."
+
+msgid "Make an editing proxy..."
+msgstr "編集用プロキシを作成..."
+
+msgid "Compress to send on Zalo..."
+msgstr "Zalo 送信用に圧縮..."
+
+msgid "Reduce noise..."
+msgstr "ノイズを低減..."
+
+msgid "Merge into one PDF..."
+msgstr "1 つの PDF に結合..."
+
+msgid "Split into PDFs..."
+msgstr "複数の PDF に分割..."
+
+msgid "Compress the document..."
+msgstr "ドキュメントを圧縮..."
+
+msgid "Check the spelling..."
+msgstr "つづりをチェック..."
+
+msgid "Read aloud to an audio file..."
+msgstr "読み上げて音声ファイルに保存..."
+
+msgid "Merge the tables..."
+msgstr "表を結合..."
+
+msgid "Remove duplicate rows..."
+msgstr "重複行を削除..."
+
+msgid "Split by column..."
+msgstr "列の値で分割..."
+
+msgid "Quick chart..."
+msgstr "クイック グラフ..."
+
+msgid "Extract now"
+msgstr "今すぐ展開"
+
+msgid "Extract with options..."
+msgstr "オプションを指定して展開..."
+
+msgid "Test the archive"
+msgstr "圧縮ファイルを検査"
+
+msgid "Find duplicate files..."
+msgstr "重複ファイルを検索..."
+
+msgid "What takes up the space..."
+msgstr "容量の内訳を調べる..."
+
+msgid "Sort files by date or type..."
+msgstr "日付や種類でファイルを整理..."
+
+msgid "Create a project folder tree..."
+msgstr "プロジェクト フォルダー構成を作成..."
+
+msgid "Export the file list..."
+msgstr "ファイル一覧を出力..."
+
+msgid "Copy to Google Drive and get the link..."
+msgstr "Google Drive にコピーしてリンクを取得..."
+
+msgid "Send on Zalo..."
+msgstr "Zalo で送る..."
+
+msgid "Send on Telegram..."
+msgstr "Telegram で送る..."
+
+msgid "Compress to ZIP, 7Z, TAR.GZ..."
+msgstr "ZIP、7Z、TAR.GZ に圧縮..."
+
+msgid "Protect with a password..."
+msgstr "パスワードで保護..."
+
+msgid "Compare the two files..."
+msgstr "2 つのファイルを比較..."
+
+msgid "Make a QR code..."
+msgstr "QR コードを作成..."

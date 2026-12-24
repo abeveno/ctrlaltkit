@@ -1,0 +1,111 @@
+<p align="center"><img src="assets/logo.png" width="420" alt="Ctrl-Alt-Kit"></p>
+
+# Ctrl-Alt-Kit
+
+**English** · [Tiếng Việt](README.vi.md)
+
+Convert, capture and record from the Windows Explorer right-click menu. Ctrl-Alt-Kit is a native toolbox written in Rust: a
+rewrite of [Tichau/FileConverter](https://github.com/Tichau/FileConverter), plus tools for each file type, screen capture and
+recording in the style of FastStone Capture, and lossless video cutting in the style of LosslessCut.
+
+Everything runs on your computer. Files are sent nowhere, except by the "Google Drive" tool.
+
+## Install
+
+| File | For |
+|---|---|
+| `CtrlAltKit-<version>-setup.exe` | Current user, no administrator rights needed. Turns on the right-click menu |
+| `CtrlAltKit-<version>-portable.zip` | Unpack and run. Settings stay in the same folder |
+
+- Needs 64-bit Windows 10 or 11. ffmpeg is included in both packages.
+- On Windows 11 the menu shows up at the first level, without *Show more options*. Windows only allows this for programs with a
+  package identity, so it asks for administrator permission once.
+- The files are not code-signed yet, so SmartScreen may warn about a downloaded copy.
+- Silent install: `setup.exe /S`, with `/D=C:\folder` last to change the folder.
+
+## Languages
+
+English, Vietnamese, Traditional Chinese, Simplified Chinese, Indonesian, Portuguese (Brazil), Korean and Japanese, in the app, the
+right-click menu and the installer. The app follows Windows; change it in *Settings > Application > Language*.
+
+English and Vietnamese live in the source code; the others are in `crates/fc-model/lang/*.po` (Poedit opens them) and
+`installer/languages.nsh`. Corrections are welcome. `cargo test -p fc-model` lists missing translations.
+
+## Tools by file type
+
+| Right-click | What you can do |
+|---|---|
+| Pictures | Remove the background\*, upscale\*, erase objects\*, crop to 1:1, 4:5, 9:16, 16:9, add a logo, compress to a size in KB, OCR, remove EXIF and GPS |
+| Video | Subtitles\*, transcripts\*, separate vocals\*, cut silence, turn landscape into portrait, normalize loudness, extract frames, make proxies, compress to a size, remove noise |
+| Audio | Transcripts\*, subtitles\*, separate vocals\*, remove noise, cut silence, normalize loudness, trim |
+| PDF, Word | Merge, split, compress, make scans searchable, check spelling, read aloud |
+| Excel, CSV | Merge, remove duplicate rows, split by a column, quick charts |
+| Archives | Extract ZIP, RAR, 7Z, TAR, GZ, BZ2, XZ, ZST, ISO, CAB and more, with passwords and split parts; test for damage |
+| Folders | Find duplicates, see what takes up space, sort files by date or type, create a project folder tree, list files |
+| Any file | Compress to ZIP, 7Z or TAR.GZ, copy a Google Drive link, QR code, lock with a password, compare two files, send to Zalo or Telegram |
+
+Tools marked \* use AI models that run locally. They are not part of the installer: download and delete them in *Settings > Components*.
+
+| Component | Download | Model |
+|---|---|---|
+| Background removal | 214 MB | BiRefNet lite |
+| Picture upscaling | 5 MB | Real-ESRGAN |
+| Object eraser | 198 MB | LaMa |
+| Speech to text | 557 MB | Whisper large-v3-turbo |
+| Vocal separation | 64 MB | UVR MDX-Net Voc FT (its author states no licence) |
+| Vietnamese text recognition | 17 MB | Tesseract |
+
+## Capture and record
+
+A hidden toolbar sits at the top edge of the screen and slides out when the pointer touches it. It captures the full screen, a
+window, an object, a region, a scrolling window or text, and records the screen with system sound, microphone and webcam. The
+image editor adds notes, blur, borders and watermarks; the video editor cuts, zooms and exports to MP4, WebM or GIF.
+
+| Default keys | Action |
+|---|---|
+| PrtSc | Full screen |
+| Alt + PrtSc | Active window |
+| Shift + PrtSc | Window or object |
+| Ctrl + PrtSc | Rectangular region |
+| Ctrl + Alt + PrtSc | Scrolling window |
+| Ctrl + Shift + PrtSc | Record the screen |
+
+## Cut and merge without re-encoding
+
+Picture and sound are copied as they are, so cutting takes seconds and loses no quality. It handles many segments, labels, chapters,
+tracks and tags, finds silence, black frames and scene changes, and reads LosslessCut projects (`.llc`). A cut can only start at a
+keyframe; the experimental "smart" mode re-encodes just the first part.
+
+## Command line
+
+```powershell
+CtrlAltKit.exe --conversion-preset "To Mp3" --no-window a.wav b.flac
+CtrlAltKit.exe --tool crop-ratio --option ratio=9:16 --option mode=blur --no-window photo.jpg
+CtrlAltKit.exe --help
+```
+
+## Build
+
+```powershell
+cargo test --workspace
+powershell -ExecutionPolicy Bypass -File scripts\package.ps1
+```
+
+The script needs Rust 1.87, [NSIS](https://nsis.sourceforge.io) 3, the Windows SDK (`makeappx.exe`) and `ffmpeg.exe` in PATH. It writes the
+setup program and the portable zip to `release\`.
+
+| Crate | Role |
+|---|---|
+| `fc-model` | Presets, settings, file name templates, menu tree, translations |
+| `fc-engine` | Conversion and its queue |
+| `fc-capture` | Capture, recording, picture notes, toolbar (Win32) |
+| `fc-cut` | Lossless cutting and merging |
+| `fc-tools` | Tools by file type and the AI components |
+| `fc-app` | `CtrlAltKit.exe`: egui interface and command line |
+| `fc-shell` | `FileConverterShell.dll`: right-click menu (`IExplorerCommand`) |
+
+Some internal names still say `FileConverter`, so that new versions install over the old ones and keep their settings.
+
+## Licence
+
+GPL v3, like the original project by Adrien Allard. The default presets come from the original project.

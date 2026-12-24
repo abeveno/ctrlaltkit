@@ -1,0 +1,18 @@
+[package]
+name = "fc-cut"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+fc-model.workspace = true
+fc-engine.workspace = true
+fc-capture.workspace = true
+anyhow.workspace = true
+roxmltree = "0.20"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3"

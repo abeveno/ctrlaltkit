@@ -1,0 +1,137 @@
+//! Các định dạng đầu vào/đầu ra và quy tắc tương thích giữa chúng.
+
+macro_rules! output_types {
+    ($($name:ident => $ext:literal),* $(,)?) => {
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+        pub enum OutputType { $($name),* }
+
+        impl OutputType {
+            pub const ALL: &'static [OutputType] = &[$(OutputType::$name),*];
+
+            /// Tên dùng trong file XML (giống bản .NET).
+            pub fn name(self) -> &'static str {
+                match self { $(OutputType::$name => stringify!($name)),* }
+            }
+
+            pub fn extension(self) -> &'static str {
+                match self { $(OutputType::$name => $ext),* }
+            }
+
+            pub fn from_name(name: &str) -> Option<Self> {
+                Self::ALL.iter().copied().find(|t| t.name().eq_ignore_ascii_case(name))
+            }
+        }
+    };
+}
+
+output_types! {
+    Aac => "aac", Avi => "avi", Avif => "avif", Flac => "flac", Gif => "gif", Ico => "ico",
+    Jpg => "jpg", Mkv => "mkv", Mp3 => "mp3", Mp4 => "mp4", Ogg => "ogg", Ogv => "ogv",
+    Pdf => "pdf", Png => "png", Wav => "wav", Webm => "webm", Webp => "webp",
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Category {
+    Audio,
+    Video,
+    Image,
+    AnimatedImage,
+    Document,
+    Misc,
+}
+
+const AUDIO: &[&str] = &[
+    "aac", "aiff", "ape", "cda", "flac", "m4a", "m4b", "mp3", "oga", "ogg", "opus", "wav", "wma",
+];
+const VIDEO: &[&str] = &[
+    "3gp", "3gpp", "avi", "bik", "flv", "m4v", "mkv", "mov", "mp4", "mpeg", "mpg", "ogv", "rm",
+    "ts", "vob", "webm", "wmv",
+];
+const IMAGE: &[&str] = &[
+    "arw", "avif", "bmp", "cr2", "dds", "dng", "exr", "heic", "ico", "jfif", "jpeg", "jpg", "nef",
+    "png", "psd", "raf", "svg", "tga", "tif", "tiff", "webp",
+];
+const ANIMATED_IMAGE: &[&str] = &["gif"];
+const DOCUMENT: &[&str] = &[
+    "doc", "docx", "odp", "ods", "odt", "pdf", "ppt", "pptx", "xls", "xlsx",
+];
+
+impl Category {
+    /// Các nhóm có phần mở rộng đã biết, theo thứ tự hiển thị.
+    pub const KNOWN: &'static [Category] = &[
+        Category::Audio,
+        Category::Video,
+        Category::Image,
+        Category::AnimatedImage,
+        Category::Document,
+    ];
+
+    pub fn extensions(self) -> &'static [&'static str] {
+        match self {
+            Category::Audio => AUDIO,
+            Category::Video => VIDEO,
+            Category::Image => IMAGE,
+            Category::AnimatedImage => ANIMATED_IMAGE,
+            Category::Document => DOCUMENT,
+            Category::Misc => &[],
+        }
+    }
+
+    /// `extension` phải ở dạng chữ thường, không có dấu chấm.
+    pub fn of(extension: &str) -> Category {
+        Self::KNOWN
+            .iter()
+            .copied()
+            .find(|c| c.extensions().contains(&extension))
+            .unwrap_or(Category::Misc)
+    }
+}
+
+impl OutputType {
+    pub fn accepts(self, category: Category) -> bool {
+        use Category::*;
+        use OutputType::*;
+
+        // Nhóm Misc gồm phần mở rộng lạ: chấp nhận và để bộ giải mã quyết định.
+        if category == Misc {
+            return true;
+        }
+
+        match self {
+            Aac | Flac | Mp3 | Ogg | Wav => matches!(category, Audio | Video),
+            Avi | Mkv | Mp4 | Ogv | Webm => matches!(category, Video | AnimatedImage),
+            Avif | Ico | Jpg | Png | Webp => matches!(category, Image | Document | AnimatedImage),
+            Gif => matches!(category, Image | Video | AnimatedImage),
+            Pdf => matches!(category, Image | Document),
+        }
+    }
+
+    pub fn is_image(self) -> bool {
+        use OutputType::*;
+        matches!(self, Avif | Ico | Jpg | Png | Webp)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn compatibility_matches_original_rules() {
+        assert!(OutputType::Mp3.accepts(Category::of("mp4")));
+        assert!(!OutputType::Mp4.accepts(Category::of("mp3")));
+        assert!(OutputType::Png.accepts(Category::of("pdf")));
+        assert!(!OutputType::Pdf.accepts(Category::of("gif")));
+        assert!(OutputType::Gif.accepts(Category::of("webm")));
+        assert!(OutputType::Mp3.accepts(Category::of("xyz")));
+    }
+
+    #[test]
+    fn extensions_belong_to_one_category() {
+        let mut all: Vec<_> = Category::KNOWN.iter().flat_map(|c| c.extensions()).collect();
+        let count = all.len();
+        all.sort();
+        all.dedup();
+        assert_eq!(all.len(), count);
+    }
+}

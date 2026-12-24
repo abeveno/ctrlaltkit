@@ -1,0 +1,3613 @@
+# Bản dịch giao diện Ctrl-Alt-Kit. msgctxt là câu tiếng Việt, chỉ có khi một câu tiếng Anh mang nhiều nghĩa.
+msgid ""
+msgstr "Language: zh-Hans\nContent-Type: text/plain; charset=UTF-8\n"
+
+msgid "Cuts people and objects out of pictures."
+msgstr "从图片中抠出人物和物体。"
+
+msgid "Enlarges small or blurry pictures 2 to 4 times."
+msgstr "将小图或模糊图片放大 2 到 4 倍。"
+
+msgid "Fills in the place of things you paint over."
+msgstr "抹除涂抹的内容并补全背景。"
+
+msgid "Makes subtitles and transcripts, Vietnamese included."
+msgstr "生成字幕和转写文本，支持越南语。"
+
+msgid "Splits a song into the singing and the music."
+msgstr "将歌曲分离为人声和伴奏。"
+
+msgid "Reads Vietnamese text in pictures, scans and screenshots."
+msgstr "识别图片、扫描件和截图中的越南语文字。"
+
+msgid "Runs the models above."
+msgstr "运行上述模型。"
+
+msgid "Background removal"
+msgstr "背景移除"
+
+msgid "Picture upscaling"
+msgstr "图片放大"
+
+msgid "Object eraser"
+msgstr "物体擦除"
+
+msgid "Speech to text"
+msgstr "语音转文字"
+
+msgid "Vocal separation"
+msgstr "人声分离"
+
+msgid "Vietnamese text recognition"
+msgstr "越南语文字识别"
+
+msgid "ONNX Runtime"
+msgstr "ONNX Runtime"
+
+msgid "length"
+msgstr "时长"
+
+msgid "start time"
+msgstr "开始时间"
+
+msgid "end time"
+msgstr "结束时间"
+
+msgid "current time in milliseconds"
+msgstr "当前时间（毫秒）"
+
+msgid "extension with a dot (added automatically)"
+msgstr "带点号的扩展名（自动添加）"
+
+msgid "source file name"
+msgstr "源文件名"
+
+msgid "segment label"
+msgstr "片段名称"
+
+msgid "segment number"
+msgstr "片段编号"
+
+msgid "label or number, with a dash"
+msgstr "名称或编号，带连字符"
+
+msgid "tag XX of the segment"
+msgstr "片段的标签 XX"
+
+msgid "number among the exported segments"
+msgstr "在导出片段中的序号"
+
+msgid "Saved:"
+msgstr "已保存："
+
+msgid "moved to an archive folder"
+msgstr "移到存档文件夹"
+
+msgid "moved to the Recycle Bin"
+msgstr "移到回收站"
+
+msgid "kept"
+msgstr "保留原处"
+
+msgid "After a successful conversion, the input file is"
+msgstr "转换成功后，源文件将"
+
+msgid "All conversions are done."
+msgstr "所有转换均已完成。"
+
+msgid "Application"
+msgstr "应用程序"
+
+msgid "Conversion Archives"
+msgstr "转换存档"
+
+msgid "Audio"
+msgstr "音频"
+
+msgid "Automatic"
+msgstr "自动"
+
+msgid "Bitrate"
+msgstr "比特率"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Cancel all"
+msgstr "全部取消"
+
+msgid "Cannot read your settings file. The defaults are shown; saving will replace it."
+msgstr "无法读取设置文件。当前显示默认值；保存将替换该文件。"
+
+msgid "Screen capture and recording"
+msgstr "截图和录屏"
+
+msgid "Animated images"
+msgstr "动态图片"
+
+msgid "Documents"
+msgstr "文档"
+
+msgctxt "Hồ sơ, tài liệu"
+msgid "Documents"
+msgstr "文档资料"
+
+msgid "Images"
+msgstr "图片"
+
+msgid "Other"
+msgstr "其他"
+
+msgid "Video"
+msgstr "视频"
+
+msgctxt "Dựng video"
+msgid "Video"
+msgstr "视频制作"
+
+msgid "Channels"
+msgstr "声道数"
+
+msgid "Choose files..."
+msgstr "选择文件..."
+
+msgid "Clear"
+msgstr "清空列表"
+
+msgctxt "Xoá hết nét tô"
+msgid "Clear"
+msgstr "清除涂抹"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "Closing in"
+msgstr "即将关闭"
+
+msgid "Constant bitrate (CBR)"
+msgstr "固定比特率 (CBR)"
+
+msgid "Explorer context menu"
+msgstr "资源管理器右键菜单"
+
+msgid "Enabled, but Windows 11 keeps it under Show more options."
+msgstr "已启用，但 Windows 11 将它放在“显示更多选项”中。"
+
+msgid "Not enabled."
+msgstr "未启用。"
+
+msgid "Enabled. Right-click files in Explorer and pick Ctrl-Alt-Kit."
+msgstr "已启用。在资源管理器中右键单击文件，然后选择 Ctrl-Alt-Kit。"
+
+msgid "Convert"
+msgstr "转换"
+
+msgid "Convert more..."
+msgstr "继续转换..."
+
+msgid "Convert with"
+msgstr "转换方式"
+
+msgid "Converting"
+msgstr "正在转换"
+
+msgid "Copy converted files to the clipboard"
+msgstr "将转换后的文件复制到剪贴板"
+
+msgid "Custom ffmpeg arguments"
+msgstr "自定义 ffmpeg 参数"
+
+msgid "Replaces all settings above."
+msgstr "替换上面的所有设置。"
+
+msgid "Cut..."
+msgstr "剪切..."
+
+msgid "Cut and merge without re-encoding"
+msgstr "无需重新编码即可剪切和合并"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Disable"
+msgstr "禁用"
+
+msgid "Done"
+msgstr "完成"
+
+msgid "Drop files here"
+msgstr "将文件拖放到此处"
+
+msgid "Duplicate"
+msgstr "创建副本"
+
+msgid "Two presets have the same name:"
+msgstr "有两个预设重名："
+
+msgid "A preset has no name."
+msgstr "有预设未命名。"
+
+msgid "Enable"
+msgstr "启用"
+
+msgid "Keep audio"
+msgstr "保留音频"
+
+msgid "Encoding"
+msgstr "编码"
+
+msgid "Encoding speed"
+msgstr "编码速度"
+
+msgid "Slower gives a smaller file at the same quality."
+msgstr "速度越慢，同等质量下文件越小。"
+
+msgid "Canceled."
+msgstr "已取消。"
+
+msgid "Audio CD extraction is not supported."
+msgstr "不支持提取音频 CD。"
+
+msgid "ffmpeg.exe was not found. Put it next to CtrlAltKit.exe or add it to PATH."
+msgstr "找不到 ffmpeg.exe。请将它放在 CtrlAltKit.exe 旁边，或添加到 PATH。"
+
+msgid "Cannot create the output folder:"
+msgstr "无法创建输出文件夹："
+
+msgid "This input type cannot be converted to the preset's output type."
+msgstr "此类文件无法转换为该预设的输出类型。"
+
+msgid "The input file does not exist."
+msgstr "源文件不存在。"
+
+msgid "The output file was not created."
+msgstr "未能创建输出文件。"
+
+msgid "This document needs Microsoft Office. Missing:"
+msgstr "此文档需要 Microsoft Office。缺少："
+
+msgid "Invalid output path:"
+msgstr "输出路径无效："
+
+msgid "Converted, but the input file could not be moved:"
+msgstr "已转换，但无法移动源文件："
+
+msgid "Example"
+msgstr "示例"
+
+msgid "Delay before closing (seconds)"
+msgstr "关闭前的延迟（秒）"
+
+msgid "Close the window when all conversions succeed"
+msgstr "全部转换成功后自动关闭窗口"
+
+msgid "Export..."
+msgstr "导出..."
+
+msgctxt "Xuất video..."
+msgid "Export..."
+msgstr "导出视频..."
+
+msgid "Export all..."
+msgstr "全部导出..."
+
+msgid "Failed"
+msgstr "失败"
+
+msgid "Output file name"
+msgstr "输出文件名"
+
+msgid "Files to convert"
+msgstr "待转换文件"
+
+msgid "Folder"
+msgstr "文件夹"
+
+msgid "optional, use / for subfolders"
+msgstr "可选，用 / 表示子文件夹"
+
+msgid "Frames per second"
+msgstr "每秒帧数"
+
+msgid "Hardware acceleration (MP4, MKV)"
+msgstr "硬件加速 (MP4, MKV)"
+
+msgid "Much faster, but larger files than CPU encoding at the same quality."
+msgstr "速度快得多，但同等质量下文件比 CPU 编码大。"
+
+msgid "Image editor"
+msgstr "图片编辑器"
+
+msgid "Import..."
+msgstr "导入..."
+
+msgid "In queue"
+msgstr "排队中"
+
+msgid "Input formats"
+msgstr "输入格式"
+
+msgid "This template gives an invalid path."
+msgstr "此模板生成的路径无效。"
+
+msgid "Keep open"
+msgstr "保持打开"
+
+msgid "Language"
+msgstr "语言"
+
+msgid "Same as Windows"
+msgstr "跟随 Windows"
+
+msgid "Simultaneous video and audio conversions"
+msgstr "同时转换的视频和音频数"
+
+msgid "Images always use all CPU cores."
+msgstr "图片始终使用全部 CPU 核心。"
+
+msgid "Maximum size (px, 0 = none)"
+msgstr "最大尺寸（px，0 = 不限）"
+
+msgid "Merge..."
+msgstr "合并..."
+
+msgid "Mono"
+msgstr "单声道"
+
+msgid "Move down"
+msgstr "下移"
+
+msgid "Show it in the first menu"
+msgstr "显示在一级菜单中"
+
+msgid "Windows asks for administrator permission once."
+msgstr "Windows 会请求一次管理员权限。"
+
+msgid "Move up"
+msgstr "上移"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "New"
+msgstr "新建"
+
+msgid "New preset"
+msgstr "新预设"
+
+msgid "No preset accepts all of these files."
+msgstr "没有预设支持所有这些文件。"
+
+msgid "No preset selected"
+msgstr "未选择预设"
+
+msgid "None"
+msgstr "无"
+
+msgctxt "Không đoạn nào"
+msgid "None"
+msgstr "全不选"
+
+msgid "Off (CPU)"
+msgstr "关闭 (CPU)"
+
+msgid "Output format"
+msgstr "输出格式"
+
+msgid "Fit in the largest power of 2 square"
+msgstr "缩放到最大的 2 的幂次正方形内"
+
+msgid "Presets"
+msgstr "预设"
+
+msgid "Quality"
+msgstr "质量"
+
+msgid "Reading"
+msgstr "正在读取"
+
+msgid "left"
+msgstr "剩余"
+
+msgid "Restore default presets"
+msgstr "还原默认预设"
+
+msgid "Adds back missing default presets. Your presets are kept."
+msgstr "补回缺少的默认预设。你的预设会保留。"
+
+msgid "180°"
+msgstr "180°"
+
+msgid "90° left"
+msgstr "向左 90°"
+
+msgid "90° right"
+msgstr "向右 90°"
+
+msgid "Rotation"
+msgstr "旋转"
+
+msgctxt "Góc xoay"
+msgid "Rotation"
+msgstr "旋转角度"
+
+msgid "Same as input"
+msgstr "与源文件相同"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Scale"
+msgstr "缩放"
+
+msgid "Screen recorder"
+msgstr "屏幕录制"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Show in folder"
+msgstr "打开所在文件夹"
+
+msgid "Some conversions failed."
+msgstr "部分文件转换失败。"
+
+msgid "Stereo"
+msgstr "立体声"
+
+msgid "(p) input folder   (f) file name   (F) FILE NAME   (i) input type   (o) output type\n(d0) parent folder, (d1) its parent...   (n:i) page number   (n:c) page count\n(d:yyyy-MM-dd) date   (p:d) Documents   (p:m) Music   (p:v) Videos   (p:p) Pictures"
+msgstr "(p) 源文件夹   (f) 文件名   (F) 大写文件名   (i) 输入类型   (o) 输出类型\n(d0) 所在文件夹，(d1) 上级文件夹...   (n:i) 页码   (n:c) 总页数\n(d:yyyy-MM-dd) 日期   (p:d) Documents   (p:m) Music   (p:v) Videos   (p:p) Pictures"
+
+msgid "The hidden toolbar and its shortcuts are off."
+msgstr "隐藏式工具栏及其快捷键已关闭。"
+
+msgid "On. Move the mouse to the top edge of the screen."
+msgstr "已开启。将鼠标移到屏幕顶部边缘即可显示。"
+
+msgid "Turn on the hidden toolbar"
+msgstr "开启隐藏式工具栏"
+
+msgid "Turn it on when Windows starts"
+msgstr "开机时自动开启"
+
+msgid "Turn off the hidden toolbar"
+msgstr "关闭隐藏式工具栏"
+
+msgid "Tools"
+msgstr "工具"
+
+msgid "Variable bitrate (VBR)"
+msgstr "可变比特率 (VBR)"
+
+msgid "Administrator permission was not given."
+msgstr "未授予管理员权限。"
+
+msgid "Windows did not accept the menu package."
+msgstr "Windows 未接受菜单程序包。"
+
+msgid "The menu package was installed for another account."
+msgstr "菜单程序包已为其他账户安装。"
+
+msgid "Capture settings"
+msgstr "截图设置"
+
+msgid "Send captures to"
+msgstr "截图发送到"
+
+msgid "Always copy to the clipboard too"
+msgstr "同时始终复制到剪贴板"
+
+msgid "File name"
+msgstr "文件名"
+
+msgid "(f): window title    (d:yyyy-MM-dd HH.mm.ss): date and time"
+msgstr "(f)：窗口标题    (d:yyyy-MM-dd HH.mm.ss)：日期和时间"
+
+msgid "Quality (JPG, WebP, AVIF)"
+msgstr "质量 (JPG, WebP, AVIF)"
+
+msgid "External editor"
+msgstr "外部编辑器"
+
+msgid "Include the mouse pointer"
+msgstr "包含鼠标指针"
+
+msgid "Full screen covers every monitor"
+msgstr "全屏截图包含所有显示器"
+
+msgid "Show the magnifier while selecting"
+msgstr "选择区域时显示放大镜"
+
+msgid "Add date and time to the picture"
+msgstr "在图片上添加日期和时间"
+
+msgid "Delay before capture"
+msgstr "截图前延迟"
+
+msgid "Automatic capture every"
+msgstr "自动截图间隔"
+
+msgid "Fixed size"
+msgstr "固定尺寸"
+
+msgid "Color format"
+msgstr "颜色格式"
+
+msgid "Start with Windows"
+msgstr "开机启动"
+
+msgid "Hide automatically at the top of the screen"
+msgstr "停靠在屏幕顶部时自动隐藏"
+
+msgctxt "Tự ẩn ở mép trên màn hình"
+msgid "Hide automatically at the top of the screen"
+msgstr "在屏幕顶部自动隐藏"
+
+msgid "Show after"
+msgstr "显示延迟"
+
+msgid "Hide after"
+msgstr "隐藏延迟"
+
+msgid "Lock position"
+msgstr "锁定位置"
+
+msgid "Larger buttons"
+msgstr "大按钮"
+
+msgid "Hide while recording"
+msgstr "录制时隐藏"
+
+msgid "Buttons"
+msgstr "按钮"
+
+msgid "Recorder: stop"
+msgstr "录制：停止"
+
+msgid "Recorder: pause"
+msgstr "录制：暂停"
+
+msgid "Recorder: zoom"
+msgstr "录制：放大"
+
+msgid "Restore defaults"
+msgstr "还原默认值"
+
+msgid "Used twice:"
+msgstr "快捷键重复："
+
+msgid "Output"
+msgstr "输出"
+
+msgid "Capture"
+msgstr "截图"
+
+msgid "Toolbar"
+msgstr "工具栏"
+
+msgid "Shortcuts"
+msgstr "快捷键"
+
+msgid "Recordings"
+msgstr "录制"
+
+msgid "Canceling..."
+msgstr "正在取消..."
+
+msgid "Checking..."
+msgstr "正在检查..."
+
+msgid "Extra parts for the AI tools. Download what you need and remove it at any time; everything runs on this computer and no file is sent away."
+msgstr "AI 工具的附加组件。按需下载，可随时删除。全部在本机运行，不会发送任何文件。"
+
+msgid "Space used:"
+msgstr "占用空间："
+
+msgid "Open the folder"
+msgstr "打开文件夹"
+
+msgid "Delete unfinished downloads"
+msgstr "删除未完成的下载"
+
+msgid "Installed"
+msgstr "已安装"
+
+msgid "Needs an update"
+msgstr "需要更新"
+
+msgid "Do not download"
+msgstr "不下载"
+
+msgid "Waiting..."
+msgstr "等待中..."
+
+msgid "Removed along with the last part that needs it"
+msgstr "不再有组件需要时自动删除"
+
+msgid "Keep"
+msgstr "保留"
+
+msgid "Remove"
+msgstr "删除"
+
+msgctxt "Bỏ đoạn này"
+msgid "Remove"
+msgstr "删除此片段"
+
+msgid "Remove..."
+msgstr "删除..."
+
+msgid "Download"
+msgstr "下载"
+
+msgid "the author states no licence"
+msgstr "作者未声明许可证"
+
+msgid "Source"
+msgstr "来源"
+
+msgid "Play or pause"
+msgstr "播放或暂停"
+
+msgid "Slower / faster (with Shift: more)"
+msgstr "减速 / 加速（按住 Shift：幅度更大）"
+
+msgid "Repeat the segment / play what will be exported"
+msgstr "循环播放片段 / 播放将导出的内容"
+
+msgid "Back / forward 1 second"
+msgstr "后退 / 前进 1 秒"
+
+msgid "Previous / next frame"
+msgstr "上一帧 / 下一帧"
+
+msgid "Previous / next keyframe"
+msgstr "上一个 / 下一个关键帧"
+
+msgid "Back / forward 1% of the file"
+msgstr "后退 / 前进文件时长的 1%"
+
+msgid "Start / end of the segment"
+msgstr "片段开头 / 结尾"
+
+msgid "Start / end of the file"
+msgstr "文件开头 / 结尾"
+
+msgid "Go to a time"
+msgstr "跳转到指定时间"
+
+msgctxt "Tới giờ"
+msgid "Go to a time"
+msgstr "跳转到时间"
+
+msgid "Start / end the segment here"
+msgstr "将片段起点 / 终点设在此处"
+
+msgid "New segment from here"
+msgstr "从此处新建片段"
+
+msgid "Split here"
+msgstr "在此处分割"
+
+msgid "Remove the segment"
+msgstr "删除片段"
+
+msgid "Name the segment"
+msgstr "为片段命名"
+
+msgid "Previous / next segment"
+msgstr "上一个 / 下一个片段"
+
+msgid "First / last segment"
+msgstr "第一个 / 最后一个片段"
+
+msgid "Undo / redo"
+msgstr "撤消 / 恢复"
+
+msgid "Zoom the timeline in or out"
+msgstr "放大或缩小时间轴"
+
+msgid "Zoom step by step (or Ctrl + wheel)"
+msgstr "逐级缩放（或 Ctrl + 滚轮）"
+
+msgid "Previous / next file in the list"
+msgstr "列表中的上一个 / 下一个文件"
+
+msgid "Save / copy this frame"
+msgstr "保存 / 复制当前帧"
+
+msgid "Rotate 90°"
+msgstr "旋转 90°"
+
+msgid "Show the tracks"
+msgstr "显示轨道"
+
+msgid "Mute"
+msgstr "静音"
+
+msgid "Export"
+msgstr "导出"
+
+msgid "Move the original to the Recycle Bin"
+msgstr "将源文件移到回收站"
+
+msgid "Full screen"
+msgstr "全屏"
+
+msgid "Open"
+msgstr "打开"
+
+msgid "Only inside the current segment"
+msgstr "仅在当前片段内"
+
+msgid "Equal parts"
+msgstr "等分"
+
+msgid "Each part lasts"
+msgstr "每段时长"
+
+msgid "Number of parts"
+msgstr "段数"
+
+msgid "Divide"
+msgstr "分割"
+
+msgid "Random parts"
+msgstr "随机分段"
+
+msgid "Length"
+msgstr "长度"
+
+msgid "Distance"
+msgstr "间距"
+
+msgid "Make"
+msgstr "生成"
+
+msgid "Shift the times of the selected segments"
+msgstr "平移所选片段的时间"
+
+msgid "Start"
+msgstr "起点"
+
+msgid "End"
+msgstr "终点"
+
+msgid "Negative numbers move to the left."
+msgstr "负数表示向前移。"
+
+msgid "Shift"
+msgstr "平移"
+
+msgid "Select segments"
+msgstr "选择片段"
+
+msgid "The label contains"
+msgstr "名称包含"
+
+msgid "At least"
+msgstr "至少"
+
+msgid "At most (0: any)"
+msgstr "最多（0：不限）"
+
+msgid "Select"
+msgstr "选择"
+
+msgctxt "Chọn đoạn để xuất"
+msgid "Select"
+msgstr "选择要导出的片段"
+
+msgid "Go"
+msgstr "跳转"
+
+msgid "Open a stream from the web"
+msgstr "打开网络串流"
+
+msgid "Address of a video or HLS playlist (.m3u8). It is saved without re-encoding, then opened."
+msgstr "视频或 HLS 播放列表 (.m3u8) 的地址。将无需重新编码保存后打开。"
+
+msgid "Only save what you are allowed to."
+msgstr "请仅保存你有权保存的内容。"
+
+msgid "Save as..."
+msgstr "另存为..."
+
+msgid "Move the original to the Recycle Bin?"
+msgstr "将源文件移到回收站？"
+
+msgid "Also"
+msgstr "连同"
+
+msgid "Move to the Recycle Bin"
+msgstr "移到回收站"
+
+msgid "FFmpeg commands"
+msgstr "FFmpeg 命令"
+
+msgid "Nothing has been run yet."
+msgstr "尚未运行任何命令。"
+
+msgid "Copy"
+msgstr "复制"
+
+msgid "Find black pictures"
+msgstr "查找黑场"
+
+msgid "Lasts at least"
+msgstr "持续至少"
+
+msgid "Brightness counted as black"
+msgstr "视为黑色的亮度"
+
+msgid "Keep the parts between them"
+msgstr "保留黑场之间的部分"
+
+msgid "Find silence"
+msgstr "查找静音"
+
+msgid "Volume counted as silence"
+msgstr "视为静音的音量"
+
+msgid "Keep the parts with sound"
+msgstr "保留有声部分"
+
+msgid "Find scene changes"
+msgstr "查找场景切换"
+
+msgid "Difference (lower finds more)"
+msgstr "差异度（越低找到越多）"
+
+msgid "The result replaces the current list; undo brings it back."
+msgstr "结果将替换当前列表；可撤消。"
+
+msgid "Find"
+msgstr "查找"
+
+msgid "Save frames as pictures"
+msgstr "将帧保存为图片"
+
+msgid "Every so many frames"
+msgstr "每隔若干帧"
+
+msgid "Every so many seconds"
+msgstr "每隔若干秒"
+
+msgid "When the scene changes"
+msgstr "场景切换时"
+
+msgid "The best one in every so many seconds"
+msgstr "每隔若干秒取最清晰的一帧"
+
+msgid "pictures, in a new folder"
+msgstr "张图片，保存到新文件夹"
+
+msgid "Searching..."
+msgstr "正在查找..."
+
+msgid "Saving the pictures..."
+msgstr "正在保存图片..."
+
+msgid "frames"
+msgstr "帧"
+
+msgid "Saving the stream..."
+msgstr "正在保存串流..."
+
+msgid "is in the Recycle Bin."
+msgstr "已移到回收站。"
+
+msgid "No segment: the whole file is written with the tracks and tags you chose."
+msgstr "没有片段：将按所选轨道和标签写出整个文件。"
+
+msgid "segments"
+msgstr "个片段"
+
+msgid "File type"
+msgstr "文件类型"
+
+msgid "Same as the original"
+msgstr "与源文件相同"
+
+msgctxt "Như ảnh gốc"
+msgid "Same as the original"
+msgstr "与原图相同"
+
+msgid "cannot hold these tracks, they will be left out"
+msgstr "无法容纳这些轨道，将忽略"
+
+msgid "Result"
+msgstr "结果"
+
+msgid "One file per segment"
+msgstr "每个片段一个文件"
+
+msgid "One file with every segment"
+msgstr "所有片段合为一个文件"
+
+msgid "Both"
+msgstr "两者都要"
+
+msgid "Whole file, segments become chapters"
+msgstr "整个文件，片段转为章节"
+
+msgid "Where the picture is cut"
+msgstr "画面剪切方式"
+
+msgid "From the keyframe before (recommended)"
+msgstr "从前一个关键帧开始（推荐）"
+
+msgid "Always plays well, but may start a little early."
+msgstr "播放始终正常，但起点可能略微提前。"
+
+msgid "Exact sound, picture from the next keyframe"
+msgstr "声音精确，画面从下一个关键帧开始"
+
+msgid "There may be no picture for a moment at the start."
+msgstr "开头可能短暂没有画面。"
+
+msgid "Exact picture: re-encode only the first moment (experimental)"
+msgstr "画面精确：仅重新编码开头部分（实验性）"
+
+msgid "Not available for this codec"
+msgstr "不支持此编解码器"
+
+msgid "The first segment will start earlier by"
+msgstr "第一个片段将提前开始"
+
+msgid "Beside the original"
+msgstr "与源文件同一位置"
+
+msgid "Choose..."
+msgstr "选择..."
+
+msgid "Back to the default"
+msgstr "恢复默认"
+
+msgid "This name cannot be used."
+msgstr "此名称无法使用。"
+
+msgid "What can be written in the name"
+msgstr "名称中可用的变量"
+
+msgid "Keep the tags of the file"
+msgstr "保留文件标签"
+
+msgid "Keep the chapters"
+msgstr "保留章节"
+
+msgid "Each merged segment becomes a chapter"
+msgstr "合并的每个片段成为一个章节"
+
+msgid "Keep the file dates of the original"
+msgstr "保留源文件的日期时间"
+
+msgid "Overwrite files with the same name"
+msgstr "覆盖同名文件"
+
+msgid "The original is never overwritten."
+msgstr "绝不会覆盖源文件。"
+
+msgid "Picture without re-encoding"
+msgstr "无需重新编码调整画面"
+
+msgid "Crop: left, top, right, bottom"
+msgstr "裁剪：左、上、右、下"
+
+msgid "Shape (width : height)"
+msgstr "画面比例（宽 : 高）"
+
+msgid "changes the speed, without sound"
+msgstr "改变播放速度，无声音"
+
+msgid "Keep only the keyframes (time lapse, without sound)"
+msgstr "仅保留关键帧（延时效果，无声音）"
+
+msgid "More"
+msgstr "更多"
+
+msgid "Plays before it is fully downloaded (MP4, MOV)"
+msgstr "未下载完即可播放 (MP4, MOV)"
+
+msgid "Keep the private tags of cameras (MP4, MOV)"
+msgstr "保留相机专有标签 (MP4, MOV)"
+
+msgid "Allow experimental codecs"
+msgstr "允许实验性编解码器"
+
+msgid "Times below zero"
+msgstr "负时间"
+
+msgid "Tick at least one segment."
+msgstr "请至少勾选一个片段。"
+
+msgid "Merge files - Ctrl-Alt-Kit"
+msgstr "合并文件 - Ctrl-Alt-Kit"
+
+msgid "Merging..."
+msgstr "正在合并..."
+
+msgid "Merge files"
+msgstr "合并文件"
+
+msgid "Add files..."
+msgstr "添加文件..."
+
+msgid "Sort by name"
+msgstr "按名称排序"
+
+msgid "These files differ, so the merged file may not play well. Convert them to the same settings first."
+msgstr "这些文件参数不同，合并后可能无法正常播放。请先将它们转换为相同参数。"
+
+msgid "Each file becomes a chapter"
+msgstr "每个文件成为一个章节"
+
+msgid "Keep the tags of the first file"
+msgstr "保留第一个文件的标签"
+
+msgid "Drop files here, in the order you want"
+msgstr "按所需顺序将文件拖放到此处"
+
+msgid "Video and audio"
+msgstr "视频和音频"
+
+msgid "All files"
+msgstr "所有文件"
+
+msgid "The video of this project was not found:"
+msgstr "找不到此项目的视频："
+
+msgid "Open a video first, then its list of segments."
+msgstr "请先打开视频，再打开其片段列表。"
+
+msgid "There is no video or sound to cut in"
+msgstr "没有可剪切的画面或声音，文件"
+
+msgid "The segments cannot be saved beside the video"
+msgstr "无法将片段保存在视频旁"
+
+msgid "There is no segment in this file."
+msgstr "此文件中没有片段。"
+
+msgid "segments were read."
+msgstr "个片段已读入。"
+
+msgid "Segment lists"
+msgstr "片段列表"
+
+msgid "Saving the picture..."
+msgstr "正在保存图片..."
+
+msgid "Taking the cover..."
+msgstr "正在提取封面..."
+
+msgid "Saving every track..."
+msgstr "正在分离所有轨道..."
+
+msgid "Exporting..."
+msgstr "正在导出..."
+
+msgid "Reading the subtitles..."
+msgstr "正在读取字幕..."
+
+msgid "Nothing was found."
+msgstr "未找到任何内容。"
+
+msgid "segments. Press Ctrl+Z to go back."
+msgstr "个片段。按 Ctrl+Z 可撤消。"
+
+msgid "files"
+msgstr "个文件"
+
+msgid "The picture is in the clipboard."
+msgstr "图片已复制到剪贴板。"
+
+msgid "The end must come after the start."
+msgstr "终点必须在起点之后。"
+
+msgid "File"
+msgstr "文件"
+
+msgctxt "File nguồn"
+msgid "File"
+msgstr "来源文件"
+
+msgid "Open..."
+msgstr "打开..."
+
+msgctxt "Mở file..."
+msgid "Open..."
+msgstr "打开文件..."
+
+msgid "Open a stream from the web..."
+msgstr "打开网络串流..."
+
+msgid "Merge files..."
+msgstr "合并文件..."
+
+msgid "Read segments from a file..."
+msgstr "从文件读取片段..."
+
+msgid "Save the segments as"
+msgstr "片段列表另存为"
+
+msgid "Keep the segments beside the video (.llc)"
+msgstr "在视频旁自动保存片段 (.llc)"
+
+msgid "Move the original to the Recycle Bin..."
+msgstr "将源文件移到回收站..."
+
+msgid "Close this file"
+msgstr "关闭此文件"
+
+msgid "Segments"
+msgstr "片段"
+
+msgid "Save this frame as a picture"
+msgstr "将当前帧保存为图片"
+
+msgid "Copy this frame"
+msgstr "复制当前帧"
+
+msgid "Save many frames as pictures..."
+msgstr "将多个帧保存为图片..."
+
+msgid "Picture type"
+msgstr "图片类型"
+
+msgid "Save every ticked track as its own file"
+msgstr "将每个勾选的轨道分别保存为文件"
+
+msgid "Rotate 90° (no re-encoding)"
+msgstr "旋转 90°（不重新编码）"
+
+msgid "FFmpeg commands that were run"
+msgstr "已运行的 FFmpeg 命令"
+
+msgid "View"
+msgstr "查看"
+
+msgid "Pictures on the timeline"
+msgstr "时间轴缩略图"
+
+msgid "Sound wave"
+msgstr "声音波形"
+
+msgid "Show subtitles"
+msgstr "显示字幕"
+
+msgid "Open a video first."
+msgstr "请先打开视频。"
+
+msgid "Add a segment from here"
+msgstr "从此处添加片段"
+
+msgid "Add a marker here"
+msgstr "在此处添加标记点"
+
+msgid "All"
+msgstr "全选"
+
+msgid "The others"
+msgstr "反选"
+
+msgid "By name or length..."
+msgstr "按名称或长度..."
+
+msgid "Change"
+msgstr "修改列表"
+
+msgid "Keep the gaps instead (invert)"
+msgstr "改为保留间隔部分（反转）"
+
+msgid "Fill the gaps"
+msgstr "在空隙处添加片段"
+
+msgid "Join overlapping segments"
+msgstr "合并重叠片段"
+
+msgid "Join the selected segments"
+msgstr "合并所选片段"
+
+msgid "Sort by time"
+msgstr "按时间排序"
+
+msgid "Shuffle the order"
+msgstr "随机排序"
+
+msgid "Move the ends to the nearest keyframe"
+msgstr "将两端对齐到最近的关键帧"
+
+msgid "Shift the times..."
+msgstr "平移时间..."
+
+msgid "Make segments from"
+msgstr "生成片段"
+
+msgid "Equal parts..."
+msgstr "等分..."
+
+msgid "Random parts..."
+msgstr "随机分段..."
+
+msgid "Black pictures..."
+msgstr "黑场..."
+
+msgid "Silence..."
+msgstr "静音..."
+
+msgid "Scene changes..."
+msgstr "场景切换..."
+
+msgid "Keyframes"
+msgstr "按关键帧"
+
+msgid "Chapters of the file"
+msgstr "文件中的章节"
+
+msgid "Lines of the subtitles"
+msgstr "按字幕逐句"
+
+msgid "Remove all segments"
+msgstr "删除所有片段"
+
+msgid "Play or pause (Space)"
+msgstr "播放或暂停（空格）"
+
+msgid "Repeat this segment (P)"
+msgstr "循环播放此片段 (P)"
+
+msgid "Previous keyframe (Alt+Left)"
+msgstr "上一个关键帧 (Alt+Left)"
+
+msgid "Previous frame (,)"
+msgstr "上一帧 (,)"
+
+msgid "Next frame (.)"
+msgstr "下一帧 (.)"
+
+msgid "Next keyframe (Alt+Right)"
+msgstr "下一个关键帧 (Alt+Right)"
+
+msgid "Go to a time (G)"
+msgstr "跳转到时间 (G)"
+
+msgid "Start the segment here (I)"
+msgstr "将片段起点设在此处 (I)"
+
+msgid "End the segment here (O)"
+msgstr "将片段终点设在此处 (O)"
+
+msgid "New segment from here (+)"
+msgstr "从此处新建片段 (+)"
+
+msgid "Split here (B)"
+msgstr "在此处分割 (B)"
+
+msgid "Remove this segment (Backspace)"
+msgstr "删除此片段 (Backspace)"
+
+msgid "Undo (Ctrl+Z)"
+msgstr "撤消 (Ctrl+Z)"
+
+msgid "Redo (Ctrl+Shift+Z)"
+msgstr "恢复 (Ctrl+Shift+Z)"
+
+msgid "Save this frame as a picture (C)"
+msgstr "将当前帧保存为图片 (C)"
+
+msgid "Rotate 90° (R)"
+msgstr "旋转 90° (R)"
+
+msgid "Volume (M: mute)"
+msgstr "音量（M：静音）"
+
+msgid "Volume"
+msgstr "音量"
+
+msgid "Speed"
+msgstr "速度"
+
+msgid "Tracks"
+msgstr "轨道"
+
+msgid "Information"
+msgstr "信息"
+
+msgctxt "Thông tin ảnh"
+msgid "Information"
+msgstr "图片信息"
+
+msgid "Drop a video or audio file here"
+msgstr "将视频或音频文件拖放到此处"
+
+msgid "Cut and merge without re-encoding: fast, and the quality stays the same."
+msgstr "无需重新编码即可剪切和合并：速度快，画质不变。"
+
+msgid "name"
+msgstr "标签名"
+
+msgid "Add"
+msgstr "添加"
+
+msgid "value"
+msgstr "值"
+
+msgid "Remove this tag"
+msgstr "删除此标签"
+
+msgid "segments to export"
+msgstr "个片段待导出"
+
+msgid "No segment yet: the whole file is exported.\nGo to a point and press I to start a segment, then O to end it."
+msgstr "还没有片段：将导出整个文件。\n移到所需位置，按 I 开始片段，按 O 结束。"
+
+msgid "Export this segment"
+msgstr "导出此片段"
+
+msgid "Play"
+msgstr "播放此片段"
+
+msgid "Export only this one"
+msgstr "仅导出此片段"
+
+msgid "Label of the segment"
+msgstr "片段名称"
+
+msgid "marker"
+msgstr "标记点"
+
+msgid "Previous keyframe:"
+msgstr "上一个关键帧："
+
+msgid "start there"
+msgstr "从那里开始"
+
+msgid "Tags of the segment"
+msgstr "片段标签"
+
+msgid "Shift..."
+msgstr "平移时间..."
+
+msgid "Select by..."
+msgstr "选择依据..."
+
+msgid "Cover"
+msgstr "封面"
+
+msgid "Subtitles"
+msgstr "字幕"
+
+msgid "Data"
+msgstr "数据"
+
+msgid "Attachment"
+msgstr "附件"
+
+msgid "default"
+msgstr "默认"
+
+msgid "original language"
+msgstr "原声语言"
+
+msgid "dubbed"
+msgstr "配音"
+
+msgid "commentary"
+msgstr "评论音轨"
+
+msgid "forced"
+msgstr "强制显示"
+
+msgid "hearing impaired"
+msgstr "听障辅助"
+
+msgid "visually impaired"
+msgstr "视障辅助"
+
+msgid "captions"
+msgstr "隐藏式字幕"
+
+msgid "descriptions"
+msgstr "描述"
+
+msgid "cover picture"
+msgstr "封面图片"
+
+msgid "Add tracks from a file..."
+msgstr "从其他文件添加轨道..."
+
+msgid "Sound, subtitles, or a cover picture"
+msgstr "音频、字幕或封面图片"
+
+msgid "Cover from this frame"
+msgstr "用当前帧作封面"
+
+msgid "Remove this file"
+msgstr "移除此文件"
+
+msgid "Shift by"
+msgstr "偏移量"
+
+msgid "Keep this track in the output"
+msgstr "在输出文件中保留此轨道"
+
+msgid "Listen"
+msgstr "试听"
+
+msgid "Details"
+msgstr "详细信息"
+
+msgid "Language (3 letters)"
+msgstr "语言（3 个字母，chi）"
+
+msgid "Title"
+msgstr "轨道标题"
+
+msgctxt "Tiêu đề"
+msgid "Title"
+msgstr "标题"
+
+msgid "Codec tag"
+msgstr "编解码器标记"
+
+msgid "Chapter"
+msgstr "章节"
+
+msgid "still reading"
+msgstr "仍在读取"
+
+msgid "Tags of the file"
+msgstr "文件标签"
+
+msgid "Chapters"
+msgstr "章节"
+
+msgid "Rectangle"
+msgstr "矩形"
+
+msgctxt "Khung"
+msgid "Rectangle"
+msgstr "矩形框"
+
+msgid "Rounded rectangle"
+msgstr "圆角矩形"
+
+msgid "Ellipse"
+msgstr "椭圆"
+
+msgid "Line"
+msgstr "直线"
+
+msgctxt "Dòng"
+msgid "Line"
+msgstr "行号"
+
+msgctxt "Đường"
+msgid "Line"
+msgstr "折线图"
+
+msgid "Arrow"
+msgstr "箭头"
+
+msgid "Double arrow"
+msgstr "双向箭头"
+
+msgid "Pencil"
+msgstr "铅笔"
+
+msgid "Polyline (double-click to finish)"
+msgstr "折线（双击完成）"
+
+msgid "Polygon (double-click to finish)"
+msgstr "多边形（双击完成）"
+
+msgid "Bracket"
+msgstr "括号"
+
+msgid "Highlighter pen"
+msgstr "荧光笔"
+
+msgid "Highlight area"
+msgstr "高亮区域"
+
+msgid "Text"
+msgstr "文字"
+
+msgid "Callout (drag from the target)"
+msgstr "标注框（从指向处拖动）"
+
+msgid "Step number"
+msgstr "步骤序号"
+
+msgid "Blur area"
+msgstr "模糊区域"
+
+msgid "Pixelate area"
+msgstr "马赛克区域"
+
+msgid "Picture"
+msgstr "图片"
+
+msgid "Type here"
+msgstr "在此输入"
+
+msgid "Esc or Ctrl+Enter"
+msgstr "Esc 或 Ctrl+Enter"
+
+msgid "Resize"
+msgstr "调整大小"
+
+msgid "Rotate by any angle"
+msgstr "任意角度旋转"
+
+msgid "Canvas size"
+msgstr "画布大小"
+
+msgid "Adjust colors"
+msgstr "调整颜色"
+
+msgid "Blur"
+msgstr "模糊"
+
+msgid "Sharpen"
+msgstr "锐化"
+
+msgid "Pixelate"
+msgstr "马赛克"
+
+msgid "Oil painting"
+msgstr "油画"
+
+msgid "Drop shadow"
+msgstr "投影"
+
+msgid "Torn edges"
+msgstr "撕纸边缘"
+
+msgid "Fade edges"
+msgstr "边缘淡出"
+
+msgid "Frame"
+msgstr "边框"
+
+msgctxt "Khung"
+msgid "Frame"
+msgstr "画幅"
+
+msgid "Reflection"
+msgstr "倒影"
+
+msgid "Spotlight"
+msgstr "聚光灯"
+
+msgid "Reduce colors"
+msgstr "减少颜色"
+
+msgid "Caption"
+msgstr "题注"
+
+msgid "Watermark"
+msgstr "水印"
+
+msgid "Transparent color"
+msgstr "透明色"
+
+msgid "Width"
+msgstr "宽度"
+
+msgctxt "Bề dày"
+msgid "Width"
+msgstr "粗细"
+
+msgctxt "Nét"
+msgid "Width"
+msgstr "线宽"
+
+msgid "Height"
+msgstr "高度"
+
+msgid "Keep the proportions"
+msgstr "保持比例"
+
+msgid "Background"
+msgstr "背景色"
+
+msgid "Left"
+msgstr "左"
+
+msgid "Top"
+msgstr "上"
+
+msgid "Right"
+msgstr "右"
+
+msgid "Bottom"
+msgstr "下"
+
+msgid "Color"
+msgstr "颜色"
+
+msgid "Brightness"
+msgstr "亮度"
+
+msgid "Contrast"
+msgstr "对比度"
+
+msgid "Saturation"
+msgstr "饱和度"
+
+msgid "Hue"
+msgstr "色相"
+
+msgid "Red"
+msgstr "红"
+
+msgid "Green"
+msgstr "绿"
+
+msgid "Blue"
+msgstr "蓝"
+
+msgid "Strength"
+msgstr "强度"
+
+msgctxt "Mức lọc"
+msgid "Strength"
+msgstr "降噪强度"
+
+msgid "Size"
+msgstr "大小"
+
+msgctxt "Cỡ cọ"
+msgid "Size"
+msgstr "画笔大小"
+
+msgid "Brush"
+msgstr "画笔大小"
+
+msgctxt "Cọ"
+msgid "Brush"
+msgstr "画笔"
+
+msgid "Raised look"
+msgstr "立体效果"
+
+msgid "Height (%)"
+msgstr "高度 (%)"
+
+msgid "Oval"
+msgstr "椭圆形"
+
+msgid "Darkness"
+msgstr "暗度"
+
+msgid "Soft edge"
+msgstr "柔化边缘"
+
+msgid "Colors"
+msgstr "颜色数"
+
+msgid "Text size"
+msgstr "字号"
+
+msgid "Text color"
+msgstr "文字颜色"
+
+msgid "Above the picture"
+msgstr "放在图片上方"
+
+msgid "Use a picture..."
+msgstr "使用图片..."
+
+msgid "Use text"
+msgstr "使用文字"
+
+msgid "Opacity (%)"
+msgstr "不透明度 (%)"
+
+msgid "Position"
+msgstr "位置"
+
+msgid "Color to remove"
+msgstr "要去除的颜色"
+
+msgid "Tolerance"
+msgstr "容差"
+
+msgid "Apply"
+msgstr "应用"
+
+msgid "Editor - Ctrl-Alt-Kit"
+msgstr "图片编辑器 - Ctrl-Alt-Kit"
+
+msgid "Pictures"
+msgstr "图片"
+
+msgid "Working..."
+msgstr "正在处理..."
+
+msgid "Project (keeps objects editable)"
+msgstr "项目（保留对象可继续编辑）"
+
+msgid "Joined"
+msgstr "拼接图"
+
+msgid "Copied to the clipboard."
+msgstr "已复制到剪贴板。"
+
+msgid "There is no picture in the clipboard."
+msgstr "剪贴板中没有图片。"
+
+msgid "Quick save (automatic name)"
+msgstr "快速保存（自动命名）"
+
+msgid "Save all tabs as one PDF..."
+msgstr "将所有标签页保存为一个 PDF..."
+
+msgid "Print..."
+msgstr "打印..."
+
+msgid "Close tab"
+msgstr "关闭标签页"
+
+msgid "Edit"
+msgstr "编辑"
+
+msgid "Undo"
+msgstr "撤消"
+
+msgid "Redo"
+msgstr "恢复"
+
+msgid "Copy picture"
+msgstr "复制图片"
+
+msgid "Paste picture"
+msgstr "粘贴图片"
+
+msgid "Paste as a new tab"
+msgstr "粘贴为新标签页"
+
+msgid "Insert a picture..."
+msgstr "插入图片..."
+
+msgid "Duplicate object"
+msgstr "复制对象"
+
+msgid "Bring to front"
+msgstr "置于顶层"
+
+msgid "Send to back"
+msgstr "置于底层"
+
+msgid "Delete object"
+msgstr "删除对象"
+
+msgid "Image"
+msgstr "图像"
+
+msgid "Resize..."
+msgstr "调整大小..."
+
+msgid "Canvas size..."
+msgstr "画布大小..."
+
+msgid "Rotate right"
+msgstr "向右旋转"
+
+msgid "Rotate left"
+msgstr "向左旋转"
+
+msgid "Rotate 180°"
+msgstr "旋转 180°"
+
+msgid "Rotate by any angle..."
+msgstr "任意角度旋转..."
+
+msgid "Flip horizontally"
+msgstr "水平翻转"
+
+msgid "Flip vertically"
+msgstr "垂直翻转"
+
+msgid "Join all tabs side by side"
+msgstr "横向拼接所有标签页"
+
+msgid "Join all tabs top to bottom"
+msgstr "纵向拼接所有标签页"
+
+msgid "Effects"
+msgstr "效果"
+
+msgid "Grayscale"
+msgstr "灰度"
+
+msgid "Sepia"
+msgstr "怀旧棕"
+
+msgid "Negative"
+msgstr "反色"
+
+msgid "Pencil sketch"
+msgstr "铅笔素描"
+
+msgid "Send to"
+msgstr "发送到"
+
+msgid "Pin to screen"
+msgstr "固定到屏幕"
+
+msgid "Recognize text (OCR)"
+msgstr "识别文字 (OCR)"
+
+msgid "Sent to"
+msgstr "已发送到"
+
+msgid "New capture"
+msgstr "新建截图"
+
+msgid "Sent to the printer."
+msgstr "已发送到打印机。"
+
+msgid "Size:"
+msgstr "尺寸："
+
+msgid "Different colors:"
+msgstr "颜色数量："
+
+msgid "Average color:"
+msgstr "平均颜色："
+
+msgid "Select and move"
+msgstr "选择和移动"
+
+msgid "Select an area"
+msgstr "选择区域"
+
+msgid "Fill with color"
+msgstr "颜色填充"
+
+msgid "Pick a color"
+msgstr "取色"
+
+msgid "Crop"
+msgstr "裁剪"
+
+msgctxt "Cắt bớt"
+msgid "Crop"
+msgstr "裁掉多余部分"
+
+msgid "Erase"
+msgstr "擦除"
+
+msgid "Cut out rows"
+msgstr "剪除横条"
+
+msgid "Cut out columns"
+msgstr "剪除竖条"
+
+msgid "Screenshot"
+msgstr "截图"
+
+msgid "Fit"
+msgstr "适应窗口"
+
+msgid "Recognized text"
+msgstr "识别出的文字"
+
+msgid "Copy all"
+msgstr "全部复制"
+
+msgid "Save this picture before closing?"
+msgstr "关闭前保存此图片吗？"
+
+msgid "pictures are not saved. Close anyway?"
+msgstr "张图片未保存。仍要关闭吗？"
+
+msgid "Don't save"
+msgstr "不保存"
+
+msgid "Save all"
+msgstr "全部保存"
+
+msgid "Close without saving"
+msgstr "不保存并关闭"
+
+msgid "Drop pictures here"
+msgstr "将图片拖放到此处"
+
+msgid "Paste from the clipboard"
+msgstr "从剪贴板粘贴"
+
+msgid "Shadow"
+msgstr "阴影"
+
+msgid "Bold"
+msgstr "粗体"
+
+msgid "Italic"
+msgstr "斜体"
+
+msgid "Fill"
+msgstr "填充"
+
+msgid "Solid"
+msgstr "实线"
+
+msgid "Dashed"
+msgstr "虚线"
+
+msgid "Dotted"
+msgstr "点线"
+
+msgid "Outline"
+msgstr "轮廓"
+
+msgid "Opacity"
+msgstr "不透明度"
+
+msgid "No text was found."
+msgstr "未找到文字。"
+
+msgid "Copied:"
+msgstr "已复制："
+
+msgid "Recovered:"
+msgstr "已恢复："
+
+msgid "A recording was interrupted"
+msgstr "有一段录制被中断"
+
+msgid "Recover"
+msgstr "恢复"
+
+msgid "Delete it"
+msgstr "删除"
+
+msgid "Area"
+msgstr "录制区域"
+
+msgid "Sound"
+msgstr "声音"
+
+msgid "Computer sound"
+msgstr "电脑声音"
+
+msgid "Microphone"
+msgstr "麦克风"
+
+msgid "Windows default microphone"
+msgstr "Windows 默认麦克风"
+
+msgid "Mouse and webcam"
+msgstr "鼠标和摄像头"
+
+msgid "Show the pointer"
+msgstr "显示指针"
+
+msgid "Highlight the pointer"
+msgstr "突出显示指针"
+
+msgid "Highlight clicks"
+msgstr "突出显示点击"
+
+msgid "Click sound"
+msgstr "点击声"
+
+msgid "Top left"
+msgstr "左上"
+
+msgid "Top right"
+msgstr "右上"
+
+msgid "Bottom left"
+msgstr "左下"
+
+msgid "Bottom right"
+msgstr "右下"
+
+msgid "Small file"
+msgstr "小文件"
+
+msgid "Balanced"
+msgstr "均衡"
+
+msgid "High quality"
+msgstr "高质量"
+
+msgid "Use the graphics card"
+msgstr "使用显卡"
+
+msgid "Start and stop"
+msgstr "开始和停止"
+
+msgid "Countdown"
+msgstr "倒计时"
+
+msgid "Stop after"
+msgstr "自动停止时间"
+
+msgid " min"
+msgstr " 分钟"
+
+msgid "0: no limit"
+msgstr "0：不限"
+
+msgid "Start at"
+msgstr "开始时间"
+
+msgid "Open the video editor when done"
+msgstr "录制完成后打开视频编辑器"
+
+msgid "Stop:"
+msgstr "停止："
+
+msgid "Pause:"
+msgstr "暂停："
+
+msgid "Zoom:"
+msgstr "放大："
+
+msgid "Record"
+msgstr "录制"
+
+msgid "Open the video editor"
+msgstr "打开视频编辑器"
+
+msgid "Components"
+msgstr "组件"
+
+msgid "The task stopped unexpectedly."
+msgstr "任务意外停止。"
+
+msgid "items"
+msgstr "项"
+
+msgid "Run"
+msgstr "执行"
+
+msgid "Back"
+msgstr "返回"
+
+msgid "This tool needs the component"
+msgstr "此工具需要组件"
+
+msgid "It has not been downloaded yet. Size:"
+msgstr "尚未下载此组件。需下载："
+
+msgid "It runs on this computer; your files are not sent anywhere. You can remove it in Settings > Components."
+msgstr "它在本机运行，不会发送你的文件。可在“设置 > 组件”中删除。"
+
+msgid "Where it comes from"
+msgstr "查看来源"
+
+msgid "(none)"
+msgstr "（无）"
+
+msgid "Files"
+msgstr "文件"
+
+msgid "Paint with the brush or draw a rectangle on the picture. Cover the whole thing, its shadow too."
+msgstr "在图片上用画笔涂抹或框选矩形。请完整覆盖物体及其阴影。"
+
+msgid "Copy the text"
+msgstr "复制文字"
+
+msgid "Nothing is left after the cuts."
+msgstr "剪切后没有剩余内容。"
+
+msgid "This video has no sound."
+msgstr "此视频没有声音。"
+
+msgid "Choose another file name: the original is still in use."
+msgstr "源文件仍在使用中，请换一个文件名。"
+
+msgid "This file has no video:"
+msgstr "此文件没有画面："
+
+msgid "Start here"
+msgstr "从此处开始"
+
+msgid "End here"
+msgstr "在此处结束"
+
+msgid "Remove the selected part"
+msgstr "删除所选部分"
+
+msgid "Drag on the lower strip to select a part"
+msgstr "在下方条带上拖动以选择部分"
+
+msgid "Restore the last cut"
+msgstr "还原上次剪掉的部分"
+
+msgid "Result:"
+msgstr "结果："
+
+msgid "Annotations"
+msgstr "批注"
+
+msgid "Pick a drawing tool, then draw on the video."
+msgstr "选择绘图工具，然后在视频上绘制。"
+
+msgid "Zoom"
+msgstr "放大"
+
+msgid "Zoom into the selected area"
+msgstr "放大所选区域"
+
+msgid "Select an area on the video first"
+msgstr "请先在视频上选择区域"
+
+msgid "Title page at the start"
+msgstr "开头标题页"
+
+msgid "Sound and speed"
+msgstr "声音和速度"
+
+msgid "Save as"
+msgstr "另存为"
+
+msgid "Small"
+msgstr "小"
+
+msgid "High"
+msgstr "高"
+
+msgid "Select an area to zoom into"
+msgstr "选择要放大的区域"
+
+msgid "Insert a picture"
+msgstr "插入图片"
+
+msgid "Esc: cancel"
+msgstr "Esc：取消"
+
+msgid "The area is outside the screen."
+msgstr "截图区域超出屏幕。"
+
+msgid "Nothing has been captured yet."
+msgstr "还没有可重复的截图。"
+
+msgid "Scrolling... Esc: stop here"
+msgstr "正在滚动... Esc：在此停止"
+
+msgid "Part of the page changed while scrolling, so the picture may stop early."
+msgstr "滚动时页面内容发生变化，图片可能提前结束。"
+
+msgid "Active window"
+msgstr "活动窗口"
+
+msgid "Window or object"
+msgstr "窗口或对象"
+
+msgid "Rectangular region"
+msgstr "矩形区域"
+
+msgid "Freehand region"
+msgstr "手绘区域"
+
+msgid "Scrolling window"
+msgstr "滚动窗口"
+
+msgid "Fixed-size region"
+msgstr "固定尺寸区域"
+
+msgid "Repeat last capture"
+msgstr "重复上次截图"
+
+msgid "Capture text (OCR)"
+msgstr "截图识字 (OCR)"
+
+msgid "Import from clipboard"
+msgstr "从剪贴板导入"
+
+msgid "Color picker"
+msgstr "取色器"
+
+msgid "Magnifier"
+msgstr "放大镜"
+
+msgid "Ruler"
+msgstr "标尺"
+
+msgid "Crosshair"
+msgstr "十字准线"
+
+msgid "Focus"
+msgstr "聚焦区域"
+
+msgid "Show or hide the toolbar"
+msgstr "显示或隐藏工具栏"
+
+msgid "Editor"
+msgstr "编辑器"
+
+msgid "File (automatic name)"
+msgstr "文件（自动命名）"
+
+msgid "Printer"
+msgstr "打印机"
+
+msgid "Follow the mouse pointer"
+msgstr "跟随鼠标指针"
+
+msgid "Audio only (MP3)"
+msgstr "仅录音频 (MP3)"
+
+msgid "Drag, or click two corners.  Arrows: move 1 px  ·  Tab: other corner  ·  Ctrl+Z: start over  ·  Esc: cancel"
+msgstr "拖动，或单击两个角点。  方向键：移动 1 px  ·  Tab：切换角点  ·  Ctrl+Z：重选  ·  Esc：取消"
+
+msgid "Draw around the area.  Esc: cancel"
+msgstr "按住鼠标圈出区域。  Esc：取消"
+
+msgid "Click to capture.  Shift+arrows or wheel: resize  ·  Esc: cancel"
+msgstr "单击截图。  Shift+方向键或滚轮：调整大小  ·  Esc：取消"
+
+msgid "Click an object, or drag a region.  Wheel: larger or smaller  ·  Ctrl+click: several  ·  Esc: cancel"
+msgstr "单击对象，或拖动选择区域。  滚轮：扩大或缩小  ·  Ctrl+单击：多选  ·  Esc：取消"
+
+msgid "Click to copy the color.  Arrows: move 1 px  ·  Esc: close"
+msgstr "单击复制颜色。  方向键：移动 1 px  ·  Esc：关闭"
+
+msgid "Click to copy the coordinates.  Esc: close"
+msgstr "单击复制坐标。  Esc：关闭"
+
+msgid "These shortcuts are used by another program:"
+msgstr "以下快捷键被其他程序占用："
+
+msgid "This toolbar hides by itself. Move the mouse to the top edge of the screen, right here, to bring it back."
+msgstr "此工具栏会自动隐藏。将鼠标移到屏幕顶部边缘的此处即可重新显示。"
+
+msgid "Open the editor"
+msgstr "打开编辑器"
+
+msgid "Send captures to:"
+msgstr "截图发送到："
+
+msgid "Menu and settings"
+msgstr "菜单和设置"
+
+msgid "Add date and time"
+msgstr "添加日期和时间"
+
+msgid "Capture automatically every"
+msgstr "自动截图间隔"
+
+msgid "Move to the top center"
+msgstr "移到顶部居中"
+
+msgid "Hide to the notification area"
+msgstr "隐藏到通知区域"
+
+msgid "Show the toolbar"
+msgstr "显示工具栏"
+
+msgid "Open the converter"
+msgstr "打开转换器"
+
+msgid "Settings..."
+msgstr "设置..."
+
+msgid "Exit"
+msgstr "退出"
+
+msgid "Saving to"
+msgstr "正在保存到"
+
+msgid "Automatic captures:"
+msgstr "已自动截图数："
+
+msgid "Text copied:"
+msgstr "已复制文字："
+
+msgid "Start now"
+msgstr "立即开始"
+
+msgid "Pause or resume"
+msgstr "暂停或继续"
+
+msgid "Zoom in on the pointer"
+msgstr "放大指针周围"
+
+msgid "Stop and save"
+msgstr "停止并保存"
+
+msgid "Stop without saving"
+msgstr "停止且不保存"
+
+msgid "Another recording is in progress."
+msgstr "另一个录制正在进行中。"
+
+msgid "Choose at least one sound source."
+msgstr "请至少选择一个声音来源。"
+
+msgid "Saving the recording..."
+msgstr "正在保存录制..."
+
+msgid "Nothing was recorded."
+msgstr "未录到任何内容。"
+
+msgid "The recording is kept in"
+msgstr "录制内容保留在"
+
+msgid "The area is too small to record."
+msgstr "录制区域太小。"
+
+msgid "Sound:"
+msgstr "声音："
+
+msgid "Actual size"
+msgstr "实际大小"
+
+msgid "Magnifier:  + / -  zoom   ·   N  invert   ·   Esc  close"
+msgstr "放大镜：  + / -  缩放   ·   N  反色   ·   Esc  关闭"
+
+msgid "Horizontal"
+msgstr "水平"
+
+msgid "Vertical"
+msgstr "垂直"
+
+msgid "Protractor"
+msgstr "量角器"
+
+msgid "Copy the measurement"
+msgstr "复制测量值"
+
+msgid "Close (Esc)"
+msgstr "关闭 (Esc)"
+
+msgid "Cannot write"
+msgstr "无法写入"
+
+msgid "There is no keyframe inside a segment. Use another cut mode."
+msgstr "有片段内没有关键帧。请使用其他剪切方式。"
+
+msgid "Smart cut does not support"
+msgstr "智能剪切不支持"
+
+msgid "This file name template cannot be used:"
+msgstr "此文件名模板无法使用："
+
+msgid "Cannot create"
+msgstr "无法创建"
+
+msgid "No enabled track can be written to"
+msgstr "没有任何已启用的轨道能写入"
+
+msgid "cannot hold these tracks, they were left out"
+msgstr "无法容纳这些轨道，已忽略"
+
+msgid "Sound was left out because the speed changed."
+msgstr "由于速度改变，已去除声音。"
+
+msgid "Select the segments to turn into chapters."
+msgstr "请选择要转为章节的片段。"
+
+msgid "No segment is selected."
+msgstr "未选择任何片段。"
+
+msgid "LosslessCut project (.llc)"
+msgstr "LosslessCut 项目 (.llc)"
+
+msgid "CSV, times in seconds"
+msgstr "CSV，时间以秒表示"
+
+msgid "CSV, times as HH:MM:SS"
+msgstr "CSV，时间格式 HH:MM:SS"
+
+msgid "Tab separated text (.tsv)"
+msgstr "制表符分隔文本 (.tsv)"
+
+msgid "Subtitles (.srt)"
+msgstr "字幕 (.srt)"
+
+msgid "YouTube chapters (.txt)"
+msgstr "YouTube 章节 (.txt)"
+
+msgid "FFmpeg chapters (.txt)"
+msgstr "FFmpeg 章节 (.txt)"
+
+msgid "Cannot open"
+msgstr "无法打开"
+
+msgid "This list format is not supported:"
+msgstr "不支持此列表格式："
+
+msgid "No cut point in this file fits the open video."
+msgstr "此文件中没有适合当前视频的剪切点。"
+
+msgid "Part"
+msgstr "部分"
+
+msgid "This is not a LosslessCut project."
+msgstr "这不是 LosslessCut 项目。"
+
+msgid "Cannot read line"
+msgstr "无法读取行"
+
+msgid "This XML file is damaged."
+msgstr "此 XML 文件已损坏。"
+
+msgid "This OTIO file is damaged."
+msgstr "此 OTIO 文件已损坏。"
+
+msgid "There is no picture at this time."
+msgstr "该时间点没有画面。"
+
+msgid "No track is ticked."
+msgstr "未勾选任何轨道。"
+
+msgid "different number or order of tracks"
+msgstr "轨道数量或顺序不同"
+
+msgid "size"
+msgstr "画面尺寸"
+
+msgid "pixel format"
+msgstr "像素格式"
+
+msgid "rotation"
+msgstr "旋转角度"
+
+msgid "sample rate"
+msgstr "采样率"
+
+msgid "Enter an address that starts with http:// or https://."
+msgstr "请输入以 http:// 或 https:// 开头的地址。"
+
+msgid "ffmpeg.exe was not found."
+msgstr "找不到 ffmpeg.exe。"
+
+msgid "Folder tools"
+msgstr "文件夹工具"
+
+msgid "Picture tools"
+msgstr "图片工具"
+
+msgid "Video tools"
+msgstr "视频工具"
+
+msgid "Audio tools"
+msgstr "音频工具"
+
+msgid "Table tools"
+msgstr "表格工具"
+
+msgid "Archive tools"
+msgstr "压缩包工具"
+
+msgid "Document tools"
+msgstr "文档工具"
+
+msgid "Cut without re-encoding..."
+msgstr "无损剪切..."
+
+msgid "Merge into one file..."
+msgstr "合并为一个文件..."
+
+msgid "Compress, send, lock"
+msgstr "压缩、发送、加密、比较"
+
+msgid "Configure presets..."
+msgstr "配置预设..."
+
+msgid "Password"
+msgstr "密码"
+
+msgid "Format"
+msgstr "格式"
+
+msgid "Compression"
+msgstr "压缩级别"
+
+msgid "Fast"
+msgstr "快速"
+
+msgid "Normal"
+msgstr "标准"
+
+msgid "Smallest"
+msgstr "最小"
+
+msgid "Password (empty = none)"
+msgstr "密码（留空 = 不设置）"
+
+msgid "Only these (nothing ticked = everything)"
+msgstr "仅这些项（不勾选 = 全部）"
+
+msgid "Put the files"
+msgstr "文件放置方式"
+
+msgid "In a folder of their own"
+msgstr "放入单独的文件夹"
+
+msgid "Straight into the destination"
+msgstr "直接放入目标位置"
+
+msgid "Destination (empty = next to the archive)"
+msgstr "目标位置（留空 = 压缩包旁）"
+
+msgid "Afterwards"
+msgstr "解压后"
+
+msgid "Keep the archive"
+msgstr "保留压缩包"
+
+msgid "Move it to the Recycle Bin"
+msgstr "将压缩包移到回收站"
+
+msgid "This is not an archive, or it is damaged."
+msgstr "这不是压缩包，或已损坏。"
+
+msgid "The first part is missing:"
+msgstr "缺少第一个分卷："
+
+msgid "This archive needs a password."
+msgstr "此压缩包需要密码。"
+
+msgid "Wrong password."
+msgstr "密码错误。"
+
+msgid "Damaged data"
+msgstr "数据损坏"
+
+msgid "The archive is damaged or incomplete."
+msgstr "压缩包已损坏或不完整。"
+
+msgid "This kind of archive is not supported."
+msgstr "不支持此类压缩包。"
+
+msgid "This is not an archive, or its format is too old."
+msgstr "这不是压缩包，或格式过旧。"
+
+msgid "is stored as a copy of"
+msgstr "存储为副本，原文件为"
+
+msgid "Not enough free space."
+msgstr "可用空间不足。"
+
+msgid "damaged data"
+msgstr "数据损坏"
+
+msgid "Choosing files is not possible with this format."
+msgstr "此格式无法单独选择文件。"
+
+msgid "Windows cannot read this archive."
+msgstr "Windows 无法读取此压缩包。"
+
+msgid "Cannot write to"
+msgstr "无法写入"
+
+msgid "Links skipped:"
+msgstr "跳过的链接数："
+
+msgid "no damage found"
+msgstr "未发现损坏"
+
+msgid "Cannot read"
+msgstr "无法读取"
+
+msgid "Nobody can open the archive if the password is lost."
+msgstr "密码丢失后，任何人都无法打开压缩包。"
+
+msgid "Windows Explorer cannot open AES archives: use Ctrl-Alt-Kit or 7-Zip."
+msgstr "Windows 资源管理器无法打开 AES 加密的压缩包：请使用 Ctrl-Alt-Kit 或 7-Zip。"
+
+msgid "Download \"{}\" in Settings > Components first."
+msgstr "请先在“设置 > 组件”中下载“{}”。"
+
+msgid "Another window is downloading or removing components."
+msgstr "另一个窗口正在下载或删除组件。"
+
+msgid "The downloaded file is damaged; try again"
+msgstr "下载的文件已损坏，请重试"
+
+msgid "It is in use. Close the Ctrl-Alt-Kit windows that are using it, then try again."
+msgstr "组件正在使用中。请关闭使用它的 Ctrl-Alt-Kit 窗口，然后重试。"
+
+msgid "Cannot delete"
+msgstr "无法删除"
+
+msgid "Name of the new file"
+msgstr "新文件名称"
+
+msgid "merged"
+msgstr "合并"
+
+msgid "Order"
+msgstr "顺序"
+
+msgid "By name"
+msgstr "按名称"
+
+msgid "As selected"
+msgstr "按选择顺序"
+
+msgid "How"
+msgstr "拆分方式"
+
+msgctxt "Cách làm"
+msgid "How"
+msgstr "处理方式"
+
+msgctxt "Cách gộp"
+msgid "How"
+msgstr "合并方式"
+
+msgid "One file per page"
+msgstr "每页一个文件"
+
+msgid "Every few pages"
+msgstr "每隔若干页一个文件"
+
+msgid "The pages I choose"
+msgstr "我指定的页码"
+
+msgid "Pages in each file"
+msgstr "每个文件的页数"
+
+msgid "Pages, one file for each part"
+msgstr "页码，每部分一个文件"
+
+msgid "Pictures in the document"
+msgstr "文档中的图片"
+
+msgid "Sharp enough to print (200 dpi)"
+msgstr "清晰可打印 (200 dpi)"
+
+msgid "For reading on screen (130 dpi)"
+msgstr "适合屏幕阅读 (130 dpi)"
+
+msgid "As small as possible (90 dpi)"
+msgstr "尽可能小 (90 dpi)"
+
+msgid "Also save the list in a .txt file"
+msgstr "同时将列表保存为 .txt 文件"
+
+msgid "Match the language of the text"
+msgstr "匹配文字语言"
+
+msgid "Voice"
+msgstr "语音"
+
+msgid "pages"
+msgstr "页"
+
+msgid "files written"
+msgstr "个文件已生成"
+
+msgid "cannot be made smaller"
+msgstr "无法进一步压缩"
+
+msgid "no mistake was found"
+msgstr "未发现错误"
+
+msgid "suspicious spellings"
+msgstr "处疑似拼写错误"
+
+msgid "_spelling"
+msgstr "_拼写"
+
+msgid "Windows returned no sound."
+msgstr "Windows 未返回声音。"
+
+msgid "Cannot download"
+msgstr "无法下载"
+
+msgid "The server cannot resume."
+msgstr "服务器不支持断点续传。"
+
+msgid "The connection was closed early."
+msgstr "连接提前中断。"
+
+msgid "Skip files smaller than"
+msgstr "跳过小于此值的文件"
+
+msgid "What to do"
+msgstr "处理方式"
+
+msgid "Only list them"
+msgstr "仅列出"
+
+msgid "Keep one, move the others to the Recycle Bin"
+msgstr "保留一份，其余移到回收站"
+
+msgid "The oldest"
+msgstr "最早的"
+
+msgid "The newest"
+msgstr "最新的"
+
+msgid "The shortest path"
+msgstr "路径最短的"
+
+msgid "Lines in each list"
+msgstr "每个列表的行数"
+
+msgid "Sort by"
+msgstr "排序依据"
+
+msgid "Month (2026\\2026-03)"
+msgstr "按月 (2026\\2026-03)"
+
+msgid "Day (2026-03-07)"
+msgstr "按日 (2026-03-07)"
+
+msgid "Year"
+msgstr "按年"
+
+msgid "Kind (Pictures, Videos...)"
+msgstr "按类别（图片、视频...）"
+
+msgid "Extension (jpg, pdf...)"
+msgstr "按扩展名 (jpg, pdf...)"
+
+msgid "Only show what would happen"
+msgstr "仅预览"
+
+msgid "Move the files"
+msgstr "移动文件"
+
+msgid "Copy the files"
+msgstr "复制文件"
+
+msgid "Project name"
+msgstr "项目名称"
+
+msgid "New project"
+msgstr "新项目"
+
+msgid "Template"
+msgstr "模板"
+
+msgid "Design"
+msgstr "设计"
+
+msgid "Marketing campaign"
+msgstr "营销活动"
+
+msgid "Software"
+msgstr "软件"
+
+msgid "My own"
+msgstr "自定义"
+
+msgid "Folders, one per line; use \\ for subfolders"
+msgstr "文件夹，每行一个；子文件夹用 \\"
+
+msgid "Text, as a tree"
+msgstr "树形文本"
+
+msgid "Include subfolders"
+msgstr "包含子文件夹"
+
+msgid "folders or files could not be read (no permission)."
+msgstr "个文件夹或文件无法读取（无权限）。"
+
+msgid "online-only files were skipped so they are not downloaded."
+msgstr "个仅联机文件已跳过，以免下载。"
+
+msgid "No duplicate files."
+msgstr "没有重复文件。"
+
+msgid "files checked"
+msgstr "个文件已检查"
+
+msgid "groups"
+msgstr "组重复"
+
+msgid "extra copies"
+msgstr "个多余副本"
+
+msgid "the file has just changed"
+msgstr "文件刚刚发生了变化"
+
+msgid "files moved to the Recycle Bin"
+msgstr "个文件已移到回收站"
+
+msgid "Spreadsheets"
+msgstr "电子表格"
+
+msgid "Design files"
+msgstr "设计文件"
+
+msgid "Archives"
+msgstr "压缩包"
+
+msgid "Programs"
+msgstr "程序"
+
+msgid "Fonts"
+msgstr "字体"
+
+msgid "(files directly inside)"
+msgstr "（直接位于其中的文件）"
+
+msgid "more"
+msgstr "项未列出"
+
+msgid "FOLDERS"
+msgstr "文件夹"
+
+msgid "KINDS"
+msgstr "文件类型"
+
+msgid "LARGEST FILES"
+msgstr "最大的文件"
+
+msgid "There are no files directly inside this folder."
+msgstr "此文件夹中没有直接存放的文件。"
+
+msgid "no extension"
+msgstr "无扩展名"
+
+msgid "files moved"
+msgstr "个文件已移动"
+
+msgid "files copied"
+msgstr "个文件已复制"
+
+msgid "files would be sorted; nothing was changed yet"
+msgstr "个文件将被整理；尚未做任何更改"
+
+msgid "folders"
+msgstr "个文件夹"
+
+msgid "01 Brief\n02 Assets\\Photos\n02 Assets\\Logo\n02 Assets\\Fonts\n03 Working\n04 Review\n05 Final\\Print\n05 Final\\Web"
+msgstr "01 简报\n02 素材\\照片\n02 素材\\Logo\n02 素材\\字体\n03 工作文件\n04 审阅\n05 定稿\\印刷\n05 定稿\\网页"
+
+msgid "01 Plan\n02 Brief\n03 Content\\Social\n03 Content\\Email\n03 Content\\Website\n04 Design\n05 Video\n06 Ads\n07 Reports\n08 Contracts"
+msgstr "01 计划\n02 简报\n03 内容\\社交媒体\n03 内容\\邮件\n03 内容\\网站\n04 设计\n05 视频\n06 广告\n07 报告\n08 合同"
+
+msgid "01 Incoming\n02 Drafts\n03 Review\n04 Signed\n05 Archive"
+msgstr "01 收件\n02 草稿\n03 待审\n04 已签署\n05 归档"
+
+msgid "01 Script\n02 Footage\\Camera A\n02 Footage\\Camera B\n02 Footage\\Phone\n03 Audio\\Voice\n03 Audio\\Music\n03 Audio\\SFX\n04 Graphics\n05 Project\n06 Proxy\n07 Export\\Draft\n07 Export\\Final\n08 Thumbnail"
+msgstr "01 脚本\n02 素材\\A 机\n02 素材\\B 机\n02 素材\\手机\n03 音频\\配音\n03 音频\\音乐\n03 音频\\音效\n04 图形\n05 工程\n06 代理\n07 导出\\草稿\n07 导出\\成片\n08 缩略图"
+
+msgid "Enter the project name."
+msgstr "请输入项目名称。"
+
+msgid "Drive"
+msgstr "驱动器"
+
+msgid "File list"
+msgstr "文件列表"
+
+msgid "Kind"
+msgstr "类别"
+
+msgctxt "Kiểu"
+msgid "Kind"
+msgstr "图表类型"
+
+msgid "Extension"
+msgstr "扩展名"
+
+msgid "Size (bytes)"
+msgstr "大小（字节）"
+
+msgid "Modified"
+msgstr "修改日期"
+
+msgid "Created"
+msgstr "创建日期"
+
+msgid "Excel cannot hold this many rows; choose CSV."
+msgstr "Excel 容纳不下这么多行；请选择 CSV。"
+
+msgid "Unknown option"
+msgstr "未知选项"
+
+msgid "invalid value"
+msgstr "值无效"
+
+msgid "Unknown tool"
+msgstr "未知工具"
+
+msgid "Not found:"
+msgstr "未找到："
+
+msgid "This tool does not work with these files."
+msgstr "此工具不支持所选文件。"
+
+msgid "Spoken language"
+msgstr "语音语言"
+
+msgid "Detect"
+msgstr "自动检测"
+
+msgid "Longest subtitle (0 = whole sentences)"
+msgstr "字幕最大长度（0 = 整句）"
+
+msgid "characters"
+msgstr "字符"
+
+msgid "Write the time of each line"
+msgstr "在每行开头写入时间"
+
+msgid "Names and terms to recognize (optional)"
+msgstr "需识别的人名和术语（可选）"
+
+msgid "Nguyen Van A, Garmin..."
+msgstr "张三, Garmin..."
+
+msgid "There is no sound in this file."
+msgstr "此文件没有声音。"
+
+msgid "This computer needs Microsoft Visual C++ Redistributable (free, from Microsoft):"
+msgstr "此电脑需要安装 Microsoft Visual C++ Redistributable（Microsoft 免费提供）："
+
+msgid "no speech was heard"
+msgstr "未听到语音"
+
+msgid "Silence is quieter than"
+msgstr "静音阈值（低于）"
+
+msgid "Cut silences longer than"
+msgstr "剪掉长于此值的静音"
+
+msgid "s"
+msgstr "秒"
+
+msgid "Keep around the speech"
+msgstr "语音前后保留"
+
+msgid "Keep all, blurred background"
+msgstr "保留完整画面，模糊背景"
+
+msgid "Fill the frame, crop the sides"
+msgstr "填满画幅，裁掉两侧"
+
+msgid "Keep all, black background"
+msgstr "保留完整画面，黑色背景"
+
+msgid "Part to keep (0 = left, 100 = right)"
+msgstr "保留位置（0 = 左，100 = 右）"
+
+msgid "Loudness"
+msgstr "响度"
+
+msgid "Highest peak"
+msgstr "最高峰值"
+
+msgid "Number of frames"
+msgstr "帧数"
+
+msgid "Original"
+msgstr "原始尺寸"
+
+msgid "Same"
+msgstr "与原来相同"
+
+msgid "Codec"
+msgstr "编解码器"
+
+msgid "At most"
+msgstr "最多"
+
+msgid "Largest height"
+msgstr "最大高度"
+
+msgid "Light"
+msgstr "轻"
+
+msgid "Medium"
+msgstr "中"
+
+msgid "Strong"
+msgstr "强"
+
+msgid "ffmpeg wrote nothing."
+msgstr "ffmpeg 未输出任何内容。"
+
+msgid "There is no sound."
+msgstr "没有声音。"
+
+msgid "no silence was found"
+msgstr "未发现静音"
+
+msgid "Everything is quieter than this level."
+msgstr "全部声音都低于此音量。"
+
+msgid "silences removed"
+msgstr "处静音已剪掉"
+
+msgid "There is no picture."
+msgstr "没有画面。"
+
+msgid "The sound could not be measured."
+msgstr "无法测量音量。"
+
+msgid "The sound is silent."
+msgstr "声音完全静音。"
+
+msgid "peak"
+msgstr "峰值"
+
+msgid "frames written"
+msgstr "帧已保存"
+
+msgid "already small enough"
+msgstr "已经足够小"
+
+msgid "The video is too long for this size; it needs at least"
+msgstr "对于此大小，视频过长；至少需要"
+
+msgid "Cannot get below"
+msgstr "无法压缩到低于"
+
+msgid "Only JPEG, PNG and WebP pictures are supported."
+msgstr "仅支持 JPEG、PNG 和 WebP 图片。"
+
+msgid "The JPEG file is damaged."
+msgstr "JPEG 文件已损坏。"
+
+msgid "data after the picture"
+msgstr "图片后的附加数据"
+
+msgid "camera data"
+msgstr "相机数据"
+
+msgid "comments"
+msgstr "注释"
+
+msgid "The PNG file is damaged."
+msgstr "PNG 文件已损坏。"
+
+msgid "time"
+msgstr "时间"
+
+msgid "The WebP file is damaged."
+msgstr "WebP 文件已损坏。"
+
+msgid "Cannot open the model"
+msgstr "无法打开模型"
+
+msgid "the PDF is protected (password or editing restrictions)"
+msgstr "PDF 受保护（有密码或编辑限制）"
+
+msgid "There are no pages."
+msgstr "没有页面。"
+
+msgid "Invalid pages"
+msgstr "页码无效"
+
+msgid "the document has"
+msgstr "文档共有"
+
+msgid "Enter the pages, for example 1-3, 5, 8-"
+msgstr "请输入页码，例如 1-3, 5, 8-"
+
+msgid "Page"
+msgstr "页码"
+
+msgid "Other ratio"
+msgstr "其他比例"
+
+msgid "Keep all, blurred bars"
+msgstr "保留完整图片，模糊边条"
+
+msgid "Keep all, white bars"
+msgstr "保留完整图片，白色边条"
+
+msgid "Part to keep (0 = left/top, 100 = right/bottom)"
+msgstr "保留位置（0 = 左/上，100 = 右/下）"
+
+msgid "Width in pixels (0 = keep)"
+msgstr "宽度（像素，0 = 保持不变）"
+
+msgid "Logo picture"
+msgstr "Logo 图片"
+
+msgid "Width, % of the picture"
+msgstr "宽度（占图片的 %）"
+
+msgid "Distance from the edge"
+msgstr "边距"
+
+msgid "Reduce the dimensions if needed"
+msgstr "必要时缩小图片尺寸"
+
+msgid "Vietnamese (extra component)"
+msgstr "越南语（附加组件）"
+
+msgid "Windows language"
+msgstr "跟随 Windows"
+
+msgid "Language of the text"
+msgstr "文字语言"
+
+msgid "Also write a searchable PDF"
+msgstr "同时生成可搜索的 PDF"
+
+msgid "Also save the text in a .txt file"
+msgstr "同时将文字保存为 .txt 文件"
+
+msgid "New file next to the original"
+msgstr "在原文件旁生成新文件"
+
+msgid "Replace the original (kept in the Recycle Bin)"
+msgstr "替换原文件（旧文件移到回收站）"
+
+msgid "Invalid ratio"
+msgstr "比例无效"
+
+msgid "The result would be too large."
+msgstr "生成的图片会过大。"
+
+msgid "Choose the logo picture first."
+msgstr "请先选择 Logo 图片。"
+
+msgid "This size is too small for the picture."
+msgstr "对于此图片，该大小太小。"
+
+msgid "nothing to remove"
+msgstr "没有可删除的内容"
+
+msgid "removed"
+msgstr "已删除"
+
+msgid "no text was found"
+msgstr "未发现文字"
+
+msgid "New background"
+msgstr "新背景"
+
+msgid "Transparent (PNG)"
+msgstr "透明 (PNG)"
+
+msgid "White"
+msgstr "白色"
+
+msgid "Another colour"
+msgstr "其他颜色"
+
+msgid "Colour"
+msgstr "颜色代码"
+
+msgid "Trim the empty space around"
+msgstr "裁掉周围空白"
+
+msgid "Enlarge"
+msgstr "放大"
+
+msgid "Paint over what to erase"
+msgstr "涂抹要擦除的内容"
+
+msgid "Paint over what to erase first."
+msgstr "请先涂抹要擦除的内容。"
+
+msgid "Invalid colour; write it like #ED2125:"
+msgstr "颜色无效；请按 #ED2125 格式填写："
+
+msgid "No clear subject was found in this picture."
+msgstr "图片中未找到清晰的主体。"
+
+msgid "Invalid mask"
+msgstr "蒙版无效"
+
+msgid "Google Drive was not found"
+msgstr "找不到 Google Drive"
+
+msgid "Folder in Drive"
+msgstr "Drive 中的文件夹"
+
+msgid "PDF that asks for the password"
+msgstr "打开时需要密码的 PDF"
+
+msgid "Type it again"
+msgstr "再次输入"
+
+msgid "Link or text"
+msgstr "链接或文字"
+
+msgid "Cannot copy"
+msgstr "无法复制"
+
+msgid "Google Drive for desktop was not found. Install it and sign in, then try again."
+msgstr "找不到 Google Drive 桌面版。请安装并登录后重试。"
+
+msgid "Drive has not finished uploading it yet"
+msgstr "Drive 尚未上传完成"
+
+msgid "The link was copied."
+msgstr "链接已复制。"
+
+msgid "Others can open it only if you share the file or its folder in Google Drive. Sharing the folder once is enough for everything put there later."
+msgstr "只有在 Google Drive 中共享该文件或其所在文件夹后，他人才能打开。共享一次文件夹，之后放入的所有内容都可访问。"
+
+msgid "Zalo for Windows is not installed."
+msgstr "未安装 Windows 版 Zalo。"
+
+msgid "Zalo could not be opened."
+msgstr "无法打开 Zalo。"
+
+msgid "files copied. In Zalo, open the conversation, press Ctrl+V, then send."
+msgstr "个文件已复制。在 Zalo 中打开会话，按 Ctrl+V，然后发送。"
+
+msgid "Telegram Desktop is not installed."
+msgstr "未安装 Telegram Desktop。"
+
+msgid "Choose who to send it to in Telegram."
+msgstr "请在 Telegram 中选择接收人。"
+
+msgid "The files were copied. In Telegram, open the chat, press Ctrl+V, then send."
+msgstr "文件已复制。在 Telegram 中打开聊天，按 Ctrl+V，然后发送。"
+
+msgid "Telegram could not be opened."
+msgstr "无法打开 Telegram。"
+
+msgid "Type a password."
+msgstr "请输入密码。"
+
+msgid "The two passwords are different."
+msgstr "两次输入的密码不一致。"
+
+msgid "The original is still there without a password; delete it yourself if needed."
+msgstr "未加密的原文件仍保留；如有需要请自行删除。"
+
+msgid "Nobody can recover the file if the password is lost."
+msgstr "密码丢失后，任何人都无法恢复文件。"
+
+msgid "_locked"
+msgstr "_加密"
+
+msgid "Open it with 7-Zip or WinRAR: Windows Explorer cannot open AES archives. File names stay visible."
+msgstr "请用 7-Zip 或 WinRAR 打开：Windows 资源管理器无法打开 AES 压缩包。内部文件名仍然可见。"
+
+msgid "Choose two files."
+msgstr "请选择两个文件。"
+
+msgid "The two files are identical, byte for byte."
+msgstr "两个文件逐字节完全相同。"
+
+msgid "The files are different. Their contents are not text, so the differences cannot be listed."
+msgstr "两个文件不同。内容不是文本，无法列出差异。"
+
+msgid "The text is the same; only the formatting or hidden data differs."
+msgstr "文字相同，仅格式或隐藏数据不同。"
+
+msgid "_compare"
+msgstr "_对比"
+
+msgid "lines added"
+msgstr "行新增"
+
+msgid "lines removed"
+msgstr "行删除"
+
+msgid "The pictures have different dimensions."
+msgstr "两张图片尺寸不同。"
+
+msgid "The pictures look the same."
+msgstr "两张图片看起来相同。"
+
+msgid "Different area:"
+msgstr "差异区域："
+
+msgid "marked in red"
+msgstr "图中标红"
+
+msgid "Enter the link or text."
+msgstr "请输入链接或文字。"
+
+msgid "The text is too long for a QR code."
+msgstr "文字过长，无法生成二维码。"
+
+msgid "Windows has no Vietnamese voice yet. Add it in Settings > Time & language > Speech > Add voices > Vietnamese, then try again."
+msgstr "Windows 尚无越南语语音。请在“设置 > 时间和语言 > 语音 > 添加语音 > 越南语”中添加，然后重试。"
+
+msgid "Windows has no voice installed."
+msgstr "Windows 未安装任何语音。"
+
+msgid "This voice is not installed."
+msgstr "此语音未安装。"
+
+msgid "There is no text to read."
+msgstr "没有可朗读的文字。"
+
+msgid "the table is empty"
+msgstr "表格为空"
+
+msgid "Column"
+msgstr "列"
+
+msgid "Same kind as the original"
+msgstr "与原文件类型相同"
+
+msgid "One table, columns matched by name"
+msgstr "合为一个表，按列名匹配"
+
+msgid "One Excel file, each table on its own sheet"
+msgstr "一个 Excel 文件，每个表一个工作表"
+
+msgid "Take every sheet, not only the first"
+msgstr "读取所有工作表，而非仅第一个"
+
+msgid "Add a column with the file name"
+msgstr "添加来源文件名列"
+
+msgid "Choose a table first."
+msgstr "请先选择表格。"
+
+msgid "Compare these columns (none = whole row)"
+msgstr "按这些列比较（不选 = 整行）"
+
+msgid "The first row"
+msgstr "第一行"
+
+msgid "The last row"
+msgstr "最后一行"
+
+msgid "Ignore upper case and extra spaces"
+msgstr "忽略大小写和多余空格"
+
+msgid "Also save the removed rows"
+msgstr "另存被删除的行"
+
+msgid "Into"
+msgstr "拆分为"
+
+msgid "Separate files"
+msgstr "多个文件"
+
+msgid "Sheets of one Excel file"
+msgstr "一个 Excel 文件中的多个工作表"
+
+msgid "Names from column"
+msgstr "标签取自列"
+
+msgid "Numbers from columns (none = count rows)"
+msgstr "数值取自列（不选 = 统计行数）"
+
+msgid "Horizontal bars"
+msgstr "条形图"
+
+msgid "Columns"
+msgstr "柱形图"
+
+msgid "Largest first"
+msgstr "从大到小"
+
+msgid "As in the table"
+msgstr "按表格顺序"
+
+msgid "The new file holds values only: formulas became results and colours were not copied. The original is unchanged."
+msgstr "新文件仅包含值：公式已变为结果，颜色未复制。原文件保持不变。"
+
+msgid "sheets"
+msgstr "个工作表"
+
+msgid "tables"
+msgstr "个表格"
+
+msgid "rows"
+msgstr "行"
+
+msgid "columns"
+msgstr "列"
+
+msgid "Merged"
+msgstr "合并"
+
+msgid "There is no column"
+msgstr "找不到列"
+
+msgid "no duplicate rows"
+msgstr "没有重复行"
+
+msgid "duplicate rows removed"
+msgstr "行重复已删除"
+
+msgid "rows kept"
+msgstr "行保留"
+
+msgid "_unique"
+msgstr "_去重"
+
+msgid "_removed"
+msgstr "_已删除"
+
+msgid "Removed"
+msgstr "已删除"
+
+msgid "(empty)"
+msgstr "（空）"
+
+msgid "This column has too many different values."
+msgstr "此列的不同值过多。"
+
+msgid "at most"
+msgstr "最多"
+
+msgid "parts"
+msgstr "个部分"
+
+msgid "_split"
+msgstr "_拆分"
+
+msgid "Choose at most 4 columns of numbers."
+msgstr "最多选择 4 个数值列。"
+
+msgid "not numbers"
+msgstr "不是数字"
+
+msgid "Number of rows"
+msgstr "行数"
+
+msgid "The table has no rows under the header."
+msgstr "表格标题行下没有数据行。"
+
+msgid "by"
+msgstr "按"
+
+msgid "_chart"
+msgstr "_图表"
+
+msgid "Others"
+msgstr "其他"
+
+msgid "The picture groups the small items under \"Others\":"
+msgstr "图片将小项归入“其他”："
+
+msgid "B"
+msgstr "十亿"
+
+msgid "M"
+msgstr "百万"
+
+msgid ","
+msgstr ","
+
+msgid "."
+msgstr "."
+
+msgid "The PDF has no text; it is probably a scan. Use the OCR tool first."
+msgstr "PDF 中没有文字，可能是扫描件。请先使用 OCR 工具。"
+
+msgid "Write"
+msgstr "提取内容"
+
+msgid "Vocals and music"
+msgstr "人声和伴奏"
+
+msgid "Vocals only"
+msgstr "仅人声"
+
+msgid "Music only (karaoke)"
+msgstr "仅伴奏（卡拉 OK）"
+
+msgid "_vocals"
+msgstr "_人声"
+
+msgid "_music"
+msgstr "_伴奏"
+
+msgid "Crop to 1:1, 4:5, 9:16, 16:9..."
+msgstr "裁剪为 1:1、4:5、9:16、16:9..."
+
+msgid "Add a logo..."
+msgstr "添加 Logo..."
+
+msgid "Compress to a size in KB..."
+msgstr "压缩到指定 KB..."
+
+msgid "Remove the background..."
+msgstr "移除背景..."
+
+msgid "Enlarge and sharpen..."
+msgstr "放大并锐化..."
+
+msgid "Erase an object..."
+msgstr "擦除物体..."
+
+msgid "Copy text from the picture (OCR)..."
+msgstr "提取图片文字 (OCR)..."
+
+msgid "Remove EXIF and GPS..."
+msgstr "删除 EXIF 和 GPS..."
+
+msgid "Make subtitles (SRT)..."
+msgstr "生成字幕 (SRT)..."
+
+msgid "Speech to text..."
+msgstr "语音转文字..."
+
+msgid "Separate vocals and music..."
+msgstr "分离人声和伴奏..."
+
+msgid "Cut out the silences..."
+msgstr "剪掉静音..."
+
+msgid "Landscape to vertical..."
+msgstr "横屏转竖屏..."
+
+msgid "Normalize loudness (-14 LUFS)..."
+msgstr "响度标准化 (-14 LUFS)..."
+
+msgid "Extract frames for a thumbnail..."
+msgstr "提取帧作缩略图..."
+
+msgid "Make an editing proxy..."
+msgstr "生成剪辑代理..."
+
+msgid "Compress to send on Zalo..."
+msgstr "压缩以便用 Zalo 发送..."
+
+msgid "Reduce noise..."
+msgstr "降噪..."
+
+msgid "Merge into one PDF..."
+msgstr "合并为一个 PDF..."
+
+msgid "Split into PDFs..."
+msgstr "拆分为多个 PDF..."
+
+msgid "Compress the document..."
+msgstr "压缩文档..."
+
+msgid "Check the spelling..."
+msgstr "检查拼写..."
+
+msgid "Read aloud to an audio file..."
+msgstr "朗读为音频文件..."
+
+msgid "Merge the tables..."
+msgstr "合并表格..."
+
+msgid "Remove duplicate rows..."
+msgstr "删除重复行..."
+
+msgid "Split by column..."
+msgstr "按列拆分..."
+
+msgid "Quick chart..."
+msgstr "快速图表..."
+
+msgid "Extract now"
+msgstr "立即解压"
+
+msgid "Extract with options..."
+msgstr "解压选项..."
+
+msgid "Test the archive"
+msgstr "测试压缩包"
+
+msgid "Find duplicate files..."
+msgstr "查找重复文件..."
+
+msgid "What takes up the space..."
+msgstr "查看空间占用..."
+
+msgid "Sort files by date or type..."
+msgstr "按日期或类型整理文件..."
+
+msgid "Create a project folder tree..."
+msgstr "创建项目文件夹结构..."
+
+msgid "Export the file list..."
+msgstr "导出文件列表..."
+
+msgid "Copy to Google Drive and get the link..."
+msgstr "上传到 Google Drive 并获取链接..."
+
+msgid "Send on Zalo..."
+msgstr "用 Zalo 发送..."
+
+msgid "Send on Telegram..."
+msgstr "用 Telegram 发送..."
+
+msgid "Compress to ZIP, 7Z, TAR.GZ..."
+msgstr "压缩为 ZIP、7Z、TAR.GZ..."
+
+msgid "Protect with a password..."
+msgstr "设置密码保护..."
+
+msgid "Compare the two files..."
+msgstr "比较两个文件..."
+
+msgid "Make a QR code..."
+msgstr "生成二维码..."

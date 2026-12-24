@@ -1,0 +1,13 @@
+//! Bộ chuyển đổi: nhận danh sách file + preset, chạy song song và báo tiến độ.
+
+pub mod error;
+pub mod ffmpeg;
+pub mod image_io;
+pub mod job;
+mod jpeg;
+pub mod office;
+pub mod pdf;
+pub mod platform;
+
+pub use error::JobError;
+pub use job::{Engine, EngineOptions, Job, Phase, State, Status};
