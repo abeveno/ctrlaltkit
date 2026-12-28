@@ -209,3 +209,58 @@ fn new_sound_and_video_formats() {
         }
     }
 }
+
+#[test]
+fn silent_video_has_no_sound_to_convert() {
+    let folder = tempfile::tempdir().unwrap();
+    let silent = folder.path().join("câm.mp4");
+    let made = Command::new(ffmpeg::locate().unwrap()).args(["-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=64x64:d=1"]).arg(&silent).status().unwrap();
+    assert!(made.success());
+    for output in [OutputType::Mp3, OutputType::M4a, OutputType::Opus, OutputType::Wav] {
+        let jobs = convert(Preset::new("x", output), &[silent.clone()]);
+        assert_eq!(jobs[0].status().error, Some(JobError::NoSound), "{}", output.name());
+    }
+    assert_eq!(names(folder.path()), ["câm.mp4"]);
+}
+
+#[test]
+fn results_go_to_the_chosen_folder() {
+    let folder = tempfile::tempdir().unwrap();
+    // Tên thư mục có "(f)" không được coi là mẫu tên file.
+    let chosen = folder.path().join("ra (f)");
+    std::fs::create_dir(folder.path().join("khác")).unwrap();
+    let files = [picture(&folder.path().join("a.png"), [1, 2, 3]), picture(&folder.path().join("khác/a.png"), [4, 5, 6])];
+    let mut preset = Preset::new("x", OutputType::Jpg);
+    preset.template = "(p)con\\(f)-nhỏ".into();
+    let options = EngineOptions { max_simultaneous: 0, hardware_acceleration: HardwareAcceleration::Off, archive_folder: "x".into() };
+    let preset = Arc::new(preset);
+    let jobs: Vec<_> = files.iter().map(|f| Job::into_folder(f.clone(), Arc::clone(&preset), Some(chosen.clone()))).collect();
+    Engine::new(options, || {}).run(&jobs);
+    assert_eq!(names(&chosen), ["a-nhỏ (2).jpg", "a-nhỏ.jpg"]);
+    assert_eq!(names(folder.path()), ["a.png", "khác", "ra (f)"]);
+}
+
+#[test]
+fn a_locked_file_is_named_as_such() {
+    use std::os::windows::fs::OpenOptionsExt;
+    let folder = tempfile::tempdir().unwrap();
+    let file = picture(&folder.path().join("a.png"), [1, 2, 3]);
+    let _held = std::fs::File::options().read(true).write(true).share_mode(0).open(&file).unwrap();
+    assert_eq!(convert(Preset::new("x", OutputType::Jpg), &[file])[0].status().error, Some(JobError::InputInUse));
+}
+
+/// Máy có card NVIDIA thì chạy bằng card, không có thì tự làm lại bằng CPU; kết quả đều phải ra.
+#[test]
+fn missing_graphics_card_falls_back_to_the_processor() {
+    let folder = tempfile::tempdir().unwrap();
+    let video = folder.path().join("a.mkv");
+    // FFV1 không card nào giải mã được.
+    let made = Command::new(ffmpeg::locate().unwrap()).args(["-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=320x240:d=1", "-c:v", "ffv1"]).arg(&video).status().unwrap();
+    assert!(made.success());
+    for hardware_acceleration in [HardwareAcceleration::Cuda, HardwareAcceleration::Amf] {
+        let options = EngineOptions { max_simultaneous: 0, hardware_acceleration, archive_folder: "x".into() };
+        let job = Job::new(video.clone(), Arc::new(Preset::new("x", OutputType::Mp4)));
+        Engine::new(options, || {}).run(&[Arc::clone(&job)]);
+        assert_eq!(job.status().state, State::Done, "{:?}", job.status().error);
+    }
+}

@@ -242,27 +242,21 @@ fn lock(files: &[PathBuf], values: &Values, control: &Control) -> Result<Report>
     let name = if files.len() == 1 { if first.is_dir() { output::name(first) } else { output::stem(first) } } else { output::name(&output::parent(first)) };
     let name = output::clean_name(if name.is_empty() { "locked" } else { &name });
     let draft = Draft::new(output::unused(output::parent(first).join(format!("{name}{}.zip", tr("_locked", "_khoá")))));
-    let mut list = Vec::new();
-    for file in files {
-        if file.is_dir() {
-            let base = output::parent(file);
-            for entry in crate::folder::walk(file, true, control)?.0 {
-                let inside = entry.path.strip_prefix(&base).unwrap_or(&entry.path).to_string_lossy().replace('\\', "/");
-                list.push((entry.path, inside));
-            }
-        } else {
-            list.push((file.clone(), output::name(file)));
-        }
-    }
-    let total = list.iter().map(|(path, _)| size_of(path)).sum::<u64>().max(1);
+    let list = crate::archive::members(files, control)?;
+    let total = list.iter().filter(|(.., folder)| !folder).map(|(path, ..)| size_of(path)).sum::<u64>().max(1);
     let mut done = 0u64;
     let mut writer = zip::ZipWriter::new(std::io::BufWriter::new(std::fs::File::create(&draft.temporary)?));
     let mut buffer = vec![0; 1 << 20];
-    for (path, inside) in list {
+    for (path, inside, folder) in list {
         let options = zip::write::SimpleFileOptions::default()
+            .last_modified_time(crate::archive::zip_time(&path))
             .compression_method(zip::CompressionMethod::Deflated)
             .large_file(size_of(&path) >= u32::MAX as u64 / 2)
             .with_aes_encryption(zip::AesMode::Aes256, password);
+        if folder {
+            writer.add_directory(inside, zip::write::SimpleFileOptions::default().last_modified_time(crate::archive::zip_time(&path)))?;
+            continue;
+        }
         writer.start_file(inside, options)?;
         let mut source = std::fs::File::open(&path).with_context(|| format!("{} {}", tr("Cannot read", "Không đọc được"), path.display()))?;
         loop {
@@ -480,13 +474,15 @@ mod tests {
     fn archives_need_the_password() {
         let folder = tempfile::tempdir().unwrap();
         let inside = folder.path().join("hồ sơ");
-        std::fs::create_dir(&inside).unwrap();
+        std::fs::create_dir_all(inside.join("trống")).unwrap();
         std::fs::write(inside.join("lương.txt"), "bí mật ".repeat(100)).unwrap();
         assert!(run_with("lock", &[inside.clone()], &[("password", "a"), ("again", "b")]).is_err());
         let report = run_with("lock", &[inside], &[("password", "mật khẩu"), ("again", "mật khẩu")]).unwrap();
         let mut archive = zip::ZipArchive::new(std::fs::File::open(&report.files[0]).unwrap()).unwrap();
-        assert!(archive.by_index(0).is_err());
-        assert!(archive.by_index_decrypt(0, b"sai").is_err());
+        assert!(archive.by_name("hồ sơ/lương.txt").is_err());
+        assert!(archive.by_name_decrypt("hồ sơ/lương.txt", b"sai").is_err());
+        assert!(archive.by_name("hồ sơ/trống/").unwrap().is_dir());
+        assert!(archive.by_name_decrypt("hồ sơ/lương.txt", "mật khẩu".as_bytes()).unwrap().last_modified().unwrap().year() > 2020);
         let mut text = String::new();
         archive.by_name_decrypt("hồ sơ/lương.txt", "mật khẩu".as_bytes()).unwrap().read_to_string(&mut text).unwrap();
         assert!(text.starts_with("bí mật"));

@@ -150,6 +150,10 @@ texts! {
     ErrorOffice: "This document needs Microsoft Office. Missing:", "Tài liệu này cần Microsoft Office. Còn thiếu:";
     ErrorCda: "Audio CD extraction is not supported.", "Chưa hỗ trợ trích xuất đĩa CD âm thanh.";
     ErrorNoOutput: "The output file was not created.", "Không tạo được file đầu ra.";
+    ErrorInUse: "Another program is using this file. Close it there, then try again.",
+        "File đang được chương trình khác dùng. Hãy đóng ở đó rồi thử lại.";
+    ErrorDiskFull: "The disk is full. Free some space, then try again.", "Ổ đĩa đã đầy. Hãy dọn bớt rồi thử lại.";
+    ErrorNoSound: "There is no sound in this file.", "File này không có tiếng.";
     ErrorPostAction: "Converted, but the input file could not be moved:", "Đã chuyển đổi, nhưng không di chuyển được file gốc:";
 }
 
@@ -164,6 +168,9 @@ pub fn error(error: &JobError) -> String {
         JobError::OfficeNotInstalled(app) => format!("{} {app}", t(T::ErrorOffice)),
         JobError::CdaNotSupported => t(T::ErrorCda).into(),
         JobError::OutputMissing => t(T::ErrorNoOutput).into(),
+        JobError::NoSound => t(T::ErrorNoSound).into(),
+        JobError::InputInUse => t(T::ErrorInUse).into(),
+        JobError::DiskFull => t(T::ErrorDiskFull).into(),
         JobError::PostAction(message) => format!("{} {message}", t(T::ErrorPostAction)),
         JobError::Other(message) => message.clone(),
     }

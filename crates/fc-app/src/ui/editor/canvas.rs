@@ -629,7 +629,9 @@ impl Canvas {
             Tool::PickColor => {
                 let (x, y) = (position[0].floor(), position[1].floor());
                 if x >= 0.0 && y >= 0.0 && x < limits[0] && y < limits[1] {
-                    outcome.picked = Some(base.get_pixel(x as u32, y as u32).0);
+                    // Lấy màu đang nhìn thấy, kể cả của hình đã vẽ. Chỗ trong suốt cũng cho màu tô được.
+                    let [r, g, b, _] = annotate::flatten(base, objects).get_pixel(x as u32, y as u32).0;
+                    outcome.picked = Some([r, g, b, 255]);
                 }
             }
         }

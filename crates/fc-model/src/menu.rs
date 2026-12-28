@@ -38,7 +38,7 @@ pub fn any_match(presets: &[Preset], extensions: &[String]) -> bool {
 /// Cắt và ghép không mã hoá lại dùng được khi mọi file đều là video hoặc âm thanh.
 pub fn can_cut(extensions: &[String]) -> bool {
     // CDA chỉ trỏ tới một bài trên đĩa CD, không chứa âm thanh.
-    let media = |e: &String| e != "cda" && matches!(Category::of(e), Category::Audio | Category::Video) || ["m2ts", "mts", "mka", "ac3"].contains(&e.as_str());
+    let media = |e: &String| e != "cda" && matches!(Category::of(e), Category::Audio | Category::Video);
     !extensions.is_empty() && extensions.iter().all(media)
 }
 

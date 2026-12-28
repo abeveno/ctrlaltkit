@@ -29,11 +29,13 @@ pub fn fields(id: &str) -> Vec<Field> {
                     ("each", tr("One file per page", "Mỗi trang một file")),
                     ("every", tr("Every few pages", "Cứ vài trang một file")),
                     ("ranges", tr("The pages I choose", "Theo số trang tôi chọn")),
+                    ("one", tr("The pages I choose, in one file", "Các trang tôi chọn, trong một file")),
                 ],
                 "each",
             ),
             Field::number("every", tr("Pages in each file", "Số trang mỗi file"), (1.0, 5000.0, 1.0), "", 10.0).when("mode", &["every"]),
             Field::new("ranges", tr("Pages, one file for each part", "Số trang, mỗi phần một file"), Input::Text("1-3, 5, 8-"), "").when("mode", &["ranges"]).transient(),
+            Field::new("pages", tr("Pages to keep, in this order", "Các trang giữ lại, theo thứ tự này"), Input::Text("1-3, 5, 8-"), "").when("mode", &["one"]).transient(),
         ],
         "pdf-compress" => vec![Field::choice(
             "level",
@@ -132,6 +134,17 @@ fn split(file: &Path, values: &Values, control: &Control) -> Result<Report> {
     let (path, _temporary) = as_pdf(file)?;
     let document = pdf::open(&path)?;
     let pages = pdf::page_ids(&document);
+    if values.is("mode", "one") {
+        let mut chosen: Vec<usize> = pdf::parse_ranges(values.text("pages"), pages.len())?.concat();
+        let mut seen = std::collections::HashSet::new();
+        chosen.retain(|page| seen.insert(*page));
+        let mut builder = pdf::Builder::default();
+        builder.add(&document, &chosen.iter().map(|i| pages[*i]).collect::<Vec<_>>(), None)?;
+        let target = beside(file, tr("_pages", "_trang"), "pdf");
+        builder.finish(&target)?;
+        let note = format!("{}: {}/{} {}", output::name(&target), chosen.len(), pages.len(), tr("pages", "trang"));
+        return Ok(Report { files: vec![target], notes: vec![note], ..Report::default() });
+    }
     let every = if values.is("mode", "every") { values.number("every").max(1.0) as usize } else { 1 };
     let groups = if values.is("mode", "ranges") {
         pdf::parse_ranges(values.text("ranges"), pages.len())?

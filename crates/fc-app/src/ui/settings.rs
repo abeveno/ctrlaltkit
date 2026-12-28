@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use eframe::egui;
-use fc_model::lang::{self, Language};
+use fc_model::lang::{self, Language, tr};
 use fc_model::paths::{self, TemplateContext};
 use fc_model::{Category, HardwareAcceleration, OutputType, PostAction, Preset, Settings, keys};
 
@@ -17,6 +17,12 @@ enum Tab {
     Components,
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum Leave {
+    Home,
+    Window,
+}
+
 pub struct Editor {
     settings: Settings,
     original: Settings,
@@ -24,6 +30,8 @@ pub struct Editor {
     selected: Option<usize>,
     scroll_to_selected: bool,
     message: Option<String>,
+    /// Đang hỏi về các thay đổi chưa lưu trước khi rời đi.
+    leaving: Option<Leave>,
     saved: Option<Settings>,
     context: TemplateContext,
 }
@@ -37,6 +45,7 @@ impl Editor {
             settings,
             scroll_to_selected: false,
             message: error.map(|e| format!("{}\n{e}", t(T::CannotLoadSettings))),
+            leaving: None,
             saved: None,
             context: fc_engine::platform::template_context(),
         }
@@ -57,6 +66,17 @@ impl Editor {
 
     pub fn show(&mut self, context: &egui::Context, components: &mut super::components::Panel, update: &mut super::update::Notice) -> Next {
         let mut next = Next::Stay;
+        let changed = self.settings != self.original;
+        if changed && context.input(|i| i.viewport().close_requested()) {
+            context.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            self.leaving = Some(Leave::Window);
+        }
+        if (changed || self.message.is_some()) && context.input_mut(|i| i.consume_key(egui::Modifiers::CTRL, egui::Key::S)) {
+            self.save();
+        }
+        if let Some(leave) = self.leaving {
+            next = self.ask(context, leave);
+        }
         egui::TopBottomPanel::top("tabs").show(context, |ui| {
             ui.add_space(6.0);
             ui.horizontal(|ui| {
@@ -74,12 +94,9 @@ impl Editor {
             let row = egui::vec2(ui.available_width(), ui.spacing().interact_size.y);
             ui.allocate_ui_with_layout(row, egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui.button(t(T::Close)).clicked() {
-                    // Ngôn ngữ được xem trước ngay khi chọn: trả lại nếu không lưu.
-                    fc_model::lang::set(&self.original.language);
-                    next = Next::Home;
+                    if changed { self.leaving = Some(Leave::Home) } else { next = self.leave(Leave::Home) }
                 }
-                let changed = self.settings != self.original || self.message.is_some();
-                if ui.add_enabled(changed, primary_button(t(T::Save))).clicked() {
+                if ui.add_enabled(changed || self.message.is_some(), primary_button(t(T::Save))).clicked() {
                     self.save();
                 }
             });
@@ -114,6 +131,38 @@ impl Editor {
                 });
             }
         }
+        next
+    }
+
+    fn leave(&mut self, leave: Leave) -> Next {
+        // Ngôn ngữ được xem trước ngay khi chọn: trả lại nếu không lưu.
+        lang::set(&self.original.language);
+        self.settings = self.original.clone();
+        self.leaving = None;
+        if leave == Leave::Window { Next::Close } else { Next::Home }
+    }
+
+    fn ask(&mut self, context: &egui::Context, leave: Leave) -> Next {
+        let mut next = Next::Stay;
+        egui::Modal::new("unsaved".into()).show(context, |ui| {
+            ui.label(tr("Your changes are not saved.", "Các thay đổi chưa được lưu."));
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if ui.add(primary_button(t(T::Save))).clicked() {
+                    self.save();
+                    self.leaving = None;
+                    if self.message.is_none() {
+                        next = self.leave(leave);
+                    }
+                }
+                if ui.button(tr("Do not save", "Không lưu")).clicked() {
+                    next = self.leave(leave);
+                }
+                if ui.button(t(T::Cancel)).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+                    self.leaving = None;
+                }
+            });
+        });
         next
     }
 

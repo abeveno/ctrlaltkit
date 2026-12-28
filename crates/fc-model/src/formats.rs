@@ -42,11 +42,12 @@ pub enum Category {
 }
 
 const AUDIO: &[&str] = &[
-    "aac", "aiff", "ape", "cda", "flac", "m4a", "m4b", "mp3", "oga", "ogg", "opus", "wav", "wma",
+    "aac", "ac3", "aif", "aiff", "amr", "ape", "caf", "cda", "dts", "flac", "m4a", "m4b", "mka", "mp3", "oga", "ogg", "opus", "wav",
+    "wma", "wv",
 ];
 const VIDEO: &[&str] = &[
-    "3gp", "3gpp", "avi", "bik", "flv", "m4v", "mkv", "mov", "mp4", "mpeg", "mpg", "ogv", "rm",
-    "ts", "vob", "webm", "wmv",
+    "3gp", "3gpp", "asf", "avi", "bik", "divx", "f4v", "flv", "m2ts", "m4v", "mkv", "mov", "mp4", "mpeg", "mpg", "mts", "mxf", "ogv",
+    "rm", "ts", "vob", "webm", "wmv",
 ];
 const IMAGE: &[&str] = &[
     "arw", "avif", "bmp", "cr2", "dds", "dng", "exr", "heic", "heif", "ico", "jfif", "jpeg", "jpg", "jxl", "nef",
@@ -105,6 +106,11 @@ impl OutputType {
             Gif => matches!(category, Image | Video | AnimatedImage),
             Pdf => matches!(category, Image | Document),
         }
+    }
+
+    pub fn is_audio(self) -> bool {
+        use OutputType::*;
+        matches!(self, Aac | Flac | M4a | Mp3 | Ogg | Opus | Wav)
     }
 
     pub fn is_image(self) -> bool {

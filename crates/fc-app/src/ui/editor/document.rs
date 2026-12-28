@@ -30,6 +30,8 @@ pub struct Document {
     undo: Vec<State>,
     redo: Vec<State>,
     pub unsaved: bool,
+    /// Mở từ ảnh động: chỉ có khung đầu, nên không được lưu đè lên file gốc.
+    pub animated: bool,
 }
 
 fn same(a: &State, base: &Arc<RgbaImage>, objects: &[Object]) -> bool {
@@ -40,13 +42,15 @@ impl Document {
     pub fn new(image: RgbaImage, title: String, path: Option<PathBuf>, unsaved: bool) -> Document {
         let base = Arc::new(image);
         let last = State { base: Arc::clone(&base), objects: Vec::new() };
-        Document { title, path, base, objects: Vec::new(), last, undo: Vec::new(), redo: Vec::new(), unsaved }
+        Document { title, path, base, objects: Vec::new(), last, undo: Vec::new(), redo: Vec::new(), unsaved, animated: false }
     }
 
     pub fn open(path: &Path) -> Result<Document> {
         let title = path.file_stem().map_or_else(String::new, |s| s.to_string_lossy().into_owned());
         if !fc_model::paths::extension_of(path).eq_ignore_ascii_case(PROJECT) {
-            return Ok(Document::new(output::open(path)?, title, Some(path.to_owned()), false));
+            let mut document = Document::new(output::open(path)?, title, Some(path.to_owned()), false);
+            document.animated = output::is_animated(path);
+            return Ok(document);
         }
         let data = std::fs::read(path).with_context(|| format!("cannot read {}", path.display()))?;
         let (objects, png) = split_project(&data).context("the project file is damaged")?;
@@ -123,6 +127,7 @@ impl Document {
         self.path = Some(path.to_owned());
         self.title = path.file_stem().map_or_else(String::new, |s| s.to_string_lossy().into_owned());
         self.unsaved = false;
+        self.animated = false;
         Ok(())
     }
 }
@@ -147,6 +152,23 @@ mod tests {
         let mut object = Object::new(Kind::Line, [1.0, 1.0], Style::default());
         object.b = [15.0, 8.0];
         object
+    }
+
+    #[test]
+    fn animated_pictures_are_known() {
+        let folder = std::env::temp_dir().join(format!("fc-động-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        for (name, frames) in [("một.gif", 1), ("hai.gif", 2)] {
+            let path = folder.join(name);
+            let mut encoder = image::codecs::gif::GifEncoder::new(std::fs::File::create(&path).unwrap());
+            encoder.encode_frames((0..frames).map(|i| image::Frame::new(RgbaImage::from_pixel(8, 8, image::Rgba([i * 90, 0, 0, 255]))))).unwrap();
+            drop(encoder);
+            let mut document = Document::open(&path).unwrap();
+            assert_eq!(document.animated, frames == 2);
+            document.save(&folder.join("a.png"), 90).unwrap();
+            assert!(!document.animated);
+        }
+        std::fs::remove_dir_all(&folder).unwrap();
     }
 
     #[test]

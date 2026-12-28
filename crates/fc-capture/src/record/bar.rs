@@ -96,6 +96,8 @@ struct Bar {
     levels: [f32; 2],
     border: Option<Border>,
     end: Option<End>,
+    /// Lúc bấm nút bỏ lần đầu; phải bấm thêm lần nữa mới bỏ thật.
+    asked: Option<Instant>,
     error: Option<anyhow::Error>,
 }
 
@@ -172,7 +174,9 @@ impl Bar {
         let zoomed = self.session.as_ref().is_some_and(|s| s.zoom.load(Ordering::Relaxed));
         for (index, button) in BUTTONS.iter().enumerate() {
             let x = HEAD + index as f32 * CELL;
-            if self.hover == Some(index) || (*button == Button::Zoom && zoomed) {
+            if self.asked.is_some() && *button == Button::Discard {
+                body += &format!("<rect x=\"{}\" y=\"4\" width=\"{}\" height=\"32\" rx=\"5\" fill=\"#e5484d\"/>", x + 1.0, CELL - 2.0);
+            } else if self.hover == Some(index) || (*button == Button::Zoom && zoomed) {
                 body += &format!("<rect x=\"{}\" y=\"4\" width=\"{}\" height=\"32\" rx=\"5\" fill=\"#3c434f\"/>", x + 1.0, CELL - 2.0);
             }
             let icon = match button {
@@ -234,7 +238,14 @@ impl Bar {
             }
             Button::Stop if self.session.is_some() => self.finish(End::Save),
             Button::Stop => self.finish(End::Discard),
-            Button::Discard => self.finish(End::Discard),
+            // Nút này nằm ngay cạnh nút dừng, bấm nhầm là mất cả bản quay.
+            Button::Discard if self.session.is_none() || self.asked.is_some() => self.finish(End::Discard),
+            Button::Discard => {
+                self.asked = Some(Instant::now());
+                if let Some(index) = BUTTONS.iter().position(|b| *b == Button::Discard) {
+                    self.show_tooltip(index, self.rect());
+                }
+            }
         }
     }
 
@@ -260,8 +271,11 @@ impl Bar {
                 self.finish(End::Save);
             }
         }
-        let (w, h) = self.size();
-        let rect = Rect::new(self.at.x, self.at.y, (w * self.scale) as i32, (h * self.scale) as i32);
+        if self.asked.is_some_and(|at| at.elapsed() > Duration::from_secs(3)) {
+            self.asked = None;
+            self.tooltip = None;
+        }
+        let rect = self.rect();
         if self.hover.is_some() && !rect.contains(screen::cursor_position()) {
             self.hover = None;
             self.tooltip = None;
@@ -274,6 +288,11 @@ impl Bar {
         self.paint();
     }
 
+    fn rect(&self) -> Rect {
+        let (w, h) = self.size();
+        Rect::new(self.at.x, self.at.y, (w * self.scale) as i32, (h * self.scale) as i32)
+    }
+
     fn show_tooltip(&mut self, index: usize, rect: Rect) {
         let recorder = &self.config.recorder;
         let text = match BUTTONS[index] {
@@ -281,6 +300,7 @@ impl Bar {
             Button::Pause => format!("{} ({})", tr("Pause or resume", "Tạm dừng hoặc tiếp tục"), recorder.pause_key.text()),
             Button::Zoom => format!("{} ({})", tr("Zoom in on the pointer", "Phóng to quanh con trỏ"), recorder.zoom_key.text()),
             Button::Stop => format!("{} ({})", tr("Stop and save", "Dừng và lưu"), recorder.stop_key.text()),
+            Button::Discard if self.asked.is_some() => tr("Click again to discard the recording", "Bấm lần nữa để bỏ bản quay").to_owned(),
             Button::Discard => tr("Stop without saving", "Dừng và bỏ bản quay").to_owned(),
         };
         let x = rect.left + ((HEAD + (index as f32 + 0.5) * CELL) * self.scale) as i32;
@@ -393,6 +413,7 @@ pub fn run(config: Config, start_at: Option<SystemTime>) -> Result<Option<PathBu
         levels: [0.0; 2],
         border: None,
         end: None,
+        asked: None,
         error: None,
     };
     let (w, h) = bar.size();

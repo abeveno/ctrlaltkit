@@ -3528,6 +3528,24 @@ msgstr "橫式轉直式..."
 msgid "Normalize loudness (-14 LUFS)..."
 msgstr "音量標準化 (-14 LUFS)..."
 
+msgid "Extract the sound to MP3, M4A, WAV..."
+msgstr "擷取聲音成 MP3、M4A、WAV..."
+
+msgid "Original sound, no quality loss"
+msgstr "原始聲音，不損失音質"
+
+msgid "When there are several sound tracks"
+msgstr "有多條音軌時"
+
+msgid "Take the main one"
+msgstr "只取主音軌"
+
+msgid "One file for each"
+msgstr "每條音軌一個檔案"
+
+msgid "sound tracks, only the main one was taken"
+msgstr "條音軌，只擷取了主音軌"
+
 msgid "Extract frames for a thumbnail..."
 msgstr "擷取畫格作為縮圖..."
 
@@ -3647,3 +3665,72 @@ msgstr "已有 {} 版可用。"
 
 msgid "You have the latest version."
 msgstr "您使用的是最新版本。"
+
+msgid "Add Ctrl, Alt or Win, or this key can no longer be typed:"
+msgstr "請加上 Ctrl、Alt 或 Win，否則將無法再輸入此鍵："
+
+msgid "Another folder..."
+msgstr "其他資料夾..."
+
+msgid "Another program is using this file. Close it there, then try again."
+msgstr "其他程式正在使用此檔案。請在該程式中關閉它，然後重試。"
+
+msgid "Click again to delete"
+msgstr "再按一次即可刪除"
+
+msgid "Click again to discard the recording"
+msgstr "再按一次即可捨棄錄製內容"
+
+msgid "Copy the error"
+msgstr "複製錯誤訊息"
+
+msgid "Do not save"
+msgstr "不儲存"
+
+msgid "No picture matched. Try a lower level or a shorter interval."
+msgstr "沒有符合條件的圖片。請嘗試更低的等級或更短的間隔。"
+
+msgid "Pages to keep, in this order"
+msgstr "要保留的頁面（依此順序）"
+
+msgid "Remove from the list"
+msgstr "從清單中移除"
+
+msgid "Save in"
+msgstr "儲存到"
+
+msgid "The disk is full. Free some space, then try again."
+msgstr "磁碟已滿。請釋出一些空間，然後重試。"
+
+msgid "The folder set by the preset"
+msgstr "預設集中指定的資料夾"
+
+msgid "The pages I choose, in one file"
+msgstr "我選擇的頁面，合成一個檔案"
+
+msgid "This drive has no Recycle Bin, so the file was kept:"
+msgstr "此磁碟機沒有資源回收筒，因此保留了檔案："
+
+msgid "Try again"
+msgstr "重試"
+
+msgid "Use the files inside the folders"
+msgstr "使用資料夾中的檔案"
+
+msgid "Your changes are not saved."
+msgstr "您的變更尚未儲存。"
+
+msgid "_pages"
+msgstr "_頁面"
+
+msgid "folder"
+msgstr "資料夾"
+
+msgid "only read the sheet"
+msgstr "只讀取了工作表"
+
+msgid "other sheets left out"
+msgstr "個其他工作表未使用"
+
+msgid "the folder set by the preset"
+msgstr "預設集中指定的資料夾"

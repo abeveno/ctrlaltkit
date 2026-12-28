@@ -75,7 +75,7 @@ impl Report {
 pub fn fields(id: &str, files: &[PathBuf]) -> Result<Vec<Field>> {
     Ok(match id {
         "crop-ratio" | "add-logo" | "compress-image" | "ocr" | "strip-metadata" => picture::fields(id, files),
-        "cut-silence" | "vertical" | "loudness" | "thumbnails" | "proxy" | "compress-video" | "denoise" => media::fields(id),
+        "extract-audio" | "cut-silence" | "vertical" | "loudness" | "thumbnails" | "proxy" | "compress-video" | "denoise" => media::fields(id),
         "pdf-merge" | "pdf-split" | "pdf-compress" | "spelling" | "read-aloud" => document::fields(id),
         "table-merge" | "table-dedupe" | "table-split" | "table-chart" => table::fields(id, files)?,
         "duplicates" | "disk-usage" | "organize" | "project-tree" | "list-files" => folder::fields(id),
@@ -101,7 +101,7 @@ pub fn run(id: &str, files: &[PathBuf], values: &Values, control: &Control) -> R
     }
     let report = match id {
         "crop-ratio" | "add-logo" | "compress-image" | "ocr" | "strip-metadata" => picture::run(id, &files, values, control),
-        "cut-silence" | "vertical" | "loudness" | "thumbnails" | "proxy" | "compress-video" | "denoise" => media::run(id, &files, values, control),
+        "extract-audio" | "cut-silence" | "vertical" | "loudness" | "thumbnails" | "proxy" | "compress-video" | "denoise" => media::run(id, &files, values, control),
         "pdf-merge" | "pdf-split" | "pdf-compress" | "spelling" | "read-aloud" => document::run(id, &files, values, control),
         "table-merge" | "table-dedupe" | "table-split" | "table-chart" => table::run(id, &files, values, control),
         "duplicates" | "disk-usage" | "organize" | "project-tree" | "list-files" => folder::run(id, &files, values, control),

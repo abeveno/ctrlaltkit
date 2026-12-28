@@ -464,7 +464,7 @@ impl Exporter<'_> {
         let chapters = self.project.sources[0].media.chapters.iter();
         chapters
             .filter(|c| c.end > plan.base + 0.05 && c.start < plan.end - 0.05)
-            .map(|c| Chapter { start: (c.start - plan.base).max(0.0), end: c.end.min(plan.end) - plan.base, title: c.title.clone() })
+            .map(|c| Chapter { start: (c.start - plan.base).max(0.0) * self.stretch(), end: (c.end.min(plan.end) - plan.base) * self.stretch(), title: c.title.clone() })
             .collect()
     }
 
@@ -505,6 +505,9 @@ impl Exporter<'_> {
         if let (Some((list, _)), Some(track)) = (&smart, self.main_video()) {
             if track.output_rotation() != 0.0 {
                 command.args(["-display_rotation:v:0", &format!("{}", track.output_rotation())]);
+            }
+            if stretch != 1.0 {
+                command.args(["-itsscale", &format!("{stretch:.8}")]);
             }
             command.args(["-f", "concat", "-safe", "0", "-i"]).arg(list);
             joined = Some(inputs);
@@ -684,7 +687,7 @@ pub fn export(project: &Project, options: &Options, control: &Control) -> Result
         }
         let mut list: Vec<Segment> = chosen.into_iter().map(|(_, s)| s).collect();
         segments::sort(&mut list);
-        let chapters: Vec<Chapter> = list.iter().map(|s| Chapter { start: s.start, end: s.end.unwrap_or(duration), title: s.name.clone() }).collect();
+        let chapters: Vec<Chapter> = list.iter().map(|s| Chapter { start: s.start * exporter.stretch(), end: s.end.unwrap_or(duration) * exporter.stretch(), title: s.name.clone() }).collect();
         let output = exporter.output_path("${FILENAME}-chapters", None, &[])?;
         let partial = Partial::beside(&exporter.folder, &exporter.container);
         exporter.piece(&Plan { base: 0.0, end: duration, video: 0.0, encode: 0.0 }, &partial.0, true, &chapters, (0.0, 1.0))?;

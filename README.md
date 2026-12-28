@@ -11,6 +11,8 @@ recording in the style of FastStone Capture, and lossless video cutting in the s
 Everything runs on your computer. Files are sent nowhere, except by the "Google Drive" tool. The app asks
 github.com at most once a day whether there is a new version; turn it off in *Settings > Application*.
 
+See what is new in the [changelog](CHANGELOG.md).
+
 ## Install
 
 | File | For |
@@ -48,7 +50,7 @@ Office on the computer.
 | Right-click | What you can do |
 |---|---|
 | Pictures | Remove the background\*, upscale\*, erase objects\*, crop to 1:1, 4:5, 9:16, 16:9, add a logo, compress to a size in KB, OCR, remove EXIF and GPS |
-| Video | Subtitles\*, transcripts\*, separate vocals\*, cut silence, turn landscape into portrait, normalize loudness, extract frames, make proxies, compress to a size, remove noise |
+| Video | Extract the sound (MP3, M4A, WAV, FLAC or the original sound untouched), subtitles\*, transcripts\*, separate vocals\*, cut silence, turn landscape into portrait, normalize loudness, extract frames, make proxies, compress to a size, remove noise |
 | Audio | Transcripts\*, subtitles\*, separate vocals\*, remove noise, cut silence, normalize loudness, trim |
 | PDF, Word | Merge, split, compress, make scans searchable, check spelling, read aloud |
 | Excel, CSV | Merge, remove duplicate rows, split by a column, quick charts |
@@ -93,6 +95,7 @@ keyframe; the experimental "smart" mode re-encodes just the first part.
 
 ```powershell
 CtrlAltKit.exe --conversion-preset "To Mp3" --no-window a.wav b.flac
+CtrlAltKit.exe --conversion-preset "To Mp4" --output-folder D:\out --no-window film.mkv
 CtrlAltKit.exe --tool crop-ratio --option ratio=9:16 --option mode=blur --no-window photo.jpg
 CtrlAltKit.exe --help
 ```

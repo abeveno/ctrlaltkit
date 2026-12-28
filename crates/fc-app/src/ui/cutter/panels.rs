@@ -132,11 +132,12 @@ pub fn segments(ui: &mut egui::Ui, document: &mut Document, focus_name: &mut boo
             let row = frame.show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 ui.horizontal(|ui| {
-                    let segment = &mut document.segments[index];
+                    let mut selected = document.segments[index].selected;
                     let handle = ui.add(egui::Label::new(RichText::new("≡").color(color(index))).selectable(false).sense(egui::Sense::drag())).on_hover_cursor(egui::CursorIcon::Grab);
                     handle.dnd_set_drag_payload(index);
-                    if ui.checkbox(&mut segment.selected, "").on_hover_text(tr("Export this segment", "Xuất đoạn này")).changed() {
-                        document.dirty = true;
+                    if ui.checkbox(&mut selected, "").on_hover_text(tr("Export this segment", "Xuất đoạn này")).changed() {
+                        document.checkpoint();
+                        document.segments[index].selected = selected;
                     }
                     let segment = &document.segments[index];
                     let range = segment.end.map_or_else(|| time::clock(segment.start), |e| format!("{} → {}", time::clock(segment.start), time::clock(e)));

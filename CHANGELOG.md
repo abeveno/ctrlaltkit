@@ -1,0 +1,81 @@
+# Changelog
+
+**English** · [Tiếng Việt](CHANGELOG.vi.md)
+
+## 0.8.0
+
+New tool: **Extract the sound** of a video as MP3, M4A, WAV, FLAC, or the original sound untouched.
+
+Then fifty small improvements, one per line.
+
+### Convert
+
+1. The default presets accept more files: ASF, DIVX, F4V, M2TS, MTS, MXF, VOB, AIF, CAF, AC3, AMR, DTS, MKA and others. Existing settings get them too.
+2. MP4, MOV and M4A start playing before the whole file has arrived, for example on a web page.
+3. WebM and OGV always use a colour format that browsers can play.
+4. If the graphics card cannot encode a video, the processor takes over instead of failing.
+5. The computer does not go to sleep during a conversion.
+6. A file that is open in another program gets its own message.
+7. So does a full disk.
+8. The tools accept JPEG XL, HEIF and DDS pictures, and more kinds of video and sound.
+9. Results can go to a folder you choose: *Save in* on the main window, `--output-folder` on the command line.
+
+### Main window, progress and settings
+
+10. One file can be taken off the list.
+11. A dropped folder can be replaced by the files inside it.
+12. Ctrl+V pastes files copied in Explorer, Ctrl+O chooses files, Enter converts.
+13. The list shows how many files there are, their size and their kinds.
+14. The last preset used for each file type is selected again.
+15. Cutting and merging work with very long lists of files.
+16. *Try again* repeats only the files that failed.
+17. *Open* opens a result straight away.
+18. The size before and after is shown, with the difference in percent.
+19. The window title shows the percentage, and the taskbar button flashes at the end.
+20. An error can be copied, and the number of failed files is shown.
+21. Settings ask before closing with unsaved changes; Ctrl+S saves.
+
+### Command line
+
+22. Preset and tool names no longer need exact capitals or spaces, and a wrong name gets a suggestion.
+23. Each file is printed as soon as it is finished.
+
+### File tools
+
+24. On USB sticks and network drives, which have no Recycle Bin, files are kept instead of being deleted for good.
+25. TAR.GZ no longer claims to have a password.
+26. If the archive cannot be removed after extracting, the extracted files are still reported. It is kept when links were skipped.
+27. Locking a folder keeps empty folders and file dates.
+28. Removing duplicate rows keeps the other sheets of an Excel file, and tools that read one sheet say so.
+29. "12.50" and "9.00" in a CSV file become numbers in Excel and keep their decimals.
+30. Text boxes in Word files are no longer read twice.
+31. Footnotes, endnotes, headers and footers of Word files are read as well.
+32. Old Japanese, Chinese and Korean text files are read correctly on computers in those languages, and old Vietnamese ones get properly joined accents.
+33. Merging tables into sheets always names each sheet after its file.
+34. CSV files keep their own separator, and TSV files stay TSV.
+35. Compressing a picture never makes it larger.
+36. Files with the same name from different folders can go into one archive.
+37. Split a PDF: *the pages I choose, in one file*, in the order you type them.
+
+### Video, sound and cutting
+
+38. Smart cut works together with a changed frame rate, and chapters follow the new speed.
+39. `film.mp4` and `film.mkv` in one folder no longer overwrite each other's project.
+40. A failed download leaves an existing file with the same name alone.
+41. Removing noise and normalizing loudness work on OGG, Opus and WAV files with a cover picture.
+42. Videos with non-square pixels, such as DVDs and old camcorders, are no longer squashed.
+43. Ctrl+Z also undoes ticking a segment.
+44. When no picture matches, the cutter says so and leaves no empty folder.
+
+### Capture and picture editor
+
+45. If saving, copying or sending a capture fails, the picture opens in the editor instead of being lost.
+46. Pressing Delete while dragging a shape no longer closes the editor.
+47. Ctrl+Shift+Z redoes.
+48. Saving an animated GIF from the editor asks for a new name, because only its first frame is open.
+49. Discarding a recording takes two clicks.
+50. A plain letter or digit can no longer become a global hotkey, and the colour picker takes the colour you see, including shapes.
+
+## Earlier versions
+
+See the [releases page](https://github.com/abeveno/ctrlaltkit/releases).

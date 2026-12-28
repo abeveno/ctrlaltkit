@@ -177,11 +177,18 @@ impl Window {
         });
     }
 
-    fn duplicate_key(&self) -> Option<Hotkey> {
+    /// Phím không dùng được và lý do.
+    fn bad_key(&self) -> Option<(&'static str, Hotkey)> {
         let recorder = &self.config.recorder;
         let mut seen = std::collections::HashSet::new();
         let keys = self.config.hotkeys.iter().map(|(_, k)| *k).chain([recorder.stop_key, recorder.pause_key, recorder.zoom_key]);
-        keys.into_iter().find(|k| !seen.insert((k.modifiers, k.key)))
+        keys.into_iter().find_map(|k| {
+            if k.blocks_typing() {
+                Some((tr("Add Ctrl, Alt or Win, or this key can no longer be typed:", "Hãy thêm Ctrl, Alt hoặc Win, không thì không gõ được phím này nữa:"), k))
+            } else {
+                (!seen.insert((k.modifiers, k.key))).then_some((tr("Used twice:", "Bị trùng phím:"), k))
+            }
+        })
     }
 
     fn save(&mut self, context: &egui::Context) {
@@ -211,8 +218,8 @@ impl eframe::App for Window {
         egui::TopBottomPanel::bottom("actions").show(context, |ui| {
             ui.add_space(8.0);
             ui.horizontal(|ui| {
-                let duplicate = self.duplicate_key();
-                if ui.add_enabled(duplicate.is_none(), primary_button(tr("Save", "Lưu"))).clicked() {
+                let bad = self.bad_key();
+                if ui.add_enabled(bad.is_none(), primary_button(tr("Save", "Lưu"))).clicked() {
                     self.save(context);
                 }
                 if ui.button(tr("Cancel", "Huỷ")).clicked() {
@@ -221,8 +228,8 @@ impl eframe::App for Window {
                 if ui.button(tr("Restore defaults", "Về mặc định")).clicked() {
                     self.config = Config { last_region: self.saved.last_region, ..Config::default() };
                 }
-                if let Some(key) = duplicate {
-                    ui.colored_label(FAILURE, format!("{} {}", tr("Used twice:", "Bị trùng phím:"), key.text()));
+                if let Some((reason, key)) = bad {
+                    ui.colored_label(FAILURE, format!("{reason} {}", key.text()));
                 }
                 if let Some(error) = &self.error {
                     ui.colored_label(FAILURE, error);

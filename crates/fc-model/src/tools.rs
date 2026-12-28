@@ -6,12 +6,12 @@ use crate::lang::tr;
 use crate::paths::extension_of;
 
 const IMAGE: &[&str] = &[
-    "arw", "avif", "bmp", "cr2", "dng", "exr", "heic", "jfif", "jpeg", "jpg", "nef", "png", "psd", "raf", "svg", "tga", "tif", "tiff", "webp",
+    "arw", "avif", "bmp", "cr2", "dds", "dng", "exr", "heic", "heif", "jfif", "jpeg", "jpg", "jxl", "nef", "png", "psd", "raf", "svg", "tga", "tif", "tiff", "webp",
 ];
 const VIDEO: &[&str] = &[
-    "3gp", "3gpp", "avi", "flv", "m2ts", "m4v", "mkv", "mov", "mp4", "mpeg", "mpg", "mts", "ogv", "rm", "ts", "vob", "webm", "wmv",
+    "3gp", "3gpp", "asf", "avi", "divx", "f4v", "flv", "m2ts", "m4v", "mkv", "mov", "mp4", "mpeg", "mpg", "mts", "mxf", "ogv", "rm", "ts", "vob", "webm", "wmv",
 ];
-const AUDIO: &[&str] = &["aac", "ac3", "aiff", "ape", "flac", "m4a", "m4b", "mka", "mp3", "oga", "ogg", "opus", "wav", "wma"];
+const AUDIO: &[&str] = &["aac", "ac3", "aif", "aiff", "amr", "ape", "caf", "dts", "flac", "m4a", "m4b", "mka", "mp3", "oga", "ogg", "opus", "wav", "wma", "wv"];
 const PDF: &[&str] = &["pdf"];
 const OFFICE: &[&str] = &["doc", "docx", "odt", "rtf", "ppt", "pptx", "odp"];
 const TEXT: &[&str] = &["txt", "md", "srt"];
@@ -56,6 +56,7 @@ pub const TOOLS: &[Tool] = &[
     Tool { at_most: 1, ..tool("erase-object", "Erase an object...", "Xoá vật thể...", &[IMAGE]) },
     tool("ocr", "Copy text from the picture (OCR)...", "Lấy chữ trong ảnh (OCR)...", &[IMAGE, PDF]),
     tool("strip-metadata", "Remove EXIF and GPS...", "Xoá EXIF, GPS...", &[TAGGED]),
+    tool("extract-audio", "Extract the sound to MP3, M4A, WAV...", "Tách nhạc, tiếng ra MP3, M4A, WAV...", &[VIDEO]),
     tool("subtitles", "Make subtitles (SRT)...", "Tạo phụ đề SRT...", &[VIDEO, AUDIO]),
     tool("transcribe", "Speech to text...", "Chép lời thành văn bản...", &[AUDIO, VIDEO]),
     tool("vocals", "Separate vocals and music...", "Tách lời và nhạc...", &[AUDIO, VIDEO]),
@@ -192,10 +193,13 @@ mod tests {
         let (special, general) = ids(&["a.PNG"]);
         assert!(special.contains(&"strip-metadata") && !special.contains(&"pdf-merge") && !special.contains(&"cut-silence"));
         assert!(general.contains(&"qr") && !general.contains(&"compare"));
+        assert!(["a.jxl", "a.heif", "a.dds"].iter().all(|name| ids(&[name]).0 == ids(&["a.exr"]).0));
         assert_eq!(ids(&["a.png", "b.docx"]).0, ["pdf-merge"]);
         assert!(ids(&["a.xyz", "b"]).1.contains(&"compare"));
         assert!(!ids(&["a", "b", "c"]).1.contains(&"compare"));
         assert!(ids(&["a.csv", "b.xlsx"]).0.contains(&"table-merge"));
+        assert_eq!(ids(&["a.mp4", "b.MKV"]).0[0], "extract-audio");
+        assert!(!ids(&["a.mp3"]).0.contains(&"extract-audio"));
         assert_eq!(Selection::of(&["a.mp4"]).group(), "Video tools");
         assert_eq!(Selection::of(&["a.mp4", "b.mp3"]).group(), "Tools");
     }

@@ -181,7 +181,8 @@ pub fn single_extension(stream: &Stream, cover: bool) -> &'static str {
             "vorbis" => "ogg",
             "flac" => "flac",
             "ac3" => "ac3",
-            _ if codec.starts_with("pcm_") && !codec.contains("bluray") && !codec.contains("dvd") => "wav",
+            // WAV không chứa được các kiểu PCM khác, như pcm_s16be trong file MOV.
+            _ if codec.starts_with("pcm_") && (codec.ends_with("le") || ["pcm_u8", "pcm_alaw", "pcm_mulaw"].contains(&codec)) => "wav",
             _ => "mka",
         },
         Kind::Subtitle => match codec {
@@ -222,6 +223,12 @@ mod tests {
         assert_eq!(same_container(Path::new("a.webm"), &[track(&h264)]), "mkv");
         assert_eq!(same_container(Path::new("a.m2ts"), &[track(&h264)]), "ts");
         assert_eq!(same_container(Path::new("a.xyz"), &[track(&opus)]), "mka");
+    }
+
+    #[test]
+    fn single_tracks() {
+        let extension = |codec: &str| single_extension(&stream(Kind::Audio, codec), false);
+        assert_eq!(["aac", "mp3", "dts", "pcm_s24le", "pcm_s16be"].map(extension), ["m4a", "mp3", "mka", "wav", "mka"]);
     }
 
     #[test]

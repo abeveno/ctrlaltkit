@@ -180,7 +180,7 @@ impl Editor {
         let Some(page) = self.page() else { return false };
         let known = page.document.path.clone().filter(|p| {
             let extension = fc_model::paths::extension_of(p);
-            !choose && (output::FORMATS.contains(&extension.as_str()) || extension == PROJECT || extension == "jpeg" || extension == "tif")
+            !choose && !page.document.animated && (output::FORMATS.contains(&extension.as_str()) || extension == PROJECT || extension == "jpeg" || extension == "tif")
         });
         let path = known.or_else(|| {
             let suggested = page.document.path.as_ref().map_or_else(|| output::automatic_path(&folder, &template, &page.document.title, &format), |p| p.with_extension(&format));
@@ -545,6 +545,10 @@ impl Editor {
 
     fn edit_object(&mut self, action: ObjectAction) {
         let Some(page) = self.page() else { return };
+        if page.canvas.busy() {
+            // Đang kéo dở thì thao tác kéo còn giữ số thứ tự của hình; xoá lúc này là hỏng.
+            return;
+        }
         let objects = &mut page.document.objects;
         let Some(index) = page.canvas.selected.filter(|i| *i < objects.len()) else { return };
         match action {
@@ -601,11 +605,12 @@ impl Editor {
         if typing || self.dialog.is_some() {
             return;
         }
-        if pressed(&UNDO) {
-            self.step(true);
-        }
+        // egui coi Ctrl+Shift+Z cũng khớp với Ctrl+Z, nên phải hỏi phím làm lại trước.
         if pressed(&REDO) || pressed(&shortcut(Modifiers::CTRL | Modifiers::SHIFT, Key::Z)) {
             self.step(false);
+        }
+        if pressed(&UNDO) {
+            self.step(true);
         }
         if pressed(&DUPLICATE) {
             self.edit_object(ObjectAction::Duplicate);

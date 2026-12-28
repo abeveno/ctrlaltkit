@@ -7,23 +7,72 @@ use std::time::{Duration, Instant};
 use eframe::egui;
 use fc_engine::Job;
 use fc_model::tools::{Selection, matching};
+use fc_model::lang::tr;
 use fc_model::{Preset, Settings, paths};
+use fc_tools::output::readable_size;
+
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VIRTUAL_KEY, VK_CONTROL, VK_V};
 
 use super::{FAILURE, Next, file_name, primary_button, settings_button, logo};
 use crate::i18n::{T, t};
 use crate::{capture, shell_menu, top_menu};
 
 /// Danh sách file đi qua một file tạm, vì dòng lệnh của Windows có giới hạn độ dài.
-fn open_tool(id: &str, files: &[PathBuf]) -> anyhow::Result<()> {
+fn launch_with(arguments: &[&str], files: &[PathBuf]) -> anyhow::Result<()> {
+    let mut arguments: Vec<PathBuf> = arguments.iter().map(PathBuf::from).collect();
+    if files.is_empty() {
+        return capture::launch(arguments);
+    }
     let list = fc_engine::platform::temporary_file("files.txt");
     std::fs::write(&list, files.iter().map(|f| f.display().to_string()).collect::<Vec<_>>().join("\r\n"))?;
-    capture::launch([Path::new("--tool"), Path::new(id), Path::new("--input-files-once"), &list])
+    arguments.extend(["--input-files-once".into(), list]);
+    capture::launch(arguments)
+}
+
+/// Mọi file trong các thư mục con, theo thứ tự tên. Thư mục không đọc được thì bỏ qua.
+fn files_inside(folder: &Path, found: &mut Vec<PathBuf>) {
+    let mut entries: Vec<_> = std::fs::read_dir(folder).into_iter().flatten().flatten().collect();
+    entries.sort_by_key(|e| e.file_name());
+    for entry in entries {
+        // Liên kết có thể trỏ ngược lên thư mục cha.
+        match entry.file_type() {
+            Ok(kind) if kind.is_dir() => files_inside(&entry.path(), found),
+            Ok(kind) if kind.is_file() => found.push(entry.path()),
+            _ => {}
+        }
+    }
+}
+
+/// "5 file · 12.3 MB · 3 docx, 2 mp3".
+fn summary(files: &[PathBuf]) -> String {
+    let mut kinds: Vec<(String, usize)> = Vec::new();
+    let mut size = 0;
+    for file in files {
+        let kind = if file.is_dir() { tr("folder", "thư mục").to_owned() } else { paths::extension_of(file) };
+        size += file.metadata().map_or(0, |m| if m.is_file() { m.len() } else { 0 });
+        match kinds.iter_mut().find(|(k, _)| *k == kind) {
+            Some((_, count)) => *count += 1,
+            None => kinds.push((kind, 1)),
+        }
+    }
+    kinds.sort_by_key(|(_, count)| std::cmp::Reverse(*count));
+    let more = if kinds.len() > 6 { ", ..." } else { "" };
+    let kinds: Vec<String> = kinds.iter().take(6).map(|(kind, count)| format!("{count} {}", if kind.is_empty() { "?" } else { kind })).collect();
+    if let [_] = files {
+        return format!("{}  ·  {}", readable_size(size), kinds.join(", ").trim_start_matches("1 "));
+    }
+    format!("{} {}  ·  {}  ·  {}{more}", files.len(), tr("items", "mục"), readable_size(size), kinds.join(", "))
 }
 
 #[derive(Default)]
 pub struct Home {
     files: Vec<PathBuf>,
     preset: Option<String>,
+    /// Tính lại khi danh sách đổi, vì phải hỏi ổ đĩa dung lượng từng file.
+    summary: Option<String>,
+    /// Ghi kết quả vào đây; không có thì theo preset.
+    folder: Option<PathBuf>,
+    paste_held: bool,
     registered: Option<bool>,
     /// Windows 11 đang giấu mục này trong "Show more options".
     hidden: Option<bool>,
@@ -43,7 +92,32 @@ impl Home {
         for file in files {
             if file.exists() && !self.files.contains(&file) {
                 self.files.push(file);
+                self.summary = None;
             }
+        }
+    }
+
+    /// Thay các thư mục bằng những file bên trong.
+    fn open_folders(&mut self) {
+        let mut found = Vec::new();
+        for item in std::mem::take(&mut self.files) {
+            if item.is_dir() { files_inside(&item, &mut found) } else { found.push(item) }
+        }
+        self.summary = None;
+        let mut seen = std::collections::HashSet::new();
+        self.files = found.into_iter().filter(|f| seen.insert(f.clone())).collect();
+    }
+
+    fn keys(&mut self, context: &egui::Context) {
+        // egui không báo Ctrl+V khi clipboard chỉ có file, nên hỏi thẳng Windows.
+        let down = |key: VIRTUAL_KEY| unsafe { GetAsyncKeyState(key.0 as i32) } < 0;
+        let held = context.input(|i| i.focused) && down(VK_CONTROL) && down(VK_V);
+        if held && !self.paste_held {
+            self.add(fc_capture::output::clipboard_files());
+        }
+        self.paste_held = held;
+        if context.input_mut(|i| i.consume_key(egui::Modifiers::CTRL, egui::Key::O)) {
+            self.choose_files();
         }
     }
 
@@ -64,6 +138,7 @@ impl Home {
             i.raw.dropped_files.iter().filter_map(|f| f.path.clone()).collect::<Vec<_>>()
         }));
 
+        self.keys(context);
         egui::TopBottomPanel::top("title").show(context, |ui| {
             ui.add_space(6.0);
             ui.horizontal(|ui| {
@@ -122,6 +197,11 @@ impl Home {
 
     fn selection(&mut self, ui: &mut egui::Ui, settings: &Settings) -> Option<Vec<Arc<Job>>> {
         let compatible = self.compatible(settings);
+        let extension = paths::extension_of(&self.files[0]);
+        if self.preset.is_none() {
+            // Chuỗi rỗng: đã hỏi rồi, chưa có gì để nhớ.
+            self.preset = Some(super::tools::last_preset(&extension).unwrap_or_default());
+        }
         let selected = self
             .preset
             .as_ref()
@@ -149,26 +229,68 @@ impl Home {
                 },
             );
             start = ui.add(primary_button(t(T::Convert))).clicked();
+            // Enter khi không đứng ở nút nào.
+            start |= ui.ctx().memory(|m| m.focused().is_none()) && ui.input(|i| i.key_pressed(egui::Key::Enter));
         });
+        self.destination(ui);
         ui.horizontal(|ui| {
             if ui.button(t(T::ChooseFiles)).clicked() {
                 self.choose_files();
             }
             if ui.button(t(T::Clear)).clicked() {
                 self.files.clear();
+                self.preset = None;
             }
             self.tools_menu(ui);
         });
         ui.separator();
-        egui::ScrollArea::vertical().auto_shrink(false).show_rows(ui, 20.0, self.files.len(), |ui, rows| {
-            for file in &self.files[rows] {
-                ui.add(egui::Label::new(file_name(file)).truncate()).on_hover_text(file.display().to_string());
+        let text = self.summary.get_or_insert_with(|| summary(&self.files)).clone();
+        let has_folder = text.contains(tr("folder", "thư mục"));
+        ui.horizontal(|ui| {
+            ui.weak(text);
+            if has_folder && ui.button(tr("Use the files inside the folders", "Lấy các file trong thư mục")).clicked() {
+                self.open_folders();
             }
         });
+        let mut removed = None;
+        egui::ScrollArea::vertical().auto_shrink(false).show_rows(ui, ui.spacing().interact_size.y, self.files.len(), |ui, rows| {
+            for index in rows {
+                let file = &self.files[index];
+                ui.horizontal(|ui| {
+                    if ui.add(egui::Button::new("×").frame(false)).on_hover_text(tr("Remove from the list", "Bỏ khỏi danh sách")).clicked() {
+                        removed = Some(index);
+                    }
+                    ui.add(egui::Label::new(file_name(file)).truncate()).on_hover_text(file.display().to_string());
+                });
+            }
+        });
+        if let Some(index) = removed {
+            self.files.remove(index);
+            self.summary = None;
+        }
 
         let selected = selected.filter(|_| start && !self.files.is_empty())?;
+        super::tools::remember_preset(&extension, &selected.full_name());
         let preset = Arc::new(selected.clone());
-        Some(self.files.iter().map(|f| Job::new(f.clone(), Arc::clone(&preset))).collect())
+        Some(self.files.iter().map(|f| Job::into_folder(f.clone(), Arc::clone(&preset), self.folder.clone())).collect())
+    }
+
+    /// Nơi ghi kết quả: theo preset, hoặc một thư mục chọn riêng cho lần này.
+    fn destination(&mut self, ui: &mut egui::Ui) {
+        ui.horizontal(|ui| {
+            ui.label(tr("Save in", "Lưu vào"));
+            let name = self.folder.as_ref().map_or_else(|| tr("the folder set by the preset", "thư mục theo preset").to_owned(), |f| f.display().to_string());
+            ui.menu_button(name, |ui| {
+                if ui.button(tr("The folder set by the preset", "Thư mục theo preset")).clicked() {
+                    self.folder = None;
+                    ui.close_menu();
+                }
+                if ui.button(tr("Another folder...", "Thư mục khác...")).clicked() {
+                    ui.close_menu();
+                    self.folder = rfd::FileDialog::new().pick_folder().or(self.folder.take());
+                }
+            });
+        });
     }
 
     /// Các công cụ hợp với những file đang có, như trong menu chuột phải.
@@ -190,7 +312,7 @@ impl Home {
             chosen
         });
         if let Some(id) = response.inner.flatten() {
-            self.error = open_tool(id, &self.files).err().map(|e| format!("{e:#}"));
+            self.error = launch_with(&["--tool", id], &self.files).err().map(|e| format!("{e:#}"));
         }
     }
 
@@ -204,8 +326,7 @@ impl Home {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 for (name, option) in [(T::Merge, "--merge"), (T::Cut, "--cut")] {
                     if ui.button(t(name)).clicked() {
-                        let arguments = std::iter::once(PathBuf::from(option)).chain(files.iter().cloned());
-                        error = Some(capture::launch(arguments).err().map(|e| format!("{e:#}")));
+                        error = Some(launch_with(&[option], files).err().map(|e| format!("{e:#}")));
                     }
                 }
             });
@@ -280,5 +401,28 @@ impl Home {
             ui.colored_label(FAILURE, error);
         }
         ui.add_space(8.0);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn folders_are_replaced_by_their_files() {
+        let root = std::env::temp_dir().join(format!("fileconverter-home-{}", std::process::id()));
+        std::fs::create_dir_all(root.join("b/c")).unwrap();
+        for name in ["a.mp3", "b/x.mp3", "b/c/y.wav"] {
+            std::fs::write(root.join(name), [0; 2048]).unwrap();
+        }
+        let mut home = Home::default();
+        home.add([root.join("b"), root.join("b/x.mp3"), root.join("a.mp3"), root.join("không có.mp3")]);
+        assert_eq!(home.files.len(), 3);
+        home.open_folders();
+        let names: Vec<_> = home.files.iter().map(|f| file_name(f)).collect();
+        let text = summary(&home.files);
+        std::fs::remove_dir_all(&root).unwrap();
+        assert_eq!(names, ["y.wav", "x.mp3", "a.mp3"]);
+        assert!(text.starts_with("3 ") && text.contains("6.0 KB") && text.ends_with("2 mp3, 1 wav"), "{text}");
     }
 }

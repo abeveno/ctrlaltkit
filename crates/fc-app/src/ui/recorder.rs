@@ -122,9 +122,17 @@ impl Window {
                     });
                     self.recovering = Some(receiver);
                 }
-                if ui.button(tr("Delete it", "Xoá bỏ")).clicked() {
-                    record::discard(&session);
-                    self.unfinished = record::unfinished();
+                // Xoá là mất hẳn, nên phải bấm hai lần trong ba giây.
+                let (id, now) = (ui.id().with(&session), ui.input(|i| i.time));
+                let sure = ui.data(|d| d.get_temp::<f64>(id)).is_some_and(|at| now - at < 3.0);
+                if ui.button(if sure { tr("Click again to delete", "Bấm lần nữa để xoá") } else { tr("Delete it", "Xoá bỏ") }).clicked() {
+                    if sure {
+                        record::discard(&session);
+                        self.unfinished = record::unfinished();
+                    } else {
+                        ui.data_mut(|d| d.insert_temp(id, now));
+                        ui.ctx().request_repaint_after(std::time::Duration::from_millis(3050));
+                    }
                 }
             });
         });

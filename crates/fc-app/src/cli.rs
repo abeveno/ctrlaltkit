@@ -29,6 +29,7 @@ Usage:
 
 Options:
   --input-files <list.txt>      read input files from a UTF-8 text file, one per line
+  --output-folder <folder>      with --conversion-preset: put the results in this folder
   --no-window                   convert without a window and print the results
   --cut-mode <mode>             with --cut --no-window: keyframe (default), normal or smart
   --merge-segments              with --cut --no-window: write one file with every segment
@@ -52,7 +53,7 @@ Options:
 pub enum Action {
     Home,
     Settings,
-    Convert { preset: String, files: Vec<PathBuf> },
+    Convert { preset: String, files: Vec<PathBuf>, folder: Option<PathBuf> },
     ListPresets,
     Capture { background: bool },
     CaptureNow(Mode),
@@ -98,6 +99,7 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
     let mut top_level = false;
     let mut segments = None;
     let mut output = None;
+    let mut folder = None;
     let mut cut_mode = CutMode::Keyframe;
     let mut merge_segments = false;
     let mut values = Vec::new();
@@ -146,6 +148,7 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
             "list-tools" => action = Some(Action::ListTools),
             "segments" => segments = Some(PathBuf::from(value()?)),
             "output" => output = Some(PathBuf::from(value()?)),
+            "output-folder" => folder = Some(PathBuf::from(value()?)),
             "merge-segments" => merge_segments = true,
             "cut-mode" => {
                 cut_mode = match value()?.to_string_lossy().to_ascii_lowercase().as_str() {
@@ -181,18 +184,25 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
         (Some(Action::Cut { .. }), _) => Action::Cut { files, segments, mode: cut_mode, merge: merge_segments },
         (Some(Action::Merge { .. }), _) if no_window && (files.len() < 2 || output.is_none()) => bail!("--merge --no-window needs --output and at least two files"),
         (Some(Action::Merge { .. }), _) => Action::Merge { files, output },
-        (Some(Action::Tool { id, .. }), _) if fc_model::tools::find(&id).is_none() => bail!("unknown tool {id}"),
+        (Some(Action::Tool { id, .. }), _) if fc_model::tools::find(&id).is_none() => {
+            let close = fc_model::closest(&id, fc_model::tools::TOOLS.iter().map(|t| t.id.to_owned()));
+            bail!("unknown tool {id}{}", did_you_mean(&close, "--list-tools"))
+        }
         (Some(Action::Tool { .. }), _) if files.is_empty() => bail!("no input file"),
         (Some(Action::Tool { id, .. }), _) => Action::Tool { id, files, values },
         (Some(Action::Pin { file, .. }), _) => Action::Pin { file, title },
         (Some(Action::Record { .. }), _) => Action::Record { start_at },
         (Some(action), _) => action,
         (None, Some(_)) if files.is_empty() => bail!("no input file"),
-        (None, Some(preset)) => Action::Convert { preset, files },
+        (None, Some(preset)) => Action::Convert { preset, files, folder },
         (None, None) if files.is_empty() => Action::Home,
         (None, None) => bail!("--conversion-preset is required to convert files"),
     };
     Ok(Options { action, no_window })
+}
+
+pub fn did_you_mean(names: &[String], list: &str) -> String {
+    if names.is_empty() { format!(" (see {list})") } else { format!(". Did you mean: {}? (see {list})", names.join(", ")) }
 }
 
 fn parse_time(text: &str) -> Result<(u16, u16)> {
@@ -224,8 +234,10 @@ mod tests {
         assert!(options.no_window);
         assert_eq!(
             options.action,
-            Action::Convert { preset: "To Mp3".into(), files: vec!["a.wav".into(), "b c.wav".into()] }
+            Action::Convert { preset: "To Mp3".into(), files: vec!["a.wav".into(), "b c.wav".into()], folder: None }
         );
+        let expected = Action::Convert { preset: "x".into(), files: vec!["a.wav".into()], folder: Some("D:\\ra".into()) };
+        assert_eq!(run(&["--conversion-preset", "x", "a.wav", "--output-folder", "D:\\ra"]).unwrap().action, expected);
         assert_eq!(run(&[]).unwrap().action, Action::Home);
         assert!(run(&["--conversion-preset"]).is_err());
         assert!(run(&["--conversion-preset", "To Mp3"]).is_err());
@@ -262,6 +274,7 @@ mod tests {
         let expected = Action::Tool { id: "qr".into(), files: vec!["a.txt".into()], values: vec![("text".into(), "a=b".into())] };
         assert_eq!(run(&["--tool", "qr", "a.txt", "--option", "text=a=b"]).unwrap().action, expected);
         assert!(run(&["--tool", "nope", "a.txt"]).is_err());
+        assert!(run(&["--tool", "pdf-mege", "a.pdf"]).unwrap_err().to_string().contains("pdf-merge"));
         assert!(run(&["--tool", "qr"]).is_err());
         assert!(run(&["--tool", "qr", "a.txt", "--option", "text"]).is_err());
     }
@@ -274,7 +287,7 @@ mod tests {
         let expected = vec![PathBuf::from("C:\\ả b.wav"), PathBuf::from("C:\\c.wav")];
         for option in ["--input-files", "--input-files-once"] {
             let options = run(&["--conversion-preset", "x", option, path]).unwrap();
-            assert_eq!(options.action, Action::Convert { preset: "x".into(), files: expected.clone() });
+            assert_eq!(options.action, Action::Convert { preset: "x".into(), files: expected.clone(), folder: None });
         }
         assert!(!list.exists());
     }

@@ -328,6 +328,10 @@ fn compress(file: &Path, values: &Values, control: &Control) -> Result<Report> {
         scale *= (limit as f64 / size as f64).sqrt().clamp(0.3, 0.93);
         picture.image = resized(scale)?;
     };
+    if before <= limit && done >= before {
+        // Đổi định dạng mà lại to hơn thì giữ file gốc.
+        return Ok(Report { notes: vec![format!("{}: {} ({})", output::name(file), tr("already small enough", "đã đủ nhỏ"), readable_size(before))], ..Report::default() });
+    }
     let (width, height) = picture.image.dimensions();
     let path = draft.keep()?;
     let note = format!("{}: {} → {}, {width}x{height}", output::name(&path), readable_size(before), readable_size(done));
@@ -414,6 +418,16 @@ mod tests {
         assert_eq!(result.get_pixel(0, 0).0, [255, 0, 0, 255]);
         assert_eq!(result.get_pixel(24, 99).0, [255, 0, 0, 255]);
         assert_eq!(result.get_pixel(26, 50), image.get_pixel(26, 50));
+    }
+
+    #[test]
+    fn a_small_picture_never_grows() {
+        let folder = tempfile::tempdir().unwrap();
+        let file = folder.path().join("a.png");
+        RgbaImage::from_fn(64, 64, |x, _| image::Rgba([if x % 2 == 0 { 0 } else { 255 }, 0, 0, 255])).save(&file).unwrap();
+        let report = run("compress-image", &[file], &values("compress-image", &[("size", "200"), ("format", "jpg")]), &Control::default()).unwrap();
+        assert!(report.files.is_empty() && report.errors.is_empty() && report.notes.len() == 1, "{report:?}");
+        assert_eq!(std::fs::read_dir(folder.path()).unwrap().count(), 1);
     }
 
     #[test]

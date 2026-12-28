@@ -110,6 +110,38 @@ impl Cell {
             _ => self.clone(),
         }
     }
+
+    /// "12.50" thành số mà vẫn hiện đủ hai số lẻ. Ba số lẻ có thể là dấu chấm phần nghìn nên giữ là chữ.
+    fn padded(&self) -> Option<(f64, usize)> {
+        let Cell::Text(text) = self else { return None };
+        let (whole, part) = text.strip_prefix('-').unwrap_or(text).split_once('.')?;
+        let digits = |t: &str| !t.is_empty() && t.bytes().all(|b| b.is_ascii_digit());
+        let plain = digits(whole) && digits(part) && whole.len() <= 12 && part.len() <= 2 && part.ends_with('0') && (whole == "0" || !whole.starts_with('0'));
+        plain.then(|| text.parse().ok()).flatten().map(|value| (value, part.len()))
+    }
+}
+
+/// Dấu ngăn cột cho kết quả "cùng loại với file gốc": Excel ở nhiều nước mở file dấu chấm phẩy, không mở được dấu phẩy.
+fn separator(values: &Values, source: &Path) -> u8 {
+    if !values.is("format", "same") || !is_csv(source) {
+        return b',';
+    }
+    std::fs::read(source).map_or(b',', |bytes| {
+        let content = text::decode(&bytes);
+        content.strip_prefix("sep=").and_then(|rest| rest.bytes().next()).unwrap_or_else(|| delimiter(&content))
+    })
+}
+
+/// Trang đầu tiên, các trang còn lại, và câu nhắc rằng chúng không được dùng tới.
+fn first_sheet(file: &Path) -> Result<(Sheet, Vec<Sheet>, Option<String>)> {
+    let mut sheets = read(file)?;
+    let first = sheets.remove(0);
+    let note = (!sheets.is_empty()).then(|| unused_sheets(file, &first.name, sheets.len()));
+    Ok((first, sheets, note))
+}
+
+fn unused_sheets(file: &Path, used: &str, others: usize) -> String {
+    format!("{}: {} \"{used}\", {others} {}", output::name(file), tr("only read the sheet", "chỉ đọc trang"), tr("other sheets left out", "trang khác không dùng tới"))
 }
 
 fn is_csv(path: &Path) -> bool {
@@ -211,9 +243,14 @@ fn fill_sheet(sheet: &mut Worksheet, rows: &[Vec<Cell>], convert: bool) -> Resul
         bail!("{} ({})", tr("Excel cannot hold this many rows; choose CSV.", "Excel không chứa được ngần này dòng; hãy chọn CSV."), rows.len());
     }
     let (header, date, time) = (Format::new().set_bold(), Format::new().set_num_format("dd/mm/yyyy"), Format::new().set_num_format("dd/mm/yyyy hh:mm:ss"));
+    let decimals = ["0.0", "0.00"].map(|f| Format::new().set_num_format(f));
     for (y, row) in rows.iter().enumerate() {
         for (x, cell) in row.iter().enumerate() {
             let (y, x) = (y as u32, x as u16);
+            if let Some((value, places)) = cell.padded().filter(|_| convert) {
+                sheet.write_number_with_format(y, x, value, &decimals[places - 1])?;
+                continue;
+            }
             match if convert { cell.typed() } else { cell.clone() } {
                 Cell::Empty => {}
                 Cell::Text(text) if y == 0 => drop(sheet.write_string_with_format(y, x, text, &header)?),
@@ -232,11 +269,11 @@ fn fill_sheet(sheet: &mut Worksheet, rows: &[Vec<Cell>], convert: bool) -> Resul
     Ok(())
 }
 
-fn write_csv(rows: &[Vec<Cell>], path: &Path) -> Result<()> {
+fn write_csv(rows: &[Vec<Cell>], separator: u8, path: &Path) -> Result<()> {
     let mut file = std::io::BufWriter::new(std::fs::File::create(path)?);
     // Có dấu đầu file thì Excel mới hiện đúng tiếng Việt.
     std::io::Write::write_all(&mut file, "\u{feff}".as_bytes())?;
-    let mut writer = csv::WriterBuilder::new().flexible(true).from_writer(file);
+    let mut writer = csv::WriterBuilder::new().flexible(true).delimiter(separator).from_writer(file);
     for row in rows {
         writer.write_record(row.iter().map(Cell::text))?;
     }
@@ -259,10 +296,10 @@ fn sheet_name(name: &str, used: &mut HashSet<String>) -> String {
     candidate
 }
 
-fn write(sheets: &[Sheet], target: PathBuf, convert: bool) -> Result<PathBuf> {
+fn write(sheets: &[Sheet], target: PathBuf, convert: bool, separator: u8) -> Result<PathBuf> {
     let draft = Draft::new(target);
-    if extension_of(&draft.temporary) == "csv" {
-        write_csv(&sheets[0].rows, &draft.temporary)?;
+    if is_csv(&draft.temporary) {
+        write_csv(&sheets[0].rows, separator, &draft.temporary)?;
     } else {
         let mut book = Workbook::new();
         let mut used = HashSet::new();
@@ -283,6 +320,7 @@ fn format_field() -> Field {
 fn target_extension(values: &Values, source: &Path) -> &'static str {
     match values.text("format") {
         "csv" => "csv",
+        "same" if extension_of(source) == "tsv" => "tsv",
         "same" if is_csv(source) => "csv",
         _ => "xlsx",
     }
@@ -363,30 +401,34 @@ fn plain_note() -> String {
 }
 
 fn merge(files: &[PathBuf], values: &Values, control: &Control) -> Result<Report> {
-    let mut tables: Vec<(String, Sheet)> = Vec::new();
+    let mut tables: Vec<(String, String, Sheet)> = Vec::new();
+    let mut notes = Vec::new();
     for (index, file) in files.iter().enumerate() {
         control.check()?;
         let sheets = read(file)?;
         let take = if values.on("all") { sheets.len() } else { 1 };
         let many = take > 1;
+        if take < sheets.len() {
+            notes.push(unused_sheets(file, &sheets[0].name, sheets.len() - take));
+        }
         for sheet in sheets.into_iter().take(take) {
             let label = if many { format!("{} - {}", output::name(file), sheet.name) } else { output::name(file) };
-            tables.push((label, sheet));
+            // Nhiều file thì tên trang phải nói được nó từ file nào.
+            let page = if !many { output::stem(file) } else if files.len() == 1 { sheet.name.clone() } else { format!("{} - {}", output::stem(file), sheet.name) };
+            tables.push((label, page, sheet));
         }
         control.set_progress((index + 1) as f64 / files.len() as f64 * 0.7);
     }
     let convert = files.iter().any(|f| is_csv(f));
-    let mut notes = Vec::new();
     let (sheets, extension) = if values.is("mode", "sheets") {
-        let single = |label: &str| Path::new(label).file_stem().map_or_else(|| label.to_owned(), |s| s.to_string_lossy().into_owned());
-        let sheets: Vec<Sheet> = tables.into_iter().map(|(label, sheet)| Sheet { name: if label.contains(" - ") { sheet.name } else { single(&label) }, rows: sheet.rows }).collect();
+        let sheets: Vec<Sheet> = tables.into_iter().map(|(_, name, sheet)| Sheet { name, rows: sheet.rows }).collect();
         notes.push(format!("{} {}", sheets.len(), tr("sheets", "trang tính")));
         (sheets, "xlsx")
     } else {
         let mut columns: Vec<String> = Vec::new();
         let mut places: HashMap<String, usize> = HashMap::new();
         let mut rows: Vec<Vec<Cell>> = Vec::new();
-        for (label, sheet) in &tables {
+        for (label, _, sheet) in &tables {
             let map: Vec<usize> = headers(&sheet.rows)
                 .into_iter()
                 .map(|name| {
@@ -414,7 +456,7 @@ fn merge(files: &[PathBuf], values: &Values, control: &Control) -> Result<Report
         (vec![Sheet { name: tr("Merged", "Gộp").into(), rows }], target_extension(values, &files[0]))
     };
     let target = output::unused(output::parent(&files[0]).join(format!("{}.{extension}", tr("merged", "gộp"))));
-    let path = write(&sheets, target, convert)?;
+    let path = write(&sheets, target, convert, separator(values, &files[0]))?;
     if files.iter().any(|f| !is_csv(f)) {
         notes.push(plain_note());
     }
@@ -426,7 +468,7 @@ fn column_index(headers: &[String], name: &str) -> Result<usize> {
 }
 
 fn dedupe(file: &Path, values: &Values) -> Result<Report> {
-    let sheet = read(file)?.swap_remove(0);
+    let (sheet, others, unused) = first_sheet(file)?;
     let headers = headers(&sheet.rows);
     let columns = values.list("columns").into_iter().map(|c| column_index(&headers, c)).collect::<Result<Vec<_>>>()?;
     let loose = values.on("loose");
@@ -449,26 +491,31 @@ fn dedupe(file: &Path, values: &Values) -> Result<Report> {
         return Ok(Report { notes: vec![format!("{}: {}", output::name(file), tr("no duplicate rows", "không có dòng trùng"))], ..Report::default() });
     }
     let note = format!("{}: {} {}, {} {}", output::name(file), removed.len() - 1, tr("duplicate rows removed", "dòng trùng đã lọc"), kept.len() - 1, tr("rows kept", "dòng còn lại"));
-    let extension = target_extension(values, file);
+    let (extension, separator) = (target_extension(values, file), separator(values, file));
+    let mut notes = vec![note];
     let suffix = tr("_unique", "_lọc trùng");
     let mut files = Vec::new();
-    if extension == "csv" {
-        files.push(write(&[Sheet { name: String::new(), rows: kept }], beside(file, suffix, "csv"), false)?);
+    if extension != "xlsx" {
+        notes.extend(unused);
+        files.push(write(&[Sheet { name: String::new(), rows: kept }], beside(file, suffix, extension), false, separator)?);
         if values.on("removed") {
-            files.push(write(&[Sheet { name: String::new(), rows: removed }], beside(file, tr("_removed", "_bị lọc"), "csv"), false)?);
+            files.push(write(&[Sheet { name: String::new(), rows: removed }], beside(file, tr("_removed", "_bị lọc"), extension), false, separator)?);
         }
     } else {
         let mut sheets = vec![Sheet { name: sheet.name, rows: kept }];
+        // Các trang khác đi theo nguyên vẹn.
+        sheets.extend(others);
         if values.on("removed") {
             sheets.push(Sheet { name: tr("Removed", "Bị lọc").into(), rows: removed });
         }
-        files.push(write(&sheets, beside(file, suffix, "xlsx"), is_csv(file))?);
+        files.push(write(&sheets, beside(file, suffix, "xlsx"), is_csv(file), separator)?);
     }
-    Ok(Report { files, notes: vec![note], ..Report::default() })
+    Ok(Report { files, notes, ..Report::default() })
 }
 
 fn split(file: &Path, values: &Values, control: &Control) -> Result<Report> {
-    let sheet = read(file)?.swap_remove(0);
+    let (sheet, _, unused) = first_sheet(file)?;
+    let separator = separator(values, file);
     let column = column_index(&headers(&sheet.rows), values.text("column"))?;
     let mut order: Vec<String> = Vec::new();
     let mut groups: HashMap<String, (String, Vec<Vec<Cell>>)> = HashMap::new();
@@ -490,7 +537,7 @@ fn split(file: &Path, values: &Values, control: &Control) -> Result<Report> {
     let sheets = order.iter().filter_map(|key| groups.remove(key)).map(|(name, rows)| Sheet { name, rows });
     let note = format!("{}: {count} {}", output::name(file), tr("parts", "phần"));
     let path = if values.is("mode", "sheets") {
-        write(&sheets.collect::<Vec<_>>(), beside(file, tr("_split", "_tách"), "xlsx"), is_csv(file))?
+        write(&sheets.collect::<Vec<_>>(), beside(file, tr("_split", "_tách"), "xlsx"), is_csv(file), separator)?
     } else {
         let folder = output::unused(output::parent(file).join(format!("{}{}", output::stem(file), tr("_split", "_tách"))));
         std::fs::create_dir_all(&folder)?;
@@ -498,12 +545,12 @@ fn split(file: &Path, values: &Values, control: &Control) -> Result<Report> {
         for (index, sheet) in sheets.enumerate() {
             control.check()?;
             let target = output::unused(folder.join(format!("{}.{extension}", clean_name(&sheet.name))));
-            write(&[sheet], target, is_csv(file))?;
+            write(&[sheet], target, is_csv(file), separator)?;
             control.set_progress((index + 1) as f64 / count as f64);
         }
         folder
     };
-    Ok(Report { files: vec![path], notes: vec![note], ..Report::default() })
+    Ok(Report { files: vec![path], notes: std::iter::once(note).chain(unused).collect(), ..Report::default() })
 }
 
 /// Giá trị số của một cột, hoặc `None` nếu cột chủ yếu là chữ. Hiểu cả "1.234.567" và "1,234.5".
@@ -555,7 +602,7 @@ enum Kind {
 const MAXIMUM_BARS: usize = 20;
 
 fn chart(file: &Path, values: &Values) -> Result<Report> {
-    let sheet = read(file)?.swap_remove(0);
+    let (sheet, _, unused) = first_sheet(file)?;
     let headers = headers(&sheet.rows);
     let label = column_index(&headers, values.text("column"))?;
     let chosen = values.list("values");
@@ -668,7 +715,7 @@ fn chart(file: &Path, values: &Values) -> Result<Report> {
     let (picture, _) = fc_engine::image_io::decode(&svg.0, 1.5, None)?;
     let image = Draft::new(beside(file, tr("_chart", "_biểu đồ"), "png"));
     crate::picture::save(&picture, &image.temporary, 100)?;
-    Ok(Report { files: vec![image.keep()?, excel.keep()?], notes, ..Report::default() })
+    Ok(Report { files: vec![image.keep()?, excel.keep()?], notes: notes.into_iter().chain(unused).collect(), ..Report::default() })
 }
 
 /// Khoá xếp thứ tự ngày dạng năm-tháng-ngày hoặc ngày/tháng/năm.
@@ -915,6 +962,39 @@ mod tests {
         let mut names: Vec<_> = fs::read_dir(&report.files[0]).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
         names.sort();
         assert_eq!(names, ["Huế_TT.csv", "Hà Nội.csv"]);
+    }
+
+    #[test]
+    fn nothing_is_lost_on_the_way() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = |name: &str| folder.path().join(name);
+        // Giữ dấu ngăn cột của file gốc.
+        fs::write(path("a.csv"), "Tên;Giá\nÁo;12.50\nÁo;12.50\nMũ;9.00\nMã;1.500\n").unwrap();
+        let report = run_with("table-dedupe", &[path("a.csv")], &[]);
+        assert!(fs::read_to_string(&report.files[0]).unwrap().contains("Áo;12.50\n"));
+        fs::write(path("b.tsv"), "Tên\tGiá\nÁo\t1\nÁo\t1\n").unwrap();
+        let report = run_with("table-dedupe", &[path("b.tsv")], &[]);
+        assert!(extension_of(&report.files[0]) == "tsv" && fs::read_to_string(&report.files[0]).unwrap().contains("Áo\t1\n"));
+        // Số có đuôi 0 vẫn là số; "1.500" có thể là một nghìn rưỡi nên giữ nguyên chữ.
+        let report = run_with("table-dedupe", &[path("a.csv")], &[("format", "xlsx"), ("removed", "false")]);
+        let column: Vec<Cell> = read(&report.files[0]).unwrap()[0].rows[1..].iter().map(|r| r[1].clone()).collect();
+        assert_eq!(column, [Cell::Number(12.5), Cell::Number(9.0), Cell::Text("1.500".into())]);
+        // Các trang khác không biến mất, và tên trang nói được file gốc.
+        let book = |name: &str| {
+            let rows = |t: &str| [t, "x", "x"].iter().map(|c| vec![Cell::Text((*c).into())]).collect::<Vec<_>>();
+            write(&[Sheet { name: "Một".into(), rows: rows("A") }, Sheet { name: "Hai".into(), rows: rows("B") }], path(name), false, b',').unwrap()
+        };
+        let (first, second) = (book("Q1 - bán.xlsx"), book("Q2 - bán.xlsx"));
+        let names = |report: &Report| read(&report.files[0]).unwrap().into_iter().map(|s| s.name).collect::<Vec<_>>();
+        let report = run_with("table-dedupe", &[first.clone()], &[("removed", "false")]);
+        assert_eq!(names(&report), ["Một", "Hai"]);
+        let report = run_with("table-split", &[first.clone()], &[("column", "A")]);
+        assert!(report.notes.iter().any(|n| n.contains("\"Một\", 1")), "{:?}", report.notes);
+        let report = run_with("table-merge", &[first.clone(), second.clone()], &[("mode", "sheets")]);
+        assert_eq!(names(&report), ["Q1 - bán", "Q2 - bán"]);
+        assert_eq!(report.notes.iter().filter(|n| n.contains("\"Một\", 1")).count(), 2);
+        let report = run_with("table-merge", &[first, second], &[("mode", "sheets"), ("all", "true")]);
+        assert_eq!(names(&report), ["Q1 - bán - Một", "Q1 - bán - Hai", "Q2 - bán - Một", "Q2 - bán - Hai"]);
     }
 
     #[test]

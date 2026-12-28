@@ -101,6 +101,18 @@ pub fn open(path: &Path) -> Result<RgbaImage> {
     Ok(picture.image.into_rgba8())
 }
 
+/// Ảnh động: trình chỉnh sửa chỉ mở khung đầu, lưu đè lên là mất cả đoạn phim.
+pub fn is_animated(path: &Path) -> bool {
+    use image::AnimationDecoder;
+    let Ok(file) = std::fs::File::open(path).map(std::io::BufReader::new) else { return false };
+    match paths::extension_of(path).as_str() {
+        "gif" => image::codecs::gif::GifDecoder::new(file).is_ok_and(|d| d.into_frames().take(2).filter(Result::is_ok).count() > 1),
+        "webp" => image::codecs::webp::WebPDecoder::new(file).is_ok_and(|d| d.has_animation()),
+        "png" => image::codecs::png::PngDecoder::new(file).is_ok_and(|d| d.is_apng().unwrap_or(false)),
+        _ => false,
+    }
+}
+
 /// Tên file tự đặt theo mẫu; `(f)` là tiêu đề cửa sổ đã chụp.
 pub fn automatic_path(folder: &Path, template: &str, title: &str, extension: &str) -> PathBuf {
     let clean: String = title
@@ -264,6 +276,12 @@ pub fn clipboard_image() -> Option<RgbaImage> {
         };
     }
     files.first().and_then(|f| open(f).ok())
+}
+
+/// Các file đang được chép trong Explorer.
+pub fn clipboard_files() -> Vec<PathBuf> {
+    let Ok(_clipboard) = Clipboard::open() else { return Vec::new() };
+    unsafe { GetClipboardData(CF_HDROP.0 as u32).map(|data| dropped_files(HDROP(data.0))).unwrap_or_default() }
 }
 
 pub fn dropped_files(drop: HDROP) -> Vec<PathBuf> {

@@ -28,9 +28,13 @@ pub struct Document {
 }
 
 /// Dự án nằm cạnh video, cùng cách đặt tên với LosslessCut để hai chương trình mở được của nhau.
+/// Khi `a.mp4` và `a.mkv` cùng thư mục, dự án thứ hai mang cả tên đầy đủ để không đè lên dự án thứ nhất.
 pub fn project_path(media: &Path) -> PathBuf {
-    let stem = media.file_stem().map_or_else(String::new, |s| s.to_string_lossy().into_owned());
-    media.with_file_name(format!("{stem}-proj.llc"))
+    let name = |s: Option<&std::ffi::OsStr>| s.map_or_else(String::new, |s| s.to_string_lossy().into_owned());
+    let own = media.with_file_name(format!("{}-proj.llc", name(media.file_name())));
+    let usual = media.with_file_name(format!("{}-proj.llc", name(media.file_stem())));
+    let of_another = || media_of_project(&usual).is_some_and(|m| name(m.file_name()).to_lowercase() != name(media.file_name()).to_lowercase());
+    if own.is_file() || of_another() { own } else { usual }
 }
 
 /// File video mà dự án `.llc` nói tới.
@@ -385,7 +389,9 @@ mod tests {
         let path = project_path(&video);
         document.save_project(&path).unwrap();
         assert!(!document.dirty);
-        assert_eq!(media_of_project(&path), Some(video));
+        assert_eq!(media_of_project(&path), Some(video.clone()));
+        let twin = folder.join("a.mkv");
+        assert_eq!((project_path(&twin), project_path(&video)), (folder.join("a.mkv-proj.llc"), path.clone()));
         let mut other = self::document();
         other.load_project(&path).unwrap();
         assert_eq!(other.segments, document.segments);

@@ -11,6 +11,8 @@ file, chụp và quay màn hình kiểu FastStone Capture, cắt ghép video kh�
 Trước bản 0.4.0 ứng dụng tên là File Converter (Rust). Bản mới cài đè lên bản cũ và giữ nguyên thiết lập. Vài tên bên trong
 vẫn như cũ để cài đè được: `FileConverterShell.dll`, `FileConverterMenu.msix`, thư mục `%LOCALAPPDATA%\FileConverterRust`.
 
+Điểm mới của từng bản nằm trong [nhật ký thay đổi](CHANGELOG.vi.md).
+
 ## Cài đặt
 
 | File trong `release\` | Dành cho |
@@ -39,13 +41,13 @@ Tiếng Anh và tiếng Việt nằm trong mã nguồn, các ngôn ngữ khác n
 ## Công cụ theo loại file
 
 Bấm phải vào file, chọn *Ctrl-Alt-Kit*, rồi nhóm công cụ. Mỗi công cụ mở một cửa sổ nhỏ để chọn cách làm và nhớ lựa chọn cho lần
-sau. Kết quả luôn là file mới cạnh file gốc, trừ các mục ghi rõ "thay file gốc", "di chuyển" hoặc "Thùng rác". Cũng mở được từ
+sau. Kết quả luôn là file mới cạnh file gốc, trừ các mục ghi rõ "thay file gốc", "di chuyển" hoặc "Thùng rác". USB và ổ mạng không có Thùng rác, nên file ở đó được giữ lại. Cũng mở được từ
 nút "Công cụ" ở màn hình chính sau khi kéo thả file hoặc thư mục vào.
 
 | Bấm phải vào | Có thể làm |
 |---|---|
 | Ảnh | Tách nền\*, phóng nét\*, xoá vật thể\*, cắt khung 1:1, 4:5, 9:16, 16:9 (cắt bớt hoặc thêm nền mờ), đóng logo, nén về đúng số KB, lấy chữ (OCR), xoá EXIF và GPS |
-| Video | Tạo phụ đề SRT\*, chép lời\*, tách lời và nhạc\*, cắt khoảng lặng, đổi ngang sang dọc, chuẩn âm lượng -14 LUFS, trích khung hình làm thumbnail, tạo proxy, nén để gửi Zalo, lọc ồn |
+| Video | Tách nhạc, tiếng ra MP3, M4A, WAV, FLAC hoặc giữ nguyên tiếng gốc, tạo phụ đề SRT\*, chép lời\*, tách lời và nhạc\*, cắt khoảng lặng, đổi ngang sang dọc, chuẩn âm lượng -14 LUFS, trích khung hình làm thumbnail, tạo proxy, nén để gửi Zalo, lọc ồn |
 | Âm thanh | Chép lời\*, phụ đề\*, tách lời và nhạc\*, lọc ồn, cắt khoảng lặng, chuẩn âm lượng, cắt đoạn |
 | PDF, Word | Gộp (kèm được ảnh), tách, nén, OCR bản scan thành PDF tìm được chữ, soi chính tả, đọc thành giọng nói |
 | Excel, CSV | Gộp nhiều file, lọc dòng trùng, tách theo cột, vẽ nhanh biểu đồ (ảnh PNG và Excel sửa được) |
@@ -171,6 +173,7 @@ hoá Theora của nó tạo video OGV vỡ hình. Script tự kiểm tra và c�
 
 ```powershell
 CtrlAltKit.exe --conversion-preset "To Mp3" --no-window a.wav b.flac
+CtrlAltKit.exe --conversion-preset "To Mp4" --output-folder D:\ra --no-window phim.mkv
 CtrlAltKit.exe --list-presets
 CtrlAltKit.exe --capture-now region
 CtrlAltKit.exe --cut phim.mp4 --segments doan.csv --cut-mode keyframe --no-window

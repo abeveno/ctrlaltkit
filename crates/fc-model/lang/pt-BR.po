@@ -3484,6 +3484,24 @@ msgstr "Horizontal para vertical..."
 msgid "Normalize loudness (-14 LUFS)..."
 msgstr "Normalizar volume (-14 LUFS)..."
 
+msgid "Extract the sound to MP3, M4A, WAV..."
+msgstr "Extrair o som em MP3, M4A, WAV..."
+
+msgid "Original sound, no quality loss"
+msgstr "Som original, sem perda de qualidade"
+
+msgid "When there are several sound tracks"
+msgstr "Quando há várias faixas de som"
+
+msgid "Take the main one"
+msgstr "Usar a principal"
+
+msgid "One file for each"
+msgstr "Um arquivo para cada"
+
+msgid "sound tracks, only the main one was taken"
+msgstr "faixas de som, só a principal foi extraída"
+
 msgid "Extract frames for a thumbnail..."
 msgstr "Extrair quadros para thumbnail..."
 
@@ -3603,3 +3621,72 @@ msgstr "A versão {} está disponível."
 
 msgid "You have the latest version."
 msgstr "Você tem a versão mais recente."
+
+msgid "Add Ctrl, Alt or Win, or this key can no longer be typed:"
+msgstr "Adicione Ctrl, Alt ou Win, senão esta tecla não poderá mais ser digitada:"
+
+msgid "Another folder..."
+msgstr "Outra pasta..."
+
+msgid "Another program is using this file. Close it there, then try again."
+msgstr "Outro programa está usando este arquivo. Feche-o lá e tente novamente."
+
+msgid "Click again to delete"
+msgstr "Clique de novo para excluir"
+
+msgid "Click again to discard the recording"
+msgstr "Clique de novo para descartar a gravação"
+
+msgid "Copy the error"
+msgstr "Copiar o erro"
+
+msgid "Do not save"
+msgstr "Não salvar"
+
+msgid "No picture matched. Try a lower level or a shorter interval."
+msgstr "Nenhuma imagem correspondeu. Tente um nível menor ou um intervalo mais curto."
+
+msgid "Pages to keep, in this order"
+msgstr "Páginas a manter, nesta ordem"
+
+msgid "Remove from the list"
+msgstr "Remover da lista"
+
+msgid "Save in"
+msgstr "Salvar em"
+
+msgid "The disk is full. Free some space, then try again."
+msgstr "O disco está cheio. Libere espaço e tente novamente."
+
+msgid "The folder set by the preset"
+msgstr "A pasta definida pela predefinição"
+
+msgid "The pages I choose, in one file"
+msgstr "As páginas que eu escolher, em um arquivo"
+
+msgid "This drive has no Recycle Bin, so the file was kept:"
+msgstr "Esta unidade não tem Lixeira, então o arquivo foi mantido:"
+
+msgid "Try again"
+msgstr "Tentar novamente"
+
+msgid "Use the files inside the folders"
+msgstr "Usar os arquivos dentro das pastas"
+
+msgid "Your changes are not saved."
+msgstr "Suas alterações não foram salvas."
+
+msgid "_pages"
+msgstr "_páginas"
+
+msgid "folder"
+msgstr "pasta"
+
+msgid "only read the sheet"
+msgstr "só leu a planilha"
+
+msgid "other sheets left out"
+msgstr "outras planilhas ficaram de fora"
+
+msgid "the folder set by the preset"
+msgstr "a pasta definida pela predefinição"

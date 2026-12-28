@@ -22,11 +22,10 @@ pub struct Info {
 }
 
 impl Info {
-    /// Kích thước là của hình khi đã xoay, vì ffmpeg tự xoay khi giải mã. `None` nếu file không có hình.
+    /// Kích thước là của hình khi đã xoay và đã tính điểm ảnh không vuông. `None` nếu file không có hình.
     pub fn of(media: &Media) -> Option<Info> {
         let video = media.video().filter(|v| v.width > 0 && media.duration > 0.0)?;
-        let turned = (video.rotation / 90.0).round().rem_euclid(2.0) == 1.0;
-        let (width, height) = if turned { (video.height, video.width) } else { (video.width, video.height) };
+        let (width, height) = video.display_size();
         let fps = if (1.0..=240.0).contains(&video.fps) { video.fps } else { 30.0 };
         Some(Info { duration: media.duration, width, height, fps, audio: media.audio().next().is_some() })
     }
@@ -360,6 +359,8 @@ mod tests {
         assert_eq!(info, Info { duration: 3723.5, width: 1920, height: 1080, fps: 29.97, audio: true });
         let turned = Info::of(&fc_cut::media::parse(&format!("{log}      Side data:\n        displaymatrix: rotation of -90.00 degrees\n"))).unwrap();
         assert_eq!((turned.width, turned.height), (1080, 1920));
+        let wide = Info::of(&fc_cut::media::parse(&log.replace("1920x1080 [SAR 1:1", "1440x1080 [SAR 4:3"))).unwrap();
+        assert_eq!((wide.width, wide.height), (1920, 1080));
         assert!(Info::of(&fc_cut::media::parse("Input #0, mp3, from 'a':\n  Duration: 00:00:01.00, start\n  Stream #0:0: Audio: mp3")).is_none());
     }
 

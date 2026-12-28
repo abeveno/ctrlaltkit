@@ -3528,6 +3528,24 @@ msgstr "横屏转竖屏..."
 msgid "Normalize loudness (-14 LUFS)..."
 msgstr "响度标准化 (-14 LUFS)..."
 
+msgid "Extract the sound to MP3, M4A, WAV..."
+msgstr "提取声音为 MP3、M4A、WAV..."
+
+msgid "Original sound, no quality loss"
+msgstr "原始声音，无质量损失"
+
+msgid "When there are several sound tracks"
+msgstr "有多条音轨时"
+
+msgid "Take the main one"
+msgstr "只取主音轨"
+
+msgid "One file for each"
+msgstr "每条音轨一个文件"
+
+msgid "sound tracks, only the main one was taken"
+msgstr "条音轨，只提取了主音轨"
+
 msgid "Extract frames for a thumbnail..."
 msgstr "提取帧作缩略图..."
 
@@ -3647,3 +3665,72 @@ msgstr "已有 {} 版可用。"
 
 msgid "You have the latest version."
 msgstr "您使用的是最新版本。"
+
+msgid "Add Ctrl, Alt or Win, or this key can no longer be typed:"
+msgstr "请加上 Ctrl、Alt 或 Win，否则将无法再输入此键："
+
+msgid "Another folder..."
+msgstr "其他文件夹..."
+
+msgid "Another program is using this file. Close it there, then try again."
+msgstr "其他程序正在使用此文件。请在该程序中关闭它，然后重试。"
+
+msgid "Click again to delete"
+msgstr "再次点击即可删除"
+
+msgid "Click again to discard the recording"
+msgstr "再次点击即可放弃录制内容"
+
+msgid "Copy the error"
+msgstr "复制错误信息"
+
+msgid "Do not save"
+msgstr "不保存"
+
+msgid "No picture matched. Try a lower level or a shorter interval."
+msgstr "没有符合条件的图片。请尝试更低的级别或更短的间隔。"
+
+msgid "Pages to keep, in this order"
+msgstr "要保留的页面（按此顺序）"
+
+msgid "Remove from the list"
+msgstr "从列表中移除"
+
+msgid "Save in"
+msgstr "保存到"
+
+msgid "The disk is full. Free some space, then try again."
+msgstr "磁盘已满。请释放一些空间，然后重试。"
+
+msgid "The folder set by the preset"
+msgstr "预设中指定的文件夹"
+
+msgid "The pages I choose, in one file"
+msgstr "我选择的页面，合成一个文件"
+
+msgid "This drive has no Recycle Bin, so the file was kept:"
+msgstr "此驱动器没有回收站，因此保留了文件："
+
+msgid "Try again"
+msgstr "重试"
+
+msgid "Use the files inside the folders"
+msgstr "使用文件夹中的文件"
+
+msgid "Your changes are not saved."
+msgstr "您的更改尚未保存。"
+
+msgid "_pages"
+msgstr "_页面"
+
+msgid "folder"
+msgstr "文件夹"
+
+msgid "only read the sheet"
+msgstr "只读取了工作表"
+
+msgid "other sheets left out"
+msgstr "个其他工作表未使用"
+
+msgid "the folder set by the preset"
+msgstr "预设中指定的文件夹"

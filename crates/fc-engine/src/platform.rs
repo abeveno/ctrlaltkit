@@ -7,8 +7,10 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use anyhow::{Context, Result, bail};
+use fc_model::lang::tr;
 use fc_model::paths::{DateTime, TemplateContext};
 use windows::Win32::Foundation::{CloseHandle, HANDLE};
+use windows::Win32::Storage::FileSystem::GetDriveTypeW;
 use windows::Win32::System::Com::{
     COINIT, COINIT_APARTMENTTHREADED, COINIT_MULTITHREADED, CoIncrementMTAUsage, CoInitializeEx, CoTaskMemFree, CoUninitialize,
 };
@@ -19,6 +21,7 @@ use windows::Win32::System::JobObjects::{
 };
 use windows::Win32::System::Memory::{GMEM_MOVEABLE, GlobalAlloc, GlobalLock, GlobalUnlock};
 use windows::Win32::System::Ole::CF_HDROP;
+use windows::Win32::System::Power::{ES_CONTINUOUS, ES_DISPLAY_REQUIRED, ES_SYSTEM_REQUIRED, SetThreadExecutionState};
 use windows::Win32::System::SystemInformation::GetLocalTime;
 use windows::Win32::UI::Shell::{
     DROPFILES, FO_DELETE, FOF_ALLOWUNDO, FOF_NO_UI, FOLDERID_Documents, FOLDERID_Music, FOLDERID_Pictures,
@@ -53,6 +56,24 @@ impl Drop for ComGuard {
         if self.0 {
             unsafe { CoUninitialize() };
         }
+    }
+}
+
+/// Giữ máy không tự ngủ trong lúc làm việc dài. Chỉ có tác dụng tới khi giá trị này mất đi, trên chính luồng đã tạo nó.
+pub struct KeepAwake(std::marker::PhantomData<*const ()>);
+
+impl KeepAwake {
+    /// `screen` giữ cả màn hình sáng, cần khi đang quay.
+    pub fn new(screen: bool) -> KeepAwake {
+        let flags = ES_CONTINUOUS | ES_SYSTEM_REQUIRED;
+        unsafe { SetThreadExecutionState(if screen { flags | ES_DISPLAY_REQUIRED } else { flags }) };
+        KeepAwake(std::marker::PhantomData)
+    }
+}
+
+impl Drop for KeepAwake {
+    fn drop(&mut self) {
+        unsafe { SetThreadExecutionState(ES_CONTINUOUS) };
     }
 }
 
@@ -151,8 +172,22 @@ fn wide(path: &Path) -> Vec<u16> {
     path.as_os_str().encode_wide().collect()
 }
 
-/// Đưa file vào Thùng rác (ổ mạng không có Thùng rác thì xoá hẳn).
+/// Ổ mạng và USB không có Thùng rác: Windows sẽ xoá hẳn file ở đó mà không báo.
+fn has_recycle_bin(path: &Path) -> bool {
+    use std::path::{Component, Prefix};
+    let path = std::path::absolute(path).unwrap_or_else(|_| path.to_owned());
+    let Some(Component::Prefix(prefix)) = path.components().next() else { return false };
+    let (Prefix::Disk(letter) | Prefix::VerbatimDisk(letter)) = prefix.kind() else { return false };
+    let root: Vec<u16> = format!("{}:\\\0", letter as char).encode_utf16().collect();
+    // 2 là ổ tháo rời, 4 là ổ mạng.
+    !matches!(unsafe { GetDriveTypeW(PCWSTR(root.as_ptr())) }, 2 | 4)
+}
+
+/// Đưa file vào Thùng rác. Nơi không có Thùng rác thì báo lỗi và giữ nguyên file.
 pub fn recycle(path: &Path) -> Result<()> {
+    if !has_recycle_bin(path) {
+        bail!("{} {}", tr("This drive has no Recycle Bin, so the file was kept:", "Ổ đĩa này không có Thùng rác nên file được giữ lại:"), path.display());
+    }
     let mut from = wide(path);
     from.extend([0, 0]);
     let mut operation = SHFILEOPSTRUCTW {
@@ -209,5 +244,17 @@ pub fn copy_files_to_clipboard(files: &[PathBuf]) -> Result<()> {
             .and_then(|_| SetClipboardData(CF_HDROP.0 as u32, Some(HANDLE(memory.0))).map(|_| ()));
         let _ = CloseClipboard();
         result.context("cannot write to the clipboard")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn network_folders_have_no_recycle_bin() {
+        assert!(has_recycle_bin(&std::env::temp_dir()));
+        assert!(!has_recycle_bin(Path::new(r"\\máy khác\chung\a.txt")));
+        assert!(recycle(Path::new(r"\\máy khác\chung\a.txt")).unwrap_err().to_string().contains("a.txt"));
     }
 }

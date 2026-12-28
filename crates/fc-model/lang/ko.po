@@ -3544,6 +3544,24 @@ msgstr "가로 영상을 세로로..."
 msgid "Normalize loudness (-14 LUFS)..."
 msgstr "음량 표준화(-14 LUFS)..."
 
+msgid "Extract the sound to MP3, M4A, WAV..."
+msgstr "소리를 MP3, M4A, WAV로 추출..."
+
+msgid "Original sound, no quality loss"
+msgstr "원본 소리 그대로, 음질 손실 없음"
+
+msgid "When there are several sound tracks"
+msgstr "소리 트랙이 여러 개일 때"
+
+msgid "Take the main one"
+msgstr "기본 트랙만 추출"
+
+msgid "One file for each"
+msgstr "트랙마다 파일 하나씩"
+
+msgid "sound tracks, only the main one was taken"
+msgstr "개의 소리 트랙 중 기본 트랙만 추출했습니다"
+
 msgid "Extract frames for a thumbnail..."
 msgstr "썸네일용 프레임 추출..."
 
@@ -3663,3 +3681,72 @@ msgstr "{} 버전을 사용할 수 있습니다."
 
 msgid "You have the latest version."
 msgstr "최신 버전을 사용 중입니다."
+
+msgid "Add Ctrl, Alt or Win, or this key can no longer be typed:"
+msgstr "Ctrl, Alt 또는 Win을 추가하세요. 그러지 않으면 이 키를 입력할 수 없게 됩니다:"
+
+msgid "Another folder..."
+msgstr "다른 폴더..."
+
+msgid "Another program is using this file. Close it there, then try again."
+msgstr "다른 프로그램이 이 파일을 사용 중입니다. 그 프로그램에서 닫은 다음 다시 시도하세요."
+
+msgid "Click again to delete"
+msgstr "다시 클릭하면 삭제됩니다"
+
+msgid "Click again to discard the recording"
+msgstr "다시 클릭하면 녹화를 버립니다"
+
+msgid "Copy the error"
+msgstr "오류 복사"
+
+msgid "Do not save"
+msgstr "저장 안 함"
+
+msgid "No picture matched. Try a lower level or a shorter interval."
+msgstr "조건에 맞는 사진이 없습니다. 수준을 낮추거나 간격을 줄여 보세요."
+
+msgid "Pages to keep, in this order"
+msgstr "남길 페이지(이 순서대로)"
+
+msgid "Remove from the list"
+msgstr "목록에서 제거"
+
+msgid "Save in"
+msgstr "저장 위치"
+
+msgid "The disk is full. Free some space, then try again."
+msgstr "디스크가 가득 찼습니다. 공간을 확보한 다음 다시 시도하세요."
+
+msgid "The folder set by the preset"
+msgstr "프리셋에 정한 폴더"
+
+msgid "The pages I choose, in one file"
+msgstr "선택한 페이지를 파일 하나로"
+
+msgid "This drive has no Recycle Bin, so the file was kept:"
+msgstr "이 드라이브에는 휴지통이 없어 파일을 그대로 두었습니다:"
+
+msgid "Try again"
+msgstr "다시 시도"
+
+msgid "Use the files inside the folders"
+msgstr "폴더 안의 파일 사용"
+
+msgid "Your changes are not saved."
+msgstr "변경 사항이 저장되지 않았습니다."
+
+msgid "_pages"
+msgstr "_페이지"
+
+msgid "folder"
+msgstr "폴더"
+
+msgid "only read the sheet"
+msgstr "읽은 시트는"
+
+msgid "other sheets left out"
+msgstr "개의 다른 시트는 사용하지 않음"
+
+msgid "the folder set by the preset"
+msgstr "프리셋에 정한 폴더"

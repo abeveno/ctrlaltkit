@@ -96,6 +96,9 @@ pub fn build_passes(
     // Thẻ ID3 mà Windows đọc được.
     const MP3_TAGS: &str = "-id3v2_version 3 -write_id3v1 1";
 
+    // Đặt mục lục lên đầu file, để xem được ngay khi đang tải từ trên mạng.
+    const FAST_START: &str = "-movflags +faststart";
+
     let is_h264 = preset.output().is_h264();
     if is_h264 && acceleration == HardwareAcceleration::Cuda {
         list.words("-hwaccel cuda -hwaccel_output_format cuda");
@@ -109,7 +112,7 @@ pub fn build_passes(
         OutputType::M4a => {
             // Giữ ảnh bìa nhưng bỏ hình của video ("V" là luồng hình không phải ảnh bìa).
             let cover = "-map 0:a:0 -map 0:v? -map -0:V? -c:v copy -disposition:v attached_pic";
-            list.words(&format!("{cover} -c:a aac -q:a {} {channels}", aac_quality(bitrate)));
+            list.words(&format!("{cover} -c:a aac -q:a {} {channels} {FAST_START}", aac_quality(bitrate)));
         }
         OutputType::Opus => {
             // libopus chỉ nhận các cách xếp kênh chuẩn, không nhận 5.1(side) thường gặp trong phim.
@@ -166,6 +169,9 @@ pub fn build_passes(
                 ),
             };
             list.words(&format!("{video} {audio}")).filter(&transform);
+            if preset.output() != OutputType::Mkv {
+                list.words(FAST_START);
+            }
         }
         OutputType::Ogv => {
             let audio = audio(format!("-c:a libvorbis -q:a {}", vorbis_quality(bitrate)));
@@ -257,6 +263,11 @@ fn transform_filter(preset: &Preset, acceleration: HardwareAcceleration) -> Stri
 
     if is_h264 && !cuda {
         // Tương thích với hầu hết trình phát.
+        filters.push("format=yuv420p".to_owned());
+    } else if preset.output() == OutputType::Webm {
+        // Video 10 bit hay 4:4:4 thành loại VP9 mà nhiều trình duyệt không phát được. Nền trong suốt thì vẫn giữ.
+        filters.push("format=yuv420p|yuva420p".to_owned());
+    } else if preset.output() == OutputType::Ogv {
         filters.push("format=yuv420p".to_owned());
     }
     filters.join(",")
@@ -448,12 +459,18 @@ fn parse_duration(text: &str) -> Option<u64> {
 
 /// Chọn dòng đầu tiên nói về lỗi: các dòng sau thường chỉ là hệ quả.
 fn summarize(log: &[String]) -> String {
-    const MARKERS: [&str; 6] = ["Error", "Invalid", "No such", "not found", "Unknown", "does not contain"];
+    const MARKERS: [&str; 7] = ["Error", "Invalid", "No such", "not found", "Unknown", "does not contain", "matches no streams"];
     log.iter()
         .find(|line| MARKERS.iter().any(|m| line.contains(m)))
         .or_else(|| log.last())
         .cloned()
         .unwrap_or_else(|| "unknown error".to_owned())
+}
+
+/// ffmpeg dừng vì file nguồn không có luồng nào hợp với file đích.
+pub fn found_no_stream(error: &anyhow::Error) -> bool {
+    let message = error.to_string();
+    message.contains("does not contain any stream") || message.contains("matches no streams")
 }
 
 /// Nhờ ffmpeg đọc một ảnh mà Rust và Windows không đọc được; trả về dữ liệu PNG.
@@ -598,8 +615,10 @@ mod tests {
         assert_eq!(
             build(&preset, HardwareAcceleration::Off),
             "-i in put.x -c:v libx264 -preset medium -crf 23 -c:a aac -q:a 1 \
-             -vf scale=trunc(iw*1/2)*2:trunc(ih*1/2)*2,format=yuv420p out.y"
+             -vf scale=trunc(iw*1/2)*2:trunc(ih*1/2)*2,format=yuv420p -movflags +faststart out.y"
         );
+        assert!(!build(&Preset::new("x", OutputType::Mkv), HardwareAcceleration::Off).contains("faststart"));
+        assert!(build(&Preset::new("x", OutputType::Webm), HardwareAcceleration::Off).ends_with("-vf format=yuv420p|yuva420p out.y"));
         preset.set(keys::VIDEO_ROTATION, "90");
         preset.set(keys::VIDEO_SCALE, "0.75");
         preset.set_bool(keys::ENABLE_AUDIO, false);

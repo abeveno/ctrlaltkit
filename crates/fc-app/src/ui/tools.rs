@@ -566,7 +566,21 @@ fn recall(id: &str, fields: &[Field], values: &mut Values) {
 }
 
 fn remember(id: &str, fields: &[Field], values: &Values) {
-    let kept: BTreeMap<String, String> = fields.iter().filter(|f| !f.transient).map(|f| (f.key.to_owned(), values.text(f.key).to_owned())).collect();
+    keep(id, fields.iter().filter(|f| !f.transient).map(|f| (f.key.to_owned(), values.text(f.key).to_owned())).collect());
+}
+
+/// Preset dùng lần trước cho loại file này.
+pub fn last_preset(extension: &str) -> Option<String> {
+    read_memory().remove("conversion")?.remove(extension)
+}
+
+pub fn remember_preset(extension: &str, name: &str) {
+    let mut kept = read_memory().remove("conversion").unwrap_or_default();
+    kept.insert(extension.to_owned(), name.to_owned());
+    keep("conversion", kept);
+}
+
+fn keep(id: &str, kept: BTreeMap<String, String>) {
     let mut memory = read_memory();
     if kept.is_empty() || memory.get(id) == Some(&kept) {
         return;

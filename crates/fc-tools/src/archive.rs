@@ -993,10 +993,9 @@ fn extract(path: &Path, values: &Values, share: (f64, f64), control: &Control) -
         let more = if links.len() > 5 { ", ..." } else { "" };
         report.notes.push(format!("{} {}: {shown}{more}", tr("Links skipped:", "Số liên kết bị bỏ qua:"), links.len()));
     }
-    if values.is("after", "recycle") && report.errors.is_empty() {
-        for part in volumes(path) {
-            platform::recycle(&part)?;
-        }
+    if values.is("after", "recycle") && report.errors.is_empty() && links.is_empty() {
+        // Đã giải nén xong: không bỏ được file nén thì chỉ báo thêm, không coi như hỏng cả.
+        report.errors.extend(volumes(path).iter().filter_map(|part| platform::recycle(part).err()).map(|e| format!("{e:#}")));
     }
     Ok(report)
 }
@@ -1019,8 +1018,17 @@ fn test(path: &Path, values: &Values, share: (f64, f64), control: &Control) -> R
 }
 
 /// Mọi thứ cần cho vào file nén: đường dẫn thật, tên bên trong, có phải thư mục không.
-fn members(files: &[PathBuf], control: &Control) -> Result<Vec<(PathBuf, String, bool)>> {
-    let mut waiting: Vec<(PathBuf, String)> = files.iter().rev().map(|f| (f.clone(), output::name(f))).collect();
+pub(crate) fn members(files: &[PathBuf], control: &Control) -> Result<Vec<(PathBuf, String, bool)>> {
+    // File chọn từ nhiều thư mục có thể trùng tên nhau.
+    let mut used = std::collections::HashSet::new();
+    let mut waiting: Vec<(PathBuf, String)> = Vec::new();
+    for file in files {
+        let (name, stem, extension) = (output::name(file), output::stem(file), file.extension().map_or(String::new(), |e| format!(".{}", e.to_string_lossy())));
+        let numbered = (2..).map(|n| if file.is_dir() { format!("{name} ({n})") } else { format!("{stem} ({n}){extension}") });
+        let free = std::iter::once(name.clone()).chain(numbered).find(|n| used.insert(n.to_lowercase())).expect("luôn tìm được tên trống");
+        waiting.push((file.clone(), free));
+    }
+    waiting.reverse();
     let mut found = Vec::new();
     while let Some((path, name)) = waiting.pop() {
         control.check()?;
@@ -1054,7 +1062,8 @@ fn compress(files: &[PathBuf], values: &Values, control: &Control) -> Result<Rep
         let file = File::open(path).with_context(|| format!("{} {}", tr("Cannot read", "Không đọc được"), path.display()))?;
         Ok(Source { file, done: &done, total: total.max(1), control })
     };
-    let password = values.text("password");
+    // TAR.GZ không có mật khẩu; ô này bị ẩn nhưng có thể còn chữ gõ từ trước.
+    let password = if format == "tar.gz" { "" } else { values.text("password") };
     let level = |fast, normal, best| match values.text("level") {
         "fast" => fast,
         "best" => best,
@@ -1142,7 +1151,7 @@ fn stop(control: &Control, error: impl Into<anyhow::Error>) -> anyhow::Error {
     control.check().err().unwrap_or_else(|| error.into())
 }
 
-fn zip_time(path: &Path) -> zip::DateTime {
+pub(crate) fn zip_time(path: &Path) -> zip::DateTime {
     let Some(modified) = fs::metadata(path).and_then(|m| m.modified()).ok() else { return zip::DateTime::default() };
     let [year, month, day, hour, minute] = crate::folder::local_time(modified);
     zip::DateTime::from_date_and_time(year, month as u8, day as u8, hour as u8, minute as u8, 0).unwrap_or_default()
@@ -1224,6 +1233,30 @@ mod tests {
             fs::remove_file(&archive).unwrap();
         }
         assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn same_names_and_hidden_password() {
+        let folder = tempfile::tempdir().unwrap();
+        for name in ["x", "y"] {
+            fs::create_dir(folder.path().join(name)).unwrap();
+        }
+        let files = [folder.path().join("x/a.txt"), folder.path().join("y/A.txt")];
+        files.iter().for_each(|f| fs::write(f, f.display().to_string()).unwrap());
+        let report = call("compress", &files, &[("password", "còn sót"), ("format", "tar.gz")]).unwrap();
+        assert_eq!(report.notes.len(), 1, "{:?}", report.notes);
+        for format in ["zip", "7z"] {
+            let archive = call("compress", &files, &[("format", format)]).unwrap().files.remove(0);
+            let names: Vec<_> = contents(&archive);
+            assert_eq!(names, ["A (2).txt", "a.txt"], "{format}");
+        }
+    }
+
+    fn contents(archive: &Path) -> Vec<String> {
+        let report = call("unpack", &[archive.to_owned()], &[]).unwrap();
+        let mut names: Vec<String> = tree(&report.files[0]).into_iter().map(|(name, _)| name).collect();
+        names.sort();
+        names
     }
 
     #[test]

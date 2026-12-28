@@ -48,13 +48,20 @@ pub struct Status {
 pub struct Job {
     pub input: PathBuf,
     pub preset: Arc<Preset>,
+    /// Ghi kết quả vào thư mục này, thay cho thư mục trong mẫu tên file.
+    pub output_folder: Option<PathBuf>,
     status: Mutex<Status>,
     canceled: AtomicBool,
 }
 
 impl Job {
     pub fn new(input: PathBuf, preset: Arc<Preset>) -> Arc<Job> {
+        Job::into_folder(input, preset, None)
+    }
+
+    pub fn into_folder(input: PathBuf, preset: Arc<Preset>, folder: Option<PathBuf>) -> Arc<Job> {
         Arc::new(Job {
+            output_folder: folder.map(|f| std::path::absolute(&f).unwrap_or(f)),
             // Mẫu tên file cần đường dẫn đầy đủ (dòng lệnh có thể đưa vào đường dẫn tương đối).
             input: std::path::absolute(&input).unwrap_or(input),
             preset,
@@ -153,6 +160,7 @@ impl Engine {
 
     /// Chuyển đổi tất cả và chờ xong.
     pub fn run(&self, jobs: &[Arc<Job>]) {
+        let _awake = platform::KeepAwake::new(false);
         let cores = std::thread::available_parallelism().map_or(4, |n| n.get());
         let media = match self.options.max_simultaneous {
             0 => (cores / 2).max(1),
@@ -194,6 +202,10 @@ impl Engine {
         if !job.input.is_file() {
             return Err(JobError::InputNotFound);
         }
+        // 32 và 33: chương trình khác đang mở mà không cho đọc chung.
+        if std::fs::File::open(&job.input).is_err_and(|e| matches!(e.raw_os_error(), Some(32 | 33))) {
+            return Err(JobError::InputInUse);
+        }
         if extension == "cda" {
             return Err(JobError::CdaNotSupported);
         }
@@ -209,7 +221,7 @@ impl Engine {
 
     fn reserve(&self, job: &Job, index: usize, count: usize) -> Outcome<Target> {
         let preset = &job.preset;
-        let path = paths::expand_template(
+        let mut path = paths::expand_template(
             &preset.template,
             &job.input,
             preset.output().extension(),
@@ -217,6 +229,10 @@ impl Engine {
             count,
             &self.context,
         );
+        if let Some(folder) = &job.output_folder {
+            let name = path.rsplit('\\').next().unwrap_or_default();
+            path = format!("{}\\{name}", folder.display().to_string().trim_end_matches('\\'));
+        }
         if !paths::is_valid_path(&path) {
             return Err(JobError::InvalidOutputPath(path));
         }
@@ -330,10 +346,22 @@ impl Engine {
         if !still_image {
             let ffmpeg = ffmpeg.ok_or(JobError::FfmpegNotFound)?;
             job.progress(Phase::Converting, 0.0);
-            let passes =
-                ffmpeg::build_passes(preset, &job.input, output, self.options.hardware_acceleration)?;
-            ffmpeg::run(ffmpeg, &passes, &canceled, &|p| job.progress(Phase::Converting, p))?;
-            return Ok(());
+            let run = |acceleration| {
+                let passes = ffmpeg::build_passes(preset, &job.input, output, acceleration)?;
+                ffmpeg::run(ffmpeg, &passes, &canceled, &|p| job.progress(Phase::Converting, p))
+            };
+            let acceleration = self.options.hardware_acceleration;
+            let mut result = run(acceleration);
+            if result.is_err() && !job.is_canceled() && acceleration != HardwareAcceleration::Off && preset.output().is_h264() {
+                // Card đồ hoạ không có, driver cũ hay không đọc được loại video này: làm lại bằng CPU.
+                let _ = std::fs::remove_file(output);
+                result = run(HardwareAcceleration::Off);
+            }
+            return match result {
+                // Video câm: nói thẳng, thay vì câu báo của ffmpeg.
+                Err(error) if preset.output().is_audio() && ffmpeg::found_no_stream(&error) => Err(JobError::NoSound),
+                other => Ok(other?),
+            };
         }
 
         job.progress(Phase::Reading, 0.05);

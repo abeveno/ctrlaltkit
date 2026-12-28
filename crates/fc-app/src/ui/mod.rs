@@ -63,7 +63,7 @@ const FAILURE: egui::Color32 = egui::Color32::from_rgb(0xd1, 0x43, 0x43);
 pub fn run(settings: Settings, settings_error: Option<String>, start: Start) -> ExitCode {
     let size = match &start {
         Start::Settings | Start::Components => [900.0, 640.0],
-        _ => [640.0, 500.0],
+        _ => [640.0, 580.0],
     };
     open_window("Ctrl-Alt-Kit", size, move |context| {
         let mut app = App {
@@ -156,6 +156,7 @@ mod screenshots {
             match words.first().copied() {
                 Some("move") => input.events.push(egui::Event::PointerMoved(pos)),
                 Some(way @ ("down" | "up")) => input.events.push(egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed: way == "down", modifiers }),
+                Some("drop") => input.dropped_files.push(egui::DroppedFile { path: Some(line[5..].trim_end().into()), ..Default::default() }),
                 Some("text") => input.events.push(egui::Event::Text(line[5..].trim_end().to_owned())),
                 Some("key") => {
                     if let Some(key) = words.get(1).and_then(|k| egui::Key::from_name(k)) {

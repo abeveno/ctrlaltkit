@@ -350,6 +350,15 @@ fn speed_keyframes_and_crop() {
     assert!(result.len() == 360 && (result[359].0 - result[0].0 - 359.0 / 60.0).abs() < 0.01, "{} {:?}", result.len(), result.last());
     assert_eq!(report.notices.len(), 1);
 
+    // Cắt giữa hai keyframe kiểu thông minh: phần nén lại cũng phải chạy theo tốc độ mới.
+    let segments = std::mem::replace(&mut project.segments, vec![Segment::new(1.3, 5.3)]);
+    let (report, _folder) = save(&project, Options { cut: CutMode::Smart, ..Options::default() });
+    let result = frames(&report.files[0]);
+    // Cuối đoạn có thể thừa vài khung vì thứ tự giải mã, như khi không đổi tốc độ.
+    assert!((120..=124).contains(&result.len()), "{}", result.len());
+    assert!(result.windows(2).take(119).all(|w| (w[1].0 - w[0].0 - 1.0 / 60.0).abs() < 0.6 / 60.0), "nhịp không đều");
+    project.segments = segments;
+
     project.changes = Changes { only_keyframes: true, ..Changes::default() };
     let (report, _folder) = save(&project, Options::default());
     assert_eq!(frames(&report.files[0]).len(), 4);
@@ -381,6 +390,10 @@ fn detecting() {
 fn pictures_and_single_tracks() {
     let control = Control::default();
     let folder = tempfile::tempdir().unwrap();
+    // Không cảnh nào đủ khác: nói rõ và không để lại thư mục trống.
+    let (media, empty) = (Media::open(&samples().join("h264.mp4")).unwrap(), folder.path().join("trống"));
+    assert!(images::extract(&media, 0, (0.0, 2.0), images::Pick::Scenes(1.0), "png", &empty, &control).unwrap_err().to_string().contains("No picture"));
+    assert!(!empty.exists());
     for name in ["h264.mp4", "mpeg2.ts"] {
         let media = Media::open(&samples().join(name)).unwrap();
         let snapshot = folder.path().join("ảnh.png");
@@ -514,4 +527,8 @@ fn downloading_from_the_web() {
     let missing = folder.path().join("hỏng.mkv");
     assert!(merge::download("http://127.0.0.1:1/a.ts", &missing, &Control::default()).is_err());
     assert!(!missing.exists());
+    // File cũ cùng tên thì còn nguyên.
+    let kept = std::fs::read(&output).unwrap();
+    assert!(merge::download("http://127.0.0.1:1/a.ts", &output, &Control::default()).is_err());
+    assert!(std::fs::read(&output).unwrap() == kept && std::fs::read_dir(folder.path()).unwrap().count() == 1);
 }

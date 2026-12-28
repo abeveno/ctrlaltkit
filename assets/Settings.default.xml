@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Settings xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" SerializationVersion="4">
-    <PresetGeneration>1</PresetGeneration>
+    <PresetGeneration>2</PresetGeneration>
     <MaximumNumberOfSimultaneousConversions>2</MaximumNumberOfSimultaneousConversions>
     <ConversionPreset Name="To Mkv" OutputType="Mkv" IsDefaultSettings="true">
         <InputTypes>3gp</InputTypes>
@@ -20,6 +20,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
@@ -49,6 +56,13 @@
         <InputTypes>ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
@@ -78,6 +92,13 @@
         <InputTypes>ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="20" />
@@ -107,6 +128,13 @@
         <InputTypes>ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="AudioBitrate" Value="160" />
@@ -135,6 +163,13 @@
         <InputTypes>ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="8" />
@@ -163,6 +198,13 @@
         <InputTypes>ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="27" />
@@ -214,6 +256,13 @@
         <InputTypes>tif</InputTypes>
         <InputTypes>tiff</InputTypes>
         <InputTypes>webp</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="VideoScale" Value="1" />
         <Settings Key="VideoRotation" Value="0" />
@@ -261,6 +310,13 @@
         <InputTypes>tif</InputTypes>
         <InputTypes>tiff</InputTypes>
         <InputTypes>webp</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="VideoScale" Value="0.75" />
         <Settings Key="VideoRotation" Value="0" />
@@ -296,6 +352,20 @@
         <InputTypes>opus</InputTypes>
         <InputTypes>wav</InputTypes>
         <InputTypes>wma</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
+        <InputTypes>aif</InputTypes>
+        <InputTypes>caf</InputTypes>
+        <InputTypes>wv</InputTypes>
+        <InputTypes>ac3</InputTypes>
+        <InputTypes>amr</InputTypes>
+        <InputTypes>dts</InputTypes>
+        <InputTypes>mka</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="AudioBitrate" Value="160" />
         <Settings Key="AudioChannelCount" Value="0" />
@@ -309,6 +379,13 @@
         <InputTypes>wma</InputTypes>
         <InputTypes>aiff</InputTypes>
         <InputTypes>flac</InputTypes>
+        <InputTypes>aif</InputTypes>
+        <InputTypes>caf</InputTypes>
+        <InputTypes>wv</InputTypes>
+        <InputTypes>ac3</InputTypes>
+        <InputTypes>amr</InputTypes>
+        <InputTypes>dts</InputTypes>
+        <InputTypes>mka</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="AudioChannelCount" Value="0" />
         <Settings Key="EnableFFMPEGCustomCommand" Value="False" />
@@ -344,6 +421,20 @@
         <InputTypes>m4b</InputTypes>
         <InputTypes>opus</InputTypes>
         <InputTypes>wav</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
+        <InputTypes>aif</InputTypes>
+        <InputTypes>caf</InputTypes>
+        <InputTypes>wv</InputTypes>
+        <InputTypes>ac3</InputTypes>
+        <InputTypes>amr</InputTypes>
+        <InputTypes>dts</InputTypes>
+        <InputTypes>mka</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="AudioEncodingMode" Value="Wav16" />
         <Settings Key="AudioChannelCount" Value="0" />
@@ -380,6 +471,20 @@
         <InputTypes>m4b</InputTypes>
         <InputTypes>mp3</InputTypes>
         <InputTypes>opus</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
+        <InputTypes>aif</InputTypes>
+        <InputTypes>caf</InputTypes>
+        <InputTypes>wv</InputTypes>
+        <InputTypes>ac3</InputTypes>
+        <InputTypes>amr</InputTypes>
+        <InputTypes>dts</InputTypes>
+        <InputTypes>mka</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="AudioEncodingMode" Value="Mp3VBR" />
         <Settings Key="AudioBitrate" Value="190" />
@@ -417,6 +522,20 @@
         <InputTypes>opus</InputTypes>
         <InputTypes>wav</InputTypes>
         <InputTypes>wma</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
+        <InputTypes>aif</InputTypes>
+        <InputTypes>caf</InputTypes>
+        <InputTypes>wv</InputTypes>
+        <InputTypes>ac3</InputTypes>
+        <InputTypes>amr</InputTypes>
+        <InputTypes>dts</InputTypes>
+        <InputTypes>mka</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="AudioBitrate" Value="128" />
         <Settings Key="AudioChannelCount" Value="0" />
@@ -452,6 +571,20 @@
         <InputTypes>opus</InputTypes>
         <InputTypes>wav</InputTypes>
         <InputTypes>wma</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
+        <InputTypes>aif</InputTypes>
+        <InputTypes>caf</InputTypes>
+        <InputTypes>wv</InputTypes>
+        <InputTypes>ac3</InputTypes>
+        <InputTypes>amr</InputTypes>
+        <InputTypes>dts</InputTypes>
+        <InputTypes>mka</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="AudioBitrate" Value="192" />
         <Settings Key="AudioChannelCount" Value="0" />
@@ -769,6 +902,13 @@
         <InputTypes>ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
@@ -808,6 +948,20 @@
         <InputTypes>ogg</InputTypes>
         <InputTypes>wav</InputTypes>
         <InputTypes>wma</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
+        <InputTypes>aif</InputTypes>
+        <InputTypes>caf</InputTypes>
+        <InputTypes>wv</InputTypes>
+        <InputTypes>ac3</InputTypes>
+        <InputTypes>amr</InputTypes>
+        <InputTypes>dts</InputTypes>
+        <InputTypes>mka</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="AudioBitrate" Value="128" />
         <Settings Key="AudioChannelCount" Value="0" />
@@ -953,6 +1107,13 @@
         <InputTypes>ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
@@ -982,6 +1143,13 @@
         <InputTypes>ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
@@ -1011,6 +1179,13 @@
         <InputTypes>ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="AudioBitrate" Value="160" />
@@ -1039,6 +1214,13 @@
         <InputTypes>ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="8" />
@@ -1067,6 +1249,13 @@
         <InputTypes>ts</InputTypes>
         <InputTypes>webm</InputTypes>
         <InputTypes>wmv</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="27" />
@@ -1190,6 +1379,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
@@ -1219,6 +1415,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
@@ -1248,6 +1451,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="AudioBitrate" Value="160" />
@@ -1276,6 +1486,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="8" />
@@ -1304,6 +1521,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="27" />
@@ -1427,6 +1651,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
@@ -1456,6 +1687,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="28" />
@@ -1485,6 +1723,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="AudioBitrate" Value="160" />
@@ -1513,6 +1758,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="7" />
@@ -1541,6 +1793,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="20" />
@@ -1569,6 +1828,13 @@
         <InputTypes>ogv</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
@@ -1598,6 +1864,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="28" />
@@ -1627,6 +1900,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="AudioBitrate" Value="160" />
@@ -1655,6 +1935,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="7" />
@@ -1683,6 +1970,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="20" />
@@ -1711,6 +2005,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
@@ -1740,6 +2041,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
@@ -1769,6 +2077,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="20" />
@@ -1798,6 +2113,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="AudioBitrate" Value="160" />
@@ -1826,6 +2148,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="8" />
@@ -1854,6 +2183,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="27" />
@@ -1976,6 +2312,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
@@ -2005,6 +2348,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="30" />
@@ -2034,6 +2384,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="20" />
@@ -2063,6 +2420,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="AudioBitrate" Value="160" />
@@ -2091,6 +2455,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="8" />
@@ -2119,6 +2490,13 @@
         <InputTypes>mpg</InputTypes>
         <InputTypes>rm</InputTypes>
         <InputTypes>ts</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="EnableAudio" Value="True" />
         <Settings Key="VideoQuality" Value="27" />
@@ -2252,6 +2630,20 @@
         <InputTypes>opus</InputTypes>
         <InputTypes>wav</InputTypes>
         <InputTypes>wma</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
+        <InputTypes>aif</InputTypes>
+        <InputTypes>caf</InputTypes>
+        <InputTypes>wv</InputTypes>
+        <InputTypes>ac3</InputTypes>
+        <InputTypes>amr</InputTypes>
+        <InputTypes>dts</InputTypes>
+        <InputTypes>mka</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="AudioEncodingMode" Value="Mp3VBR" />
         <Settings Key="AudioBitrate" Value="175" />
@@ -2289,6 +2681,20 @@
         <InputTypes>opus</InputTypes>
         <InputTypes>wav</InputTypes>
         <InputTypes>wma</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
+        <InputTypes>aif</InputTypes>
+        <InputTypes>caf</InputTypes>
+        <InputTypes>wv</InputTypes>
+        <InputTypes>ac3</InputTypes>
+        <InputTypes>amr</InputTypes>
+        <InputTypes>dts</InputTypes>
+        <InputTypes>mka</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="AudioEncodingMode" Value="Mp3VBR" />
         <Settings Key="AudioBitrate" Value="175" />
@@ -2326,6 +2732,20 @@
         <InputTypes>opus</InputTypes>
         <InputTypes>wav</InputTypes>
         <InputTypes>wma</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
+        <InputTypes>aif</InputTypes>
+        <InputTypes>caf</InputTypes>
+        <InputTypes>wv</InputTypes>
+        <InputTypes>ac3</InputTypes>
+        <InputTypes>amr</InputTypes>
+        <InputTypes>dts</InputTypes>
+        <InputTypes>mka</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="AudioEncodingMode" Value="Mp3VBR" />
         <Settings Key="AudioBitrate" Value="175" />
@@ -2363,6 +2783,20 @@
         <InputTypes>opus</InputTypes>
         <InputTypes>wav</InputTypes>
         <InputTypes>wma</InputTypes>
+        <InputTypes>asf</InputTypes>
+        <InputTypes>divx</InputTypes>
+        <InputTypes>f4v</InputTypes>
+        <InputTypes>m2ts</InputTypes>
+        <InputTypes>mts</InputTypes>
+        <InputTypes>mxf</InputTypes>
+        <InputTypes>vob</InputTypes>
+        <InputTypes>aif</InputTypes>
+        <InputTypes>caf</InputTypes>
+        <InputTypes>wv</InputTypes>
+        <InputTypes>ac3</InputTypes>
+        <InputTypes>amr</InputTypes>
+        <InputTypes>dts</InputTypes>
+        <InputTypes>mka</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <Settings Key="AudioEncodingMode" Value="Mp3VBR" />
         <Settings Key="AudioBitrate" Value="175" />

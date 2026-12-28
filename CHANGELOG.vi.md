@@ -1,0 +1,81 @@
+# Nhật ký thay đổi
+
+[English](CHANGELOG.md) · **Tiếng Việt**
+
+## 0.8.0
+
+Công cụ mới: **Tách nhạc, tiếng** từ video ra MP3, M4A, WAV, FLAC, hoặc giữ nguyên tiếng gốc.
+
+Và 50 lượt cải tiến nhỏ, mỗi dòng một lượt.
+
+### Chuyển đổi
+
+1. Preset mặc định nhận thêm nhiều loại file: ASF, DIVX, F4V, M2TS, MTS, MXF, VOB, AIF, CAF, AC3, AMR, DTS, MKA... Thiết lập đang dùng cũng được bổ sung.
+2. MP4, MOV và M4A phát được ngay khi chưa tải xong, ví dụ trên trang web.
+3. WebM và OGV luôn dùng kiểu màu mà trình duyệt phát được.
+4. Card đồ hoạ không nén được video thì chuyển sang CPU, thay vì báo lỗi.
+5. Máy không tự ngủ khi đang chuyển đổi.
+6. File đang mở ở chương trình khác có thông báo riêng.
+7. Ổ đĩa đầy cũng có thông báo riêng.
+8. Công cụ nhận ảnh JPEG XL, HEIF, DDS và thêm nhiều loại video, âm thanh.
+9. Chọn được thư mục lưu kết quả: mục *Lưu vào* ở màn hình chính, `--output-folder` ở dòng lệnh.
+
+### Màn hình chính, tiến trình và cài đặt
+
+10. Bỏ được từng file khỏi danh sách.
+11. Thả thư mục vào thì đổi được thành các file bên trong.
+12. Ctrl+V dán file đã chép trong Explorer, Ctrl+O chọn file, Enter chuyển đổi.
+13. Danh sách cho biết số file, dung lượng và các loại file.
+14. Preset dùng lần trước cho từng loại file được chọn lại sẵn.
+15. Cắt và ghép chạy được với danh sách file rất dài.
+16. *Thử lại* chỉ làm lại các file bị lỗi.
+17. Nút *Mở* mở ngay kết quả.
+18. Hiện dung lượng trước và sau, kèm phần trăm chênh lệch.
+19. Tiêu đề cửa sổ hiện phần trăm, nút trên thanh tác vụ nhấp nháy khi xong.
+20. Chép được nội dung lỗi, và hiện số file bị lỗi.
+21. Đóng Cài đặt khi chưa lưu thì được hỏi; Ctrl+S để lưu.
+
+### Dòng lệnh
+
+22. Tên preset và công cụ không cần đúng chữ hoa hay khoảng trắng; gõ sai thì được gợi ý tên gần nhất.
+23. Mỗi file được in ra ngay khi xong.
+
+### Công cụ file
+
+24. USB và ổ mạng không có Thùng rác: file được giữ lại, thay vì bị xoá hẳn.
+25. TAR.GZ không còn báo nhầm là có mật khẩu.
+26. Giải nén xong mà không bỏ được file nén thì vẫn báo các file đã giải nén. Có liên kết bị bỏ qua thì giữ lại file nén.
+27. Đặt mật khẩu cho thư mục giữ được thư mục trống và ngày của file.
+28. Lọc dòng trùng giữ nguyên các trang khác của file Excel; công cụ chỉ đọc một trang thì nói rõ.
+29. "12.50" và "9.00" trong CSV thành số trong Excel mà vẫn hiện đủ số lẻ.
+30. Hộp chữ trong file Word không còn bị đọc hai lần.
+31. Đọc cả chú thích chân trang, chú thích cuối, đầu trang và chân trang của file Word.
+32. File chữ cũ tiếng Nhật, Trung, Hàn được đọc đúng trên máy dùng các ngôn ngữ đó; file tiếng Việt cũ có dấu dính liền chữ.
+33. Gộp bảng thành nhiều trang thì tên trang luôn cho biết nó từ file nào.
+34. CSV giữ dấu ngăn cột của file gốc, TSV vẫn là TSV.
+35. Nén ảnh không bao giờ làm ảnh to hơn.
+36. File trùng tên từ nhiều thư mục nén chung được.
+37. Tách PDF: *Các trang tôi chọn, trong một file*, theo thứ tự bạn gõ.
+
+### Video, âm thanh và cắt ghép
+
+38. Cắt thông minh dùng được cùng lúc với đổi số khung hình mỗi giây; các chương theo đúng tốc độ mới.
+39. `phim.mp4` và `phim.mkv` cùng thư mục không còn ghi đè dự án của nhau.
+40. Tải video bị lỗi thì file cũ cùng tên vẫn còn nguyên.
+41. Lọc ồn và chuẩn âm lượng chạy được với OGG, Opus, WAV có ảnh bìa.
+42. Video có điểm ảnh không vuông (DVD, máy quay cũ) không còn bị bóp hình.
+43. Ctrl+Z hoàn tác cả việc đánh dấu chọn đoạn.
+44. Không có ảnh nào hợp điều kiện thì được báo rõ, không để lại thư mục trống.
+
+### Chụp và chỉnh sửa ảnh
+
+45. Lưu, chép hoặc gửi ảnh chụp bị lỗi thì ảnh mở ra trong trình chỉnh sửa, không bị mất.
+46. Bấm Delete khi đang kéo hình không còn làm trình chỉnh sửa đóng đột ngột.
+47. Ctrl+Shift+Z là làm lại.
+48. Lưu ảnh GIF động từ trình chỉnh sửa thì phải đặt tên mới, vì chỉ có khung đầu được mở.
+49. Bỏ bản quay phải bấm hai lần.
+50. Không đặt được chữ hoặc số đơn lẻ làm phím tắt toàn máy; công cụ lấy màu lấy đúng màu đang thấy, kể cả của hình đã vẽ.
+
+## Các bản trước
+
+Xem [trang phát hành](https://github.com/abeveno/ctrlaltkit/releases).

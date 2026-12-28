@@ -153,6 +153,11 @@ impl Hotkey {
         text + &key
     }
 
+    /// Chữ hoặc số không kèm Ctrl, Alt, Win: đặt làm phím tắt là không gõ được phím đó ở đâu nữa.
+    pub fn blocks_typing(self) -> bool {
+        self.modifiers & !4 == 0 && matches!(self.key, 0x30..=0x39 | 0x41..=0x5a)
+    }
+
     /// Các phím cho chọn trong phần cài đặt.
     pub fn keys() -> Vec<u32> {
         [0x2c, 0x13, 0x2d, 0x24, 0x23, 0x21, 0x22].into_iter().chain(0x70..=0x7b).chain(0x30..=0x39).chain(0x41..=0x5a).collect()
@@ -442,6 +447,13 @@ impl Config {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn letters_need_a_modifier() {
+        let blocks = |modifiers, key| Hotkey { modifiers, key }.blocks_typing();
+        assert!(blocks(0, 0x41) && blocks(4, 0x35));
+        assert!(!blocks(2, 0x41) && !blocks(0, 0x2c) && !blocks(4, 0x70) && !blocks(8 | 4, 0x53));
+    }
 
     #[test]
     fn partial_and_unknown_files_still_load() {

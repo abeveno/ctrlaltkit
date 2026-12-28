@@ -51,6 +51,7 @@ pub fn extract(media: &Media, stream: usize, range: (f64, f64), pick: Pick, exte
         Pick::Scenes(level) => format!("select='gt(scene,{level})'"),
         Pick::BestOf(seconds) => format!("thumbnail={}", (seconds * media.fps()).round().clamp(2.0, 3000.0)),
     };
+    let ours = !folder.exists();
     std::fs::create_dir_all(folder).with_context(|| format!("cannot create {}", folder.display()))?;
     let prefix = format!(".fc-{}-", std::process::id());
     let mut command = run::command(&run::ffmpeg()?);
@@ -70,7 +71,14 @@ pub fn extract(media: &Media, stream: usize, range: (f64, f64), pick: Pick, exte
         std::fs::rename(entry.path(), &path)?;
         files.push(path);
     }
+    if files.is_empty() && ours {
+        // Chỉ xoá được khi thư mục trống.
+        let _ = std::fs::remove_dir(folder);
+    }
     result?;
+    if files.is_empty() {
+        bail!(tr("No picture matched. Try a lower level or a shorter interval.", "Không có ảnh nào hợp điều kiện. Hãy thử mức thấp hơn hoặc khoảng cách ngắn hơn."));
+    }
     files.sort();
     Ok(files)
 }

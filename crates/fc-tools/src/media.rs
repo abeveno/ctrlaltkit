@@ -6,6 +6,8 @@ use std::process::Command;
 use anyhow::{Context, Result, bail};
 use fc_capture::tr;
 use fc_cut::detect::{self, Detector};
+use fc_cut::media::Stream;
+use fc_cut::tracks::single_extension;
 use fc_cut::{Media, Segment, images, run as ffmpeg, segments};
 use fc_engine::platform::{TemporaryFile, temporary_file};
 use fc_model::paths::extension_of;
@@ -15,6 +17,27 @@ use crate::{Control, Field, Report, Values};
 
 pub fn fields(id: &str) -> Vec<Field> {
     match id {
+        "extract-audio" => vec![
+            Field::choice(
+                "format",
+                tr("Format", "Định dạng"),
+                &[
+                    ("mp3", "MP3"),
+                    ("original", tr("Original sound, no quality loss", "Giữ tiếng gốc, không giảm chất lượng")),
+                    ("m4a", "M4A (AAC)"),
+                    ("wav", "WAV"),
+                    ("flac", "FLAC"),
+                ],
+                "mp3",
+            ),
+            Field::choice("bitrate", tr("Quality", "Chất lượng"), &[("320", "320 kbps"), ("256", "256 kbps"), ("192", "192 kbps"), ("128", "128 kbps")], "256").when("format", &["mp3", "m4a"]),
+            Field::choice(
+                "tracks",
+                tr("When there are several sound tracks", "Khi video có nhiều track tiếng"),
+                &[("main", tr("Take the main one", "Lấy track chính")), ("all", tr("One file for each", "Mỗi track một file"))],
+                "main",
+            ),
+        ],
         "cut-silence" => vec![
             Field::number("level", tr("Silence is quieter than", "Coi là lặng khi nhỏ hơn"), (-80.0, -10.0, 1.0), "dB", -35.0),
             Field::number("shortest", tr("Cut silences longer than", "Cắt khoảng lặng dài hơn"), (0.1, 30.0, 0.1), tr("s", "giây"), 0.6),
@@ -72,6 +95,7 @@ pub fn run(id: &str, files: &[PathBuf], values: &Values, control: &Control) -> R
         control.check()?;
         let job = Job { values, control, share: (index as f64 / files.len() as f64, (index + 1) as f64 / files.len() as f64) };
         let result = Media::open(file).and_then(|media| match id {
+            "extract-audio" => job.extract_audio(&media),
             "cut-silence" => job.cut_silence(&media),
             "vertical" => job.vertical(&media),
             "loudness" => job.loudness(&media),
@@ -99,6 +123,16 @@ fn audio_format(path: &Path) -> (&'static str, &'static [&'static str]) {
     }
 }
 
+/// Ảnh bìa: WAV, OGG và Opus không nhận luồng hình, đưa vào là ffmpeg dừng.
+fn keep_cover(command: &mut Command, extension: &str) {
+    if ["mp3", "m4a", "flac", "aiff"].contains(&extension) {
+        command.args(["-map", "0:v?", "-c:v", "copy"]);
+        if extension == "aiff" {
+            command.args(["-write_id3v2", "1"]);
+        }
+    }
+}
+
 /// Đuôi file giữ được hình y nguyên, và bộ nén tiếng hợp với nó.
 fn video_format(path: &Path) -> (&'static str, &'static [&'static str]) {
     match extension_of(path).as_str() {
@@ -106,6 +140,19 @@ fn video_format(path: &Path) -> (&'static str, &'static [&'static str]) {
         "mov" => ("mov", &["-c:a", "aac", "-b:a", "256k"]),
         "webm" => ("webm", &["-c:a", "libopus", "-b:a", "192k"]),
         _ => ("mkv", &["-c:a", "aac", "-b:a", "256k"]),
+    }
+}
+
+/// Bộ nén và đuôi file khi tách tiếng mà không làm giảm chất lượng.
+fn original_audio(stream: &Stream) -> (&'static str, &'static str) {
+    match (single_extension(stream, false), stream.codec.strip_prefix("pcm_")) {
+        // PCM kiểu khác của MOV, DVD, Blu-ray: đổi sang kiểu mà WAV chứa được, từng mẫu vẫn y nguyên.
+        ("mka", Some("s16be")) => ("wav", "pcm_s16le"),
+        ("mka", Some("s32be")) => ("wav", "pcm_s32le"),
+        ("mka", Some("f32be")) => ("wav", "pcm_f32le"),
+        ("mka", Some("f64be")) => ("wav", "pcm_f64le"),
+        ("mka", Some(_)) => ("wav", "pcm_s24le"),
+        (extension, _) => (extension, "copy"),
     }
 }
 
@@ -137,6 +184,44 @@ impl Job<'_> {
             bail!(tr("ffmpeg wrote nothing.", "ffmpeg không ghi ra gì."));
         }
         draft.keep()
+    }
+
+    fn extract_audio(&self, media: &Media) -> Result<Report> {
+        let tracks: Vec<&Stream> = media.audio().collect();
+        let first = *tracks.first().context(tr("There is no sound.", "File không có tiếng."))?;
+        let main = tracks.iter().copied().find(|t| t.dispositions.iter().any(|d| d == "default")).unwrap_or(first);
+        let all = self.values.text("tracks") == "all" && tracks.len() > 1;
+        let chosen = if all { tracks.clone() } else { vec![main] };
+        let bitrate = format!("{}k", self.values.text("bitrate"));
+        let mut report = Report::default();
+        for (index, track) in chosen.iter().enumerate() {
+            // Tiếng 24 bit thì giữ đủ 24 bit; còn lại 16 bit là đủ, để file không to vô ích.
+            let deep = track.codec.contains("s24") || track.codec.contains("s32") || track.details.contains("s32");
+            let (extension, codec): (&str, Vec<&str>) = match self.values.text("format") {
+                "original" => {
+                    let (extension, codec) = original_audio(track);
+                    (extension, vec!["-c:a", codec])
+                }
+                "m4a" => ("m4a", vec!["-c:a", "aac", "-b:a", &bitrate]),
+                "wav" => ("wav", vec!["-c:a", if deep { "pcm_s24le" } else { "pcm_s16le" }]),
+                "flac" => ("flac", vec!["-c:a", "flac", "-sample_fmt", if deep { "s32" } else { "s16" }]),
+                // Windows chỉ đọc được thẻ ID3 đời 2.3.
+                _ => ("mp3", vec!["-c:a", "libmp3lame", "-b:a", &bitrate, "-id3v2_version", "3"]),
+            };
+            let suffix = match (all, track.language.as_str()) {
+                (false, _) => String::new(),
+                (true, "") => format!("_{}", index + 1),
+                (true, language) => format!("_{}-{language}", index + 1),
+            };
+            let mut command = self.command(media)?;
+            command.args(["-map", &format!("0:{}", track.index)]).args(codec);
+            let share = self.part(index as f64 / chosen.len() as f64, (index + 1) as f64 / chosen.len() as f64);
+            report.files.push(self.write(&mut command, beside(&media.path, &suffix, extension), media.duration, share)?);
+        }
+        if !all && tracks.len() > 1 {
+            report.notes.push(format!("{}: {} {}", output::name(&media.path), tracks.len(), tr("sound tracks, only the main one was taken", "track tiếng, chỉ lấy track chính")));
+        }
+        Ok(report)
     }
 
     fn cut_silence(&self, media: &Media) -> Result<Report> {
@@ -296,7 +381,8 @@ impl Job<'_> {
             beside(&media.path, "_loudness", extension)
         } else {
             let (extension, codec) = audio_format(&media.path);
-            command.args(["-map", &format!("0:{}", audio.index), "-map", "0:v?", "-c:v", "copy", "-af", &filter]).args(codec);
+            command.args(["-map", &format!("0:{}", audio.index), "-af", &filter]).args(codec);
+            keep_cover(&mut command, extension);
             beside(&media.path, "_loudness", extension)
         };
         let path = self.write(&mut command, target_path, media.duration, self.part(0.35, 0.75))?;
@@ -410,6 +496,10 @@ impl Job<'_> {
         let picture = picture.min(side as f64 * side as f64 * long * fps * 0.2 / 1000.0).min(source_rate.max(100.0));
         let mut filter = if width >= height { format!("scale=-2:{}", side / 2 * 2) } else { format!("scale={}:-2", side / 2 * 2) };
         filter += ":flags=lanczos,setsar=1";
+        if (video.sample_aspect - 1.0).abs() > 0.001 {
+            // Điểm ảnh không vuông (DVD, máy quay cũ): kéo về vuông trước, không thì hình bị bóp.
+            filter = format!("scale=trunc(iw*sar/2)*2:ih,setsar=1,{filter}");
+        }
         if media.fps() > 31.0 {
             filter += ",fps=30";
         }
@@ -467,7 +557,8 @@ impl Job<'_> {
             beside(&media.path, "_denoised", extension)
         } else {
             let (extension, codec) = audio_format(&media.path);
-            command.args(["-map", &format!("0:{}", audio.index), "-map", "0:v?", "-c:v", "copy", "-af", &filter]).args(codec);
+            command.args(["-map", &format!("0:{}", audio.index), "-af", &filter]).args(codec);
+            keep_cover(&mut command, extension);
             beside(&media.path, "_denoised", extension)
         };
         let path = self.write(&mut command, target, media.duration, self.share)?;
@@ -537,5 +628,83 @@ mod tests {
             .map(str::to_owned)
             .to_vec();
         assert_eq!(Loudness::parse(&lines).unwrap().integrated, -23.4);
+    }
+
+    #[test]
+    fn sound_leaves_the_video() {
+        let folder = tempfile::tempdir().unwrap();
+        let at = |name: &str| folder.path().join(name);
+        let make = |arguments: &[&str], path: &Path| {
+            let mut command = ffmpeg::command(&ffmpeg::ffmpeg().unwrap());
+            command.args(["-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=160x120:r=25:d=2", "-f", "lavfi", "-i", "sine=440:d=2", "-f", "lavfi", "-i", "sine=880:d=2"]);
+            assert!(command.args(arguments).arg(path).status().unwrap().success());
+        };
+        let two = ["-map", "0", "-map", "1", "-map", "2", "-metadata:s:a:0", "language=vie", "-metadata:s:a:1", "language=eng", "-disposition:a:0", "0", "-disposition:a:1", "default"];
+        make(&[&two[..], &["-c:v", "libx264", "-c:a", "aac"]].concat(), &at("phim hai tiếng.mkv"));
+        make(&["-map", "0", "-map", "1", "-c:v", "libx264", "-c:a", "pcm_s16be"], &at("máy quay.mov"));
+        make(&["-map", "0", "-c:v", "libx264"], &at("câm.mp4"));
+
+        let extract = |file: &str, choices: &[(&str, &str)]| {
+            let fields = fields("extract-audio");
+            let mut values = Values::default();
+            for field in &fields {
+                values.set(&fields, field.key, &field.default).unwrap();
+            }
+            for (key, value) in choices {
+                values.set(&fields, key, value).unwrap();
+            }
+            run("extract-audio", &[at(file)], &values, &Control::default()).unwrap()
+        };
+        let packets = |path: &Path, stream: &str, codec: &[&str]| {
+            let mut command = ffmpeg::command(&ffmpeg::ffmpeg().unwrap());
+            command.args(["-loglevel", "error", "-i"]).arg(path).args(["-map", stream]).args(codec).args(["-f", "md5", "-"]);
+            String::from_utf8(command.stdout(std::process::Stdio::piped()).output().unwrap().stdout).unwrap()
+        };
+
+        for (format, codec) in [("mp3", "mp3"), ("m4a", "aac"), ("wav", "pcm_s16le"), ("flac", "flac")] {
+            let report = extract("phim hai tiếng.mkv", &[("format", format)]);
+            assert_eq!(report.files, [at(&format!("phim hai tiếng.{format}"))], "{:?}", report.errors);
+            assert_eq!(report.notes.len(), 1);
+            let written = Media::open(&report.files[0]).unwrap();
+            assert_eq!((written.streams.len(), written.streams[0].codec.as_str()), (1, codec));
+            assert!((written.duration - 2.0).abs() < 0.15, "{format}: {}", written.duration);
+        }
+
+        // Tiếng gốc: đúng track mặc định, từng gói y nguyên.
+        let report = extract("phim hai tiếng.mkv", &[("format", "original")]);
+        assert_eq!(report.files, [at("phim hai tiếng (2).m4a")], "{:?}", report.errors);
+        let copy = ["-c", "copy"];
+        assert_eq!(packets(&report.files[0], "0:a:0", &copy), packets(&at("phim hai tiếng.mkv"), "0:a:1", &copy));
+
+        let report = extract("phim hai tiếng.mkv", &[("tracks", "all")]);
+        assert_eq!(report.files, [at("phim hai tiếng_1-vie.mp3"), at("phim hai tiếng_2-eng.mp3")], "{:?}", report.errors);
+
+        // MOV của máy quay: WAV không chứa được kiểu PCM này nên đổi kiểu, từng mẫu vẫn như cũ.
+        let report = extract("máy quay.mov", &[("format", "original")]);
+        assert_eq!(report.files, [at("máy quay.wav")], "{:?}", report.errors);
+        let samples = ["-c:a", "pcm_s16le"];
+        assert_eq!(packets(&report.files[0], "0:a:0", &samples), packets(&at("máy quay.mov"), "0:a:0", &samples));
+
+        // Ảnh bìa không làm hỏng OGG, và vẫn còn trong MP3.
+        make(&["-map", "1", "-map", "0", "-frames:v", "1", "-c:v", "mjpeg", "-disposition:v", "attached_pic"], &at("bìa.mp3"));
+        make(&["-map", "1", "-map", "0", "-c:v", "libtheora", "-c:a", "libvorbis"], &at("có hình.ogg"));
+        make(&["-map", "0", "-vf", "setsar=2", "-c:v", "libx264"], &at("dẹt.mkv"));
+        let apply = |id: &str, file: &str| {
+            let fields = fields(id);
+            let mut values = Values::default();
+            fields.iter().for_each(|f| values.set(&fields, f.key, &f.default).unwrap());
+            let report = run(id, &[at(file)], &values, &Control::default()).unwrap();
+            assert!(report.errors.is_empty(), "{:?}", report.errors);
+            Media::open(&report.files[0]).unwrap()
+        };
+        assert_eq!(apply("denoise", "bìa.mp3").streams.len(), 2);
+        let mut command = Command::new("x");
+        keep_cover(&mut command, "ogg");
+        assert_eq!(command.get_args().count(), 0);
+        let flat = apply("compress-video", "dẹt.mkv").video().unwrap().display_size();
+        assert!((flat.0 as f64 / flat.1 as f64 - 320.0 / 120.0).abs() < 0.05, "{flat:?}");
+
+        let report = extract("câm.mp4", &[]);
+        assert!(report.files.is_empty() && report.errors[0].contains("There is no sound."), "{:?}", report.errors);
     }
 }

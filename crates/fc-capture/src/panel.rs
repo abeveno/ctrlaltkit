@@ -759,35 +759,47 @@ fn deliver(captured: Captured, config: &Config, actions: &Actions) -> Result<()>
         }
         return Ok(());
     }
-    let image = if config.date_stamp { capture::stamp_date(&captured.image) } else { captured.image };
+    let image = if config.date_stamp { capture::stamp_date(&captured.image) } else { captured.image.clone() };
+    if let Err(error) = send(&image, &captured, config, actions) {
+        // Ổ đầy, không có Word, clipboard bị giữ...: mở ảnh ra để người dùng còn lưu được.
+        if config.destination != Destination::Editor {
+            (actions.edit)(&image, &captured.title);
+        }
+        return Err(error);
+    }
+    if let Some(warning) = captured.warning {
+        toast(warning, 4000);
+    }
+    Ok(())
+}
+
+/// Đưa ảnh đã chụp tới nơi đã chọn.
+fn send(image: &image::RgbaImage, captured: &Captured, config: &Config, actions: &Actions) -> Result<()> {
     if config.copy_always {
-        output::copy_image(&image)?;
+        output::copy_image(image)?;
     }
     use fc_engine::office::OfficeApp;
     match config.destination {
-        Destination::Editor => (actions.edit)(&image, &captured.title),
+        Destination::Editor => (actions.edit)(image, &captured.title),
         Destination::Clipboard => {
-            output::copy_image(&image)?;
+            output::copy_image(image)?;
             toast(tr("Copied to the clipboard.", "Đã chép vào clipboard."), 1500);
         }
         Destination::File => {
-            let path = output::save_automatically(&image, &captured.title, config)?;
+            let path = output::save_automatically(image, &captured.title, config)?;
             toast(&format!("{} {}", tr("Saved:", "Đã lưu:"), path.display()), 2500);
         }
         Destination::Pin => {
             let (edit, title) = (Arc::clone(&actions.edit), captured.title.clone());
             let at = captured.region.filter(|_| captured.mode != Mode::Scrolling).map(|r| POINT { x: r.left - 1, y: r.top - 1 });
-            tools::pin_in_background(image, title, at, edit);
+            tools::pin_in_background(image.clone(), title, at, edit);
         }
-        Destination::Printer => drop(output::print(None, &image, &captured.title)?),
-        Destination::Email => output::email(&output::temporary_png(&image)?)?,
-        Destination::Word => output::send_to_office(&image, OfficeApp::Word)?,
-        Destination::Excel => output::send_to_office(&image, OfficeApp::Excel)?,
-        Destination::PowerPoint => output::send_to_office(&image, OfficeApp::PowerPoint)?,
-        Destination::ExternalEditor => output::open_external(&image, &config.external_editor)?,
-    }
-    if let Some(warning) = captured.warning {
-        toast(warning, 4000);
+        Destination::Printer => drop(output::print(None, image, &captured.title)?),
+        Destination::Email => output::email(&output::temporary_png(image)?)?,
+        Destination::Word => output::send_to_office(image, OfficeApp::Word)?,
+        Destination::Excel => output::send_to_office(image, OfficeApp::Excel)?,
+        Destination::PowerPoint => output::send_to_office(image, OfficeApp::PowerPoint)?,
+        Destination::ExternalEditor => output::open_external(image, &config.external_editor)?,
     }
     Ok(())
 }

@@ -3520,6 +3520,24 @@ msgstr "横長を縦長に変換..."
 msgid "Normalize loudness (-14 LUFS)..."
 msgstr "音量を正規化 (-14 LUFS)..."
 
+msgid "Extract the sound to MP3, M4A, WAV..."
+msgstr "音声を MP3、M4A、WAV に抽出..."
+
+msgid "Original sound, no quality loss"
+msgstr "元の音声のまま（劣化なし）"
+
+msgid "When there are several sound tracks"
+msgstr "音声トラックが複数あるとき"
+
+msgid "Take the main one"
+msgstr "メインのトラックだけ"
+
+msgid "One file for each"
+msgstr "トラックごとに 1 ファイル"
+
+msgid "sound tracks, only the main one was taken"
+msgstr "個の音声トラックのうち、メインだけを取り出しました"
+
 msgid "Extract frames for a thumbnail..."
 msgstr "サムネイル用のフレームを抽出..."
 
@@ -3639,3 +3657,72 @@ msgstr "バージョン {} が公開されています。"
 
 msgid "You have the latest version."
 msgstr "最新バージョンです。"
+
+msgid "Add Ctrl, Alt or Win, or this key can no longer be typed:"
+msgstr "Ctrl、Alt、Win のいずれかを追加してください。このままではこのキーを入力できなくなります:"
+
+msgid "Another folder..."
+msgstr "別のフォルダー..."
+
+msgid "Another program is using this file. Close it there, then try again."
+msgstr "別のプログラムがこのファイルを使用しています。そちらで閉じてから、もう一度お試しください。"
+
+msgid "Click again to delete"
+msgstr "もう一度クリックすると削除します"
+
+msgid "Click again to discard the recording"
+msgstr "もう一度クリックすると録画を破棄します"
+
+msgid "Copy the error"
+msgstr "エラーをコピー"
+
+msgid "Do not save"
+msgstr "保存しない"
+
+msgid "No picture matched. Try a lower level or a shorter interval."
+msgstr "条件に合う画像がありません。レベルを下げるか、間隔を短くしてください。"
+
+msgid "Pages to keep, in this order"
+msgstr "残すページ（この順番で）"
+
+msgid "Remove from the list"
+msgstr "一覧から外す"
+
+msgid "Save in"
+msgstr "保存先"
+
+msgid "The disk is full. Free some space, then try again."
+msgstr "ディスクがいっぱいです。空き容量を増やしてから、もう一度お試しください。"
+
+msgid "The folder set by the preset"
+msgstr "プリセットで決めたフォルダー"
+
+msgid "The pages I choose, in one file"
+msgstr "選んだページを 1 つのファイルに"
+
+msgid "This drive has no Recycle Bin, so the file was kept:"
+msgstr "このドライブにはごみ箱がないため、ファイルを残しました:"
+
+msgid "Try again"
+msgstr "再試行"
+
+msgid "Use the files inside the folders"
+msgstr "フォルダー内のファイルを使う"
+
+msgid "Your changes are not saved."
+msgstr "変更が保存されていません。"
+
+msgid "_pages"
+msgstr "_ページ"
+
+msgid "folder"
+msgstr "フォルダー"
+
+msgid "only read the sheet"
+msgstr "読み込んだシートは"
+
+msgid "other sheets left out"
+msgstr "枚のほかのシートは使っていません"
+
+msgid "the folder set by the preset"
+msgstr "プリセットで決めたフォルダー"

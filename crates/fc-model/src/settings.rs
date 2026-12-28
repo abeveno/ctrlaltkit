@@ -10,13 +10,20 @@ use crate::preset::{PostAction, Preset, keys};
 pub const SERIALIZATION_VERSION: u32 = 4;
 
 /// Tăng khi có thêm preset mặc định, để người đang dùng bản cũ cũng nhận được.
-const PRESET_GENERATION: u32 = 1;
+const PRESET_GENERATION: u32 = 2;
 
 /// Các preset mặc định thêm vào ở từng thế hệ.
 const ADDED_PRESETS: &[(u32, &[&str])] = &[(
     1,
     &["To M4a", "More formats/To Mov", "More formats/To Opus", "More formats/To Heic", "More formats/To Jxl", "More formats/To Tiff", "More formats/To Bmp"],
 )];
+
+/// Loại file đọc thêm được từ bản 0.8: preset nào nhận một trong các loại ở vế trái thì nhận luôn các loại ở vế phải.
+const ADDED_INPUTS: &[(&[&str], &[&str])] = &[
+    (&["mov", "avi"], &["asf", "divx", "f4v", "m2ts", "mts", "mxf", "vob"]),
+    (&["wav", "aiff"], &["aif", "caf", "wv"]),
+    (&["m4a", "wma"], &["ac3", "amr", "dts", "mka"]),
+];
 
 const DEFAULT_XML: &str = include_str!("../../../assets/Settings.default.xml");
 
@@ -100,11 +107,23 @@ impl Settings {
                 preset.toggle_input("jxl", true);
             }
         }
+        if self.generation < 2 {
+            self.presets.iter_mut().for_each(add_inputs);
+        }
         self.generation = PRESET_GENERATION;
     }
 
     pub fn find(&self, full_name: &str) -> Option<&Preset> {
         self.presets.iter().find(|p| p.full_name() == full_name)
+    }
+
+    /// Tên gõ tay: không phân biệt hoa thường, và bỏ được phần thư mục nếu chỉ có một preset mang tên đó.
+    pub fn find_typed(&self, typed: &str) -> Option<&Preset> {
+        let wanted = typed.trim().to_lowercase();
+        let mut short = self.presets.iter().filter(|p| p.name.to_lowercase() == wanted);
+        self.find(typed)
+            .or_else(|| self.presets.iter().find(|p| p.full_name().to_lowercase() == wanted))
+            .or_else(|| short.next().filter(|_| short.next().is_none()))
     }
 
     pub fn parse(xml: &str) -> Result<Settings> {
@@ -254,6 +273,14 @@ pub fn legacy_settings_path() -> Option<PathBuf> {
     Some(local_app_data()?.join("FileConverter").join("Settings.user.xml"))
 }
 
+fn add_inputs(preset: &mut Preset) {
+    for (known, added) in ADDED_INPUTS {
+        if preset.input_types.iter().any(|t| known.contains(&t.as_str())) {
+            added.iter().for_each(|extension| preset.toggle_input(extension, true));
+        }
+    }
+}
+
 fn parse_preset(node: roxmltree::Node, version: u32) -> Option<Preset> {
     let output = OutputType::from_name(node.attribute("OutputType")?)?;
     let mut preset = Preset::new(node.attribute("Name")?, output);
@@ -400,11 +427,41 @@ mod tests {
         assert!(settings.find("To Jpg").unwrap().input_types.contains(&"jxl".to_owned()));
         assert!(!settings.find("To Mp3").unwrap().input_types.contains(&"jxl".to_owned()));
 
+        // Loại file của máy quay và máy ghi âm: thiết lập cũ nhận được đúng như mặc định.
+        let mut old = Settings::defaults();
+        for preset in &mut old.presets {
+            preset.input_types.retain(|t| !ADDED_INPUTS.iter().any(|(_, added)| added.contains(&t.as_str())));
+        }
+        old.generation = 1;
+        old.add_new_presets();
+        let sorted = |s: &Settings, name: &str| {
+            let mut inputs = s.find(name).unwrap().input_types.clone();
+            inputs.sort();
+            inputs
+        };
+        for name in ["To Mp4", "To Mp3", "To Flac", "To Png", "To Gif"] {
+            assert_eq!(sorted(&old, name), sorted(&Settings::defaults(), name), "{name}");
+        }
+        assert!(sorted(&old, "To Mp4").contains(&"mts".to_owned()) && !sorted(&old, "To Flac").contains(&"mts".to_owned()));
+
         // Xoá preset mới rồi lưu thì nó không quay lại.
         settings.presets.retain(|p| p.name != "To M4a");
         let mut again = Settings::parse(&settings.to_xml()).unwrap();
         again.add_new_presets();
         assert!(again.find("To M4a").is_none());
+    }
+
+    #[test]
+    fn typed_names_are_forgiving() {
+        let settings = Settings::defaults();
+        let name = |typed: &str| settings.find_typed(typed).map(|p| p.full_name());
+        assert_eq!(name("to mp4").as_deref(), Some("To Mp4"));
+        assert_eq!(name("To Mov").as_deref(), Some("More formats/To Mov"));
+        assert_eq!(name("mp4"), None);
+        let names = || settings.presets.iter().map(|p| p.full_name());
+        assert!(crate::closest("mp4", names()).contains(&"To Mp4".to_owned()));
+        assert!(crate::closest("To Mp5", names()).contains(&"To Mp3".to_owned()));
+        assert!(crate::closest("zzzzzzzzz", names()).is_empty());
     }
 
     #[test]

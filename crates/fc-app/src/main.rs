@@ -102,13 +102,14 @@ fn main() -> ExitCode {
         Action::ListPresets => {
             print(&settings.presets.iter().map(|p| p.full_name()).collect::<Vec<_>>().join("\n"))
         }
-        Action::Convert { preset, files } => {
-            let Some(preset) = settings.find(&preset) else {
-                print_error(&format!("Unknown preset: {preset}"));
+        Action::Convert { preset, files, folder } => {
+            let Some(preset) = settings.find_typed(&preset) else {
+                let close = fc_model::closest(&preset, settings.presets.iter().map(|p| p.full_name()));
+                print_error(&format!("Unknown preset: {preset}{}", cli::did_you_mean(&close, "--list-presets")));
                 return ExitCode::from(2);
             };
             let preset = Arc::new(preset.clone());
-            let jobs: Vec<_> = files.into_iter().map(|file| Job::new(file, Arc::clone(&preset))).collect();
+            let jobs: Vec<_> = files.into_iter().map(|file| Job::into_folder(file, Arc::clone(&preset), folder.clone())).collect();
             if options.no_window {
                 convert_without_window(&settings, &jobs)
             } else {
@@ -263,10 +264,11 @@ fn report_files(result: anyhow::Result<Vec<std::path::PathBuf>>) -> ExitCode {
 }
 
 fn convert_without_window(settings: &Settings, jobs: &[Arc<Job>]) -> ExitCode {
-    Engine::new(engine_options(settings), || {}).run(jobs);
-
+    let engine = Engine::new(engine_options(settings), || {});
+    let mut waiting: Vec<_> = jobs.iter().collect();
     let mut all_done = true;
-    for job in jobs {
+    // In từng file ngay khi xong, để đợt dài không im lặng tới cuối.
+    let mut show = |job: &Job| {
         let status = job.status();
         let seconds = status.started.zip(status.finished).map_or(0.0, |(a, b)| (b - a).as_secs_f32());
         if status.state == State::Done {
@@ -278,7 +280,21 @@ fn convert_without_window(settings: &Settings, jobs: &[Arc<Job>]) -> ExitCode {
             let message = status.error.as_ref().map(i18n::error).unwrap_or_default();
             print_error(&format!("FAILED\t{}\t{message}", job.input.display()));
         }
-    }
+    };
+    std::thread::scope(|scope| {
+        let work = scope.spawn(|| engine.run(jobs));
+        while !waiting.is_empty() && !work.is_finished() {
+            waiting.retain(|job| {
+                let finished = job.is_finished();
+                if finished {
+                    show(job);
+                }
+                !finished
+            });
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+    });
+    waiting.into_iter().for_each(|job| show(job));
     if all_done { ExitCode::SUCCESS } else { ExitCode::FAILURE }
 }
 

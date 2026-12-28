@@ -154,14 +154,15 @@ pub fn download(address: &str, output: &Path, control: &Control) -> Result<()> {
     if !is_web_address(address) {
         bail!(tr("Enter an address that starts with http:// or https://.", "Hãy nhập địa chỉ bắt đầu bằng http:// hoặc https://."));
     }
+    // Tải vào file tạm: hỏng giữa chừng thì file cũ cùng tên vẫn còn nguyên.
+    let partial = output.with_file_name(format!(".fc-download-{}.{}", std::process::id(), fc_model::paths::extension_of(output)));
     let mut command = run::command(&run::ffmpeg()?);
-    command.args(["-loglevel", "error", "-i", address.trim(), "-map", "0:v?", "-map", "0:a?", "-c", "copy"]).arg(output);
+    command.args(["-loglevel", "error", "-i", address.trim(), "-map", "0:v?", "-map", "0:a?", "-c", "copy"]).arg(&partial);
     // Không biết trước độ dài: tiến độ do giao diện hiện dạng chờ.
-    let result = run::run(&mut command, f64::MAX, (0.0, 1.0), control);
-    if result.is_err() {
-        let _ = std::fs::remove_file(output);
-    }
-    result.map(drop)
+    let result = run::run(&mut command, f64::MAX, (0.0, 1.0), control)
+        .and_then(|_| std::fs::rename(&partial, output).with_context(|| format!("{} {}", tr("Cannot write", "Không ghi được"), output.display())));
+    let _ = std::fs::remove_file(&partial);
+    result
 }
 
 #[cfg(test)]

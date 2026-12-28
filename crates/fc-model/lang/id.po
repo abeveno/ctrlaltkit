@@ -3512,6 +3512,24 @@ msgstr "Ubah lanskap ke vertikal..."
 msgid "Normalize loudness (-14 LUFS)..."
 msgstr "Normalkan kenyaringan (-14 LUFS)..."
 
+msgid "Extract the sound to MP3, M4A, WAV..."
+msgstr "Ambil suara jadi MP3, M4A, WAV..."
+
+msgid "Original sound, no quality loss"
+msgstr "Suara asli, tanpa penurunan kualitas"
+
+msgid "When there are several sound tracks"
+msgstr "Jika ada beberapa trek suara"
+
+msgid "Take the main one"
+msgstr "Ambil yang utama"
+
+msgid "One file for each"
+msgstr "Satu file untuk tiap trek"
+
+msgid "sound tracks, only the main one was taken"
+msgstr "trek suara, hanya yang utama yang diambil"
+
 msgid "Extract frames for a thumbnail..."
 msgstr "Ekstrak frame untuk thumbnail..."
 
@@ -3631,3 +3649,72 @@ msgstr "Versi {} sudah tersedia."
 
 msgid "You have the latest version."
 msgstr "Anda memakai versi terbaru."
+
+msgid "Add Ctrl, Alt or Win, or this key can no longer be typed:"
+msgstr "Tambahkan Ctrl, Alt, atau Win, jika tidak tombol ini tidak bisa diketik lagi:"
+
+msgid "Another folder..."
+msgstr "Folder lain..."
+
+msgid "Another program is using this file. Close it there, then try again."
+msgstr "Program lain sedang memakai file ini. Tutup di sana, lalu coba lagi."
+
+msgid "Click again to delete"
+msgstr "Klik lagi untuk menghapus"
+
+msgid "Click again to discard the recording"
+msgstr "Klik lagi untuk membuang rekaman"
+
+msgid "Copy the error"
+msgstr "Salin pesan kesalahan"
+
+msgid "Do not save"
+msgstr "Jangan simpan"
+
+msgid "No picture matched. Try a lower level or a shorter interval."
+msgstr "Tidak ada gambar yang cocok. Coba tingkat yang lebih rendah atau jarak yang lebih pendek."
+
+msgid "Pages to keep, in this order"
+msgstr "Halaman yang disimpan, dengan urutan ini"
+
+msgid "Remove from the list"
+msgstr "Hapus dari daftar"
+
+msgid "Save in"
+msgstr "Simpan di"
+
+msgid "The disk is full. Free some space, then try again."
+msgstr "Disk penuh. Kosongkan sebagian ruang, lalu coba lagi."
+
+msgid "The folder set by the preset"
+msgstr "Folder menurut preset"
+
+msgid "The pages I choose, in one file"
+msgstr "Halaman yang saya pilih, dalam satu file"
+
+msgid "This drive has no Recycle Bin, so the file was kept:"
+msgstr "Drive ini tidak punya Keranjang Sampah, jadi file tetap disimpan:"
+
+msgid "Try again"
+msgstr "Coba lagi"
+
+msgid "Use the files inside the folders"
+msgstr "Pakai file di dalam folder"
+
+msgid "Your changes are not saved."
+msgstr "Perubahan Anda belum disimpan."
+
+msgid "_pages"
+msgstr "_halaman"
+
+msgid "folder"
+msgstr "folder"
+
+msgid "only read the sheet"
+msgstr "hanya membaca lembar"
+
+msgid "other sheets left out"
+msgstr "lembar lain tidak dipakai"
+
+msgid "the folder set by the preset"
+msgstr "folder menurut preset"
