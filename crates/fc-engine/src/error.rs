@@ -1,5 +1,7 @@
 use std::fmt;
 
+use fc_book::BookError;
+
 /// Lỗi của một lượt chuyển đổi. Giao diện dịch các mã này sang ngôn ngữ người dùng.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum JobError {
@@ -17,6 +19,15 @@ pub enum JobError {
     /// File gốc đang bị chương trình khác giữ.
     InputInUse,
     DiskFull,
+    /// Sách bị khoá bản quyền hoặc có mật khẩu.
+    Protected,
+    /// PDF chỉ có ảnh quét, không có chữ để chuyển thành sách.
+    NoText,
+    /// Loại sách chưa đọc được.
+    BookNotSupported(String),
+    BookDamaged(String),
+    /// Cần Microsoft Edge để dàn trang PDF.
+    BrowserNotFound,
     /// Đã tạo được file đích nhưng không xử lý được file gốc sau đó.
     PostAction(String),
     Other(String),
@@ -39,6 +50,11 @@ impl fmt::Display for JobError {
             JobError::NoSound => write!(f, "There is no sound in this file."),
             JobError::InputInUse => write!(f, "The input file is being used by another program."),
             JobError::DiskFull => write!(f, "The disk is full."),
+            JobError::Protected => write!(f, "The book is protected against copying or by a password."),
+            JobError::NoText => write!(f, "The document has no text; it is probably a scan."),
+            JobError::BookNotSupported(what) => write!(f, "This kind of e-book is not supported: {what}"),
+            JobError::BookDamaged(why) => write!(f, "The file is damaged or is not a book: {why}"),
+            JobError::BrowserNotFound => write!(f, "Microsoft Edge is needed to make a PDF."),
             JobError::PostAction(message) => {
                 write!(f, "Converted, but the input file could not be processed: {message}")
             }
@@ -51,6 +67,16 @@ impl std::error::Error for JobError {}
 
 impl From<anyhow::Error> for JobError {
     fn from(error: anyhow::Error) -> Self {
+        if let Some(error) = error.downcast_ref::<BookError>() {
+            return match error {
+                BookError::Protected => JobError::Protected,
+                BookError::NoText => JobError::NoText,
+                BookError::Unsupported(what) => JobError::BookNotSupported((*what).to_owned()),
+                BookError::Damaged(why) => JobError::BookDamaged(why.clone()),
+                BookError::BrowserNotFound => JobError::BrowserNotFound,
+                BookError::Canceled => JobError::Canceled,
+            };
+        }
         match error.downcast::<JobError>() {
             Ok(job_error) => job_error,
             // 39 và 112 là hai mã lỗi "hết chỗ" của Windows; ffmpeg thì chỉ nói bằng chữ.

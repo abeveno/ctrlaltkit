@@ -3750,3 +3750,33 @@ msgstr "개의 다른 시트는 사용하지 않음"
 
 msgid "the folder set by the preset"
 msgstr "프리셋에 정한 폴더"
+
+msgid "E-books and text"
+msgstr "전자책과 텍스트"
+
+msgid "Page size for books"
+msgstr "책 페이지 크기"
+
+msgid "Text size for books"
+msgstr "책 글자 크기"
+
+msgid "E-reader"
+msgstr "전자책 리더기"
+
+msgid "This book is protected against copying (DRM) or by a password, so it cannot be converted."
+msgstr "이 책은 복사 방지(DRM) 또는 암호로 보호되어 있어 변환할 수 없습니다."
+
+msgid "This document has no text; it is probably a scan. Use the OCR tool first."
+msgstr "이 문서에는 텍스트가 없습니다. 스캔본인 것 같습니다. 먼저 OCR 도구를 사용하세요."
+
+msgid "This kind of e-book is not supported yet:"
+msgstr "아직 지원하지 않는 전자책 형식입니다:"
+
+msgid "This file is damaged or is not a book:"
+msgstr "이 파일은 손상되었거나 책이 아닙니다:"
+
+msgid "Microsoft Edge is needed to make a PDF from a book, but it was not found."
+msgstr "책으로 PDF를 만들려면 Microsoft Edge가 필요하지만 찾을 수 없습니다."
+
+msgid "This book is protected against copying (DRM), so it cannot be opened here."
+msgstr "이 책은 복사 방지(DRM)로 보호되어 있어 여기서 열 수 없습니다."

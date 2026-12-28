@@ -4,6 +4,7 @@ use std::io::Read;
 use std::path::Path;
 
 use anyhow::{Context, Result, bail};
+pub use fc_book::decode;
 use fc_capture::tr;
 use fc_engine::office::{self, OfficeApp};
 use fc_engine::platform::{ComGuard, TemporaryFile, temporary_file};
@@ -24,6 +25,7 @@ pub fn read(path: &Path) -> Result<String> {
             on_apartment(|| office::export_pdf(OfficeApp::PowerPoint, path, &temporary.0))?;
             pdf_text(&temporary.0)?
         }
+        "azw" | "azw3" | "epub" | "fb2" | "fbz" | "htm" | "html" | "mobi" | "prc" | "xhtml" => book_text(path)?,
         _ => decode(&std::fs::read(path)?),
     };
     Ok(text.replace("\r\n", "\n").replace('\r', "\n"))
@@ -48,6 +50,13 @@ pub fn on_apartment<R: Send>(work: impl FnOnce() -> Result<R> + Send) -> Result<
     })
 }
 
+fn book_text(path: &Path) -> Result<String> {
+    fc_book::text(path).map_err(|error| match error.downcast_ref() {
+        Some(fc_book::BookError::Protected) => anyhow::anyhow!(tr("This book is protected against copying (DRM), so it cannot be opened here.", "Sách này bị khoá bản quyền (DRM) nên không mở được ở đây.")),
+        _ => error,
+    })
+}
+
 fn pdf_text(path: &Path) -> Result<String> {
     let pages = pdf::page_texts(&pdf::open(path)?);
     let text = pages.join("\n");
@@ -55,41 +64,6 @@ fn pdf_text(path: &Path) -> Result<String> {
         bail!(tr("The PDF has no text; it is probably a scan. Use the OCR tool first.", "PDF không có chữ, có lẽ là bản quét. Hãy dùng công cụ OCR trước."));
     }
     Ok(text)
-}
-
-/// UTF-8, UTF-16 có dấu đầu file, còn lại theo bảng mã của máy: Nhật, Trung, Hàn, hoặc Windows tiếng Việt.
-pub fn decode(bytes: &[u8]) -> String {
-    composed(decode_with(bytes, unsafe { windows::Win32::Globalization::GetACP() }))
-}
-
-/// "e" và dấu đứng rời thành một chữ "é". Bảng mã Windows tiếng Việt và macOS ghi rời.
-fn composed(text: String) -> String {
-    use windows::Win32::Globalization::{NormalizationC, NormalizeString};
-    if !text.contains(|c| matches!(c, '\u{300}'..='\u{36f}')) {
-        return text;
-    }
-    let source: Vec<u16> = text.encode_utf16().collect();
-    // Dạng dựng sẵn không bao giờ dài quá ba lần dạng rời.
-    let mut target = vec![0u16; source.len() * 3];
-    let length = unsafe { NormalizeString(NormalizationC, &source, Some(&mut target)) };
-    if length <= 0 { text } else { String::from_utf16_lossy(&target[..length as usize]) }
-}
-
-fn decode_with(bytes: &[u8], code_page: u32) -> String {
-    if let Some((encoding, length)) = encoding_rs::Encoding::for_bom(bytes) {
-        return encoding.decode_without_bom_handling(&bytes[length..]).0.into_owned();
-    }
-    match std::str::from_utf8(bytes) {
-        Ok(text) => text.to_owned(),
-        Err(_) => match code_page {
-            932 => encoding_rs::SHIFT_JIS,
-            936 => encoding_rs::GBK,
-            949 => encoding_rs::EUC_KR,
-            950 => encoding_rs::BIG5,
-            _ => encoding_rs::WINDOWS_1258,
-        }
-        .decode_without_bom_handling(bytes).0.into_owned(),
-    }
 }
 
 fn archive_text(path: &Path, wanted: impl Fn(&str) -> bool, prefix: u8) -> Result<String> {
@@ -152,10 +126,6 @@ mod tests {
     fn plain_text() {
         assert_eq!(decode("\u{feff}Chào".as_bytes()), "Chào");
         assert_eq!(decode(&[0xff, 0xfe, 0x43, 0, 0xa1, 0x1e]), "Cạ");
-        assert_eq!(decode_with(b"\xf0\xe0", 1252), "đà");
-        assert_eq!(composed(decode_with(b"N\xf4\xf2i", 1258)), "Nội");
-        assert_eq!(decode_with(b"\x93\xfa\x96\x7b", 932), "日本");
-        assert_eq!(decode_with("Việt 日本".as_bytes(), 932), "Việt 日本");
         assert!(is_vietnamese("Hôm nay trời đẹp") && !is_vietnamese("A nice day in a café today, isn't it, everybody?"));
     }
 

@@ -3690,3 +3690,33 @@ msgstr "outras planilhas ficaram de fora"
 
 msgid "the folder set by the preset"
 msgstr "a pasta definida pela predefinição"
+
+msgid "E-books and text"
+msgstr "E-books e texto"
+
+msgid "Page size for books"
+msgstr "Tamanho da página dos livros"
+
+msgid "Text size for books"
+msgstr "Tamanho do texto dos livros"
+
+msgid "E-reader"
+msgstr "Leitor de e-books"
+
+msgid "This book is protected against copying (DRM) or by a password, so it cannot be converted."
+msgstr "Este livro está protegido contra cópia (DRM) ou por senha, por isso não pode ser convertido."
+
+msgid "This document has no text; it is probably a scan. Use the OCR tool first."
+msgstr "Este documento não tem texto; provavelmente é uma digitalização. Use primeiro a ferramenta de OCR."
+
+msgid "This kind of e-book is not supported yet:"
+msgstr "Este tipo de e-book ainda não é compatível:"
+
+msgid "This file is damaged or is not a book:"
+msgstr "Este arquivo está danificado ou não é um livro:"
+
+msgid "Microsoft Edge is needed to make a PDF from a book, but it was not found."
+msgstr "O Microsoft Edge é necessário para criar um PDF de um livro, mas não foi encontrado."
+
+msgid "This book is protected against copying (DRM), so it cannot be opened here."
+msgstr "Este livro está protegido contra cópia (DRM), por isso não pode ser aberto aqui."

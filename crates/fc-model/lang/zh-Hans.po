@@ -3734,3 +3734,33 @@ msgstr "个其他工作表未使用"
 
 msgid "the folder set by the preset"
 msgstr "预设中指定的文件夹"
+
+msgid "E-books and text"
+msgstr "电子书和文本"
+
+msgid "Page size for books"
+msgstr "书籍页面大小"
+
+msgid "Text size for books"
+msgstr "书籍文字大小"
+
+msgid "E-reader"
+msgstr "电子书阅读器"
+
+msgid "This book is protected against copying (DRM) or by a password, so it cannot be converted."
+msgstr "此书受版权保护 (DRM) 或设有密码，无法转换。"
+
+msgid "This document has no text; it is probably a scan. Use the OCR tool first."
+msgstr "此文档没有文字，可能是扫描件。请先使用 OCR 工具。"
+
+msgid "This kind of e-book is not supported yet:"
+msgstr "暂不支持此类电子书："
+
+msgid "This file is damaged or is not a book:"
+msgstr "此文件已损坏或不是书籍："
+
+msgid "Microsoft Edge is needed to make a PDF from a book, but it was not found."
+msgstr "用书籍制作 PDF 需要 Microsoft Edge，但未找到。"
+
+msgid "This book is protected against copying (DRM), so it cannot be opened here."
+msgstr "此书受版权保护 (DRM)，无法在此打开。"

@@ -264,3 +264,45 @@ fn missing_graphics_card_falls_back_to_the_processor() {
         assert_eq!(job.status().state, State::Done, "{:?}", job.status().error);
     }
 }
+
+#[test]
+fn a_book_keeps_its_text_through_every_format() {
+    let folder = tempfile::tempdir().unwrap();
+    let mut file = folder.path().join("Dế Mèn.txt");
+    let story = "Chương 1\n\nTôi sống độc lập từ thuở bé. Ấy là tục lệ lâu đời trong họ nhà dế chúng tôi.\n\nChương 2\n\n“Anh đi đâu đấy?” – “Tôi đi chơi xa, đi cho biết đó biết đây.”\n";
+    std::fs::write(&file, story).unwrap();
+    use OutputType::*;
+    for output in [Epub, Azw3, Mobi, Fb2, Html, Docx, Pdf, Epub, Txt] {
+        let jobs = convert(Preset::new("x", output), &[file.clone()]);
+        let status = jobs[0].status();
+        if status.error == Some(JobError::BrowserNotFound) {
+            continue;
+        }
+        assert_eq!(status.state, State::Done, "{output:?}: {:?}", status.error);
+        file = status.outputs[0].clone();
+        assert_eq!(file.extension().unwrap(), output.extension());
+    }
+    let text = std::fs::read_to_string(&file).unwrap();
+    let words = |text: &str| text.trim_start_matches('\u{feff}').split_whitespace().map(str::to_owned).collect::<Vec<_>>();
+    assert!(words(&text).join(" ").ends_with(&words(story).join(" ")), "{text}");
+}
+
+#[test]
+fn books_that_cannot_be_read_say_why() {
+    let folder = tempfile::tempdir().unwrap();
+    let error = |name: &str, data: &[u8], output| {
+        let file = folder.path().join(name);
+        std::fs::write(&file, data).unwrap();
+        convert(Preset::new("x", output), &[file])[0].status().error.unwrap()
+    };
+    assert!(matches!(error("a.epub", b"not a book", OutputType::Mobi), JobError::BookDamaged(_)));
+    assert_eq!(error("a.azw", b"\xeaDRMION\xee....", OutputType::Epub), JobError::BookNotSupported("KFX".into()));
+    assert_eq!(error("b.epub", b"x", OutputType::Jpg), JobError::IncompatibleInput);
+    // Ảnh quét không có chữ.
+    let scan = folder.path().join("scan.pdf");
+    let input = picture(&folder.path().join("p.png"), [200, 200, 200]);
+    let status = convert(Preset::new("x", OutputType::Pdf), &[input])[0].status();
+    std::fs::rename(&status.outputs[0], &scan).unwrap();
+    assert_eq!(convert(Preset::new("x", OutputType::Epub), &[scan])[0].status().error, Some(JobError::NoText));
+    assert_eq!(names(folder.path()), ["a.azw", "a.epub", "b.epub", "p.png", "scan.pdf"]);
+}

@@ -3,13 +3,14 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.8.0"
+version = "0.9.0"
 edition = "2024"
 rust-version = "1.87"
 license = "GPL-3.0-or-later"
 
 [workspace.dependencies]
 fc-model = { path = "crates/fc-model" }
+fc-book = { path = "crates/fc-book" }
 fc-engine = { path = "crates/fc-engine" }
 fc-capture = { path = "crates/fc-capture" }
 fc-cut = { path = "crates/fc-cut" }

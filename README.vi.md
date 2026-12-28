@@ -38,6 +38,18 @@ Giao diện, menu chuột phải và bộ cài có 8 ngôn ngữ: Tiếng Anh, T
 Tiếng Anh và tiếng Việt nằm trong mã nguồn, các ngôn ngữ khác nằm ở `crates/fc-model/lang/*.po` (sửa được bằng Poedit) và
 `installer/languages.nsh`. `cargo test -p fc-model` báo câu nào còn thiếu bản dịch.
 
+## Sách điện tử
+
+| Đọc được | Chuyển thành |
+|---|---|
+| EPUB, AZW3, MOBI, AZW, PRC, FB2, HTML, TXT, Markdown, CBZ, CBR, Word, PDF | EPUB, AZW3, MOBI, FB2, DOCX, HTML, TXT, PDF |
+
+- Kindle: chọn AZW3 (MOBI cho máy đời cũ). Kobo, PocketBook, Boox, điện thoại và máy tính bảng: chọn EPUB.
+- Sách khoá bản quyền (DRM) và sách KFX không đọc được. PDF quét từ giấy cần chạy công cụ OCR trước.
+- PDF không ghi đâu là đoạn văn, nên ứng dụng đoán từ cách trình bày. Sách chữ thường đúng gần hết; trang có nhiều cột, bảng hay công thức
+  thì nên xem lại. Hình vẽ bằng nét không giữ được, chỉ giữ ảnh.
+- Sách thành PDF dùng Microsoft Edge; khổ trang và cỡ chữ chỉnh trong preset *To Pdf*.
+
 ## Công cụ theo loại file
 
 Bấm phải vào file, chọn *Ctrl-Alt-Kit*, rồi nhóm công cụ. Mỗi công cụ mở một cửa sổ nhỏ để chọn cách làm và nhớ lựa chọn cho lần
@@ -50,6 +62,7 @@ nút "Công cụ" ở màn hình chính sau khi kéo thả file hoặc thư mụ
 | Video | Tách nhạc, tiếng ra MP3, M4A, WAV, FLAC hoặc giữ nguyên tiếng gốc, tạo phụ đề SRT\*, chép lời\*, tách lời và nhạc\*, cắt khoảng lặng, đổi ngang sang dọc, chuẩn âm lượng -14 LUFS, trích khung hình làm thumbnail, tạo proxy, nén để gửi Zalo, lọc ồn |
 | Âm thanh | Chép lời\*, phụ đề\*, tách lời và nhạc\*, lọc ồn, cắt khoảng lặng, chuẩn âm lượng, cắt đoạn |
 | PDF, Word | Gộp (kèm được ảnh), tách, nén, OCR bản scan thành PDF tìm được chữ, soi chính tả, đọc thành giọng nói |
+| Sách điện tử | Soi chính tả, đọc thành giọng nói |
 | Excel, CSV | Gộp nhiều file, lọc dòng trùng, tách theo cột, vẽ nhanh biểu đồ (ảnh PNG và Excel sửa được) |
 | File nén | Giải nén ngay, giải nén có tuỳ chọn (chọn file, mật khẩu, nơi giải nén), kiểm tra file nén có hỏng không |
 | Thư mục | Tìm file trùng, xem gì chiếm ổ, xếp file theo ngày hoặc loại, tạo cây thư mục dự án, xuất danh sách file |
@@ -193,6 +206,7 @@ CtrlAltKit.exe --help
 | `fc-model` | Preset, thiết lập (XML tương thích bản .NET), mẫu tên file, cây menu, bản dịch |
 | `fc-engine` | Chuyển đổi và hàng đợi |
 | `fc-capture` | Chụp, quay màn hình, chú thích ảnh, thanh công cụ (Win32) |
+| `fc-book` | Đọc và ghi sách điện tử, lấy chữ từ PDF |
 | `fc-cut` | Cắt, ghép, sửa track không mã hoá lại; đọc file bằng ffmpeg |
 | `fc-tools` | Công cụ theo loại file: ảnh, video, tài liệu, bảng tính, thư mục, file nén, gửi và khoá; thành phần AI tải thêm |
 | `fc-app` | `CtrlAltKit.exe`: giao diện egui và dòng lệnh |
@@ -204,7 +218,8 @@ CtrlAltKit.exe --help
 | SVG | resvg |
 | Video, âm thanh, ghi AVIF, HEIC và JPEG XL | ffmpeg (cạnh file exe hoặc trong PATH) |
 | Đọc PDF | Windows.Data.Pdf, không cần Ghostscript |
-| Word, Excel, PowerPoint | Microsoft Office đã cài trên máy |
+| Word, Excel, PowerPoint | Microsoft Office đã cài trên máy; DOCX thành sách thì không cần |
+| Sách điện tử | Rust; dàn trang PDF bằng Microsoft Edge |
 
 Trừ bản portable, thiết lập nằm ở `%LOCALAPPDATA%\FileConverterRust\Settings.user.xml` (phần chụp và quay ở `Capture.json`, phần công cụ ở `Tools.json` cùng thư mục). Lần đầu chạy, thiết lập của bản .NET được đọc
 sang nếu có; file của bản .NET không bao giờ bị sửa.
@@ -215,7 +230,7 @@ cũ để bản mới cài đè lên được và không mất thiết lập.
 ## Khác với bản gốc
 
 - Chưa có: trích xuất đĩa CD âm thanh (`.cda`), đọc `.xcf`.
-- Có thêm đầu ra M4A, Opus, MOV, HEIC, JPEG XL, TIFF và BMP.
+- Có thêm đầu ra M4A, Opus, MOV, HEIC, JPEG XL, TIFF, BMP và các loại sách điện tử.
 - HEIC lưu 8 bit mỗi màu và không giữ nền trong suốt (thành nền trắng).
 - "Xoá file gốc" đưa file vào Thùng rác thay vì xoá hẳn.
 - Ảnh trong suốt chuyển sang JPG có nền trắng.

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Settings xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" SerializationVersion="4">
-    <PresetGeneration>2</PresetGeneration>
+    <PresetGeneration>3</PresetGeneration>
     <MaximumNumberOfSimultaneousConversions>2</MaximumNumberOfSimultaneousConversions>
     <ConversionPreset Name="To Mkv" OutputType="Mkv" IsDefaultSettings="true">
         <InputTypes>3gp</InputTypes>
@@ -882,6 +882,118 @@
         <InputTypes>tif</InputTypes>
         <InputTypes>tiff</InputTypes>
         <InputTypes>webp</InputTypes>
+        <InputTypes>azw</InputTypes>
+        <InputTypes>azw3</InputTypes>
+        <InputTypes>cbr</InputTypes>
+        <InputTypes>cbz</InputTypes>
+        <InputTypes>epub</InputTypes>
+        <InputTypes>fb2</InputTypes>
+        <InputTypes>fbz</InputTypes>
+        <InputTypes>htm</InputTypes>
+        <InputTypes>html</InputTypes>
+        <InputTypes>md</InputTypes>
+        <InputTypes>mobi</InputTypes>
+        <InputTypes>prc</InputTypes>
+        <InputTypes>txt</InputTypes>
+        <InputTypes>xhtml</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
+    <ConversionPreset Name="To Epub" OutputType="Epub" IsDefaultSettings="true">
+        <InputTypes>doc</InputTypes>
+        <InputTypes>docx</InputTypes>
+        <InputTypes>odt</InputTypes>
+        <InputTypes>pdf</InputTypes>
+        <InputTypes>azw</InputTypes>
+        <InputTypes>azw3</InputTypes>
+        <InputTypes>cbr</InputTypes>
+        <InputTypes>cbz</InputTypes>
+        <InputTypes>fb2</InputTypes>
+        <InputTypes>fbz</InputTypes>
+        <InputTypes>htm</InputTypes>
+        <InputTypes>html</InputTypes>
+        <InputTypes>md</InputTypes>
+        <InputTypes>mobi</InputTypes>
+        <InputTypes>prc</InputTypes>
+        <InputTypes>txt</InputTypes>
+        <InputTypes>xhtml</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
+    <ConversionPreset Name="To Azw3" OutputType="Azw3" IsDefaultSettings="true">
+        <InputTypes>doc</InputTypes>
+        <InputTypes>docx</InputTypes>
+        <InputTypes>odt</InputTypes>
+        <InputTypes>pdf</InputTypes>
+        <InputTypes>azw</InputTypes>
+        <InputTypes>cbr</InputTypes>
+        <InputTypes>cbz</InputTypes>
+        <InputTypes>epub</InputTypes>
+        <InputTypes>fb2</InputTypes>
+        <InputTypes>fbz</InputTypes>
+        <InputTypes>htm</InputTypes>
+        <InputTypes>html</InputTypes>
+        <InputTypes>md</InputTypes>
+        <InputTypes>mobi</InputTypes>
+        <InputTypes>prc</InputTypes>
+        <InputTypes>txt</InputTypes>
+        <InputTypes>xhtml</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
+    <ConversionPreset Name="To Mobi" OutputType="Mobi" IsDefaultSettings="true">
+        <InputTypes>doc</InputTypes>
+        <InputTypes>docx</InputTypes>
+        <InputTypes>odt</InputTypes>
+        <InputTypes>pdf</InputTypes>
+        <InputTypes>azw</InputTypes>
+        <InputTypes>azw3</InputTypes>
+        <InputTypes>cbr</InputTypes>
+        <InputTypes>cbz</InputTypes>
+        <InputTypes>epub</InputTypes>
+        <InputTypes>fb2</InputTypes>
+        <InputTypes>fbz</InputTypes>
+        <InputTypes>htm</InputTypes>
+        <InputTypes>html</InputTypes>
+        <InputTypes>md</InputTypes>
+        <InputTypes>txt</InputTypes>
+        <InputTypes>xhtml</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
+    <ConversionPreset Name="To Docx" OutputType="Docx" IsDefaultSettings="true">
+        <InputTypes>pdf</InputTypes>
+        <InputTypes>azw</InputTypes>
+        <InputTypes>azw3</InputTypes>
+        <InputTypes>epub</InputTypes>
+        <InputTypes>fb2</InputTypes>
+        <InputTypes>fbz</InputTypes>
+        <InputTypes>htm</InputTypes>
+        <InputTypes>html</InputTypes>
+        <InputTypes>md</InputTypes>
+        <InputTypes>mobi</InputTypes>
+        <InputTypes>prc</InputTypes>
+        <InputTypes>txt</InputTypes>
+        <InputTypes>xhtml</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
+    <ConversionPreset Name="To Txt" OutputType="Txt" IsDefaultSettings="true">
+        <InputTypes>doc</InputTypes>
+        <InputTypes>docx</InputTypes>
+        <InputTypes>odt</InputTypes>
+        <InputTypes>pdf</InputTypes>
+        <InputTypes>azw</InputTypes>
+        <InputTypes>azw3</InputTypes>
+        <InputTypes>epub</InputTypes>
+        <InputTypes>fb2</InputTypes>
+        <InputTypes>fbz</InputTypes>
+        <InputTypes>htm</InputTypes>
+        <InputTypes>html</InputTypes>
+        <InputTypes>md</InputTypes>
+        <InputTypes>mobi</InputTypes>
+        <InputTypes>prc</InputTypes>
+        <InputTypes>xhtml</InputTypes>
         <InputPostConversionAction>None</InputPostConversionAction>
         <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
     </ConversionPreset>
@@ -1087,6 +1199,41 @@
         <Settings Key="ImageRotation" Value="0" />
         <Settings Key="ImageClampSizePowerOf2" Value="False" />
         <Settings Key="ImageMaximumSize" Value="0" />
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
+    <ConversionPreset Name="More formats/To Fb2" OutputType="Fb2" IsDefaultSettings="true">
+        <InputTypes>doc</InputTypes>
+        <InputTypes>docx</InputTypes>
+        <InputTypes>odt</InputTypes>
+        <InputTypes>pdf</InputTypes>
+        <InputTypes>azw</InputTypes>
+        <InputTypes>azw3</InputTypes>
+        <InputTypes>epub</InputTypes>
+        <InputTypes>htm</InputTypes>
+        <InputTypes>html</InputTypes>
+        <InputTypes>md</InputTypes>
+        <InputTypes>mobi</InputTypes>
+        <InputTypes>prc</InputTypes>
+        <InputTypes>txt</InputTypes>
+        <InputTypes>xhtml</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
+        <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
+    </ConversionPreset>
+    <ConversionPreset Name="More formats/To Html" OutputType="Html" IsDefaultSettings="true">
+        <InputTypes>doc</InputTypes>
+        <InputTypes>docx</InputTypes>
+        <InputTypes>odt</InputTypes>
+        <InputTypes>pdf</InputTypes>
+        <InputTypes>azw</InputTypes>
+        <InputTypes>azw3</InputTypes>
+        <InputTypes>epub</InputTypes>
+        <InputTypes>fb2</InputTypes>
+        <InputTypes>fbz</InputTypes>
+        <InputTypes>md</InputTypes>
+        <InputTypes>mobi</InputTypes>
+        <InputTypes>prc</InputTypes>
+        <InputTypes>txt</InputTypes>
+        <InputPostConversionAction>None</InputPostConversionAction>
         <OutputFileNameTemplate>(p)(f)</OutputFileNameTemplate>
     </ConversionPreset>
     <ConversionPreset Name="Scale 75%/To Mkv" OutputType="Mkv" IsDefaultSettings="true">

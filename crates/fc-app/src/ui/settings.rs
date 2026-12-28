@@ -5,6 +5,7 @@ use std::path::Path;
 use eframe::egui;
 use fc_model::lang::{self, Language, tr};
 use fc_model::paths::{self, TemplateContext};
+use fc_model::preset::BOOK_PAGES;
 use fc_model::{Category, HardwareAcceleration, OutputType, PostAction, Preset, Settings, keys};
 
 use super::{FAILURE, Next, primary_button};
@@ -559,6 +560,17 @@ fn encoding(ui: &mut egui::Ui, preset: &mut Preset) {
         ui.weak(t(T::EncodingSpeedHint));
         ui.end_row();
     }
+
+    let pages: Vec<_> = BOOK_PAGES
+        .iter()
+        .map(|(name, width, height)| {
+            // 91 × 122 mm là màn hình 6 inch.
+            let label = name.strip_prefix("Reader").map_or_else(|| (*name).to_owned(), |inches| format!("{} {inches}\"", t(T::ReaderScreen)));
+            (*name, format!("{label} ({width} × {height} mm)"))
+        })
+        .collect();
+    choice(ui, preset, keys::BOOK_PAGE_SIZE, T::BookPageSize, &pages);
+    slider(ui, preset, keys::BOOK_TEXT_SIZE, T::BookTextSize, 6..=24);
 
     scale(ui, preset, keys::VIDEO_SCALE);
     scale(ui, preset, keys::IMAGE_SCALE);

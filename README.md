@@ -41,9 +41,14 @@ English and Vietnamese live in the source code; the others are in `crates/fc-mod
 | Video | MP4, MKV, MOV, WebM, AVI, OGV, GIF |
 | Audio | MP3, M4A, AAC, Opus, OGG, FLAC, WAV |
 | Pictures | JPG, PNG, WebP, AVIF, HEIC, JPEG XL, TIFF, BMP, ICO, PDF |
+| E-books, Word, PDF, text | EPUB, AZW3, MOBI, FB2, DOCX, HTML, TXT, PDF |
 
 Presets decide what the right-click menu offers; edit or add your own in *Settings*. Word, Excel and PowerPoint files need Microsoft
-Office on the computer.
+Office on the computer; turning DOCX into an e-book does not.
+
+E-books can be EPUB, AZW3, MOBI, AZW, PRC, FB2, HTML, TXT, Markdown, CBZ or CBR. Choose AZW3 for a Kindle, EPUB for Kobo, PocketBook, Boox,
+phones and tablets. Books protected against copying (DRM) and KFX books cannot be read, and a scanned PDF needs the OCR tool first.
+Making a PDF from a book uses Microsoft Edge.
 
 ## Tools by file type
 
@@ -53,6 +58,7 @@ Office on the computer.
 | Video | Extract the sound (MP3, M4A, WAV, FLAC or the original sound untouched), subtitles\*, transcripts\*, separate vocals\*, cut silence, turn landscape into portrait, normalize loudness, extract frames, make proxies, compress to a size, remove noise |
 | Audio | Transcripts\*, subtitles\*, separate vocals\*, remove noise, cut silence, normalize loudness, trim |
 | PDF, Word | Merge, split, compress, make scans searchable, check spelling, read aloud |
+| E-books | Check spelling, read aloud |
 | Excel, CSV | Merge, remove duplicate rows, split by a column, quick charts |
 | Archives | Extract ZIP, RAR, 7Z, TAR, GZ, BZ2, XZ, ZST, ISO, CAB and more, with passwords and split parts; test for damage |
 | Folders | Find duplicates, see what takes up space, sort files by date or type, create a project folder tree, list files |
@@ -115,6 +121,7 @@ setup program and the portable zip to `release\`.
 | `fc-model` | Presets, settings, file name templates, menu tree, translations |
 | `fc-engine` | Conversion and its queue |
 | `fc-capture` | Capture, recording, picture notes, toolbar (Win32) |
+| `fc-book` | Reading and writing e-books, text from PDF |
 | `fc-cut` | Lossless cutting and merging |
 | `fc-tools` | Tools by file type and the AI components |
 | `fc-app` | `CtrlAltKit.exe`: egui interface and command line |

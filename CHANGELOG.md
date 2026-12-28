@@ -2,6 +2,20 @@
 
 **English** · [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.9.0
+
+E-books. Convert back and forth between the formats of e-readers, from the right-click menu.
+
+- **Reads** EPUB, AZW3, MOBI, AZW, PRC, FB2, HTML, TXT, Markdown, the comics CBZ and CBR, Word and PDF.
+- **Writes** EPUB, AZW3, MOBI, FB2, Word (DOCX), HTML, TXT and PDF.
+- Seven new presets: *To Epub*, *To Azw3*, *To Mobi*, *To Docx*, *To Txt*, *More formats > To Fb2* and *To Html*. *To Pdf* accepts books too. Existing settings get them as well.
+- Cover, table of contents, links, footnotes, pictures, tables, title and author are carried over.
+- **PDF to book**: lines are joined back into paragraphs that fit any screen. Page numbers and running heads are removed, columns are read in order, chapters come from the PDF outline or from the headings.
+- **Book to PDF**: with a cover, a contents page and an outline. Page size (A4 to A6, or 6" and 10" e-reader) and text size are in the settings of the preset.
+- Spelling check, reading aloud and file comparison accept books.
+
+Good to know: books protected against copying (DRM) are refused. A scanned PDF needs the OCR tool first. Drawings made of lines in a PDF are not kept, only pictures. Book to PDF uses Microsoft Edge, which is part of Windows. KFX books are not supported.
+
 ## 0.8.0
 
 New tool: **Extract the sound** of a video as MP3, M4A, WAV, FLAC, or the original sound untouched.

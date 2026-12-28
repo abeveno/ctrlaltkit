@@ -15,6 +15,7 @@ const AUDIO: &[&str] = &["aac", "ac3", "aif", "aiff", "amr", "ape", "caf", "dts"
 const PDF: &[&str] = &["pdf"];
 const OFFICE: &[&str] = &["doc", "docx", "odt", "rtf", "ppt", "pptx", "odp"];
 const TEXT: &[&str] = &["txt", "md", "srt"];
+const BOOK: &[&str] = &["azw", "azw3", "epub", "fb2", "fbz", "htm", "html", "mobi", "prc", "xhtml"];
 const TABLE: &[&str] = &["xlsx", "xlsm", "xlsb", "xls", "ods", "csv", "tsv"];
 /// Gồm cả phần đầu của file nén bị chia nhỏ (`.001`, `.r00`, `.z01`).
 const ARCHIVE: &[&str] = &[
@@ -70,8 +71,8 @@ pub const TOOLS: &[Tool] = &[
     Tool { at_least: 2, ..tool("pdf-merge", "Merge into one PDF...", "Gộp thành một PDF...", &[PDF, OFFICE, PICTURE]) },
     tool("pdf-split", "Split into PDFs...", "Tách thành nhiều PDF...", &[PDF, OFFICE]),
     tool("pdf-compress", "Compress the document...", "Nén tài liệu...", &[PDF, &["docx", "pptx"]]),
-    tool("spelling", "Check the spelling...", "Soi chính tả...", &[PDF, OFFICE, TEXT]),
-    tool("read-aloud", "Read aloud to an audio file...", "Đọc thành giọng nói...", &[PDF, OFFICE, TEXT]),
+    tool("spelling", "Check the spelling...", "Soi chính tả...", &[PDF, OFFICE, TEXT, BOOK]),
+    tool("read-aloud", "Read aloud to an audio file...", "Đọc thành giọng nói...", &[PDF, OFFICE, TEXT, BOOK]),
     Tool { at_least: 2, ..tool("table-merge", "Merge the tables...", "Gộp nhiều bảng...", &[TABLE]) },
     tool("table-dedupe", "Remove duplicate rows...", "Lọc dòng trùng...", &[TABLE]),
     tool("table-split", "Split by column...", "Tách theo cột...", &[TABLE]),
@@ -141,7 +142,7 @@ impl Selection {
             tr("Table tools", "Công cụ bảng tính")
         } else if all(&[ARCHIVE]) {
             tr("Archive tools", "Công cụ file nén")
-        } else if all(&[PDF, OFFICE, TEXT]) {
+        } else if all(&[PDF, OFFICE, TEXT, BOOK]) {
             tr("Document tools", "Công cụ tài liệu")
         } else {
             tr("Tools", "Công cụ")

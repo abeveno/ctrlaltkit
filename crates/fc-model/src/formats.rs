@@ -29,6 +29,7 @@ output_types! {
     Heic => "heic", Ico => "ico", Jpg => "jpg", Jxl => "jxl", M4a => "m4a", Mkv => "mkv",
     Mov => "mov", Mp3 => "mp3", Mp4 => "mp4", Ogg => "ogg", Ogv => "ogv", Opus => "opus",
     Pdf => "pdf", Png => "png", Tiff => "tiff", Wav => "wav", Webm => "webm", Webp => "webp",
+    Epub => "epub", Azw3 => "azw3", Mobi => "mobi", Fb2 => "fb2", Docx => "docx", Html => "html", Txt => "txt",
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -38,6 +39,7 @@ pub enum Category {
     Image,
     AnimatedImage,
     Document,
+    Book,
     Misc,
 }
 
@@ -57,6 +59,8 @@ const ANIMATED_IMAGE: &[&str] = &["gif"];
 const DOCUMENT: &[&str] = &[
     "doc", "docx", "odp", "ods", "odt", "pdf", "ppt", "pptx", "xls", "xlsx",
 ];
+/// Sách điện tử và những file chữ đọc được như sách.
+const BOOK: &[&str] = &["azw", "azw3", "cbr", "cbz", "epub", "fb2", "fbz", "htm", "html", "md", "mobi", "prc", "txt", "xhtml"];
 
 impl Category {
     /// Các nhóm có phần mở rộng đã biết, theo thứ tự hiển thị.
@@ -66,6 +70,7 @@ impl Category {
         Category::Image,
         Category::AnimatedImage,
         Category::Document,
+        Category::Book,
     ];
 
     pub fn extensions(self) -> &'static [&'static str] {
@@ -75,6 +80,7 @@ impl Category {
             Category::Image => IMAGE,
             Category::AnimatedImage => ANIMATED_IMAGE,
             Category::Document => DOCUMENT,
+            Category::Book => BOOK,
             Category::Misc => &[],
         }
     }
@@ -104,7 +110,8 @@ impl OutputType {
             Avi | Mkv | Mov | Mp4 | Ogv | Webm => matches!(category, Video | AnimatedImage),
             Avif | Bmp | Heic | Ico | Jpg | Jxl | Png | Tiff | Webp => matches!(category, Image | Document | AnimatedImage),
             Gif => matches!(category, Image | Video | AnimatedImage),
-            Pdf => matches!(category, Image | Document),
+            Pdf => matches!(category, Image | Document | Book),
+            Epub | Azw3 | Mobi | Fb2 | Docx | Html | Txt => matches!(category, Document | Book),
         }
     }
 
@@ -116,6 +123,12 @@ impl OutputType {
     pub fn is_image(self) -> bool {
         use OutputType::*;
         matches!(self, Avif | Bmp | Heic | Ico | Jpg | Jxl | Png | Tiff | Webp)
+    }
+
+    /// Chữ chảy theo màn hình, khác với PDF và ảnh.
+    pub fn is_book(self) -> bool {
+        use OutputType::*;
+        matches!(self, Epub | Azw3 | Mobi | Fb2 | Docx | Html | Txt)
     }
 
     /// Video nén bằng H.264, loại có thể tăng tốc bằng card đồ hoạ.
@@ -136,6 +149,8 @@ mod tests {
         assert!(!OutputType::Pdf.accepts(Category::of("gif")));
         assert!(OutputType::Gif.accepts(Category::of("webm")));
         assert!(OutputType::Mp3.accepts(Category::of("xyz")));
+        assert!(OutputType::Epub.accepts(Category::of("pdf")) && OutputType::Pdf.accepts(Category::of("mobi")));
+        assert!(!OutputType::Jpg.accepts(Category::of("epub")) && !OutputType::Azw3.accepts(Category::of("jpg")));
     }
 
     #[test]

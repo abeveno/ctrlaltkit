@@ -138,6 +138,10 @@ texts! {
     CategoryImage: "Images", "Hình ảnh";
     CategoryAnimated: "Animated images", "Ảnh động";
     CategoryDocument: "Documents", "Tài liệu";
+    CategoryBook: "E-books and text", "Sách và file chữ";
+    BookPageSize: "Page size for books", "Khổ trang sách";
+    BookTextSize: "Text size for books", "Cỡ chữ sách";
+    ReaderScreen: "E-reader", "Máy đọc sách";
     CategoryMisc: "Other", "Khác";
     ErrorCanceled: "Canceled.", "Đã huỷ.";
     ErrorFfmpeg: "ffmpeg.exe was not found. Put it next to CtrlAltKit.exe or add it to PATH.",
@@ -153,6 +157,11 @@ texts! {
     ErrorInUse: "Another program is using this file. Close it there, then try again.",
         "File đang được chương trình khác dùng. Hãy đóng ở đó rồi thử lại.";
     ErrorDiskFull: "The disk is full. Free some space, then try again.", "Ổ đĩa đã đầy. Hãy dọn bớt rồi thử lại.";
+    ErrorProtected: "This book is protected against copying (DRM) or by a password, so it cannot be converted.", "Sách này bị khoá bản quyền (DRM) hoặc có mật khẩu nên không chuyển đổi được.";
+    ErrorNoText: "This document has no text; it is probably a scan. Use the OCR tool first.", "Tài liệu này không có chữ, có lẽ là bản quét. Hãy dùng công cụ OCR trước.";
+    ErrorBookKind: "This kind of e-book is not supported yet:", "Chưa đọc được loại sách này:";
+    ErrorBookDamaged: "This file is damaged or is not a book:", "File bị hỏng hoặc không phải là sách:";
+    ErrorBrowser: "Microsoft Edge is needed to make a PDF from a book, but it was not found.", "Cần Microsoft Edge để làm PDF từ sách nhưng không tìm thấy.";
     ErrorNoSound: "There is no sound in this file.", "File này không có tiếng.";
     ErrorPostAction: "Converted, but the input file could not be moved:", "Đã chuyển đổi, nhưng không di chuyển được file gốc:";
 }
@@ -171,6 +180,11 @@ pub fn error(error: &JobError) -> String {
         JobError::NoSound => t(T::ErrorNoSound).into(),
         JobError::InputInUse => t(T::ErrorInUse).into(),
         JobError::DiskFull => t(T::ErrorDiskFull).into(),
+        JobError::Protected => t(T::ErrorProtected).into(),
+        JobError::NoText => t(T::ErrorNoText).into(),
+        JobError::BookNotSupported(what) => format!("{} {what}", t(T::ErrorBookKind)),
+        JobError::BookDamaged(why) => format!("{} {why}", t(T::ErrorBookDamaged)),
+        JobError::BrowserNotFound => t(T::ErrorBrowser).into(),
         JobError::PostAction(message) => format!("{} {message}", t(T::ErrorPostAction)),
         JobError::Other(message) => message.clone(),
     }
@@ -183,6 +197,7 @@ pub fn category(category: Category) -> &'static str {
         Category::Image => T::CategoryImage,
         Category::AnimatedImage => T::CategoryAnimated,
         Category::Document => T::CategoryDocument,
+        Category::Book => T::CategoryBook,
         Category::Misc => T::CategoryMisc,
     })
 }

@@ -15,6 +15,8 @@ pub mod keys {
     pub const VIDEO_SCALE: &str = "VideoScale";
     pub const VIDEO_ROTATION: &str = "VideoRotation";
     pub const VIDEO_FPS: &str = "VideoFramesPerSecond";
+    pub const BOOK_PAGE_SIZE: &str = "BookPageSize";
+    pub const BOOK_TEXT_SIZE: &str = "BookTextSize";
     pub const ENABLE_AUDIO: &str = "EnableAudio";
     pub const ENABLE_CUSTOM_COMMAND: &str = "EnableFFMPEGCustomCommand";
     pub const CUSTOM_COMMAND: &str = "FFMPEGCustomCommand";
@@ -44,6 +46,10 @@ impl PostAction {
         Self::ALL.iter().copied().find(|a| a.name() == name)
     }
 }
+
+/// Khổ trang khi dàn sách thành PDF: tên, rộng và cao (milimét).
+pub const BOOK_PAGES: &[(&str, f32, f32)] =
+    &[("A4", 210.0, 297.0), ("B5", 176.0, 250.0), ("A5", 148.0, 210.0), ("A6", 105.0, 148.0), ("Reader6", 91.0, 122.0), ("Reader10", 157.0, 210.0)];
 
 pub const DEFAULT_TEMPLATE: &str = "(p)(f)";
 
@@ -212,7 +218,8 @@ fn default_settings(output: OutputType) -> Vec<(&'static str, String)> {
         Jpg | Jxl => vec![&[(IMAGE_QUALITY, "90")], IMAGE],
         Webp => vec![&[(IMAGE_QUALITY, "40")], IMAGE],
         Bmp | Png | Tiff => vec![IMAGE],
-        Ico | Pdf => vec![],
+        Pdf => vec![&[(BOOK_PAGE_SIZE, "A5"), (BOOK_TEXT_SIZE, "11")]],
+        Ico | Epub | Azw3 | Mobi | Fb2 | Docx | Html | Txt => vec![],
     };
 
     groups.into_iter().flatten().map(|(k, v)| (*k, (*v).to_owned())).collect()

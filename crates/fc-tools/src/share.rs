@@ -302,7 +302,7 @@ fn comparable(path: &Path) -> Result<Option<String>> {
             }
             Ok(Some(content))
         }
-        "pdf" | "docx" | "doc" | "odt" | "rtf" | "pptx" | "ppt" | "odp" => text::read(path).map(Some),
+        "pdf" | "docx" | "doc" | "odt" | "rtf" | "pptx" | "ppt" | "odp" | "azw" | "azw3" | "epub" | "fb2" | "fbz" | "mobi" | "prc" => text::read(path).map(Some),
         _ => {
             if size_of(path) > 50 << 20 {
                 return Ok(None);

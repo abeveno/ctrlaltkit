@@ -7,6 +7,7 @@ license.workspace = true
 
 [dependencies]
 fc-model.workspace = true
+fc-book.workspace = true
 anyhow.workspace = true
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "bmp", "tiff", "tga", "dds", "exr", "ico", "webp", "rayon"] }
 fast_image_resize = { version = "5", features = ["image"] }

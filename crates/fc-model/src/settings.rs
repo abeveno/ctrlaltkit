@@ -3,20 +3,23 @@ use std::sync::OnceLock;
 
 use anyhow::{Context, Result, bail};
 
-use crate::formats::OutputType;
+use crate::formats::{Category, OutputType};
 use crate::preset::{PostAction, Preset, keys};
 
 /// Phiên bản định dạng XML, giống bản .NET 2.2.
 pub const SERIALIZATION_VERSION: u32 = 4;
 
 /// Tăng khi có thêm preset mặc định, để người đang dùng bản cũ cũng nhận được.
-const PRESET_GENERATION: u32 = 2;
+const PRESET_GENERATION: u32 = 3;
 
 /// Các preset mặc định thêm vào ở từng thế hệ.
-const ADDED_PRESETS: &[(u32, &[&str])] = &[(
-    1,
-    &["To M4a", "More formats/To Mov", "More formats/To Opus", "More formats/To Heic", "More formats/To Jxl", "More formats/To Tiff", "More formats/To Bmp"],
-)];
+const ADDED_PRESETS: &[(u32, &[&str])] = &[
+    (
+        1,
+        &["To M4a", "More formats/To Mov", "More formats/To Opus", "More formats/To Heic", "More formats/To Jxl", "More formats/To Tiff", "More formats/To Bmp"],
+    ),
+    (3, &["To Epub", "To Azw3", "To Mobi", "To Docx", "To Txt", "More formats/To Fb2", "More formats/To Html"]),
+];
 
 /// Loại file đọc thêm được từ bản 0.8: preset nào nhận một trong các loại ở vế trái thì nhận luôn các loại ở vế phải.
 const ADDED_INPUTS: &[(&[&str], &[&str])] = &[
@@ -109,6 +112,12 @@ impl Settings {
         }
         if self.generation < 2 {
             self.presets.iter_mut().for_each(add_inputs);
+        }
+        if self.generation < 3 {
+            // Bản 0.9 đọc được sách: preset nào làm PDF từ Word thì làm được từ sách.
+            for preset in self.presets.iter_mut().filter(|p| p.output() == OutputType::Pdf && p.input_types.iter().any(|t| t == "docx")) {
+                Category::Book.extensions().iter().for_each(|extension| preset.toggle_input(extension, true));
+            }
         }
         self.generation = PRESET_GENERATION;
     }
@@ -443,6 +452,15 @@ mod tests {
             assert_eq!(sorted(&old, name), sorted(&Settings::defaults(), name), "{name}");
         }
         assert!(sorted(&old, "To Mp4").contains(&"mts".to_owned()) && !sorted(&old, "To Flac").contains(&"mts".to_owned()));
+
+        // Sách, từ bản 0.9.
+        let mut old = Settings::defaults();
+        old.presets.retain(|p| !p.output().is_book());
+        old.presets.iter_mut().for_each(|p| p.input_types.retain(|t| Category::of(t) != Category::Book));
+        old.generation = 2;
+        old.add_new_presets();
+        assert_eq!(names(&old), names(&Settings::defaults()));
+        assert_eq!(sorted(&old, "To Pdf"), sorted(&Settings::defaults(), "To Pdf"));
 
         // Xoá preset mới rồi lưu thì nó không quay lại.
         settings.presets.retain(|p| p.name != "To M4a");

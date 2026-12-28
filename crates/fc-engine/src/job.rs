@@ -9,7 +9,9 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Instant;
 
+use fc_book::{Control, Format, PageOptions};
 use fc_model::paths::{self, TemplateContext};
+use fc_model::preset::{BOOK_PAGES, keys};
 use fc_model::{Category, HardwareAcceleration, OutputType, PostAction, Preset};
 
 use crate::error::JobError;
@@ -317,6 +319,10 @@ impl Engine {
         let ffmpeg = self.ffmpeg.as_deref();
         let canceled = || job.is_canceled();
 
+        if is_book(job) {
+            return self.convert_book(job, &targets[0].path);
+        }
+
         if let Some(app) = OfficeApp::for_extension(&extension) {
             job.progress(Phase::Reading, 0.0);
             if preset.output() == OutputType::Pdf {
@@ -376,6 +382,51 @@ impl Engine {
         } else {
             image_io::encode(&picture, preset, output, ffmpeg, &canceled)?;
         }
+        Ok(())
+    }
+
+    /// Giữa các loại sách, và giữa sách với Word, PDF.
+    fn convert_book(&self, job: &Job, output: &Path) -> Outcome<()> {
+        let preset = &*job.preset;
+        let control = Control {
+            progress: &|p| job.progress(if p < 0.5 { Phase::Reading } else { Phase::Converting }, p),
+            canceled: &|| job.is_canceled(),
+        };
+        let extension = paths::extension_of(&job.input);
+        let name = job.input.file_stem().unwrap_or_default().to_string_lossy();
+        job.progress(Phase::Reading, 0.0);
+        let mut book = match OfficeApp::for_extension(&extension).filter(|_| !fc_book::can_read(&extension)) {
+            Some(app) => {
+                let intermediate = TemporaryFile(platform::temporary_file("office.pdf"));
+                office::export_pdf(app, &job.input, &intermediate.0)?;
+                job.check_canceled()?;
+                fc_book::read_named(&intermediate.0, &name, &control)?
+            }
+            None => fc_book::read(&job.input, &control)?,
+        };
+        let format = match preset.output() {
+            OutputType::Epub => Format::Epub,
+            OutputType::Azw3 => Format::Azw3,
+            OutputType::Mobi => Format::Mobi,
+            OutputType::Fb2 => Format::Fb2,
+            OutputType::Docx => Format::Docx,
+            OutputType::Html => Format::Html,
+            OutputType::Txt => Format::Txt,
+            OutputType::Pdf => Format::Pdf,
+            _ => return Err(JobError::IncompatibleInput),
+        };
+        if extension == "pdf" && book.cover.is_none() && matches!(format, Format::Epub | Format::Azw3 | Format::Mobi | Format::Fb2) {
+            // Sách PDF nào cũng có trang đầu; tài liệu vài trang thì không cần bìa. Không vẽ được thì thôi.
+            let cover = pdf::Document::open(&job.input).and_then(|d| if d.page_count()? < 10 { Ok(None) } else { d.render(0, 0.5).map(Some) });
+            if let Ok(Some(page)) = cover {
+                let mut data = std::io::Cursor::new(Vec::new());
+                if page.image.write_to(&mut data, image::ImageFormat::Jpeg).is_ok() {
+                    book.cover = book.add_resource(data.into_inner());
+                }
+            }
+        }
+        job.check_canceled()?;
+        fc_book::write(&book, output, format, &page_options(preset), &control)?;
         Ok(())
     }
 
@@ -467,16 +518,38 @@ struct Target {
     rename_to: Option<PathBuf>,
 }
 
+/// Khổ trang và cỡ chữ của PDF làm từ sách.
+fn page_options(preset: &Preset) -> PageOptions {
+    let default = PageOptions::default();
+    let name = preset.get(keys::BOOK_PAGE_SIZE).unwrap_or_default();
+    let size = BOOK_PAGES.iter().find(|p| p.0 == name).map_or(default.size, |p| (p.1, p.2));
+    let text_size = preset.get_f32(keys::BOOK_TEXT_SIZE);
+    // Lề khoảng một phần mười bề rộng, như sách in; màn hình nhỏ thì chỉ cần rất ít.
+    let margin = if size.0 < 100.0 { 4.0 } else { size.0 * 0.1 };
+    PageOptions { size, margin, text_size: if text_size > 0.0 { text_size.clamp(5.0, 40.0) } else { default.text_size } }
+}
+
+fn is_book(job: &Job) -> bool {
+    let output = job.preset.output();
+    output.is_book() || output == OutputType::Pdf && Category::of(&paths::extension_of(&job.input)) == Category::Book
+}
+
 fn is_paged(job: &Job) -> bool {
     let extension = paths::extension_of(&job.input);
-    job.preset.output() != OutputType::Pdf
+    !is_book(job)
+        && job.preset.output() != OutputType::Pdf
         && (extension == "pdf" || OfficeApp::for_extension(&extension).is_some())
 }
 
 fn lane_of(job: &Job) -> Lane {
     let extension = paths::extension_of(&job.input);
-    if OfficeApp::for_extension(&extension).is_some() {
+    // Word đọc thẳng được khi làm sách, không phải mở Office.
+    if OfficeApp::for_extension(&extension).is_some() && !(is_book(job) && fc_book::can_read(&extension)) {
         return Lane::Office;
+    }
+    if is_book(job) {
+        // Dàn trang PDF chạy cả một trình duyệt.
+        return if job.preset.output() == OutputType::Pdf { Lane::Media } else { Lane::Image };
     }
     match job.preset.output() {
         // Các loại này dùng ffmpeg đa luồng.

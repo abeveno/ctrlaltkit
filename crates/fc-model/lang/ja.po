@@ -3726,3 +3726,33 @@ msgstr "枚のほかのシートは使っていません"
 
 msgid "the folder set by the preset"
 msgstr "プリセットで決めたフォルダー"
+
+msgid "E-books and text"
+msgstr "電子書籍とテキスト"
+
+msgid "Page size for books"
+msgstr "書籍のページサイズ"
+
+msgid "Text size for books"
+msgstr "書籍の文字サイズ"
+
+msgid "E-reader"
+msgstr "電子書籍リーダー"
+
+msgid "This book is protected against copying (DRM) or by a password, so it cannot be converted."
+msgstr "この本はコピー防止 (DRM) またはパスワードで保護されているため、変換できません。"
+
+msgid "This document has no text; it is probably a scan. Use the OCR tool first."
+msgstr "この文書には文字がありません。スキャンした画像のようです。先に OCR ツールを使ってください。"
+
+msgid "This kind of e-book is not supported yet:"
+msgstr "この種類の電子書籍にはまだ対応していません:"
+
+msgid "This file is damaged or is not a book:"
+msgstr "このファイルは壊れているか、書籍ではありません:"
+
+msgid "Microsoft Edge is needed to make a PDF from a book, but it was not found."
+msgstr "書籍から PDF を作るには Microsoft Edge が必要ですが、見つかりませんでした。"
+
+msgid "This book is protected against copying (DRM), so it cannot be opened here."
+msgstr "この本はコピー防止 (DRM) で保護されているため、ここでは開けません。"

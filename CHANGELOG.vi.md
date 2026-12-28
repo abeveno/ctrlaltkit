@@ -2,6 +2,20 @@
 
 [English](CHANGELOG.md) · **Tiếng Việt**
 
+## 0.9.0
+
+Sách điện tử. Chuyển đổi qua lại các định dạng của máy đọc sách, ngay từ menu chuột phải.
+
+- **Đọc** EPUB, AZW3, MOBI, AZW, PRC, FB2, HTML, TXT, Markdown, truyện tranh CBZ và CBR, Word và PDF.
+- **Ghi** EPUB, AZW3, MOBI, FB2, Word (DOCX), HTML, TXT và PDF.
+- Bảy preset mới: *To Epub*, *To Azw3*, *To Mobi*, *To Docx*, *To Txt*, *More formats > To Fb2* và *To Html*. *To Pdf* nhận thêm sách. Thiết lập đang dùng cũng được bổ sung.
+- Giữ bìa, mục lục, liên kết, chú thích, ảnh, bảng, tên sách và tác giả.
+- **PDF thành sách**: các dòng được nối lại thành đoạn văn vừa với mọi màn hình. Bỏ số trang và dòng đầu trang, đọc đúng thứ tự cột, chia chương theo mục lục của PDF hoặc theo tiêu đề.
+- **Sách thành PDF**: có bìa, trang mục lục và mục lục ở khung bên. Khổ trang (A4 đến A6, hoặc máy đọc sách 6" và 10") và cỡ chữ chỉnh trong preset.
+- Soi chính tả, đọc thành giọng nói và so sánh hai file nhận cả sách.
+
+Nên biết: sách khoá bản quyền (DRM) bị từ chối. PDF quét từ giấy cần chạy OCR trước. Hình vẽ bằng nét trong PDF không giữ được, chỉ giữ ảnh. Sách thành PDF dùng Microsoft Edge có sẵn trong Windows. Chưa đọc được sách KFX.
+
 ## 0.8.0
 
 Công cụ mới: **Tách nhạc, tiếng** từ video ra MP3, M4A, WAV, FLAC, hoặc giữ nguyên tiếng gốc.

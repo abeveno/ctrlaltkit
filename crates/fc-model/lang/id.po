@@ -3718,3 +3718,33 @@ msgstr "lembar lain tidak dipakai"
 
 msgid "the folder set by the preset"
 msgstr "folder menurut preset"
+
+msgid "E-books and text"
+msgstr "E-book dan teks"
+
+msgid "Page size for books"
+msgstr "Ukuran halaman buku"
+
+msgid "Text size for books"
+msgstr "Ukuran teks buku"
+
+msgid "E-reader"
+msgstr "Pembaca e-book"
+
+msgid "This book is protected against copying (DRM) or by a password, so it cannot be converted."
+msgstr "Buku ini dilindungi dari penyalinan (DRM) atau dengan kata sandi, jadi tidak bisa dikonversi."
+
+msgid "This document has no text; it is probably a scan. Use the OCR tool first."
+msgstr "Dokumen ini tidak berisi teks; mungkin hasil pindaian. Gunakan alat OCR terlebih dahulu."
+
+msgid "This kind of e-book is not supported yet:"
+msgstr "Jenis e-book ini belum didukung:"
+
+msgid "This file is damaged or is not a book:"
+msgstr "File ini rusak atau bukan buku:"
+
+msgid "Microsoft Edge is needed to make a PDF from a book, but it was not found."
+msgstr "Microsoft Edge diperlukan untuk membuat PDF dari buku, tetapi tidak ditemukan."
+
+msgid "This book is protected against copying (DRM), so it cannot be opened here."
+msgstr "Buku ini dilindungi dari penyalinan (DRM), jadi tidak bisa dibuka di sini."
