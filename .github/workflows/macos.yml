@@ -23,8 +23,12 @@ env:
 
 jobs:
   build:
-    runs-on: macos-15
-    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
 
@@ -38,8 +42,8 @@ jobs:
           path: |
             ~/.cargo/registry
             target
-          key: macos-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
-          restore-keys: macos-${{ hashFiles('Cargo.lock') }}-
+          key: ${{ matrix.os }}-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: ${{ matrix.os }}-${{ hashFiles('Cargo.lock') }}-
 
       - name: ffmpeg
         run: |
@@ -56,7 +60,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: whisper
-          key: whisper-${{ env.WHISPER_COMMIT }}-${{ hashFiles('scripts/whisper-mac.sh') }}
+          key: whisper-${{ matrix.os }}-${{ env.WHISPER_COMMIT }}-${{ hashFiles('scripts/whisper-mac.sh') }}
 
       # whisper.cpp không có sẵn bản chạy cho macOS nên phải tự dịch.
       - name: Whisper
@@ -93,7 +97,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:
-          name: CtrlAltKit-macos-arm64
+          name: CtrlAltKit-macos-arm64-${{ matrix.os }}
           path: release/*.dmg
           if-no-files-found: ignore
 
@@ -104,7 +108,7 @@ jobs:
           path: |
             ~/.cargo/registry
             target
-          key: macos-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          key: ${{ matrix.os }}-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
 
       - name: Try the package
         if: ${{ !cancelled() }}
@@ -125,6 +129,6 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.os }}
           path: screenshots
           if-no-files-found: ignore
