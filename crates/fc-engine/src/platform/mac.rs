@@ -9,6 +9,7 @@ use std::process::Command;
 use anyhow::{Result, bail};
 use fc_model::paths::{DateTime, TemplateContext};
 use objc2::rc::{Retained, autoreleasepool};
+use objc2::encode::{Encode, Encoding};
 use objc2::runtime::AnyObject;
 use objc2::{class, msg_send};
 
@@ -191,6 +192,47 @@ pub fn files_from_clipboard() -> Vec<PathBuf> {
                 let path: Option<Retained<AnyObject>> = msg_send![&*url?, path];
                 let path = path?;
                 mac::text((&raw const *path).cast()).map(PathBuf::from)
+            })
+            .collect()
+    })
+}
+
+#[repr(C)]
+struct TextRange {
+    location: usize,
+    length: usize,
+}
+
+// SAFETY: giống hệt NSRange.
+unsafe impl Encode for TextRange {
+    const ENCODING: Encoding = Encoding::Struct("_NSRange", &[usize::ENCODING, usize::ENCODING]);
+}
+
+/// Đúng chính tả tiếng Anh hay không, theo bộ kiểm lỗi của macOS.
+pub fn is_english_word(word: &str) -> bool {
+    let (word, language) = (mac::string(word), mac::string("en"));
+    autoreleasepool(|_| unsafe {
+        let checker: Option<Retained<AnyObject>> = msg_send![class!(NSSpellChecker), sharedSpellChecker];
+        let Some(checker) = checker else { return true };
+        let count = std::ptr::null_mut::<isize>();
+        let wrong: TextRange = msg_send![&*checker, checkSpellingOfString: word.as_object(), startingAt: 0isize, language: language.as_object(), wrap: false, inSpellDocumentWithTag: 0isize, wordCount: count];
+        wrong.length == 0
+    })
+}
+
+pub fn similar_english_words(word: &str) -> Vec<String> {
+    let range = TextRange { location: 0, length: word.encode_utf16().count() };
+    let (word, language) = (mac::string(word), mac::string("en"));
+    autoreleasepool(|_| unsafe {
+        let checker: Option<Retained<AnyObject>> = msg_send![class!(NSSpellChecker), sharedSpellChecker];
+        let Some(checker) = checker else { return Vec::new() };
+        let list: Option<Retained<AnyObject>> = msg_send![&*checker, guessesForWordRange: range, inString: word.as_object(), language: language.as_object(), inSpellDocumentWithTag: 0isize];
+        let Some(list) = list else { return Vec::new() };
+        let count: usize = msg_send![&*list, count];
+        (0..count)
+            .filter_map(|index| {
+                let guess: Retained<AnyObject> = msg_send![&*list, objectAtIndex: index];
+                mac::text((&raw const *guess).cast())
             })
             .collect()
     })

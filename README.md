@@ -26,6 +26,18 @@ See what is new in the [changelog](CHANGELOG.md).
 - The files are not code-signed yet, so SmartScreen may warn about a downloaded copy.
 - Silent install: `setup.exe /S`, with `/D=C:\folder` last to change the folder.
 
+### macOS (preview)
+
+A version for Macs with an Apple chip (M1 or later, macOS 12 or later) is being made on the `macos` branch. GitHub Actions builds
+`CtrlAltKit-<version>-macos-arm64.dmg`; there is no published release yet.
+
+- Drag the app into *Applications* and open it. It is not signed by Apple, so the first time macOS refuses: go to
+  *System Settings > Privacy & Security* and click *Open Anyway*.
+- Turn on *Finder context menu* at the bottom of the main window. It adds *Quick Actions > Ctrl-Alt-Kit*, which opens the app with
+  the selected files.
+- Not there yet: OCR, reading aloud with a system voice, Word, Excel and PowerPoint to PDF, screen capture and recording. Making a PDF
+  from a book needs Google Chrome or Microsoft Edge.
+
 ## Languages
 
 English, Vietnamese, Traditional Chinese, Simplified Chinese, Indonesian, Portuguese (Brazil), Korean and Japanese, in the app, the
@@ -115,7 +127,10 @@ cargo test --workspace
 powershell -ExecutionPolicy Bypass -File scripts\package.ps1
 ```
 
-The script needs Rust 1.87, [NSIS](https://nsis.sourceforge.io) 3, the Windows SDK (`makeappx.exe`) and `ffmpeg.exe` in PATH. It writes the
+On a Mac: `scripts/whisper-mac.sh` builds the speech program, `scripts/package-mac.sh` makes the `.dmg` and `scripts/try-mac.sh` tries it;
+[macos.yml](.github/workflows/macos.yml) shows how they fit together.
+
+The Windows script needs Rust 1.87, [NSIS](https://nsis.sourceforge.io) 3, the Windows SDK (`makeappx.exe`) and `ffmpeg.exe` in PATH. It writes the
 setup program and the portable zip to `release\`.
 
 | Crate | Role |

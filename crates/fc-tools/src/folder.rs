@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, HashMap};
 use std::fs;
 use std::io::Read;
-use std::path::{Path, PathBuf};
+use std::path::{MAIN_SEPARATOR as SLASH, Path, PathBuf};
 use std::time::SystemTime;
 
 use anyhow::{Result, bail};
@@ -273,7 +273,7 @@ fn usage(folder: &Path, values: &Values, control: &Control) -> Result<Report> {
         let relative = entry.path.strip_prefix(folder).unwrap_or(&entry.path);
         let mut parts = relative.components();
         let first = parts.next().map(|p| p.as_os_str().to_string_lossy().into_owned()).unwrap_or_default();
-        let child = if parts.next().is_some() { format!("{first}\\") } else { tr("(files directly inside)", "(file nằm ngay bên trong)").to_owned() };
+        let child = if parts.next().is_some() { format!("{first}{SLASH}") } else { tr("(files directly inside)", "(file nằm ngay bên trong)").to_owned() };
         for (map, key) in [(&mut children, child), (&mut kinds, kind_of(&entry.path).to_owned())] {
             let sum = map.entry(key).or_default();
             *sum = (sum.0 + entry.size, sum.1 + 1);
@@ -335,7 +335,7 @@ fn organize(folder: &Path, values: &Values, control: &Control) -> Result<Report>
                 match by {
                     "year" => format!("{year}"),
                     "day" => format!("{year}-{month:02}-{day:02}"),
-                    _ => format!("{year}\\{year}-{month:02}"),
+                    _ => format!("{year}{SLASH}{year}-{month:02}"),
                 }
             }
         };
@@ -354,7 +354,7 @@ fn organize(folder: &Path, values: &Values, control: &Control) -> Result<Report>
             }
             control.set_progress((index + 1) as f64 / entries.len() as f64);
         } else {
-            lines.push(format!("{name} → {place}\\"));
+            lines.push(format!("{name} → {place}{SLASH}"));
         }
     }
     let summary: String = counts.iter().map(|(place, count)| format!("{place}: {count}\n")).collect();
@@ -407,7 +407,7 @@ fn project(folder: &Path, values: &Values) -> Result<Report> {
     for line in lines.lines().map(str::trim).filter(|l| !l.is_empty()) {
         let parts: Vec<String> = line.split(['\\', '/']).map(str::trim).filter(|p| !p.is_empty()).map(clean_name).collect();
         fs::create_dir_all(root.join(parts.iter().collect::<PathBuf>()))?;
-        created.push(parts.join("\\"));
+        created.push(parts.join(std::path::MAIN_SEPARATOR_STR));
     }
     Ok(Report { files: vec![root.clone()], text: format!("{}\n{}", output::name(&root), created.iter().map(|c| format!("  {c}")).collect::<Vec<_>>().join("\n")), ..Report::default() })
 }
@@ -433,7 +433,7 @@ fn list(folder: &Path, values: &Values, control: &Control) -> Result<Report> {
             let (folders, file) = parts.split_at(parts.len() - 1);
             let same = folders.iter().zip(&previous).take_while(|(a, b)| a == b).count();
             for (depth, part) in folders.iter().enumerate().skip(same) {
-                text += &format!("{}{part}\\\r\n", "    ".repeat(depth + 1));
+                text += &format!("{}{part}{SLASH}\r\n", "    ".repeat(depth + 1));
             }
             text += &format!("{}{} ({})\r\n", "    ".repeat(parts.len()), file[0], readable_size(entry.size));
             previous = folders.to_vec();
@@ -501,7 +501,7 @@ mod tests {
         // Chỉ khác ở byte cuối: phần đầu giống nhau nên phải so trọn file.
         *other.last_mut().unwrap() ^= 1;
         fs::create_dir(folder.path().join("con")).unwrap();
-        for (name, data) in [("a.bin", &big), ("con\\b.bin", &big), ("c.bin", &other), ("d.txt", &vec![7; 20_000]), ("con\\đ.txt", &vec![7; 20_000]), ("nhỏ.txt", &vec![1]), ("nhỏ2.txt", &vec![1])] {
+        for (name, data) in [("a.bin", &big), ("con/b.bin", &big), ("c.bin", &other), ("d.txt", &vec![7; 20_000]), ("con/đ.txt", &vec![7; 20_000]), ("nhỏ.txt", &vec![1]), ("nhỏ2.txt", &vec![1])] {
             fs::write(folder.path().join(name), data).unwrap();
         }
         let groups = find_duplicates(walk(folder.path(), true, &Control::default()).unwrap().0, &Control::default()).unwrap();
@@ -521,11 +521,11 @@ mod tests {
         run_with("organize", folder.path(), &[("by", "extension")]);
         assert!(folder.path().join("a.jpg").exists());
         fs::create_dir(folder.path().join("jpg")).unwrap();
-        fs::write(folder.path().join("jpg\\a.jpg"), "cũ").unwrap();
+        fs::write(folder.path().join("jpg/a.jpg"), "cũ").unwrap();
         let report = run_with("organize", folder.path(), &[("by", "extension"), ("action", "move")]);
         assert!(report.errors.is_empty());
-        assert_eq!(fs::read_to_string(folder.path().join("jpg\\a.jpg")).unwrap(), "cũ");
-        assert!(folder.path().join("jpg\\a (2).jpg").exists() && folder.path().join("jpg\\c.JPG").exists() && !folder.path().join("b.pdf").exists());
+        assert_eq!(fs::read_to_string(folder.path().join("jpg/a.jpg")).unwrap(), "cũ");
+        assert!(folder.path().join("jpg/a (2).jpg").exists() && folder.path().join("jpg/c.JPG").exists() && !folder.path().join("b.pdf").exists());
     }
 
     #[test]
@@ -533,15 +533,15 @@ mod tests {
         let folder = tempfile::tempdir().unwrap();
         let report = run_with("project-tree", folder.path(), &[("name", "Tết: 2027"), ("template", "custom"), ("folders", "a\\b\n..\\c\n")]);
         assert_eq!(output::name(&report.files[0]), "Tết_ 2027");
-        assert!(report.files[0].join("a\\b").is_dir() && report.files[0].join("_\\c").is_dir());
+        assert!(report.files[0].join("a/b").is_dir() && report.files[0].join("_/c").is_dir());
         assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 1);
-        fs::write(report.files[0].join("a\\b\\ảnh.png"), "12345").unwrap();
+        fs::write(report.files[0].join("a/b/ảnh.png"), "12345").unwrap();
         let list = run_with("list-files", folder.path(), &[("format", "csv")]);
         let text = fs::read_to_string(&list.files[0]).unwrap();
-        assert!(text.lines().count() == 2 && text.contains("ảnh.png,Tết_ 2027\\a\\b,"), "{text}");
+        assert!(text.lines().count() == 2 && text.contains(&format!("ảnh.png,Tết_ 2027{SLASH}a{SLASH}b,")), "{text}");
         let list = run_with("list-files", &report.files[0], &[("format", "txt")]);
-        assert!(fs::read_to_string(&list.files[0]).unwrap().contains("    a\\\r\n        b\\\r\n            ảnh.png (5 B)\r\n"));
+        assert!(fs::read_to_string(&list.files[0]).unwrap().contains(&format!("    a{SLASH}\r\n        b{SLASH}\r\n            ảnh.png (5 B)\r\n")));
         run_with("list-files", folder.path(), &[]);
-        assert!(run_with("disk-usage", folder.path(), &[]).text.contains("Tết_ 2027\\"));
+        assert!(run_with("disk-usage", folder.path(), &[]).text.contains(&format!("Tết_ 2027{SLASH}")));
     }
 }

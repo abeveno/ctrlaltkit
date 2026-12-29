@@ -30,6 +30,18 @@ vẫn như cũ để cài đè được: `FileConverterShell.dll`, `FileConverte
 - Cài im lặng: `setup.exe /S`, thêm `/D=C:\thư mục` ở cuối để đổi nơi cài. Gỡ im lặng: `Uninstall.exe /S` (giữ lại thiết lập, xoá mô hình AI đã tải).
 - Các file chưa có chữ ký số nên SmartScreen có thể cảnh báo khi tải từ mạng về.
 
+### macOS (đang thử)
+
+Bản cho máy Mac chip Apple (M1 trở lên, macOS 12 trở lên) đang làm trên nhánh `macos`. GitHub Actions tạo ra
+`CtrlAltKit-<phiên bản>-macos-arm64.dmg`; chưa có bản phát hành.
+
+- Kéo ứng dụng vào *Applications* rồi mở. Ứng dụng chưa có chữ ký của Apple nên lần đầu macOS không cho mở: vào
+  *Cài đặt hệ thống > Quyền riêng tư & Bảo mật*, bấm *Vẫn mở*.
+- Bật *Menu chuột phải trong Finder* ở cuối cửa sổ chính để có mục *Tác vụ nhanh > Ctrl-Alt-Kit*; mục này mở ứng dụng với các file
+  đang chọn.
+- Chưa có: OCR, đọc bằng giọng của hệ thống, chuyển Word, Excel, PowerPoint sang PDF, chụp và quay màn hình. Chuyển sách thành PDF cần
+  Google Chrome hoặc Microsoft Edge.
+
 ## Ngôn ngữ
 
 Giao diện, menu chuột phải và bộ cài có 8 ngôn ngữ: Tiếng Anh, Tiếng Việt, Trung (Phồn thể), Trung (Giản thể), Indonesia, Bồ Đào Nha

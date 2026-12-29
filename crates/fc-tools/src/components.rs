@@ -697,6 +697,10 @@ fn unpack(archive: &Path, wanted: &[(&str, &str)], folder: &Path) -> Result<()> 
     let mut take = |name: &str, content: &mut dyn io::Read| -> Result<()> {
         let name = name.replace('\\', "/");
         let name = name.trim_start_matches("./");
+        // Phần gỡ lỗi của macOS có một file trùng tên với thư viện.
+        if name.contains(".dSYM/") {
+            return Ok(());
+        }
         if let Some((_, inner)) = wanted.iter().find(|(start, end)| end.starts_with('/') && name.strip_prefix(start).is_some_and(|n| n == &end[1..])) {
             let place = folder.join(&inner[1..]);
             fs::create_dir_all(place.parent().unwrap_or(folder))?;
@@ -857,7 +861,7 @@ mod tests {
         let folder = tempfile::tempdir().unwrap();
         let packed = folder.path().join("a.tgz");
         let mut builder = tar::Builder::new(flate2::write::GzEncoder::new(File::create(&packed).unwrap(), flate2::Compression::fast()));
-        for name in ["./pack/lib/run.1.dylib", "./pack/lib/other.txt", "./pack/LICENSE"] {
+        for name in ["./pack/lib/run.1.dylib", "./pack/lib/run.1.dylib.dSYM/Contents/run.1.dylib", "./pack/lib/other.txt", "./pack/LICENSE"] {
             let mut header = tar::Header::new_gnu();
             header.set_size(name.len() as u64);
             builder.append_data(&mut header, name, name.as_bytes()).unwrap();
@@ -867,7 +871,7 @@ mod tests {
         fs::create_dir(&place).unwrap();
         unpack(&packed, &[("pack/lib/", "run.1.dylib"), ("pack/", "LICENSE")], &place).unwrap();
         assert_eq!(fs::read_dir(&place).unwrap().count(), 2);
-        assert!(fs::read_to_string(place.join("run.1.dylib")).unwrap().ends_with("run.1.dylib"));
+        assert_eq!(fs::read_to_string(place.join("run.1.dylib")).unwrap(), "./pack/lib/run.1.dylib");
     }
 
     #[test]

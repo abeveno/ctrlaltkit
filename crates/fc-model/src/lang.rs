@@ -184,7 +184,7 @@ pub fn shortcut(keys: &'static str) -> &'static str {
 
 /// Các câu viết cho Windows, đổi vài từ cho đúng với macOS.
 fn for_mac(text: &'static str) -> &'static str {
-    const WORDS: &[(&str, &str)] = &[("Ctrl+", "⌘"), ("Recycle Bin", "Trash"), ("Explorer", "Finder"), ("回收站", "废纸篓"), ("資源回收筒", "垃圾桶")];
+    const WORDS: &[(&str, &str)] = &[("Ctrl+", "⌘"), (r"2026\2026", "2026/2026"), ("Recycle Bin", "Trash"), ("Explorer", "Finder"), ("回收站", "废纸篓"), ("資源回收筒", "垃圾桶")];
     // Mỗi câu chỉ đổi một lần rồi giữ lại, vì giao diện hỏi lại ở mọi khung hình.
     static DONE: Mutex<Option<HashMap<&'static str, &'static str>>> = Mutex::new(None);
     if !WORDS.iter().any(|(from, _)| text.contains(from)) {

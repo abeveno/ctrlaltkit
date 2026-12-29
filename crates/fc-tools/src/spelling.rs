@@ -278,22 +278,26 @@ mod english {
     }
 }
 
-/// Bản macOS chỉ kiểm lỗi tiếng Việt.
+/// Bộ kiểm lỗi của macOS, dùng chung với TextEdit hay Mail.
 #[cfg(not(windows))]
 mod english {
+    use fc_engine::platform::{is_english_word, similar_english_words};
+
     pub struct English(());
 
     impl English {
         pub fn open() -> Option<English> {
-            None
+            Some(English(()))
         }
 
-        pub fn is_correct(&self, _: &str) -> bool {
-            true
+        pub fn is_correct(&self, word: &str) -> bool {
+            is_english_word(word)
         }
 
-        pub fn suggest(&self, _: &str) -> Vec<String> {
-            Vec::new()
+        pub fn suggest(&self, word: &str) -> Vec<String> {
+            let mut found = similar_english_words(word);
+            found.truncate(3);
+            found
         }
     }
 }

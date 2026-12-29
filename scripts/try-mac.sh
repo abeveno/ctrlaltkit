@@ -52,7 +52,9 @@ ls -la
 for made in book*.mp3 sách*.mp3; do lasts "$made" 4 15; done
 for pair in "book en weather park" "sách vi công viên"; do
   set -- $pair
-  heard=$("$kit" --no-window --tool transcribe "$(ls "$1"*.mp3 | head -1)" --option language="$2" --option times=false 2>&1)
+  sound=$(ls "$1"*.mp3 2>/dev/null | head -1)
+  [ -n "$sound" ] || { echo "FAILED  no sound for $1"; failed=1; continue; }
+  heard=$("$kit" --no-window --tool transcribe "$sound" --option language="$2" --option times=false 2>&1)
   echo "        heard: $heard"
   text=$(cat "$1"*[!0-9a-z.]*.txt 2>/dev/null; echo "$heard")
   for word in "${@:3}"; do
@@ -74,7 +76,7 @@ for arguments in "" "--settings" "--edit ảnh.png" "--cut phim.mp4" "--tool aud
   else
     echo "FAILED  window $arguments: $(cat window.txt)"; failed=1
   fi
-  kill $id 2>/dev/null
+  kill $id 2>/dev/null; wait $id 2>/dev/null
 done
 [ -z "${SCREENSHOTS:-}" ] || { mkdir -p "$SCREENSHOTS"; cp "$folder"/cửa*.png "$SCREENSHOTS/" 2>/dev/null; }
 exit $failed
