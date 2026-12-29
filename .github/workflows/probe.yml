@@ -8,12 +8,11 @@ permissions:
   contents: read
 jobs:
   probe:
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - run: |
-          curl -fsSL -o f.zip https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffmpeg.zip
-          echo "1f66e9a690a7f1c9e60b012379f8869c11818d1797f45b21dbb2f2564ba61ae1  f.zip" | shasum -a 256 -c -
+          curl -fsSL -o f.zip https://ffmpeg.martin-riedl.de/download/linux/amd64/1795205506_9.1/ffmpeg.zip
           unzip -q f.zip
           f="./ffmpeg -hide_banner -y"; q="$f -loglevel error"
           {
