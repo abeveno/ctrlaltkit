@@ -143,7 +143,7 @@ impl Home {
     pub fn show(&mut self, context: &egui::Context, settings: &Settings) -> Next {
         let mut next = Next::Stay;
         self.add(context.input(|i| {
-            i.raw.dropped_files.iter().filter_map(|f| f.path.clone()).collect::<Vec<_>>()
+            i.raw.dropped_files.iter().filter_map(|f| f.path.as_deref().map(crate::launch::composed)).collect::<Vec<_>>()
         }));
 
         self.keys(context);

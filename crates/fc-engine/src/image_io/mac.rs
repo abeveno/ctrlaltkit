@@ -54,6 +54,11 @@ pub fn decode(path: &Path, _apply_orientation: bool) -> Result<Picture> {
         if !has_transparency(&image) {
             image = image.into_rgb8().into();
         }
+        // Trong HEIC chỉ hộp "irot", "imir" mới có hiệu lực; thẻ hướng trong EXIF chỉ để tham khảo, nhưng ImageIO vẫn báo ra.
+        let heic = matches!(fc_model::paths::extension_of(path).as_str(), "heic" | "heif");
+        if heic && crate::heif::read_file(path).is_ok_and(|layout| layout.is_upright()) {
+            return Ok(Picture { image, icc, exif: None, sampling: None });
+        }
         let properties = Cf::new(CGImageSourceCopyPropertiesAtIndex(source.as_ptr(), index, std::ptr::null()));
         let orientation = properties.and_then(|p| mac::number(&p, kCGImagePropertyOrientation)).and_then(|n| Orientation::from_exif(n as u8));
         image.apply_orientation(orientation.unwrap_or(Orientation::NoTransforms));

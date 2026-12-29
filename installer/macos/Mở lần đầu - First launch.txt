@@ -1,0 +1,11 @@
+TIẾNG VIỆT
+1. Kéo Ctrl-Alt-Kit vào thư mục Applications.
+2. Mở ứng dụng. macOS báo không xác minh được nhà phát triển, vì ứng dụng chưa có chữ ký của Apple. Bấm Done (Xong).
+3. Vào System Settings > Privacy & Security (Cài đặt hệ thống > Quyền riêng tư & Bảo mật), kéo xuống dưới, bấm Open Anyway (Vẫn mở).
+4. Chỉ phải làm một lần. Muốn có mục trong menu chuột phải của Finder, bật "Menu chuột phải trong Finder" ở cuối cửa sổ chính.
+
+ENGLISH
+1. Drag Ctrl-Alt-Kit into the Applications folder.
+2. Open it. macOS says it cannot verify the developer, because the app is not signed with an Apple certificate. Click Done.
+3. Go to System Settings > Privacy & Security, scroll down and click Open Anyway.
+4. This is needed only once. For the Finder right-click item, turn on "Finder context menu" at the bottom of the main window.

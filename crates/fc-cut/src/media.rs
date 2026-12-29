@@ -257,7 +257,8 @@ pub fn parse(log: &str) -> Media {
                 media.chapters.push(Chapter { start: (start - media.start).max(0.0), end: (end - media.start).max(0.0), title: String::new() });
                 at = At::Chapter;
             }
-        } else if let Some(rest) = text.strip_prefix("displaymatrix: rotation of ") {
+        // ffmpeg 7.1 trở về trước ghi "displaymatrix", bản mới ghi "Display Matrix".
+        } else if let Some(rest) = text.strip_prefix("displaymatrix: rotation of ").or_else(|| text.strip_prefix("Display Matrix: rotation of ")) {
             if let (Some(stream), Some(angle)) = (media.streams.last_mut(), rest.split(' ').next().and_then(|a| a.parse::<f64>().ok())) {
                 stream.rotation = angle;
             }

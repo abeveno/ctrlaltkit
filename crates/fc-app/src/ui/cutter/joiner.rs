@@ -135,7 +135,7 @@ impl Joiner {
 
 impl eframe::App for Joiner {
     fn update(&mut self, context: &egui::Context, _frame: &mut eframe::Frame) {
-        let dropped: Vec<PathBuf> = context.input(|i| i.raw.dropped_files.iter().filter_map(|f| f.path.clone()).collect());
+        let dropped: Vec<PathBuf> = context.input(|i| i.raw.dropped_files.iter().filter_map(|f| f.path.as_deref().map(crate::launch::composed)).collect());
         if !dropped.is_empty() && self.task.is_none() {
             self.add(dropped, context);
         }

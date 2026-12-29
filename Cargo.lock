@@ -1115,6 +1115,7 @@ dependencies = [
  "rfd",
  "serde",
  "serde_json",
+ "unicode-normalization",
  "windows",
  "windows-version",
  "winresource",

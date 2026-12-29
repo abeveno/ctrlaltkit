@@ -18,20 +18,22 @@ env:
   MACOSX_DEPLOYMENT_TARGET: "12.0"
   FFMPEG_URL: https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffmpeg.zip
   FFMPEG_SHA256: 1f66e9a690a7f1c9e60b012379f8869c11818d1797f45b21dbb2f2564ba61ae1
+  # Bản b5907, cùng bản với Windows.
+  WHISPER_COMMIT: 5eaee0cc9024eb9e9a99469199920c8b7f5cb9ec
 
 jobs:
   build:
     runs-on: macos-15
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Rust
         run: |
           rustup toolchain install 1.87.0 --profile minimal
           rustup default 1.87.0
 
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v5
         with:
           path: |
             ~/.cargo/registry
@@ -46,7 +48,20 @@ jobs:
           echo "$FFMPEG_SHA256  $RUNNER_TEMP/ffmpeg.zip" | shasum -a 256 -c -
           unzip -q "$RUNNER_TEMP/ffmpeg.zip" -d "$RUNNER_TEMP/ffmpeg"
           "$RUNNER_TEMP/ffmpeg/ffmpeg" -hide_banner -version | head -1
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/ffmpeg/versions.txt" "${FFMPEG_URL%/*}/versions.txt"
           echo "$RUNNER_TEMP/ffmpeg" >> "$GITHUB_PATH"
+
+      - name: Whisper files
+        id: whisper
+        uses: actions/cache@v5
+        with:
+          path: whisper
+          key: whisper-${{ env.WHISPER_COMMIT }}-${{ hashFiles('scripts/whisper-mac.sh') }}
+
+      # whisper.cpp không có sẵn bản chạy cho macOS nên phải tự dịch.
+      - name: Whisper
+        if: steps.whisper.outputs.cache-hit != 'true'
+        run: scripts/whisper-mac.sh "$WHISPER_COMMIT" whisper
 
       - name: Check
         run: |
@@ -62,3 +77,54 @@ jobs:
             python3 -c "print('::error::' + open('failed.txt').read().replace('%', '%25').replace('\n', '%0A'))"
             exit 1
           }
+
+      - name: Package
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p licences
+          cp whisper/whisper-LICENSE.txt licences/
+          cp "$RUNNER_TEMP/ffmpeg/versions.txt" licences/ffmpeg-versions.txt
+          curl -fsSL --retry 3 -o licences/ffmpeg-LICENSE.txt https://raw.githubusercontent.com/FFmpeg/FFmpeg/n7.1.1/COPYING.GPLv3
+          scripts/package-mac.sh "$RUNNER_TEMP/ffmpeg/ffmpeg" whisper/whisper-cli licences 2>&1 | tee package.txt || {
+            python3 -c "print('::error::' + open('package.txt').read()[-6000:].replace('%', '%25').replace('\n', '%0A'))"
+            exit 1
+          }
+
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: CtrlAltKit-macos-arm64
+          path: release/*.dmg
+          if-no-files-found: ignore
+
+      - name: Save the build files
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: macos-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+
+      - name: Try the package
+        if: ${{ !cancelled() }}
+        timeout-minutes: 30
+        env:
+          SCREENSHOTS: ${{ github.workspace }}/screenshots
+        run: |
+          set -o pipefail
+          mkdir -p mounted
+          hdiutil attach release/*.dmg -mountpoint mounted -nobrowse
+          cp -R mounted/Ctrl-Alt-Kit.app "$RUNNER_TEMP/"
+          hdiutil detach mounted
+          result=0
+          scripts/try-mac.sh "$RUNNER_TEMP/Ctrl-Alt-Kit.app" 2>&1 | tee try.txt || result=1
+          python3 -c "print('::notice::' + open('try.txt').read()[-30000:].replace('%', '%25').replace('\n', '%0A'))"
+          exit $result
+
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: screenshots
+          path: screenshots
+          if-no-files-found: ignore

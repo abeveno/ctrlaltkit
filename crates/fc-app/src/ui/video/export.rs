@@ -357,8 +357,10 @@ mod tests {
         let log = "Input #0, mov, from 'a':\n  Duration: 01:02:03.50, start: 0.0, bitrate: 1 kb/s\n  Stream #0:0[0x1](und): Audio: aac (LC), 48000 Hz\n  Stream #0:1(und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1920x1080 [SAR 1:1 DAR 16:9], 4309 kb/s, 29.97 fps, 30 tbr\n";
         let info = Info::of(&fc_cut::media::parse(log)).unwrap();
         assert_eq!(info, Info { duration: 3723.5, width: 1920, height: 1080, fps: 29.97, audio: true });
-        let turned = Info::of(&fc_cut::media::parse(&format!("{log}      Side data:\n        displaymatrix: rotation of -90.00 degrees\n"))).unwrap();
-        assert_eq!((turned.width, turned.height), (1080, 1920));
+        for name in ["displaymatrix", "Display Matrix"] {
+            let turned = Info::of(&fc_cut::media::parse(&format!("{log}      Side data:\n        {name}: rotation of -90.00 degrees\n"))).unwrap();
+            assert_eq!((turned.width, turned.height), (1080, 1920));
+        }
         let wide = Info::of(&fc_cut::media::parse(&log.replace("1920x1080 [SAR 1:1", "1440x1080 [SAR 4:3"))).unwrap();
         assert_eq!((wide.width, wide.height), (1920, 1080));
         assert!(Info::of(&fc_cut::media::parse("Input #0, mp3, from 'a':\n  Duration: 00:00:01.00, start\n  Stream #0:0: Audio: mp3")).is_none());

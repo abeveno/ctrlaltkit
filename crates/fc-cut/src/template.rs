@@ -40,7 +40,8 @@ fn value(name: &str, values: &Values) -> Option<String> {
     let segment = values.segment;
     let number = |n: usize, width: usize| format!("{n:0width$}");
     Some(match name {
-        "FILENAME" => values.source.file_stem().map_or_else(String::new, |s| s.to_string_lossy().into_owned()),
+        // Trên macOS tên file chứa được cả dấu \\ và dấu hai chấm.
+        "FILENAME" => values.source.file_stem().map_or_else(String::new, |s| safe(&s.to_string_lossy())),
         "EXT" => format!(".{}", values.extension),
         "EPOCH_MS" => std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis()).to_string(),
         "SEG_NUM" => segment.map_or_else(String::new, |(_, n, _, w)| number(n, w)),
@@ -94,14 +95,14 @@ mod tests {
     #[test]
     fn expanding() {
         let mut segment = Segment::new(1.5, 63.25);
-        let source = Path::new(r"C:\phim\Tập 1.mp4");
+        let source = Path::new("phim/Tập 1.mp4");
         fn values<'a>(source: &'a Path, segment: &'a Segment) -> Values<'a> {
             Values { source, extension: "mp4", segment: Some((segment, 3, 2, 2)) }
         }
         assert_eq!(expand(SEGMENT, &values(source, &segment)).unwrap(), Path::new("Tập 1-00.00.01.500-00.01.03.250-seg03.mp4"));
         segment.name = " a/b: c? ".into();
         segment.tags.insert("loai".into(), "..".into());
-        assert_eq!(expand("${SEG_LABEL}/${SEG_TAGS.loai}/${SELECTED_SEG_NUM_INT}${SEG_SUFFIX}${EXT}", &values(source, &segment)).unwrap(), Path::new(r"a_b_ c_\2-a_b_ c_.mp4"));
+        assert_eq!(expand("${SEG_LABEL}/${SEG_TAGS.loai}/${SELECTED_SEG_NUM_INT}${SEG_SUFFIX}${EXT}", &values(source, &segment)).unwrap(), Path::new("a_b_ c_").join("2-a_b_ c_.mp4"));
         assert_eq!(expand("../../${FILENAME}", &values(source, &segment)).unwrap(), Path::new("Tập 1.mp4"));
         assert_eq!(expand("${NOPE}", &values(source, &segment)), None);
         assert_eq!(expand("${FILENAME", &values(source, &segment)), None);

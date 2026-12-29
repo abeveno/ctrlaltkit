@@ -109,7 +109,7 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
     while let Some(argument) = arguments.next() {
         let Some(option) = argument.to_str().and_then(|a| a.strip_prefix("--")) else {
             if !argument.is_empty() {
-                files.push(PathBuf::from(argument));
+                files.push(crate::launch::composed(Path::new(&argument)));
             }
             continue;
         };

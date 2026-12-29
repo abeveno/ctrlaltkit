@@ -1,6 +1,6 @@
 //! Mở thêm một cửa sổ của ứng dụng.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use anyhow::{Context, Result};
@@ -9,6 +9,19 @@ use anyhow::{Context, Result};
 pub fn launch<S: AsRef<std::ffi::OsStr>>(arguments: impl IntoIterator<Item = S>) -> Result<()> {
     Command::new(std::env::current_exe()?).args(arguments).spawn().context("cannot start Ctrl-Alt-Kit")?;
     Ok(())
+}
+
+/// macOS hay đưa tên file với dấu tách rời khỏi chữ ("đo" + dấu nặng + "c"), khi vẽ ra bị lệch. Ghép lại; hệ file coi hai cách viết là một.
+pub fn composed(path: &Path) -> PathBuf {
+    #[cfg(target_os = "macos")]
+    if let Some(text) = path.to_str() {
+        use unicode_normalization::UnicodeNormalization;
+        let joined = PathBuf::from(text.nfc().collect::<String>());
+        if joined.exists() {
+            return joined;
+        }
+    }
+    path.to_owned()
 }
 
 #[cfg_attr(not(windows), allow(dead_code))]

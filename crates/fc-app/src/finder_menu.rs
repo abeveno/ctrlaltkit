@@ -240,6 +240,8 @@ mod tests {
         assert!(child.wait().unwrap().success());
         let seen = std::fs::read_to_string(&output);
         std::fs::remove_dir_all(&folder).unwrap();
-        assert_eq!(seen.unwrap().trim_end(), list);
+        // Automator tách dấu khỏi chữ; ứng dụng ghép lại khi nhận.
+        use unicode_normalization::UnicodeNormalization;
+        assert_eq!(seen.unwrap().trim_end().nfc().collect::<String>(), list);
     }
 }

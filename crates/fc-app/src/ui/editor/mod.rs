@@ -1006,7 +1006,7 @@ impl eframe::App for Editor {
                 }
             };
         }
-        let dropped: Vec<PathBuf> = context.input(|i| i.raw.dropped_files.iter().filter_map(|f| f.path.clone()).collect());
+        let dropped: Vec<PathBuf> = context.input(|i| i.raw.dropped_files.iter().filter_map(|f| f.path.as_deref().map(crate::launch::composed)).collect());
         if !dropped.is_empty() {
             self.open(dropped.into_iter().map(|path| Item { path, captured: false, title: String::new() }).collect());
         }

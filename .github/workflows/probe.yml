@@ -1,0 +1,38 @@
+# Tạm thời: tìm chỗ ffmpeg mới khác bản cũ. Xoá khi xong.
+name: probe
+on:
+  push:
+    branches: [macos]
+    paths: [.github/workflows/probe.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - run: |
+          curl -fsSL -o f.zip https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffmpeg.zip
+          echo "1f66e9a690a7f1c9e60b012379f8869c11818d1797f45b21dbb2f2564ba61ae1  f.zip" | shasum -a 256 -c -
+          unzip -q f.zip
+          f="./ffmpeg -hide_banner -y"; q="$f -loglevel error"
+          {
+          $q -f lavfi -i testsrc2=s=320x240:r=30:d=12 -f lavfi -i sine=d=12 -c:v libx264 -preset veryfast -g 90 -keyint_min 90 -sc_threshold 0 -pix_fmt yuv420p -c:a aac -timecode 01:00:00:00 a.mp4
+          $q -f lavfi -i sine=d=12 -b:a 128k m.mp3
+          $q -display_rotation -90 -i a.mp4 -c copy x.mp4
+          echo "== rotation"; $f -i x.mp4 2>&1 | grep -A20 Stream
+          $q -i a.mp4 -map 0:v -map 0:a -c copy -video_track_timescale 90000 b.mp4
+          for n in a b; do $q -i $n.mp4 -map 0:0 -map 0:1 -map_chapters -1 -c copy $n.mkv; done
+          for n in a.mp4 b.mp4 a.mkv b.mkv; do echo "== $n"; $q -copyts -i $n -map 0:v:0 -fps_mode passthrough -f framemd5 - | head -14; done
+          printf "ffconcat version 1.0\nfile 'a.mkv'\nfile 'b.mkv'\nfile 'a.mkv'\n" > l.txt
+          $f -f concat -safe 0 -i l.txt -map 0:0 -c copy -map 0:1 -c copy -movflags +faststart j.mp4 2>&1 | tail -20
+          echo "== joined"; $q -copyts -i j.mp4 -map 0:v:0 -fps_mode passthrough -f framemd5 j.txt; head -12 j.txt; sed -n '360,376p' j.txt
+          echo "== joined packets"; $q -copyts -i j.mp4 -map 0:v:0 -c copy -f framehash j2.txt; sed -n '9,22p' j2.txt
+          echo "== joined mkv"; $q -f concat -safe 0 -i l.txt -map 0 -c copy j.mkv; $q -copyts -i j.mkv -map 0:v:0 -c copy -f framehash - | sed -n '1,22p'
+          echo "== mp3"; $q -copyts -i m.mp3 -map 0:a:0 -c copy -f framehash - | head -14
+          $q -i m.mp3 -map 0:0 -c copy m.mkv
+          echo "== mp3 in mkv"; $q -copyts -i m.mkv -map 0:a:0 -c copy -f framehash - | head -14
+          $q -i m.mp3 -i a.mp4 -map 1:0 -map 0:0 -c copy m2.mkv
+          echo "== mp3 in mkv with video"; $q -copyts -i m2.mkv -map 0:a:0 -c copy -f framehash - | head -14
+          } > out.txt 2>&1 || true
+          python3 -c "print('::notice::' + open('out.txt').read()[:60000].replace('%', '%25').replace('\n', '%0A'))"

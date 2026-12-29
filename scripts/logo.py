@@ -1,5 +1,5 @@
 # Vẽ lại icon và logo: python scripts/logo.py <thư mục ra> (cần Pillow). Chép ApplicationIcon.ico, logo.png vào assets,
-# logo-msix.png vào installer/msix/logo.png.
+# logo-msix.png vào installer/msix/logo.png, AppIcon.icns vào installer/macos.
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import sys
 OUT=sys.argv[1]
@@ -35,6 +35,9 @@ sizes=[16,20,24,32,40,48,64,128,256]
 ims=[icon(s) for s in sizes]
 ims[-1].save(OUT+'/ApplicationIcon.ico',sizes=[(s,s) for s in sizes],append_images=ims[:-1])
 icon(150).save(OUT+'/logo-msix.png')
+# macOS chừa viền quanh icon: hình chiếm 824 trên 1024 điểm.
+mac=Image.new('RGBA',(1024,1024),(0,0,0,0)); mac.alpha_composite(icon(1024).resize((906,906),Image.LANCZOS),(59,59))
+mac.save(OUT+'/AppIcon.icns')
 # Logo ba phím
 def word():
     k=6; H=200*k; f=ImageFont.truetype('C:/Windows/Fonts/seguisb.ttf',64*k); pad=8*k; gap=18*k; x=pad; keys=[('Ctrl',DARK),('Alt',DARK),('Kit',BLUE)]

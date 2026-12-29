@@ -7,6 +7,7 @@ use fc_model::{Category, PostAction};
 macro_rules! texts {
     ($($name:ident: $english:literal, $vietnamese:literal;)*) => {
         #[derive(Clone, Copy, Debug)]
+        #[cfg_attr(not(windows), allow(dead_code))]
         pub enum T { $($name),* }
 
         pub fn t(text: T) -> &'static str {

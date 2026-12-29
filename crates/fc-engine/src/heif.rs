@@ -391,6 +391,12 @@ pub fn read_file(path: &Path) -> Result<Layout> {
 }
 
 impl Layout {
+    /// Ảnh không cần xoay hay lật.
+    #[cfg_attr(windows, allow(dead_code))]
+    pub fn is_upright(&self) -> bool {
+        self.turns.is_empty()
+    }
+
     /// Bộ lọc ffmpeg ghép các ô, bỏ phần thừa ở mép rồi xoay cho đúng chiều.
     pub fn graph(&self) -> String {
         let mut graph: String = self.tiles.iter().map(|id| format!("[0:i:{id}]")).collect();
