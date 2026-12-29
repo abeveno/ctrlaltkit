@@ -39,8 +39,8 @@ Bản cho máy Mac chip Apple (M1 trở lên, macOS 12 trở lên) đang làm tr
   *Cài đặt hệ thống > Quyền riêng tư & Bảo mật*, bấm *Vẫn mở*.
 - Bật *Menu chuột phải trong Finder* ở cuối cửa sổ chính để có mục *Tác vụ nhanh > Ctrl-Alt-Kit*; mục này mở ứng dụng với các file
   đang chọn.
-- Chưa có: OCR, đọc bằng giọng của hệ thống, chuyển Word, Excel, PowerPoint sang PDF, chụp và quay màn hình. Chuyển sách thành PDF cần
-  Google Chrome hoặc Microsoft Edge.
+- Chưa có: OCR, đọc bằng giọng của hệ thống, chuyển Excel, PowerPoint và Word đời cũ sang PDF, ghi JPEG XL, chụp và quay
+  màn hình. Chuyển sách hay file Word thành PDF cần Google Chrome hoặc Microsoft Edge.
 
 ## Ngôn ngữ
 

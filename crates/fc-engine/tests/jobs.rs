@@ -126,9 +126,12 @@ fn refusals_are_specific() {
     assert_eq!(error(Preset::new("x", OutputType::Mp3), &image), JobError::IncompatibleInput);
     let missing = folder.path().join("không có.png");
     assert_eq!(error(Preset::new("x", OutputType::Jpg), &missing), JobError::InputNotFound);
-    let mut invalid = Preset::new("x", OutputType::Jpg);
-    invalid.template = "(p)(f)?".into();
-    assert!(matches!(error(invalid, &image), JobError::InvalidOutputPath(_)));
+    // Trên macOS dấu hỏi được phép có trong tên file.
+    if cfg!(windows) {
+        let mut invalid = Preset::new("x", OutputType::Jpg);
+        invalid.template = "(p)(f)?".into();
+        assert!(matches!(error(invalid, &image), JobError::InvalidOutputPath(_)));
+    }
 }
 
 #[test]

@@ -513,7 +513,10 @@ fn page_options(preset: &Preset) -> PageOptions {
 
 fn is_book(job: &Job) -> bool {
     let output = job.preset.output();
-    output.is_book() || output == OutputType::Pdf && Category::of(&paths::extension_of(&job.input)) == Category::Book
+    let extension = paths::extension_of(&job.input);
+    // Bản macOS không điều khiển được Word nên tự đọc .docx rồi dàn trang như sách.
+    let is_text = Category::of(&extension) == Category::Book || cfg!(not(windows)) && extension == "docx";
+    output.is_book() || output == OutputType::Pdf && is_text
 }
 
 fn is_paged(job: &Job) -> bool {

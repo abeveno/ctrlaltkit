@@ -114,8 +114,6 @@ jobs:
       - name: Try the package
         if: ${{ !cancelled() }}
         timeout-minutes: 30
-        env:
-          SCREENSHOTS: ${{ github.workspace }}/screenshots
         run: |
           set -o pipefail
           mkdir -p mounted
@@ -124,9 +122,15 @@ jobs:
           hdiutil detach mounted
           result=0
           scripts/try-mac.sh "$RUNNER_TEMP/Ctrl-Alt-Kit.app" 2>&1 | tee try.txt || result=1
-          mv screenshots/windows.png "screenshots/windows-${{ matrix.os }}.png" || true
           python3 scripts/ci-notes.py notice try.txt
           exit $result
+
+      - name: Pictures of the windows
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
+        run: |
+          scripts/shots-mac.sh "screenshots/windows-${{ matrix.os }}.png" 2>&1 | tail -30 | tee shots.txt
+          python3 scripts/ci-notes.py notice shots.txt
 
       # Một ảnh duy nhất, xem được ngay trong trình duyệt.
       - uses: actions/upload-artifact@v7

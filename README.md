@@ -35,8 +35,8 @@ A version for Macs with an Apple chip (M1 or later, macOS 12 or later) is being 
   *System Settings > Privacy & Security* and click *Open Anyway*.
 - Turn on *Finder context menu* at the bottom of the main window. It adds *Quick Actions > Ctrl-Alt-Kit*, which opens the app with
   the selected files.
-- Not there yet: OCR, reading aloud with a system voice, Word, Excel and PowerPoint to PDF, screen capture and recording. Making a PDF
-  from a book needs Google Chrome or Microsoft Edge.
+- Not there yet: OCR, reading aloud with a system voice, Excel, PowerPoint and old Word files to PDF, writing JPEG XL,
+  screen capture and recording. Making a PDF from a book or a Word file needs Google Chrome or Microsoft Edge.
 
 ## Languages
 

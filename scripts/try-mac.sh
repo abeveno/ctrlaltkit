@@ -49,7 +49,7 @@ for source in "phim.mp4" "ảnh.png" "sách.epub"; do
   mkdir -p presets && cp "$source" presets/
   while read -r name; do
     case "$source/$name" in
-      phim*/*"To "@(Mkv|Mp4|Webm|Ogv|Avi|Gif|Ogg|Flac|Wav|Mp3|Aac|M4a|Mov|Opus)*) ;;
+      phim*/*"To "@(Mkv|Mp4|Webm|Ogv|Avi|Gif|Ogg|Flac|Wav|Mp3|Aac|M4a|Mov|Opus)?(" ("*) ;;
       ảnh*/*"To "@(Png|Webp|Jpg|Ico|Heic|Tiff|Bmp|Avif)) ;;
       sách*/*"To "@(Azw3|Fb2|Html|Txt)) ;;
       *) continue ;;
@@ -58,7 +58,7 @@ for source in "phim.mp4" "ảnh.png" "sách.epub"; do
   done < presets.txt
 done
 ls presets | tr '\n' ' '; echo
-[ -d "/Applications/Google Chrome.app" ] && try "EPUB → PDF" "sách.pdf" to "To Pdf" "sách.epub"
+[ -d "/Applications/Google Chrome.app" ] && { try "EPUB → PDF" "sách.pdf" to "To Pdf" "sách.epub"; try "DOCX → PDF" "" to "To Pdf" "sách.docx"; }
 
 for id in onnxruntime upscale background erase vocals kokoro vieneu speech; do try "download $id" "" "$kit" --install-component "$id"; done
 try "upscale" "" "$kit" --no-window --tool upscale "ảnh.png" --option scale=2
@@ -94,11 +94,9 @@ for arguments in "" "--settings" "--edit ảnh.png" "--cut phim.mp4" "--tool aud
   sleep 6
   if kill -0 $id 2>/dev/null; then
     echo "OK      window $arguments"
-    screencapture -x "$folder/cửa sổ$(echo "$arguments" | tr -d ' ./').png" 2>/dev/null
   else
     echo "FAILED  window $arguments: $(cat window.txt)"; failed=1
   fi
   kill $id 2>/dev/null; wait $id 2>/dev/null
 done
-[ -z "${SCREENSHOTS:-}" ] || { mkdir -p "$SCREENSHOTS"; "$app/ffmpeg" -v error -y -pattern_type glob -i "$folder/cửa*.png" -vf "scale=1280:-2,tile=2x3" -frames:v 1 "$SCREENSHOTS/windows.png"; }
 exit $failed

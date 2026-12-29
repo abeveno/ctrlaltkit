@@ -28,6 +28,14 @@ const ADDED_INPUTS: &[(&[&str], &[&str])] = &[
     (&["m4a", "wma"], &["ac3", "amr", "dts", "mka"]),
 ];
 
+/// ffmpeg đi kèm bản macOS không có bộ lọc đổi cao độ "rubberband": phát nhanh hay chậm đi cho đổi giọng, rồi trả lại tốc độ cũ.
+fn without_rubberband(command: &str) -> Option<String> {
+    let (before, after) = command.split_once("rubberband=pitch=")?;
+    let end = after.find(|c: char| !c.is_ascii_digit() && c != '.').unwrap_or(after.len());
+    let pitch: f64 = after[..end].parse().ok().filter(|p| (0.5..=2.0).contains(p))?;
+    Some(format!("{before}aresample=48000,asetrate={:.0},aresample=48000,atempo={:.6}{}", 48000.0 * pitch, 1.0 / pitch, &after[end..]))
+}
+
 const DEFAULT_XML: &str = include_str!("../../../assets/Settings.default.xml");
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -83,6 +91,11 @@ impl Settings {
     fn drop_unsupported(&mut self) {
         for preset in &mut self.presets {
             preset.input_types.retain(|t| t != "cda" && t != "xcf");
+            if cfg!(not(windows)) {
+                if let Some(command) = preset.get(keys::CUSTOM_COMMAND).and_then(without_rubberband) {
+                    preset.set(keys::CUSTOM_COMMAND, command);
+                }
+            }
         }
         self.presets.retain(|p| p.output().is_available() && !p.input_types.is_empty());
     }
@@ -385,6 +398,15 @@ fn escape(value: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pitch_without_rubberband() {
+        assert_eq!(
+            without_rubberband("-filter:a \"rubberband=pitch=1.059463094352953\" -b:a 1k").unwrap(),
+            "-filter:a \"aresample=48000,asetrate=50854,aresample=48000,atempo=0.943874\" -b:a 1k"
+        );
+        assert_eq!(without_rubberband("-vf scale=2:2"), None);
+    }
 
     #[test]
     fn defaults_load_without_cda() {
