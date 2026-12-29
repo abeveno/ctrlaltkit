@@ -1102,7 +1102,7 @@ checksum = "caf1079563223d5d59d83c85886a56e586cfd5c1a26292e971a0fa266531ac5a"
 
 [[package]]
 name = "fc-app"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "anyhow",
  "eframe",
@@ -1122,7 +1122,7 @@ dependencies = [
 
 [[package]]
 name = "fc-book"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "anyhow",
  "encoding_rs",
@@ -1137,7 +1137,7 @@ dependencies = [
 
 [[package]]
 name = "fc-capture"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "anyhow",
  "fast_image_resize",
@@ -1154,7 +1154,7 @@ dependencies = [
 
 [[package]]
 name = "fc-cut"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "anyhow",
  "fc-capture",
@@ -1168,7 +1168,7 @@ dependencies = [
 
 [[package]]
 name = "fc-engine"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "anyhow",
  "fast_image_resize",
@@ -1185,7 +1185,7 @@ dependencies = [
 
 [[package]]
 name = "fc-model"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "anyhow",
  "roxmltree 0.20.0",
@@ -1194,7 +1194,7 @@ dependencies = [
 
 [[package]]
 name = "fc-shell"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "fc-model",
  "tempfile",
@@ -1205,7 +1205,7 @@ dependencies = [
 
 [[package]]
 name = "fc-tools"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "anyhow",
  "blake3",

@@ -3887,3 +3887,9 @@ msgstr "文字看起来是"
 
 msgid "woman"
 msgstr "女声"
+
+msgid "These voices come with Windows. AI voices sound more natural."
+msgstr "这些是 Windows 自带的语音。AI 语音听起来更自然。"
+
+msgid "Use an AI voice"
+msgstr "使用 AI 语音"

@@ -9,7 +9,7 @@ use std::thread::JoinHandle;
 use anyhow::Result;
 use eframe::egui::{self, RichText, vec2};
 use fc_capture::{effects, tr};
-use fc_model::tools::Tool;
+use fc_model::tools::{Selection, Tool};
 use fc_tools::components::{self, Component};
 use fc_tools::{Control, Field, Input, Report, Values};
 use image::RgbaImage;
@@ -123,6 +123,20 @@ impl Window {
         let (shared, id, files, values) = (Arc::clone(&control), self.tool.id, self.files.clone(), self.values.clone());
         let thread = work(context, move || fc_tools::run(id, &files, &values, &shared));
         self.stage = Stage::Running { control, thread: Some(thread), canceling: false, pace: Pace::default() };
+    }
+
+    /// Công cụ đọc bằng giọng của Windows dễ bị nhầm với audiobook giọng AI: file nào làm được cả hai thì mời đổi sang.
+    fn ai_voice(&self) -> Option<&'static Tool> {
+        let tool = fc_model::tools::find("audiobook").filter(|_| self.tool.id == "read-aloud")?;
+        tool.accepts(&Selection::of(&self.files)).then_some(tool)
+    }
+
+    /// Đổi sang công cụ khác cho cùng những file này, ngay trong cửa sổ.
+    fn switch_to(&mut self, context: &egui::Context, tool: &'static Tool) {
+        self.tool = tool;
+        self.fields.clear();
+        self.stage = load(context, tool.id, &self.files);
+        context.send_viewport_cmd(egui::ViewportCommand::Title(format!("{} - Ctrl-Alt-Kit", tool.title())));
     }
 
     fn advance(&mut self, context: &egui::Context) {
@@ -275,6 +289,8 @@ impl eframe::App for Window {
                 }
             }
         }
+        let ai_voice = self.ai_voice();
+        let mut switch = false;
         egui::CentralPanel::default().show(context, |ui| match &mut self.stage {
             Stage::Loading(_) => {
                 ui.centered_and_justified(|ui| ui.spinner());
@@ -306,6 +322,13 @@ impl eframe::App for Window {
                     if let Some(error) = error {
                         ui.colored_label(FAILURE, error.as_str());
                         ui.add_space(6.0);
+                    }
+                    if ai_voice.is_some() {
+                        ui.horizontal_wrapped(|ui| {
+                            ui.weak(tr("These voices come with Windows. AI voices sound more natural.", "Đây là giọng có sẵn của Windows. Giọng AI nghe tự nhiên hơn."));
+                            switch = ui.button(tr("Use an AI voice", "Dùng giọng AI")).clicked();
+                        });
+                        ui.add_space(8.0);
                     }
                     for field in &self.fields {
                         if field.is_visible(&self.values) {
@@ -342,6 +365,9 @@ impl eframe::App for Window {
             }
             Stage::Done { report, text } => show_report(ui, report, text),
         });
+        if let Some(tool) = ai_voice.filter(|_| switch) {
+            self.switch_to(context, tool);
+        }
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {

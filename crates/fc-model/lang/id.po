@@ -3871,3 +3871,9 @@ msgstr "teksnya tampaknya berbahasa"
 
 msgid "woman"
 msgstr "wanita"
+
+msgid "These voices come with Windows. AI voices sound more natural."
+msgstr "Suara ini bawaan Windows. Suara AI terdengar lebih alami."
+
+msgid "Use an AI voice"
+msgstr "Pakai suara AI"

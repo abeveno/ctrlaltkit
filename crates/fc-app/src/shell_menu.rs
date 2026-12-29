@@ -4,9 +4,16 @@ use std::path::PathBuf;
 
 use anyhow::{Context, Result, bail};
 use fc_model::shell::{CLSID_TEXT, DLL_NAME};
-use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_SUCCESS};
+use windows::Win32::Foundation::{CloseHandle, ERROR_FILE_NOT_FOUND, ERROR_SUCCESS};
+use windows::Win32::System::Diagnostics::ToolHelp::{
+    CreateToolhelp32Snapshot, MODULEENTRY32W, Module32FirstW, Module32NextW, PROCESSENTRY32W, Process32FirstW, Process32NextW,
+    TH32CS_SNAPMODULE, TH32CS_SNAPPROCESS,
+};
 use windows::Win32::System::Registry::{
     HKEY_CURRENT_USER, REG_SZ, RRF_RT_REG_SZ, RegDeleteTreeW, RegGetValueW, RegSetKeyValueW,
+};
+use windows::Win32::System::Threading::{
+    OpenProcess, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE, TerminateProcess, WaitForSingleObject,
 };
 use windows::Win32::UI::Shell::{SHCNE_ASSOCCHANGED, SHCNF_IDLIST, SHChangeNotify};
 use windows::core::{HSTRING, PCWSTR};
@@ -123,6 +130,79 @@ fn delete(key: &str) -> Result<()> {
     Ok(())
 }
 
+/// Menu cấp đầu của Windows 11 chạy trong một `dllhost.exe` riêng và sống rất lâu, nên sau khi cài đè nó vẫn hiện menu
+/// của bản cũ. Tắt nó đi: Windows mở lại với DLL mới ở lần bấm chuột phải sau. Tiến trình đó chỉ chứa menu này.
+fn close_menu_host() {
+    menu_hosts().into_iter().for_each(stop);
+}
+
+fn menu_hosts() -> Vec<u32> {
+    processes_named("dllhost.exe").into_iter().filter(|&id| has_module(id, DLL_NAME)).collect()
+}
+
+fn stop(process: u32) {
+    unsafe {
+        if let Ok(process) = OpenProcess(PROCESS_TERMINATE | PROCESS_SYNCHRONIZE, false, process) {
+            // Chờ nó nhả DLL để bộ gỡ cài xoá được file.
+            if TerminateProcess(process, 0).is_ok() {
+                WaitForSingleObject(process, 2000);
+            }
+            let _ = CloseHandle(process);
+        }
+    }
+}
+
+fn text(buffer: &[u16]) -> String {
+    String::from_utf16_lossy(&buffer[..buffer.iter().position(|&c| c == 0).unwrap_or(buffer.len())])
+}
+
+fn processes_named(name: &str) -> Vec<u32> {
+    let mut found = Vec::new();
+    unsafe {
+        let Ok(list) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else { return found };
+        let mut entry = PROCESSENTRY32W { dwSize: size_of::<PROCESSENTRY32W>() as u32, ..Default::default() };
+        let mut more = Process32FirstW(list, &mut entry).is_ok();
+        while more {
+            if text(&entry.szExeFile).eq_ignore_ascii_case(name) {
+                found.push(entry.th32ProcessID);
+            }
+            more = Process32NextW(list, &mut entry).is_ok();
+        }
+        let _ = CloseHandle(list);
+    }
+    found
+}
+
+/// Tiến trình của người dùng khác không xem được thì coi như không có.
+fn has_module(process: u32, name: &str) -> bool {
+    unsafe {
+        let Ok(list) = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, process) else { return false };
+        let mut entry = MODULEENTRY32W { dwSize: size_of::<MODULEENTRY32W>() as u32, ..Default::default() };
+        let mut more = Module32FirstW(list, &mut entry).is_ok();
+        let mut found = false;
+        while more && !found {
+            found = text(&entry.szModule).eq_ignore_ascii_case(name);
+            more = Module32NextW(list, &mut entry).is_ok();
+        }
+        let _ = CloseHandle(list);
+        found
+    }
+}
+
 fn notify_explorer() {
+    close_menu_host();
     unsafe { SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, None, None) };
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn processes_are_found_by_name_and_module() {
+        let name = std::env::current_exe().unwrap().file_name().unwrap().to_string_lossy().into_owned();
+        assert!(processes_named(&name.to_uppercase()).contains(&std::process::id()));
+        assert!(has_module(std::process::id(), "KERNEL32.dll"));
+        assert!(!has_module(std::process::id(), DLL_NAME));
+    }
 }

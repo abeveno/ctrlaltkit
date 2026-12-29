@@ -2,6 +2,13 @@
 
 [English](CHANGELOG.md) · **Tiếng Việt**
 
+## 0.10.1
+
+Sửa lỗi menu chuột phải.
+
+- Sửa lỗi: cài đè lên bản cũ xong, menu chuột phải của Windows 11 vẫn hiện các mục cũ cho tới khi khởi động lại máy.
+- Cửa sổ *Đọc thành giọng nói*, vốn dùng giọng của Windows, có nút chuyển sang giọng AI.
+
 ## 0.10.0
 
 Audiobook. Biến một cuốn sách hay tài liệu thành audiobook bằng giọng đọc AI chạy ngay trên máy.

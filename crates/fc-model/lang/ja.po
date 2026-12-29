@@ -3879,3 +3879,9 @@ msgstr "本文の言語はおそらく"
 
 msgid "woman"
 msgstr "女性"
+
+msgid "These voices come with Windows. AI voices sound more natural."
+msgstr "これは Windows 付属の音声です。AI 音声のほうが自然に聞こえます。"
+
+msgid "Use an AI voice"
+msgstr "AI 音声を使う"

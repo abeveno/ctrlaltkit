@@ -3843,3 +3843,9 @@ msgstr "o texto parece estar em"
 
 msgid "woman"
 msgstr "mulher"
+
+msgid "These voices come with Windows. AI voices sound more natural."
+msgstr "Estas vozes vêm com o Windows. As vozes de IA soam mais naturais."
+
+msgid "Use an AI voice"
+msgstr "Usar uma voz de IA"

@@ -2,6 +2,13 @@
 
 **English** · [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.10.1
+
+A fix for the right-click menu.
+
+- Fixed: after installing over an older version, the Windows 11 right-click menu kept showing the old items until a restart.
+- *Read aloud*, which uses the voices of Windows, has a button that switches to the AI voices.
+
 ## 0.10.0
 
 Audiobooks. Turn a book or a document into an audiobook with an AI voice that runs on your computer.

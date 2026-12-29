@@ -3903,3 +3903,9 @@ msgstr "본문 언어는 다음으로 보입니다:"
 
 msgid "woman"
 msgstr "여성"
+
+msgid "These voices come with Windows. AI voices sound more natural."
+msgstr "Windows에 포함된 음성입니다. AI 음성이 더 자연스럽게 들립니다."
+
+msgid "Use an AI voice"
+msgstr "AI 음성 사용"
