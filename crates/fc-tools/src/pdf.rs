@@ -231,7 +231,7 @@ pub fn encrypt(document: &mut Document, password: &str) -> Result<()> {
     use std::sync::Arc;
 
     let mut key = [0u8; 32];
-    random(&mut key)?;
+    crate::system::random(&mut key)?;
     let filter: Arc<dyn CryptFilter> = Arc::new(Aes256CryptFilter);
     let version = EncryptionVersion::V5 {
         encrypt_metadata: true,
@@ -245,12 +245,6 @@ pub fn encrypt(document: &mut Document, password: &str) -> Result<()> {
     };
     let state = EncryptionState::try_from(version).map_err(|e| anyhow::anyhow!("{e}"))?;
     document.encrypt(&state)?;
-    Ok(())
-}
-
-fn random(bytes: &mut [u8]) -> Result<()> {
-    use windows::Win32::Security::Cryptography::{BCRYPT_USE_SYSTEM_PREFERRED_RNG, BCryptGenRandom};
-    unsafe { BCryptGenRandom(None, bytes, BCRYPT_USE_SYSTEM_PREFERRED_RNG).ok()? };
     Ok(())
 }
 

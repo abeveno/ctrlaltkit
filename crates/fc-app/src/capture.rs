@@ -1,11 +1,11 @@
 //! Nối thư viện chụp và quay với phần còn lại của ứng dụng.
 
 use std::path::{Path, PathBuf};
-use std::process::{Command, ExitCode};
+use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
-use anyhow::{Context, Result};
+use anyhow::Result;
 use fc_capture::config::{Config, Mode};
 use fc_capture::panel::{self, Actions};
 use fc_capture::{output, record, screen, tools, tr};
@@ -14,13 +14,8 @@ use windows::Win32::System::Registry::{HKEY_CURRENT_USER, REG_SZ, RRF_RT_REG_SZ,
 use windows::core::{HSTRING, w};
 
 use crate::ipc::{self, Item};
+use crate::launch::{is_video, launch};
 use crate::ui::editor;
-
-/// Mở lại chính ứng dụng này với tham số khác.
-pub fn launch<S: AsRef<std::ffi::OsStr>>(arguments: impl IntoIterator<Item = S>) -> Result<()> {
-    Command::new(std::env::current_exe()?).args(arguments).spawn().context("cannot start Ctrl-Alt-Kit")?;
-    Ok(())
-}
 
 fn launch_or_tell(arguments: &[&str]) {
     if let Err(error) = launch(arguments) {
@@ -40,11 +35,6 @@ fn edit(image: &RgbaImage, title: &str) {
     if let Err(error) = result {
         tools::toast(&format!("{error:#}"), 4000);
     }
-}
-
-pub fn is_video(path: &Path) -> bool {
-    let extension = fc_model::paths::extension_of(path);
-    ["mp4", "mkv", "webm", "mov", "avi", "wmv", "m4v", "flv", "ts", "mpg", "mpeg"].contains(&extension.as_str())
 }
 
 fn actions() -> Actions {

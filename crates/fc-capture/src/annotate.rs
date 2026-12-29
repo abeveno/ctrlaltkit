@@ -92,7 +92,7 @@ impl Default for Style {
             outline: false,
             shadow: false,
             opacity: 1.0,
-            font: "Segoe UI".into(),
+            font: if cfg!(windows) { "Segoe UI" } else { "Helvetica Neue" }.into(),
             size: 24.0,
             bold: false,
             italic: false,
@@ -121,7 +121,7 @@ fn fonts() -> Arc<usvg::fontdb::Database> {
     Arc::clone(FONTS.get_or_init(|| {
         let mut database = usvg::fontdb::Database::new();
         database.load_system_fonts();
-        database.set_sans_serif_family("Segoe UI");
+        database.set_sans_serif_family(if cfg!(windows) { "Segoe UI" } else { "Helvetica Neue" });
         Arc::new(database)
     }))
 }
@@ -174,7 +174,7 @@ fn text_svg(text: &str, x: f32, y: f32, anchor: &str, color: Color, style: &Styl
     for (index, line) in text.lines().enumerate() {
         let _ = write!(
             out,
-            "<text xml:space=\"preserve\" x=\"{x}\" y=\"{}\" text-anchor=\"{anchor}\" font-family=\"'{}', 'Segoe UI', 'Segoe UI Emoji', sans-serif\" font-size=\"{}\" font-weight=\"{}\" font-style=\"{}\" {} {halo}>{}</text>",
+            "<text xml:space=\"preserve\" x=\"{x}\" y=\"{}\" text-anchor=\"{anchor}\" font-family=\"'{}', 'Segoe UI', 'Segoe UI Emoji', 'Apple Color Emoji', sans-serif\" font-size=\"{}\" font-weight=\"{}\" font-style=\"{}\" {} {halo}>{}</text>",
             y + style.size * (0.92 + index as f32 * LINE),
             escape(&style.font),
             style.size,

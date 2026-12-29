@@ -1,4 +1,4 @@
-//! Ghi PDF: Microsoft Edge (có sẵn trong Windows) dàn trang, sau đó thêm mục lục và thông tin sách.
+//! Ghi PDF: Microsoft Edge (có sẵn trong Windows) hoặc Chrome dàn trang, sau đó thêm mục lục và thông tin sách.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -7,9 +7,6 @@ use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, bail};
 use lopdf::{Dictionary, Document, Object, ObjectId, Stream, dictionary, text_string};
-use windows::Win32::Foundation::ERROR_SUCCESS;
-use windows::Win32::System::Registry::{HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ, RegGetValueW};
-use windows::core::{HSTRING, w};
 
 use crate::epub::first_picture;
 use crate::html::{contents, cover_is_shown, cover_page, internal_link, whole};
@@ -59,7 +56,20 @@ impl Drop for Folder {
     }
 }
 
+/// Safari không in ra file từ dòng lệnh được, nên trên máy Mac phải có một trình duyệt họ Chromium.
+#[cfg(not(windows))]
 fn browser() -> Option<PathBuf> {
+    let home = std::env::var_os("HOME").map(|h| Path::new(&h).join("Applications"));
+    let folders: Vec<PathBuf> = [Some(PathBuf::from("/Applications")), home].into_iter().flatten().collect();
+    ["Google Chrome", "Microsoft Edge", "Chromium", "Brave Browser"]
+        .iter()
+        .flat_map(|name| folders.iter().map(move |f| f.join(format!("{name}.app/Contents/MacOS/{name}"))))
+        .find(|p| p.is_file())
+}
+
+#[cfg(windows)]
+fn browser() -> Option<PathBuf> {
+    use windows::Win32::System::Registry::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
     for name in ["msedge.exe", "chrome.exe"] {
         for root in [HKEY_LOCAL_MACHINE, HKEY_CURRENT_USER] {
             let key = format!(r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\{name}");
@@ -72,7 +82,11 @@ fn browser() -> Option<PathBuf> {
     folders.map(|f| Path::new(&f).join(r"Microsoft\Edge\Application\msedge.exe")).find(|p| p.is_file())
 }
 
-fn registry(root: HKEY, key: &str) -> Option<String> {
+#[cfg(windows)]
+fn registry(root: windows::Win32::System::Registry::HKEY, key: &str) -> Option<String> {
+    use windows::Win32::Foundation::ERROR_SUCCESS;
+    use windows::Win32::System::Registry::{RRF_RT_REG_SZ, RegGetValueW};
+    use windows::core::{HSTRING, w};
     let mut buffer = [0u16; 1024];
     let mut size = std::mem::size_of_val(&buffer) as u32;
     // SAFETY: `size` là số byte của `buffer`.

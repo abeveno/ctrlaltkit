@@ -3,7 +3,6 @@
 use std::collections::{BTreeMap, HashMap};
 use std::fs;
 use std::io::Read;
-use std::os::windows::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
@@ -11,10 +10,9 @@ use anyhow::{Result, bail};
 use fc_capture::tr;
 use fc_engine::platform;
 use fc_model::paths::extension_of;
-use windows::Win32::Foundation::{FILETIME, SYSTEMTIME};
-use windows::Win32::System::Time::{FileTimeToSystemTime, SystemTimeToTzSpecificLocalTime};
 
 use crate::output::{self, Draft, clean_name, readable_size};
+use crate::system::{is_hidden, is_online, local_time};
 use crate::{Control, Field, Input, Report, Values, metadata};
 
 pub fn fields(id: &str) -> Vec<Field> {
@@ -110,7 +108,6 @@ pub struct Entry {
 
 /// Mọi file trong thư mục, không đi theo liên kết. Trả kèm số thư mục không đọc được.
 pub fn walk(folder: &Path, deep: bool, control: &Control) -> Result<(Vec<Entry>, usize)> {
-    const ONLINE: u32 = 0x0040_0000 | 0x0004_0000 | 0x1000;
     let mut waiting = vec![folder.to_owned()];
     let (mut found, mut unreadable) = (Vec::new(), 0);
     while let Some(folder) = waiting.pop() {
@@ -138,7 +135,7 @@ pub fn walk(folder: &Path, deep: bool, control: &Control) -> Result<(Vec<Entry>,
                 size: metadata.len(),
                 modified: metadata.modified().unwrap_or(SystemTime::UNIX_EPOCH),
                 created: metadata.created().unwrap_or(SystemTime::UNIX_EPOCH),
-                online: metadata.file_attributes() & ONLINE != 0,
+                online: is_online(&metadata),
             });
         }
     }
@@ -309,22 +306,9 @@ fn usage(folder: &Path, values: &Values, control: &Control) -> Result<Report> {
     Ok(Report { text: text.trim_end().to_owned(), notes: unreadable_note(unreadable), ..Report::default() })
 }
 
-/// Năm, tháng, ngày, giờ, phút theo giờ của máy.
-pub fn local_time(time: SystemTime) -> [u16; 5] {
-    let ticks = time.duration_since(SystemTime::UNIX_EPOCH).map_or(0, |d| d.as_nanos() as u64 / 100) + 116_444_736_000_000_000;
-    let file_time = FILETIME { dwLowDateTime: ticks as u32, dwHighDateTime: (ticks >> 32) as u32 };
-    let (mut utc, mut local) = (SYSTEMTIME::default(), SYSTEMTIME::default());
-    unsafe {
-        let _ = FileTimeToSystemTime(&file_time, &mut utc);
-        let _ = SystemTimeToTzSpecificLocalTime(None, &utc, &mut local);
-    }
-    [local.wYear, local.wMonth, local.wDay, local.wHour, local.wMinute]
-}
-
 fn organize(folder: &Path, values: &Values, control: &Control) -> Result<Report> {
-    const HIDDEN: u32 = 0x2 | 0x4;
     let (mut entries, _) = walk(folder, false, control)?;
-    entries.retain(|e| !fs::metadata(&e.path).is_ok_and(|m| m.file_attributes() & HIDDEN != 0) && !output::name(&e.path).starts_with('.'));
+    entries.retain(|e| !fs::metadata(&e.path).is_ok_and(|m| is_hidden(&m)) && !output::name(&e.path).starts_with('.'));
     if entries.is_empty() {
         bail!(tr("There are no files directly inside this folder.", "Không có file nào nằm ngay trong thư mục này."));
     }

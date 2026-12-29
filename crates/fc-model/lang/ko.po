@@ -3909,3 +3909,27 @@ msgstr "Windows에 포함된 음성입니다. AI 음성이 더 자연스럽게 �
 
 msgid "Use an AI voice"
 msgstr "AI 음성 사용"
+
+# Bản macOS chưa đọc được bằng giọng của hệ thống. Hãy dùng công cụ làm audiobook.
+msgid "Reading aloud with system voices is not available on macOS yet. Use the audiobook tool instead."
+msgstr "macOS에서는 아직 시스템 음성으로 소리 내어 읽을 수 없습니다. 오디오북 도구를 사용하세요."
+
+# Bản macOS chưa đọc được chữ trong ảnh.
+msgid "Reading text in pictures is not available on macOS yet."
+msgstr "macOS에서는 아직 그림 속 글자를 읽을 수 없습니다."
+
+# Bản macOS chưa làm được việc này; hãy mở file bằng chương trình của nó rồi chọn In > PDF.
+msgid "This cannot be done on macOS yet; open the file in its own program and choose Print > PDF."
+msgstr "macOS에서는 아직 할 수 없습니다. 원래 프로그램에서 파일을 열고 프린트 > PDF를 선택하세요."
+
+# Menu chuột phải trong Finder
+msgid "Finder context menu"
+msgstr "Finder 오른쪽 클릭 메뉴"
+
+# Đang bật. Chuột phải vào file trong Finder rồi chọn Tác vụ nhanh > Ctrl-Alt-Kit.
+msgid "Enabled. Right-click files in Finder and pick Quick Actions > Ctrl-Alt-Kit."
+msgstr "켜져 있습니다. Finder에서 파일을 오른쪽 클릭하고 빠른 동작 > Ctrl-Alt-Kit을 선택하세요."
+
+# Theo hệ thống
+msgid "Same as the system"
+msgstr "시스템과 동일"

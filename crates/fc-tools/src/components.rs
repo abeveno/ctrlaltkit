@@ -2,21 +2,19 @@
 //!
 //! Mỗi thành phần nằm trong một thư mục riêng cạnh file thiết lập, nên xoá là hết sạch.
 
-use std::fs::{self, File, OpenOptions};
+use std::fs::{self, File};
 use std::io;
-use std::os::windows::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use anyhow::{Context, Result, anyhow, bail};
 use fc_capture::tr;
 use sha2::{Digest, Sha256};
-use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
-use windows::core::HSTRING;
 
 use crate::Control;
 use crate::download::download;
 use crate::output::readable_size;
+use crate::system::{free_space, lock_file};
 
 pub struct Component {
     pub id: &'static str,
@@ -37,9 +35,9 @@ pub struct Download {
     url: &'static str,
     size: u64,
     sha256: &'static str,
-    /// Tên lưu lại; để trống nếu là file ZIP cần giải nén.
+    /// Tên lưu lại; để trống nếu là file ZIP hoặc TAR.GZ cần giải nén.
     name: &'static str,
-    /// Những file lấy ra từ ZIP: phần đầu và phần cuối của tên. Phần cuối mở đầu bằng "/" thì giữ nguyên thư mục con.
+    /// Những file lấy ra từ đó: phần đầu và phần cuối của tên. Phần cuối mở đầu bằng "/" thì giữ nguyên thư mục con.
     unpack: &'static [(&'static str, &'static str)],
 }
 
@@ -51,6 +49,28 @@ macro_rules! voice {
         Download { url: concat!("https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/", $name), size: 522_240, sha256: $sha256, name: $name, unpack: &[] }
     };
 }
+
+/// Thư viện eSpeak NG và dữ liệu của những tiếng cần dùng.
+const ESPEAK_FILES: &[(&str, &str)] = &[
+    ("espeakng_loader/", if cfg!(windows) { "espeak-ng.dll" } else { "libespeak-ng.dylib" }),
+    ("espeakng_loader/", "/espeak-ng-data/phondata"),
+    ("espeakng_loader/", "/espeak-ng-data/phonindex"),
+    ("espeakng_loader/", "/espeak-ng-data/phontab"),
+    ("espeakng_loader/", "/espeak-ng-data/intonations"),
+    ("espeakng_loader/", "/espeak-ng-data/en_dict"),
+    ("espeakng_loader/", "/espeak-ng-data/es_dict"),
+    ("espeakng_loader/", "/espeak-ng-data/fr_dict"),
+    ("espeakng_loader/", "/espeak-ng-data/hi_dict"),
+    ("espeakng_loader/", "/espeak-ng-data/it_dict"),
+    ("espeakng_loader/", "/espeak-ng-data/pt_dict"),
+    ("espeakng_loader/", "/espeak-ng-data/lang/gmw/en"),
+    ("espeakng_loader/", "/espeak-ng-data/lang/gmw/en-US"),
+    ("espeakng_loader/", "/espeak-ng-data/lang/roa/es"),
+    ("espeakng_loader/", "/espeak-ng-data/lang/roa/fr"),
+    ("espeakng_loader/", "/espeak-ng-data/lang/roa/it"),
+    ("espeakng_loader/", "/espeak-ng-data/lang/roa/pt-BR"),
+    ("espeakng_loader/", "/espeak-ng-data/lang/inc/hi"),
+];
 
 pub static COMPONENTS: &[Component] = &[
     Component {
@@ -127,6 +147,8 @@ pub static COMPONENTS: &[Component] = &[
         shared: false,
         needs: &[],
         files: &[
+            // Trên macOS chương trình này đi kèm ứng dụng.
+            #[cfg(windows)]
             Download {
                 url: "https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-x64.zip",
                 size: 9_168_428,
@@ -169,6 +191,7 @@ pub static COMPONENTS: &[Component] = &[
             unpack: &[],
         }],
     },
+    #[cfg(windows)]
     Component {
         id: "reading",
         english: "Vietnamese text recognition",
@@ -270,6 +293,15 @@ pub static COMPONENTS: &[Component] = &[
                 name: "voices.json",
                 unpack: &[],
             },
+            #[cfg(not(windows))]
+            Download {
+                url: "https://files.pythonhosted.org/packages/22/34/cd41ba4898d1fc90d0277d1c77b0dc98ea8a28695818f69214d337cd6f70/sea_g2p-0.13.1-cp310-abi3-macosx_11_0_arm64.whl",
+                size: 27_792_169,
+                sha256: "e4c71c711eb7e154217e09ee5e2e4ba76788cc16c82af064cce82ef44380276e",
+                name: "",
+                unpack: &[("sea_g2p/", "sea_g2p.bin")],
+            },
+            #[cfg(windows)]
             Download {
                 url: "https://files.pythonhosted.org/packages/59/4c/42f7a66cb419874c4bd0db0585fab3d1300e93cf8d1e44f97354ea82104e/sea_g2p-0.13.1-cp310-abi3-win_amd64.whl",
                 size: 27_597_198,
@@ -318,12 +350,21 @@ pub static COMPONENTS: &[Component] = &[
                 name: "phrases.txt",
                 unpack: &[],
             },
+            #[cfg(not(windows))]
+            Download {
+                url: "https://files.pythonhosted.org/packages/a8/26/258c0cd43b9bc1043301c5f61767d6a6c3b679df82790c9cb43a3277b865/espeakng_loader-0.2.4-py3-none-macosx_11_0_arm64.whl",
+                size: 9_892_565,
+                sha256: "d27cdca31112226e7299d8562e889d3e38a1e48055c9ee381b45d669072ee59f",
+                name: "",
+                unpack: ESPEAK_FILES,
+            },
+            #[cfg(windows)]
             Download {
                 url: "https://files.pythonhosted.org/packages/9d/ed/a3d872fbad4f3a3f3db0e8c31768ab14e77cd77306de16b8b20b1e1df7ea/espeakng_loader-0.2.4-py3-none-win_amd64.whl",
                 size: 9_437_292,
                 sha256: "41f1e08ac9deda2efd1ea9de0b81dab9f5ae3c4b24284f76533d0a7b1dd7abd7",
                 name: "",
-                unpack: &[("espeakng_loader/", "espeak-ng.dll"), ("espeakng_loader/", "/espeak-ng-data/phondata"), ("espeakng_loader/", "/espeak-ng-data/phonindex"), ("espeakng_loader/", "/espeak-ng-data/phontab"), ("espeakng_loader/", "/espeak-ng-data/intonations"), ("espeakng_loader/", "/espeak-ng-data/en_dict"), ("espeakng_loader/", "/espeak-ng-data/es_dict"), ("espeakng_loader/", "/espeak-ng-data/fr_dict"), ("espeakng_loader/", "/espeak-ng-data/hi_dict"), ("espeakng_loader/", "/espeak-ng-data/it_dict"), ("espeakng_loader/", "/espeak-ng-data/pt_dict"), ("espeakng_loader/", "/espeak-ng-data/lang/gmw/en"), ("espeakng_loader/", "/espeak-ng-data/lang/gmw/en-US"), ("espeakng_loader/", "/espeak-ng-data/lang/roa/es"), ("espeakng_loader/", "/espeak-ng-data/lang/roa/fr"), ("espeakng_loader/", "/espeak-ng-data/lang/roa/it"), ("espeakng_loader/", "/espeak-ng-data/lang/roa/pt-BR"), ("espeakng_loader/", "/espeak-ng-data/lang/inc/hi")],
+                unpack: ESPEAK_FILES,
             },
             voice!("af_heart.bin", "d583ccff3cdca2f7fae535cb998ac07e9fcb90f09737b9a41fa2734ec44a8f0b"),
             voice!("af_bella.bin", "f69d836209b78eb8c66e75e3cda491e26ea838a3674257e9d4e5703cbaf55c8b"),
@@ -369,6 +410,15 @@ pub static COMPONENTS: &[Component] = &[
         licence: "MIT",
         shared: true,
         needs: &[],
+        #[cfg(not(windows))]
+        files: &[Download {
+            url: "https://github.com/microsoft/onnxruntime/releases/download/v1.32.0/onnxruntime-osx-arm64-1.32.0.tgz",
+            size: 38_721_388,
+            sha256: "8ddca23f532b9d4fbb279ba9b08dab6c0ac94fdc9aec2eb44a1db7049216c043",
+            name: "",
+            unpack: &[("onnxruntime-osx-arm64-1.32.0/lib/", "libonnxruntime.1.32.0.dylib"), ("onnxruntime-osx-arm64-1.32.0/", "LICENSE")],
+        }],
+        #[cfg(windows)]
         files: &[Download {
             url: "https://github.com/microsoft/onnxruntime/releases/download/v1.32.0/onnxruntime-win-x64-1.32.0.zip",
             size: 96_945_131,
@@ -417,7 +467,7 @@ pub fn needed_for(tool: &str, values: &crate::Values) -> Option<&'static Compone
 
 /// Thư mục chứa mọi thành phần.
 pub fn folder() -> Result<PathBuf> {
-    Ok(fc_model::settings::user_settings_path().context("LOCALAPPDATA is not defined")?.with_file_name("Components"))
+    Ok(fc_model::settings::user_settings_path().context("the settings folder is unknown")?.with_file_name("Components"))
 }
 
 /// Thư mục của một thành phần đã tải.
@@ -526,7 +576,7 @@ impl<'a> Store<'a> {
     /// Chỉ một cửa sổ được tải hoặc xoá trong một lúc. File tự mở khoá khi chương trình tắt.
     fn lock(&self) -> Result<File> {
         fs::create_dir_all(&self.root).with_context(|| format!("{} {}", tr("Cannot write to", "Không ghi được vào"), self.root.display()))?;
-        let file = OpenOptions::new().write(true).create(true).truncate(false).share_mode(0).open(self.root.join(".lock"));
+        let file = lock_file(&self.root.join(".lock"), true);
         let file = file.map_err(|_| anyhow!(tr("Another window is downloading or removing components.", "Một cửa sổ khác đang tải hoặc xoá thành phần.")))?;
         // Dọn những gì còn sót khi lần trước bị tắt ngang; phần tải dở thì giữ để tải tiếp.
         for entry in fs::read_dir(&self.root)?.flatten() {
@@ -543,10 +593,9 @@ impl<'a> Store<'a> {
         let total: u64 = missing.iter().map(|c| c.download_size()).sum();
         let parts = self.root.join(".download");
         fs::create_dir_all(&parts)?;
-        let mut free = 0u64;
         // File ZIP và nội dung của nó cùng có mặt một lúc.
         let wanted = (total + total / 2).saturating_sub(folder_size(&parts));
-        if unsafe { GetDiskFreeSpaceExW(&HSTRING::from(self.root.as_path()), Some(&mut free), None, None) }.is_ok() && wanted > free {
+        if let Some(free) = free_space(&self.root).filter(|free| wanted > *free) {
             bail!("{} ({} / {})", tr("Not enough free space.", "Ổ đĩa không đủ chỗ."), readable_size(wanted), readable_size(free));
         }
         let done = AtomicU64::new(0);
@@ -644,25 +693,43 @@ fn is_intact(path: &Path, sha256: &str, control: &Control) -> Result<bool> {
 
 /// Chỉ lấy những file cần, đặt phẳng trong thư mục trừ khi có yêu cầu giữ thư mục con.
 fn unpack(archive: &Path, wanted: &[(&str, &str)], folder: &Path) -> Result<()> {
-    let mut archive = zip::ZipArchive::new(File::open(archive)?)?;
     let mut count = 0;
-    for index in 0..archive.len() {
-        let mut entry = archive.by_index(index)?;
-        let name = entry.name().replace('\\', "/");
+    let mut take = |name: &str, content: &mut dyn io::Read| -> Result<()> {
+        let name = name.replace('\\', "/");
+        let name = name.trim_start_matches("./");
         if let Some((_, inner)) = wanted.iter().find(|(start, end)| end.starts_with('/') && name.strip_prefix(start).is_some_and(|n| n == &end[1..])) {
             let place = folder.join(&inner[1..]);
             fs::create_dir_all(place.parent().unwrap_or(folder))?;
-            io::copy(&mut entry, &mut File::create(place)?)?;
+            io::copy(content, &mut File::create(place)?)?;
             count += 1;
-            continue;
+            return Ok(());
         }
-        let base = name.rsplit('/').next().unwrap_or_default().to_owned();
-        let is_wanted = wanted.iter().any(|(start, end)| name.starts_with(start) && if start.is_empty() || !end.starts_with('.') { base == *end } else { base.ends_with(end) });
-        if entry.is_dir() || !is_wanted {
-            continue;
+        let base = name.rsplit('/').next().unwrap_or_default();
+        if wanted.iter().any(|(start, end)| name.starts_with(start) && if start.is_empty() || !end.starts_with('.') { base == *end } else { base.ends_with(end) }) {
+            io::copy(content, &mut File::create(folder.join(crate::output::clean_name(base)))?)?;
+            count += 1;
         }
-        io::copy(&mut entry, &mut File::create(folder.join(crate::output::clean_name(&base)))?)?;
-        count += 1;
+        Ok(())
+    };
+    let mut start = [0u8; 2];
+    io::Read::read_exact(&mut File::open(archive)?, &mut start)?;
+    if start == [0x1f, 0x8b] {
+        for entry in tar::Archive::new(flate2::read::GzDecoder::new(File::open(archive)?)).entries()? {
+            let mut entry = entry?;
+            let name = entry.path()?.to_string_lossy().into_owned();
+            if entry.header().entry_type().is_file() {
+                take(&name, &mut entry)?;
+            }
+        }
+    } else {
+        let mut archive = zip::ZipArchive::new(File::open(archive)?)?;
+        for index in 0..archive.len() {
+            let mut entry = archive.by_index(index)?;
+            let name = entry.name().to_owned();
+            if !entry.is_dir() {
+                take(&name, &mut entry)?;
+            }
+        }
     }
     if count == 0 {
         bail!("nothing to unpack");
@@ -758,11 +825,15 @@ mod tests {
         assert_eq!(store.missing(&all[2]).len(), 1);
         store.install(&all[2], &control).unwrap();
 
-        // File đang mở thì không xoá được và không mất gì.
-        let open = OpenOptions::new().read(true).share_mode(1).open(store.root.join("a/model.bin")).unwrap();
-        assert!(store.remove(&all[1]).is_err());
-        assert_eq!(store.state(&all[1]), State::Ready);
-        drop(open);
+        // File đang mở thì không xoá được và không mất gì. macOS thì cho xoá, ai đang mở vẫn đọc tiếp được.
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::OpenOptionsExt;
+            let open = fs::OpenOptions::new().read(true).share_mode(1).open(store.root.join("a/model.bin")).unwrap();
+            assert!(store.remove(&all[1]).is_err());
+            assert_eq!(store.state(&all[1]), State::Ready);
+            drop(open);
+        }
         store.remove(&all[1]).unwrap();
         assert_eq!((store.state(&all[1]), store.state(&all[0])), (State::Missing, State::Ready));
         store.remove(&all[2]).unwrap();
@@ -779,6 +850,24 @@ mod tests {
         assert!(store.install(&all[1], &control).is_err());
         let left: Vec<_> = fs::read_dir(&store.root).unwrap().flatten().map(|e| e.file_name()).collect();
         assert_eq!(left, [".lock"]);
+    }
+
+    #[test]
+    fn tar_archives_are_unpacked_too() {
+        let folder = tempfile::tempdir().unwrap();
+        let packed = folder.path().join("a.tgz");
+        let mut builder = tar::Builder::new(flate2::write::GzEncoder::new(File::create(&packed).unwrap(), flate2::Compression::fast()));
+        for name in ["./pack/lib/run.1.dylib", "./pack/lib/other.txt", "./pack/LICENSE"] {
+            let mut header = tar::Header::new_gnu();
+            header.set_size(name.len() as u64);
+            builder.append_data(&mut header, name, name.as_bytes()).unwrap();
+        }
+        builder.into_inner().unwrap().finish().unwrap();
+        let place = folder.path().join("ra");
+        fs::create_dir(&place).unwrap();
+        unpack(&packed, &[("pack/lib/", "run.1.dylib"), ("pack/", "LICENSE")], &place).unwrap();
+        assert_eq!(fs::read_dir(&place).unwrap().count(), 2);
+        assert!(fs::read_to_string(place.join("run.1.dylib")).unwrap().ends_with("run.1.dylib"));
     }
 
     #[test]

@@ -2,7 +2,6 @@
 
 use std::ffi::OsString;
 use std::io::{BufRead, BufReader, Read};
-use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -12,9 +11,9 @@ use anyhow::{Context, Result, bail};
 use fc_model::{HardwareAcceleration, OutputType, Preset, keys};
 
 use crate::error::JobError;
-use crate::platform::KillOnClose;
+use crate::platform::{self, KillOnClose};
 
-const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+const PROGRAM: &str = if cfg!(windows) { "ffmpeg.exe" } else { "ffmpeg" };
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Arg {
@@ -36,14 +35,16 @@ pub fn locate() -> Option<PathBuf> {
     if let Some(path) = std::env::var_os("FILECONVERTER_FFMPEG").map(PathBuf::from) {
         return path.is_file().then_some(path);
     }
-    let bundled = std::env::current_exe().ok().and_then(|exe| Some(exe.parent()?.join("ffmpeg.exe")));
+    let bundled = std::env::current_exe().ok().and_then(|exe| Some(exe.parent()?.join(PROGRAM)));
     let in_path = std::env::var_os("PATH").into_iter().flat_map(|path| {
         std::env::split_paths(&path)
             .filter(|dir| dir.is_absolute())
-            .map(|dir| dir.join("ffmpeg.exe"))
+            .map(|dir| dir.join(PROGRAM))
             .collect::<Vec<_>>()
     });
-    bundled.into_iter().chain(in_path).find(|candidate| candidate.is_file())
+    // Ứng dụng mở từ Finder không có PATH của người dùng, nên nhìn thêm chỗ Homebrew đặt chương trình.
+    let homebrew = cfg!(target_os = "macos").then(|| PathBuf::from("/opt/homebrew/bin/ffmpeg"));
+    bundled.into_iter().chain(in_path).chain(homebrew).find(|candidate| candidate.is_file())
 }
 
 struct ArgList(Vec<Arg>);
@@ -327,7 +328,7 @@ fn amf_quality(speed: &str) -> &'static str {
 
 fn command(ffmpeg: &Path) -> Command {
     let mut command = Command::new(ffmpeg);
-    command.creation_flags(CREATE_NO_WINDOW).args(["-hide_banner", "-nostdin"]);
+    platform::hide_window(&mut command).args(["-hide_banner", "-nostdin"]);
     command
 }
 
@@ -358,13 +359,40 @@ fn run_passes(
         for arg in &pass.args {
             match arg {
                 Arg::Plain(arg) => command.arg(arg),
-                Arg::Raw(raw) => command.raw_arg(raw),
+                #[cfg(windows)]
+                Arg::Raw(raw) => std::os::windows::process::CommandExt::raw_arg(&mut command, raw),
+                #[cfg(not(windows))]
+                Arg::Raw(raw) => command.args(split_words(raw)),
             };
         }
         run_command(command, canceled, &|p| progress(done + p * pass.weight))?;
         done += pass.weight;
     }
     Ok(())
+}
+
+/// Tách chuỗi tham số do người dùng viết thành từng tham số, theo dấu cách nằm ngoài dấu nháy.
+#[cfg(any(test, not(windows)))]
+fn split_words(text: &str) -> Vec<String> {
+    let mut words = Vec::new();
+    let mut word: Option<String> = None;
+    let mut quote = None;
+    let mut characters = text.chars().peekable();
+    while let Some(c) = characters.next() {
+        match quote {
+            None if c.is_whitespace() => words.extend(word.take()),
+            None if matches!(c, '"' | '\'') => {
+                quote = Some(c);
+                word.get_or_insert_default();
+            }
+            Some(q) if q == c => quote = None,
+            // Dấu "\\" chỉ có nghĩa khi đứng trước dấu nháy; bộ lọc của ffmpeg dùng nó cho việc khác.
+            _ if c == '\\' && characters.peek() == Some(&'"') => word.get_or_insert_default().extend(characters.next()),
+            _ => word.get_or_insert_default().push(c),
+        }
+    }
+    words.extend(word);
+    words
 }
 
 fn run_command(mut command: Command, canceled: &dyn Fn() -> bool, progress: &dyn Fn(f32)) -> Result<()> {
@@ -591,6 +619,12 @@ pub fn encode_hevc_tiles(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn custom_arguments_are_split() {
+        let words = split_words(r#"-vf "scale=1280:-2, eq=1" -metadata title='a b'  -x "" say\"hi "#);
+        assert_eq!(words, ["-vf", "scale=1280:-2, eq=1", "-metadata", "title=a b", "-x", "", "say\"hi"]);
+    }
 
     fn flat(pass: &Pass) -> String {
         pass.args

@@ -2,7 +2,6 @@
 
 use std::fs::File;
 use std::io::{BufRead, BufReader, Read};
-use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex};
@@ -12,9 +11,7 @@ use anyhow::{Context, Result, bail};
 use fc_model::lang::{self, Language};
 use fc_capture::tr;
 use fc_cut::{Media, run as ffmpeg};
-use fc_engine::platform::{KillOnClose, TemporaryFile, temporary_file};
-use windows::Win32::Globalization::{CP_ACP, MultiByteToWideChar, WideCharToMultiByte};
-use windows::Win32::System::Threading::{BELOW_NORMAL_PRIORITY_CLASS, CREATE_NO_WINDOW};
+use fc_engine::platform::{self, KillOnClose, TemporaryFile, temporary_file};
 
 use crate::output::{self, Draft, beside};
 use crate::{Control, Field, Input, Report, Values, components};
@@ -94,7 +91,7 @@ fn listen(file: &Path, subtitles: bool, values: &Values, share: (f64, f64), cont
     // `-of` không ghi file nào cả; thiếu nó thì khi đọc từ đầu vào, chương trình không in kết quả ra.
     // Chạy ngay trong thư mục của nó với tên file ASCII, tiếng đưa qua đầu vào: chương trình này không mở được đường dẫn có dấu.
     let threads = std::thread::available_parallelism().map_or(4, usize::from).div_ceil(2).clamp(2, 12);
-    let mut command = Command::new(folder.join("whisper-cli.exe"));
+    let mut command = Command::new(program(&folder)?);
     command.current_dir(&folder).args(["-m", "model.bin", "-f", "-", "-of", "unused", "-np", "-t", &threads.to_string(), "-l", values.text("language")]);
     // Bỏ qua đoạn không có tiếng nói; nếu không mô hình hay bịa ra lời ở đoạn nhạc hoặc im lặng.
     command.args(["--vad", "-vm", "voice.bin"]);
@@ -106,13 +103,12 @@ fn listen(file: &Path, subtitles: bool, values: &Values, share: (f64, f64), cont
     if !words.is_empty() {
         command.args(["--prompt", &through_ansi(words)]);
     }
-    let mut child = command
-        .creation_flags(CREATE_NO_WINDOW.0 | BELOW_NORMAL_PRIORITY_CLASS.0)
+    let mut child = platform::run_quietly(&mut command)
         .stdin(File::open(&sound.0)?)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .context("whisper-cli.exe")?;
+        .context("whisper-cli")?;
     let _job = KillOnClose::attach(&child);
     let mut errors = child.stderr.take().context("no error pipe")?;
     let log = std::thread::spawn(move || {
@@ -146,7 +142,7 @@ fn listen(file: &Path, subtitles: bool, values: &Values, share: (f64, f64), cont
     control.check()?;
     if !status.success() {
         // 0xC0000135: thiếu DLL của Visual C++.
-        if status.code() == Some(0xC000_0135_u32 as i32) {
+        if cfg!(windows) && status.code() == Some(0xC000_0135_u32 as i32) {
             bail!("{} https://aka.ms/vs/17/release/vc_redist.x64.exe", tr("This computer needs Microsoft Visual C++ Redistributable (free, from Microsoft):", "Máy cần cài Microsoft Visual C++ Redistributable (miễn phí, của Microsoft):"));
         }
         let line = log.lines().rev().find(|l| l.contains("error")).or(log.lines().last()).unwrap_or_default();
@@ -156,9 +152,29 @@ fn listen(file: &Path, subtitles: bool, values: &Values, share: (f64, f64), cont
     Ok(tidy(lines))
 }
 
+#[cfg(windows)]
+fn program(folder: &Path) -> Result<PathBuf> {
+    Ok(folder.join("whisper-cli.exe"))
+}
+
+/// Trên macOS chương trình đi kèm ứng dụng, vì tác giả không phát hành bản dựng sẵn.
+#[cfg(not(windows))]
+fn program(_: &Path) -> Result<PathBuf> {
+    let chosen = std::env::var_os("FILECONVERTER_WHISPER").map(PathBuf::from);
+    let bundled = std::env::current_exe().ok().and_then(|exe| Some(exe.parent()?.join("whisper-cli")));
+    chosen.into_iter().chain(bundled).find(|p| p.is_file()).context("whisper-cli was not found")
+}
+
+#[cfg(not(windows))]
+fn through_ansi(text: &str) -> String {
+    text.to_owned()
+}
+
 /// whisper-cli nhận tham số theo bảng mã của Windows nhưng hiểu chúng là UTF-8. Đọc các byte UTF-8 như chữ của bảng mã ấy,
 /// thì khi Windows đổi ngược lại, chương trình nhận được đúng các byte ban đầu.
+#[cfg(windows)]
 fn through_ansi(text: &str) -> String {
+    use windows::Win32::Globalization::{CP_ACP, MultiByteToWideChar, WideCharToMultiByte};
     let mut wide = vec![0u16; text.len() + 1];
     let count = unsafe { MultiByteToWideChar(CP_ACP, Default::default(), text.as_bytes(), Some(&mut wide)) }.max(0) as usize;
     let mut back = vec![0u8; text.len() * 2 + 1];

@@ -10,6 +10,7 @@ use fc_cut::export::CutMode;
 pub const USAGE: &str = "\
 Usage:
   CtrlAltKit.exe                                       open the main window
+  CtrlAltKit.exe --open <files>                        open the main window with these files
   CtrlAltKit.exe --conversion-preset <name> <files>    convert files
   CtrlAltKit.exe --settings                            edit presets
   CtrlAltKit.exe --capture                             show the capture toolbar
@@ -51,7 +52,8 @@ Options:
 
 #[derive(Debug, PartialEq)]
 pub enum Action {
-    Home,
+    /// Cửa sổ chính, có sẵn các file này.
+    Home(Vec<PathBuf>),
     Settings,
     Convert { preset: String, files: Vec<PathBuf>, folder: Option<PathBuf> },
     ListPresets,
@@ -132,6 +134,7 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
                 action = Some(Action::CaptureNow(mode));
             }
             "capture-settings" => action = Some(Action::CaptureSettings),
+            "open" => action = Some(Action::Home(Vec::new())),
             "edit" | "edit-captured" => action = Some(Action::Edit { files: Vec::new(), captured: option == "edit-captured", title: String::new() }),
             "cut" => action = Some(Action::Cut { files: Vec::new(), segments: None, mode: cut_mode, merge: false }),
             "merge" => action = Some(Action::Merge { files: Vec::new(), output: None }),
@@ -179,13 +182,14 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
     let action = match (action, preset) {
         (Some(Action::RegisterShell { .. }), _) => Action::RegisterShell { top_level },
         (Some(Action::Capture { .. }), _) => Action::Capture { background },
+        (Some(Action::Home(_)), _) => Action::Home(files),
         (Some(Action::Edit { captured, .. }), _) => Action::Edit { files, captured, title },
         (Some(Action::Cut { .. }), _) if no_window && files.len() != 1 => bail!("--cut --no-window needs exactly one file"),
         (Some(Action::Cut { .. }), _) => Action::Cut { files, segments, mode: cut_mode, merge: merge_segments },
         (Some(Action::Merge { .. }), _) if no_window && (files.len() < 2 || output.is_none()) => bail!("--merge --no-window needs --output and at least two files"),
         (Some(Action::Merge { .. }), _) => Action::Merge { files, output },
-        (Some(Action::Tool { id, .. }), _) if fc_model::tools::find(&id).is_none() => {
-            let close = fc_model::closest(&id, fc_model::tools::TOOLS.iter().map(|t| t.id.to_owned()));
+        (Some(Action::Tool { id, .. }), _) if !fc_model::tools::available().any(|t| t.id == id) => {
+            let close = fc_model::closest(&id, fc_model::tools::available().map(|t| t.id.to_owned()));
             bail!("unknown tool {id}{}", did_you_mean(&close, "--list-tools"))
         }
         (Some(Action::Tool { .. }), _) if files.is_empty() => bail!("no input file"),
@@ -195,7 +199,7 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
         (Some(action), _) => action,
         (None, Some(_)) if files.is_empty() => bail!("no input file"),
         (None, Some(preset)) => Action::Convert { preset, files, folder },
-        (None, None) if files.is_empty() => Action::Home,
+        (None, None) if files.is_empty() => Action::Home(files),
         (None, None) => bail!("--conversion-preset is required to convert files"),
     };
     Ok(Options { action, no_window })
@@ -238,7 +242,8 @@ mod tests {
         );
         let expected = Action::Convert { preset: "x".into(), files: vec!["a.wav".into()], folder: Some("D:\\ra".into()) };
         assert_eq!(run(&["--conversion-preset", "x", "a.wav", "--output-folder", "D:\\ra"]).unwrap().action, expected);
-        assert_eq!(run(&[]).unwrap().action, Action::Home);
+        assert_eq!(run(&[]).unwrap().action, Action::Home(vec![]));
+        assert_eq!(run(&["--open", "a.wav", "b"]).unwrap().action, Action::Home(vec!["a.wav".into(), "b".into()]));
         assert!(run(&["--conversion-preset"]).is_err());
         assert!(run(&["--conversion-preset", "To Mp3"]).is_err());
         assert!(run(&["a.wav"]).is_err());

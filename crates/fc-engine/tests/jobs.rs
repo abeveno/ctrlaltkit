@@ -240,6 +240,7 @@ fn results_go_to_the_chosen_folder() {
     assert_eq!(names(folder.path()), ["a.png", "khác", "ra (f)"]);
 }
 
+#[cfg(windows)]
 #[test]
 fn a_locked_file_is_named_as_such() {
     use std::os::windows::fs::OpenOptionsExt;

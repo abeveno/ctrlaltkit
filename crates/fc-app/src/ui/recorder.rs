@@ -9,7 +9,7 @@ use fc_capture::config::{Config, RecordArea, Recorder, ShownKeys};
 use fc_capture::{record, tr};
 
 use super::{FAILURE, fonts, primary_button, show_in_folder};
-use crate::capture::launch;
+use crate::launch::launch;
 
 pub fn run() -> ExitCode {
     super::open_window(tr("Screen recorder", "Quay màn hình"), [560.0, 620.0], |context| Box::new(Window::new(context)))

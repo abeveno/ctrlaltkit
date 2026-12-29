@@ -1,6 +1,6 @@
 //! Sinh đường dẫn đầu ra từ mẫu tên file.
 
-use std::path::Path;
+use std::path::{MAIN_SEPARATOR, Path};
 
 /// Thông tin môi trường cần để điền mẫu (tách riêng để kiểm thử được).
 #[derive(Clone, Debug, Default)]
@@ -40,16 +40,19 @@ pub fn expand_template(
         input.extension().map(|e| e.to_string_lossy().into_owned()).unwrap_or_default();
     let file_name = input.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
     let mut parent = input.parent().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
-    if !parent.ends_with('\\') {
-        parent.push('\\');
+    if !parent.ends_with(MAIN_SEPARATOR) {
+        parent.push(MAIN_SEPARATOR);
     }
+    // Mẫu viết trên Windows dùng "\"; trên macOS đó chỉ là một chữ trong tên file.
+    let template = if MAIN_SEPARATOR == '\\' { template.to_owned() } else { template.replace('\\', "/") };
+    let template = template.as_str();
 
     if template.is_empty() {
         return format!("{parent}{file_name}.{output_extension}");
     }
 
-    let directories: Vec<&str> = parent[..parent.len() - 1].split('\\').collect();
-    let folder = |path: &str| format!("{}\\", path.trim_end_matches('\\'));
+    let directories: Vec<&str> = parent[..parent.len() - 1].split(MAIN_SEPARATOR).collect();
+    let folder = |path: &str| format!("{}{MAIN_SEPARATOR}", path.trim_end_matches(MAIN_SEPARATOR));
 
     // Duyệt một lượt thay vì thay thế dây chuyền, để tên file có chứa "(o)" không bị hiểu nhầm.
     let resolve = |token: &str| -> Option<String> {
@@ -146,6 +149,7 @@ fn format_date(format: &str, now: &DateTime) -> String {
 }
 
 /// Đường dẫn tuyệt đối (ổ đĩa hoặc UNC), không ký tự cấm, tên file không bắt đầu bằng dấu chấm.
+#[cfg(windows)]
 pub fn is_valid_path(path: &str) -> bool {
     let bytes = path.as_bytes();
     let rest = if bytes.len() > 3 && bytes[0].is_ascii_alphabetic() && &bytes[1..3] == b":\\" {
@@ -163,12 +167,20 @@ pub fn is_valid_path(path: &str) -> bool {
     segments.iter().all(|s| segment_ok(s)) && segments.last().is_some_and(|s| !s.starts_with('.'))
 }
 
+/// Đường dẫn tuyệt đối, không có phần nào trống, tên file không bắt đầu bằng dấu chấm. macOS cho dùng gần như mọi ký tự.
+#[cfg(not(windows))]
+pub fn is_valid_path(path: &str) -> bool {
+    let Some(rest) = path.strip_prefix('/') else { return false };
+    let segments: Vec<&str> = rest.split('/').collect();
+    segments.iter().all(|s| !s.is_empty() && !s.chars().any(|c| c < ' ')) && segments.last().is_some_and(|s| !s.starts_with('.'))
+}
+
 /// Thêm " (2)", " (3)"... cho tới khi `taken` trả về `false`.
 pub fn unique_path(path: &str, taken: impl Fn(&str) -> bool) -> String {
     if !taken(path) {
         return path.to_owned();
     }
-    let name_start = path.rfind('\\').map_or(0, |i| i + 1);
+    let name_start = path.rfind(MAIN_SEPARATOR).map_or(0, |i| i + 1);
     let dot = path[name_start..].rfind('.').map_or(path.len(), |i| name_start + i);
     let (base, extension) = path.split_at(dot);
     (2u32..)
@@ -177,7 +189,27 @@ pub fn unique_path(path: &str, taken: impl Fn(&str) -> bool) -> String {
         .expect("luôn tìm được tên trống")
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(windows)))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn templates_and_names() {
+        let context = TemplateContext { music: "/Users/a/Nhạc".into(), ..Default::default() };
+        let expand = |template: &str| expand_template(template, Path::new("/Users/a/Artist/Album/Song: 1.Wav"), "mp3", 2, 10, &context);
+        assert_eq!(expand(""), "/Users/a/Artist/Album/Song: 1.mp3");
+        assert_eq!(expand(r"(p:m)(d1)\(D0)\(F) (i)-(O)"), "/Users/a/Nhạc/Artist/ALBUM/SONG: 1 Wav-MP3.mp3");
+        assert!(is_valid_path("/a/b: c?.mp3") && is_valid_path("/Ảnh đẹp/é.jpg"));
+        for wrong in ["b.mp3", "", "/a/.mp3", "/a//b.mp3", "/a/"] {
+            assert!(!is_valid_path(wrong), "{wrong}");
+        }
+        let taken = ["/x.y/a.mp3", "/x.y/a (2).mp3", "/x.y/noext"];
+        assert_eq!(unique_path(taken[0], |p| taken.contains(&p)), "/x.y/a (3).mp3");
+        assert_eq!(unique_path(taken[2], |p| taken.contains(&p)), "/x.y/noext (2)");
+    }
+}
+
+#[cfg(all(test, windows))]
 mod tests {
     use super::*;
 

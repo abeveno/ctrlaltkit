@@ -1,10 +1,29 @@
 //! Bảng mã của văn bản, Base64, và vài phép đổi nhỏ dùng chung.
 
-use windows::Win32::Globalization::{GetACP, NormalizationC, NormalizeString};
+use unicode_normalization::UnicodeNormalization;
 
 /// UTF-8, UTF-16 có dấu đầu file, còn lại theo bảng mã của máy: Nhật, Trung, Hàn, hoặc Windows tiếng Việt.
 pub fn decode(bytes: &[u8]) -> String {
-    composed(decode_with(bytes, unsafe { GetACP() }))
+    composed(decode_with(bytes, code_page()))
+}
+
+#[cfg(windows)]
+fn code_page() -> u32 {
+    // SAFETY: chỉ đọc một con số.
+    unsafe { windows::Win32::Globalization::GetACP() }
+}
+
+/// macOS không có bảng mã riêng của máy, nên đoán theo ngôn ngữ người dùng đã chọn.
+#[cfg(not(windows))]
+fn code_page() -> u32 {
+    use fc_model::lang::{Language, current};
+    match current() {
+        Language::Japanese => 932,
+        Language::SimplifiedChinese => 936,
+        Language::Korean => 949,
+        Language::TraditionalChinese => 950,
+        _ => 1258,
+    }
 }
 
 /// "e" và dấu đứng rời thành một chữ "é". Bảng mã Windows tiếng Việt, macOS và nhiều PDF ghi rời.
@@ -12,11 +31,7 @@ pub fn composed(text: String) -> String {
     if !text.contains(|c| matches!(c, '\u{300}'..='\u{36f}')) {
         return text;
     }
-    let source: Vec<u16> = text.encode_utf16().collect();
-    // Dạng dựng sẵn không bao giờ dài quá ba lần dạng rời.
-    let mut target = vec![0u16; source.len() * 3];
-    let length = unsafe { NormalizeString(NormalizationC, &source, Some(&mut target)) };
-    if length <= 0 { text } else { String::from_utf16_lossy(&target[..length as usize]) }
+    text.nfc().collect()
 }
 
 fn decode_with(bytes: &[u8], code_page: u32) -> String {

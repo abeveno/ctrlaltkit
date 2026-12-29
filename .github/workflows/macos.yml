@@ -1,0 +1,64 @@
+# Dịch và test bản macOS trên máy Mac chip ARM của GitHub.
+name: macOS
+
+on:
+  push:
+    branches: [macos]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+  MACOSX_DEPLOYMENT_TARGET: "12.0"
+  FFMPEG_URL: https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffmpeg.zip
+  FFMPEG_SHA256: 1f66e9a690a7f1c9e60b012379f8869c11818d1797f45b21dbb2f2564ba61ae1
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rust
+        run: |
+          rustup toolchain install 1.87.0 --profile minimal
+          rustup default 1.87.0
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: macos-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: macos-${{ hashFiles('Cargo.lock') }}-
+
+      - name: ffmpeg
+        run: |
+          mkdir -p "$RUNNER_TEMP/ffmpeg"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/ffmpeg.zip" "$FFMPEG_URL"
+          echo "$FFMPEG_SHA256  $RUNNER_TEMP/ffmpeg.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/ffmpeg.zip" -d "$RUNNER_TEMP/ffmpeg"
+          "$RUNNER_TEMP/ffmpeg/ffmpeg" -hide_banner -version | head -1
+          echo "$RUNNER_TEMP/ffmpeg" >> "$GITHUB_PATH"
+
+      - name: Check
+        run: |
+          set -o pipefail
+          cargo check --workspace --all-targets --keep-going --locked --message-format=json | python3 scripts/ci-errors.py
+
+      - name: Test
+        run: |
+          set -o pipefail
+          cargo test --workspace --no-fail-fast --locked 2>&1 | tee test.txt || {
+            # Giữ phần báo lỗi làm chú thích để đọc nhanh.
+            grep -E '^test .*FAILED|panicked at|^test result|^error|^  *(left|right):|^---- ' -A3 test.txt | grep -v '^test .* ok$' | tail -c 30000 > failed.txt
+            python3 -c "print('::error::' + open('failed.txt').read().replace('%', '%25').replace('\n', '%0A'))"
+            exit 1
+          }

@@ -2,6 +2,7 @@
 
 pub mod export;
 pub mod player;
+mod speaker;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -18,7 +19,7 @@ use fc_cut::Media;
 use super::editor::canvas::{Canvas, Icons, Tool, kind_name};
 use super::editor::{style_controls, picture_dialog};
 use super::{ACCENT, FAILURE, fonts, primary_button, show_in_folder};
-use crate::capture::launch;
+use crate::launch::launch;
 use export::{Export, Format, Info, Note, Project, Title, Zoom};
 use player::Player;
 

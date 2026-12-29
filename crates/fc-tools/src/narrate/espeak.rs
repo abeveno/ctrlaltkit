@@ -4,12 +4,11 @@ use std::ffi::{CStr, CString, c_char, c_int, c_void};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-use anyhow::{Context, Result, ensure};
-use windows::Win32::Foundation::HMODULE;
-use windows::Win32::System::LibraryLoader::GetProcAddress;
-use windows::core::PCSTR;
+use anyhow::{Result, ensure};
 
-use crate::neural::load_library;
+use crate::system::Library;
+
+const LIBRARY: &str = if cfg!(windows) { "espeak-ng.dll" } else { "libespeak-ng.dylib" };
 
 type Initialize = unsafe extern "C" fn(c_int, c_int, *const c_char, c_int) -> c_int;
 type SetVoice = unsafe extern "C" fn(*const c_char) -> c_int;
@@ -27,10 +26,6 @@ pub struct Espeak {
 
 /// Dấu câu được giữ nguyên, không đưa qua eSpeak.
 const MARKS: &str = ";:,.!?¡¿—…\"«»“”(){}[]";
-
-fn function(library: HMODULE, name: &CStr) -> Result<unsafe extern "system" fn() -> isize> {
-    unsafe { GetProcAddress(library, PCSTR(name.as_ptr().cast())) }.with_context(|| format!("espeak-ng.dll: {}", name.to_string_lossy()))
-}
 
 /// Thư viện C không mở được đường dẫn có dấu, nên khi cần thì tạm đứng trong thư mục dữ liệu và dùng đường dẫn tương đối.
 fn inside<T>(folder: &Path, action: impl FnOnce(&CStr) -> T) -> Result<T> {
@@ -51,16 +46,16 @@ impl Espeak {
     /// `language` là tên của eSpeak, ví dụ `en-us`.
     pub fn open(folder: &Path, language: &str) -> Result<Espeak> {
         let _lock = LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let library = load_library(&folder.join("espeak-ng.dll"))?;
-        let initialize: Initialize = unsafe { std::mem::transmute(function(library, c"espeak_Initialize")?) };
+        let library = Library::open(&folder.join(LIBRARY))?;
+        let initialize: Initialize = unsafe { std::mem::transmute(library.function(c"espeak_Initialize")?) };
         // 2: chỉ lấy dữ liệu, không phát ra loa. 0x8000: lỗi thì báo về chứ đừng tắt chương trình.
         let rate = inside(folder, |path| unsafe { initialize(2, 0, path.as_ptr(), 0x8000) })?;
         ensure!(rate > 0, "eSpeak NG: {rate}");
         Ok(Espeak {
             folder: folder.to_owned(),
             language: CString::new(language)?,
-            set_voice: unsafe { std::mem::transmute::<unsafe extern "system" fn() -> isize, SetVoice>(function(library, c"espeak_SetVoiceByName")?) },
-            to_phonemes: unsafe { std::mem::transmute::<unsafe extern "system" fn() -> isize, ToPhonemes>(function(library, c"espeak_TextToPhonemes")?) },
+            set_voice: unsafe { std::mem::transmute::<*const c_void, SetVoice>(library.function(c"espeak_SetVoiceByName")?) },
+            to_phonemes: unsafe { std::mem::transmute::<*const c_void, ToPhonemes>(library.function(c"espeak_TextToPhonemes")?) },
         })
     }
 

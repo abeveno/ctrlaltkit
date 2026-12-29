@@ -3877,3 +3877,27 @@ msgstr "Suara ini bawaan Windows. Suara AI terdengar lebih alami."
 
 msgid "Use an AI voice"
 msgstr "Pakai suara AI"
+
+# Bản macOS chưa đọc được bằng giọng của hệ thống. Hãy dùng công cụ làm audiobook.
+msgid "Reading aloud with system voices is not available on macOS yet. Use the audiobook tool instead."
+msgstr "Membaca nyaring dengan suara sistem belum tersedia di macOS. Gunakan alat buku audio."
+
+# Bản macOS chưa đọc được chữ trong ảnh.
+msgid "Reading text in pictures is not available on macOS yet."
+msgstr "Membaca teks dalam gambar belum tersedia di macOS."
+
+# Bản macOS chưa làm được việc này; hãy mở file bằng chương trình của nó rồi chọn In > PDF.
+msgid "This cannot be done on macOS yet; open the file in its own program and choose Print > PDF."
+msgstr "Ini belum bisa dilakukan di macOS; buka file di programnya sendiri lalu pilih Cetak > PDF."
+
+# Menu chuột phải trong Finder
+msgid "Finder context menu"
+msgstr "Menu konteks Finder"
+
+# Đang bật. Chuột phải vào file trong Finder rồi chọn Tác vụ nhanh > Ctrl-Alt-Kit.
+msgid "Enabled. Right-click files in Finder and pick Quick Actions > Ctrl-Alt-Kit."
+msgstr "Aktif. Klik kanan file di Finder lalu pilih Tindakan Cepat > Ctrl-Alt-Kit."
+
+# Theo hệ thống
+msgid "Same as the system"
+msgstr "Sama dengan sistem"

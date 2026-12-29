@@ -1,12 +1,38 @@
 //! Font hệ thống: Segoe UI, font của ngôn ngữ giao diện, và các font khác chỉ nạp khi tên file cần tới.
 
+#[cfg(windows)]
 use std::path::PathBuf;
 use std::sync::Arc;
 
 use eframe::egui::{self, FontData, FontDefinitions, FontFamily};
 use fc_model::lang::{self, Language};
 
-const MAIN: &str = "segoeui.ttf";
+#[cfg(windows)]
+mod names {
+    pub const MAIN: &str = "segoeui.ttf";
+    pub const JAPANESE: &str = "YuGothM.ttc";
+    pub const KOREAN: &str = "malgun.ttf";
+    pub const SIMPLIFIED: &str = "msyh.ttc";
+    pub const TRADITIONAL: &str = "msjh.ttc";
+    pub const THAI: &str = "LeelawUI.ttf";
+    pub const INDIC: &str = "Nirmala.ttc";
+    /// Trong ba file này, font thứ hai là bản "UI", có đường chân chữ khớp với Segoe UI.
+    pub const SECOND: &[&str] = &[JAPANESE, SIMPLIFIED, TRADITIONAL];
+}
+
+#[cfg(not(windows))]
+mod names {
+    pub const MAIN: &str = "SFNS.ttf";
+    pub const JAPANESE: &str = "ヒラギノ角ゴシック W3.ttc";
+    pub const KOREAN: &str = "AppleSDGothicNeo.ttc";
+    pub const SIMPLIFIED: &str = "Hiragino Sans GB.ttc";
+    pub const TRADITIONAL: &str = "STHeiti Light.ttc";
+    pub const THAI: &str = "ThonburiUI.ttc";
+    pub const INDIC: &str = "Kohinoor.ttc";
+    pub const SECOND: &[&str] = &[];
+}
+
+use names::*;
 
 pub struct Fonts {
     definitions: FontDefinitions,
@@ -15,19 +41,25 @@ pub struct Fonts {
     language: Option<&'static str>,
 }
 
+#[cfg(windows)]
 fn read(name: &str) -> Option<Vec<u8>> {
     let windows = std::env::var_os("WINDIR").map_or_else(|| PathBuf::from(r"C:\Windows"), PathBuf::from);
     std::fs::read(windows.join("Fonts").join(name)).ok()
 }
 
+#[cfg(not(windows))]
+fn read(name: &str) -> Option<Vec<u8>> {
+    std::fs::read(std::path::Path::new("/System/Library/Fonts").join(name)).ok()
+}
+
 /// Font có chữ cho ký tự này, nếu Segoe UI không có.
 fn special_font(c: char) -> Option<&'static str> {
     match c as u32 {
-        0x3040..=0x30ff => Some("YuGothM.ttc"),
-        0x1100..=0x11ff | 0x3130..=0x318f | 0xac00..=0xd7af => Some("malgun.ttf"),
-        0x2e80..=0x9fff | 0xf900..=0xfaff | 0xff00..=0xffef => Some("msyh.ttc"),
-        0x0e00..=0x0e7f => Some("LeelawUI.ttf"),
-        0x0900..=0x0dff => Some("Nirmala.ttc"),
+        0x3040..=0x30ff => Some(JAPANESE),
+        0x1100..=0x11ff | 0x3130..=0x318f | 0xac00..=0xd7af => Some(KOREAN),
+        0x2e80..=0x9fff | 0xf900..=0xfaff | 0xff00..=0xffef => Some(SIMPLIFIED),
+        0x0e00..=0x0e7f => Some(THAI),
+        0x0900..=0x0dff => Some(INDIC),
         _ => None,
     }
 }
@@ -35,10 +67,10 @@ fn special_font(c: char) -> Option<&'static str> {
 /// Chữ Hán của Nhật, Đài Loan và Trung Quốc có nét khác nhau, nên font của ngôn ngữ đang dùng phải đứng trước.
 fn language_font(language: Language) -> Option<&'static str> {
     match language {
-        Language::Japanese => Some("YuGothM.ttc"),
-        Language::Korean => Some("malgun.ttf"),
-        Language::SimplifiedChinese => Some("msyh.ttc"),
-        Language::TraditionalChinese => Some("msjh.ttc"),
+        Language::Japanese => Some(JAPANESE),
+        Language::Korean => Some(KOREAN),
+        Language::SimplifiedChinese => Some(SIMPLIFIED),
+        Language::TraditionalChinese => Some(TRADITIONAL),
         _ => None,
     }
 }
@@ -61,8 +93,7 @@ impl Fonts {
         self.loaded.push(name);
         let Some(data) = read(name) else { return false };
         let mut data = FontData::from_owned(data);
-        // Trong ba file này, font thứ hai là bản "UI", có đường chân chữ khớp với Segoe UI.
-        if matches!(name, "YuGothM.ttc" | "msyh.ttc" | "msjh.ttc") {
+        if SECOND.contains(&name) {
             data.index = 1;
         }
         self.definitions.font_data.insert(name.to_owned(), Arc::new(data));
@@ -104,6 +135,28 @@ impl Fonts {
         }
         if changed {
             self.apply(context);
+        }
+    }
+}
+
+#[cfg(all(test, not(windows)))]
+mod tests {
+    use super::*;
+
+    /// Font thiếu hoặc không đọc được thì chữ hiện thành ô vuông.
+    #[test]
+    fn system_fonts_have_the_letters() {
+        for (name, letters) in [(MAIN, "Aảữợ"), (JAPANESE, "あ漢"), (KOREAN, "한"), (SIMPLIFIED, "汉"), (TRADITIONAL, "漢"), (THAI, "ก"), (INDIC, "अ")] {
+            assert!(read(name).is_some(), "thiếu {name}");
+            let context = egui::Context::default();
+            let mut definitions = FontDefinitions::empty();
+            definitions.font_data.insert(name.to_owned(), Arc::new(FontData::from_owned(read(name).unwrap())));
+            definitions.families.insert(FontFamily::Proportional, vec![name.to_owned()]);
+            definitions.families.insert(FontFamily::Monospace, vec![name.to_owned()]);
+            context.set_fonts(definitions);
+            let _ = context.run(Default::default(), |c| {
+                assert!(c.fonts(|f| f.has_glyphs(&egui::FontId::proportional(14.0), letters)), "{name}: {letters}");
+            });
         }
     }
 }

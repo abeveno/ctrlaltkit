@@ -2,9 +2,6 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use windows::Win32::Globalization::{ISpellChecker, ISpellCheckerFactory, SpellCheckerFactory};
-use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
-use windows::core::{HSTRING, PWSTR};
 
 const TONES: [&str; 12] = ["aàảãáạ", "ăằẳẵắặ", "âầẩẫấậ", "eèẻẽéẹ", "êềểễếệ", "iìỉĩíị", "oòỏõóọ", "ôồổỗốộ", "ơờởỡớợ", "uùủũúụ", "ưừửữứự", "yỳỷỹýỵ"];
 
@@ -240,38 +237,68 @@ fn suggest(word: &str) -> Vec<String> {
     found
 }
 
-struct English(ISpellChecker);
+/// Bộ kiểm lỗi tiếng Anh của hệ điều hành.
+#[cfg(windows)]
+mod english {
+    use windows::Win32::Globalization::{ISpellChecker, ISpellCheckerFactory, SpellCheckerFactory};
+    use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
+    use windows::core::{HSTRING, PWSTR};
 
-impl English {
-    fn open() -> Option<English> {
-        unsafe {
-            let factory: ISpellCheckerFactory = CoCreateInstance(&SpellCheckerFactory, None, CLSCTX_INPROC_SERVER).ok()?;
-            Some(English(factory.CreateSpellChecker(&HSTRING::from("en-US")).ok()?))
-        }
-    }
+    pub struct English(ISpellChecker);
 
-    fn is_correct(&self, word: &str) -> bool {
-        unsafe {
-            let Ok(errors) = self.0.Check(&HSTRING::from(word)) else { return true };
-            let mut error = None;
-            errors.Next(&mut error).is_err() || error.is_none()
-        }
-    }
-
-    fn suggest(&self, word: &str) -> Vec<String> {
-        let mut found = Vec::new();
-        unsafe {
-            let Ok(list) = self.0.Suggest(&HSTRING::from(word)) else { return found };
-            let mut item = [PWSTR::null()];
-            while found.len() < 3 && list.Next(&mut item, None).is_ok() && !item[0].is_null() {
-                found.push(item[0].to_string().unwrap_or_default());
-                windows::Win32::System::Com::CoTaskMemFree(Some(item[0].as_ptr().cast()));
-                item[0] = PWSTR::null();
+    impl English {
+        pub fn open() -> Option<English> {
+            unsafe {
+                let factory: ISpellCheckerFactory = CoCreateInstance(&SpellCheckerFactory, None, CLSCTX_INPROC_SERVER).ok()?;
+                Some(English(factory.CreateSpellChecker(&HSTRING::from("en-US")).ok()?))
             }
         }
-        found
+
+        pub fn is_correct(&self, word: &str) -> bool {
+            unsafe {
+                let Ok(errors) = self.0.Check(&HSTRING::from(word)) else { return true };
+                let mut error = None;
+                errors.Next(&mut error).is_err() || error.is_none()
+            }
+        }
+
+        pub fn suggest(&self, word: &str) -> Vec<String> {
+            let mut found = Vec::new();
+            unsafe {
+                let Ok(list) = self.0.Suggest(&HSTRING::from(word)) else { return found };
+                let mut item = [PWSTR::null()];
+                while found.len() < 3 && list.Next(&mut item, None).is_ok() && !item[0].is_null() {
+                    found.push(item[0].to_string().unwrap_or_default());
+                    windows::Win32::System::Com::CoTaskMemFree(Some(item[0].as_ptr().cast()));
+                    item[0] = PWSTR::null();
+                }
+            }
+            found
+        }
     }
 }
+
+/// Bản macOS chỉ kiểm lỗi tiếng Việt.
+#[cfg(not(windows))]
+mod english {
+    pub struct English(());
+
+    impl English {
+        pub fn open() -> Option<English> {
+            None
+        }
+
+        pub fn is_correct(&self, _: &str) -> bool {
+            true
+        }
+
+        pub fn suggest(&self, _: &str) -> Vec<String> {
+            Vec::new()
+        }
+    }
+}
+
+use english::English;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Mistake {

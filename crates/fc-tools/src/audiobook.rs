@@ -3,9 +3,8 @@
 //! Cả cuốn sách được chia thành những phần chừng nửa phút. Phần nào đọc xong thì cất ngay vào thư mục làm việc, nên bị
 //! huỷ, tắt máy hay mất điện giữa chừng thì lần sau đọc tiếp từ đó.
 
-use std::fs::{self, File, OpenOptions};
+use std::fs::{self, File};
 use std::io::Write;
-use std::os::windows::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Mutex, PoisonError};
@@ -23,8 +22,9 @@ use unicode_normalization::UnicodeNormalization;
 use crate::media::clock;
 use crate::narrate::voices::{LANGUAGES, Language, Voice};
 use crate::narrate::{Gap, Reader};
-use crate::neural::{cores, free_memory};
+use crate::neural::cores;
 use crate::output::{Draft, beside, clean_name, name, stem, unused};
+use crate::system::{free_memory, lock_file};
 use crate::text::on_apartment;
 use crate::{Control, Field, Report, Values};
 
@@ -262,7 +262,7 @@ struct Workplace {
 }
 
 fn store() -> Result<PathBuf> {
-    Ok(fc_model::settings::user_settings_path().context("LOCALAPPDATA is not defined")?.with_file_name("Audiobooks"))
+    Ok(fc_model::settings::user_settings_path().context("the settings folder is unknown")?.with_file_name("Audiobooks"))
 }
 
 const LOCK: &str = ".lock";
@@ -272,7 +272,7 @@ fn clean_up() {
     let old = |path: &Path| fs::metadata(path.join(LOCK)).and_then(|m| m.modified()).is_ok_and(|t| t.elapsed().is_ok_and(|e| e > Duration::from_secs(KEPT_DAYS * 86_400)));
     for entry in store().and_then(|s| Ok(fs::read_dir(s)?)).into_iter().flatten().flatten() {
         // Mở được khoá nghĩa là không ai đang dùng.
-        if old(&entry.path()) && OpenOptions::new().write(true).share_mode(0).open(entry.path().join(LOCK)).is_ok() {
+        if old(&entry.path()) && lock_file(&entry.path().join(LOCK), false).is_ok() {
             let _ = fs::remove_dir_all(entry.path());
         }
     }
@@ -295,7 +295,7 @@ impl Workplace {
         let key: String = hash.finalize().iter().take(10).map(|b| format!("{b:02x}")).collect();
         let folder = store.join(key);
         fs::create_dir_all(&folder).with_context(|| format!("{} {}", tr("Cannot write to", "Không ghi được vào"), folder.display()))?;
-        let lock = OpenOptions::new().write(true).create(true).truncate(true).share_mode(0).open(folder.join(LOCK));
+        let lock = lock_file(&folder.join(LOCK), true);
         let mut lock = lock.map_err(|_| anyhow!(tr("Another window is already reading this book with this voice.", "Một cửa sổ khác đang đọc cuốn này bằng giọng này.")))?;
         // Ghi để cập nhật ngày sửa, dùng khi dọn những cuốn bỏ dở.
         lock.write_all(b"1")?;

@@ -66,7 +66,7 @@ impl fmt::Display for BookError {
             BookError::NoText => write!(f, "The document has no text; it is probably a scan."),
             BookError::Unsupported(what) => write!(f, "{what} is not supported."),
             BookError::Damaged(why) => write!(f, "The file is damaged or is not a book: {why}"),
-            BookError::BrowserNotFound => write!(f, "Microsoft Edge is needed to make a PDF."),
+            BookError::BrowserNotFound => write!(f, "Microsoft Edge or Google Chrome is needed to make a PDF."),
             BookError::Canceled => write!(f, "Canceled."),
         }
     }

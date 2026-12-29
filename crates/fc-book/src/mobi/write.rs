@@ -4,8 +4,6 @@ use std::collections::HashMap;
 use std::io::{Cursor, Write};
 
 use anyhow::Result;
-use windows::Win32::Globalization::LocaleNameToLCID;
-use windows::core::HSTRING;
 
 use super::index::{self, Entry as Row, Texts, put};
 use super::{NONE, base32, palm};
@@ -92,6 +90,30 @@ impl Extras {
 }
 
 /// Bản ghi 0. `fields` là các ô còn lại: vị trí và giá trị.
+/// Mã ngôn ngữ của Windows mà máy Kindle dùng; 0 là không rõ.
+#[cfg(windows)]
+fn language_code(name: &str) -> u32 {
+    // SAFETY: chỉ tra một tên ngôn ngữ.
+    let code = unsafe { windows::Win32::Globalization::LocaleNameToLCID(&windows::core::HSTRING::from(name), 0) } & 0xffff;
+    // 0x1000 là "ngôn ngữ không có mã riêng".
+    if code == 0x1000 { 0 } else { code }
+}
+
+#[cfg(not(windows))]
+fn language_code(name: &str) -> u32 {
+    // Tên đầy đủ đứng trước tên ngắn.
+    const CODES: [(&str, u32); 44] = [
+        ("zh-tw", 0x404), ("zh-hk", 0xc04), ("zh-hant", 0x404), ("en-gb", 0x809), ("pt-br", 0x416), ("es-mx", 0x80a), ("fr-ca", 0xc0c),
+        ("vi", 0x42a), ("en", 0x409), ("zh", 0x804), ("ja", 0x411), ("ko", 0x412), ("fr", 0x40c), ("de", 0x407), ("es", 0xc0a),
+        ("it", 0x410), ("pt", 0x816), ("ru", 0x419), ("nl", 0x413), ("pl", 0x415), ("cs", 0x405), ("sk", 0x41b), ("hu", 0x40e),
+        ("ro", 0x418), ("bg", 0x402), ("el", 0x408), ("tr", 0x41f), ("uk", 0x422), ("sv", 0x41d), ("da", 0x406), ("fi", 0x40b),
+        ("nb", 0x414), ("no", 0x414), ("hr", 0x41a), ("sr", 0x241a), ("sl", 0x424), ("lt", 0x427), ("lv", 0x426), ("et", 0x425),
+        ("id", 0x421), ("ms", 0x43e), ("th", 0x41e), ("hi", 0x439), ("ar", 0x401),
+    ];
+    let name = name.trim().to_lowercase().replace('_', "-");
+    CODES.iter().find(|(key, _)| name == *key || name.strip_prefix(key).is_some_and(|rest| rest.starts_with('-'))).map_or(0, |(_, code)| *code)
+}
+
 fn head(book: &Book, version: u32, text: usize, records: usize, fields: &[(usize, u32)], extras: Extras) -> Vec<u8> {
     let length = if version >= 8 { 264 } else { 232 };
     let mut data = vec![0; 16 + length];
@@ -105,8 +127,7 @@ fn head(book: &Book, version: u32, text: usize, records: usize, fields: &[(usize
     data[224..228].fill(0xff);
     data[232..240].fill(0xff);
     let id = identifier(book).bytes().fold(0x811c_9dc5u32, |h, b| (h ^ u32::from(b)).wrapping_mul(0x0100_0193));
-    // SAFETY: chỉ tra một tên ngôn ngữ.
-    let language = unsafe { LocaleNameToLCID(&HSTRING::from(&book.meta.language), 0) } & 0xffff;
+    let language = language_code(&book.meta.language);
     let extras = extras.encode();
     let title = book.meta.title.as_bytes();
     for (position, value) in [
@@ -117,8 +138,7 @@ fn head(book: &Book, version: u32, text: usize, records: usize, fields: &[(usize
         (36, version),
         (84, (data.len() + extras.len()) as u32),
         (88, title.len() as u32),
-        // 0x1000 là "ngôn ngữ không có mã riêng".
-        (92, if language == 0x1000 { 0 } else { language }),
+        (92, language),
         (104, version),
         (128, 0x50),
         (240, 1),

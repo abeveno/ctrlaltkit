@@ -1,5 +1,6 @@
 //! Giao diện: màn hình chính, tiến độ chuyển đổi và cài đặt.
 
+#[cfg(windows)]
 pub mod capture_settings;
 mod components;
 mod convert;
@@ -8,13 +9,15 @@ pub mod editor;
 mod fonts;
 mod home;
 mod mask;
+mod paste;
+#[cfg(windows)]
 pub mod recorder;
 mod settings;
 pub mod tools;
 mod update;
 pub mod video;
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::Arc;
 
@@ -25,7 +28,8 @@ use fc_model::{Settings, lang};
 use crate::i18n::{T, t};
 
 pub enum Start {
-    Home,
+    /// Màn hình chính với các file này.
+    Home(Vec<PathBuf>),
     Settings,
     /// Trang tải và xoá mô hình.
     Components,
@@ -75,7 +79,7 @@ pub fn run(settings: Settings, settings_error: Option<String>, start: Start) -> 
             settings_error,
         };
         match start {
-            Start::Home => {}
+            Start::Home(files) => app.screen = Screen::Home(home::Home::with(files)),
             Start::Settings => app.go(context, Next::Settings),
             Start::Components => {
                 app.go(context, Next::Settings);
@@ -293,6 +297,12 @@ fn primary_button(text: &str) -> egui::Button<'_> {
     egui::Button::new(egui::RichText::new(text).color(egui::Color32::WHITE)).fill(ACCENT)
 }
 
+#[cfg(not(windows))]
+fn show_in_folder(path: &Path) {
+    let _ = std::process::Command::new("/usr/bin/open").arg("-R").arg(path).spawn();
+}
+
+#[cfg(windows)]
 fn show_in_folder(path: &Path) {
     use std::os::windows::process::CommandExt;
     // explorer.exe có cú pháp riêng: phần đường dẫn phải nằm trong ngoặc kép, sau "/select,".

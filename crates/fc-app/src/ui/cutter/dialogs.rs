@@ -283,7 +283,7 @@ impl Cutter {
                 egui::ScrollArea::vertical().max_height((ui.ctx().screen_rect().height() - 160.0).max(120.0)).show(ui, |ui| {
                     egui::Grid::new("shortcuts").num_columns(2).striped(true).spacing(vec2(24.0, 4.0)).show(ui, |ui| {
                         for (keys, text) in shortcuts() {
-                            ui.monospace(keys);
+                            ui.monospace(fc_model::lang::shortcut(keys));
                             ui.label(text);
                             ui.end_row();
                         }

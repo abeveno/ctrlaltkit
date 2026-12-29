@@ -1,16 +1,11 @@
-//! PDF: vẽ trang bằng Windows.Data.Pdf (có sẵn trong Windows) và ghi PDF từ ảnh.
+//! PDF: vẽ trang bằng thư viện có sẵn của hệ điều hành và ghi PDF từ ảnh.
 
 use std::io::Write;
 use std::path::Path;
 
-use anyhow::{Context, Result, bail};
+use anyhow::Result;
 use image::codecs::png::{CompressionType, FilterType, PngEncoder};
 use image::{DynamicImage, GenericImageView, ImageEncoder};
-use windows::Data::Pdf::{PdfDocument, PdfPageRenderOptions};
-use windows::Graphics::Imaging::BitmapEncoder;
-use windows::Storage::StorageFile;
-use windows::Storage::Streams::{DataReader, InMemoryRandomAccessStream};
-use windows::core::HSTRING;
 
 use crate::image_io::{Picture, flatten, is_gray};
 use crate::jpeg;
@@ -18,53 +13,14 @@ use crate::jpeg;
 /// Độ phân giải mặc định, giống bản gốc.
 const DPI: f64 = 200.0;
 
-pub struct Document(PdfDocument);
+#[cfg(not(windows))]
+#[path = "pdf/mac.rs"]
+mod system;
+#[cfg(windows)]
+#[path = "pdf/win.rs"]
+mod system;
 
-impl Document {
-    /// COM phải được khởi tạo trên luồng gọi.
-    pub fn open(path: &Path) -> Result<Self> {
-        // WinRT không nhận đường dẫn tương đối hoặc có dấu "/".
-        let path = std::path::absolute(path)?;
-        let file = StorageFile::GetFileFromPathAsync(&HSTRING::from(path.as_path()))?.get()?;
-        let document = PdfDocument::LoadFromFileAsync(&file)?
-            .get()
-            .context("cannot open the PDF (damaged or password protected)")?;
-        Ok(Document(document))
-    }
-
-    pub fn page_count(&self) -> Result<usize> {
-        Ok(self.0.PageCount()? as usize)
-    }
-
-    pub fn render(&self, index: usize, scale: f32) -> Result<Picture> {
-        let page = self.0.GetPage(index as u32)?;
-        // Kích thước trang tính theo 1/96 inch.
-        let size = page.Size()?;
-        let scale = if scale > 0.0 { scale as f64 } else { 1.0 };
-        let pixels = |length: f32| (length as f64 / 96.0 * DPI * scale).round().max(1.0);
-        let (width, height) = (pixels(size.Width), pixels(size.Height));
-        if width > 30_000.0 || height > 30_000.0 {
-            bail!("PDF page is too large ({width}x{height})");
-        }
-
-        let options = PdfPageRenderOptions::new()?;
-        options.SetDestinationWidth(width as u32)?;
-        options.SetDestinationHeight(height as u32)?;
-        // BMP không nén nên nhanh hơn PNG khi chỉ dùng tạm trong bộ nhớ.
-        options.SetBitmapEncoderId(BitmapEncoder::BmpEncoderId()?)?;
-
-        let stream = InMemoryRandomAccessStream::new()?;
-        page.RenderWithOptionsToStreamAsync(&stream, &options)?.get()?;
-        let length = u32::try_from(stream.Size()?).context("PDF page is too large")?;
-        let reader = DataReader::CreateDataReader(&stream.GetInputStreamAt(0)?)?;
-        reader.LoadAsync(length)?.get()?;
-        let mut bytes = vec![0; length as usize];
-        reader.ReadBytes(&mut bytes)?;
-
-        let image = image::load_from_memory_with_format(&bytes, image::ImageFormat::Bmp)?;
-        Ok(Picture::new(image.into_rgb8().into()))
-    }
-}
+pub use system::Document;
 
 struct Embedded {
     width: u32,
@@ -204,7 +160,7 @@ mod tests {
     use crate::platform::ComGuard;
     use image::{Rgb, RgbImage};
 
-    /// Ghi PDF rồi để Windows vẽ lại: kiểm tra cả bộ ghi lẫn bộ đọc.
+    /// Ghi PDF rồi để hệ điều hành vẽ lại: kiểm tra cả bộ ghi lẫn bộ đọc.
     #[test]
     fn image_to_pdf_and_back() {
         let _com = ComGuard::multithreaded();

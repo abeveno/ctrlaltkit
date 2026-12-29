@@ -7,7 +7,6 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
-use std::os::windows::process::CommandExt;
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Mutex, PoisonError};
@@ -17,15 +16,9 @@ use anyhow::{Context, Result, anyhow, bail};
 use fc_capture::tr;
 use fc_engine::platform::{self, KillOnClose};
 use fc_model::paths::extension_of;
-use windows::Win32::Foundation::{FILETIME, SYSTEMTIME};
-use windows::Win32::Globalization::{CP_OEMCP, MULTI_BYTE_TO_WIDE_CHAR_FLAGS, MultiByteToWideChar};
-use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
-use windows::Win32::System::Threading::CREATE_NO_WINDOW;
-use windows::Win32::System::Time::{SystemTimeToFileTime, TzSpecificLocalTimeToSystemTime};
-use windows::core::HSTRING;
 
 use crate::output::{self, Draft, parent, readable_size, size_of, unused};
-use crate::{Control, Field, Input, Report, Values, iso};
+use crate::{Control, Field, Input, Report, Values, iso, system};
 
 /// Quá số này thì chỉ liệt kê các thư mục phía trên để chọn.
 const LISTED: usize = 300;
@@ -109,7 +102,7 @@ enum Kind {
     /// Một file duy nhất bên trong, không có tên.
     Single(Codec),
     Iso,
-    /// Giao cho `tar.exe` của Windows (libarchive).
+    /// Giao cho `tar` của hệ điều hành (libarchive).
     System,
 }
 
@@ -326,11 +319,7 @@ fn entry_name(entry: &rarchive::Entry, zip: bool) -> String {
     if !zip || std::str::from_utf8(&entry.raw_name).is_ok() {
         return entry.name.clone();
     }
-    let flags = MULTI_BYTE_TO_WIDE_CHAR_FLAGS(0);
-    let count = unsafe { MultiByteToWideChar(CP_OEMCP, flags, &entry.raw_name, None) };
-    let mut wide = vec![0u16; count.max(0) as usize];
-    let count = unsafe { MultiByteToWideChar(CP_OEMCP, flags, &entry.raw_name, Some(&mut wide)) };
-    if count > 0 { String::from_utf16_lossy(&wide[..count as usize]) } else { entry.name.clone() }
+    system::legacy_name(&entry.raw_name).unwrap_or_else(|| entry.name.clone())
 }
 
 /// Các phần của đường dẫn, đã bỏ ổ đĩa, `..` và ký tự không dùng được: kết quả luôn nằm trong thư mục giải nén.
@@ -579,22 +568,9 @@ impl rarchive::Sink for PackedSink<'_> {
 /// Giờ MS-DOS là giờ địa phương.
 fn dos_time(value: u32) -> Option<SystemTime> {
     let (date, time) = (value >> 16, value & 0xffff);
-    let local = SYSTEMTIME {
-        wYear: (1980 + (date >> 9)) as u16,
-        wMonth: (date >> 5 & 15) as u16,
-        wDay: (date & 31) as u16,
-        wHour: (time >> 11) as u16,
-        wMinute: (time >> 5 & 63) as u16,
-        wSecond: ((time & 31) * 2).min(59) as u16,
-        ..Default::default()
-    };
-    let (mut utc, mut filetime) = (SYSTEMTIME::default(), FILETIME::default());
-    unsafe {
-        TzSpecificLocalTimeToSystemTime(None, &local, &mut utc).ok()?;
-        SystemTimeToFileTime(&utc, &mut filetime).ok()?;
-    }
-    let ticks = (filetime.dwHighDateTime as u64) << 32 | filetime.dwLowDateTime as u64;
-    SystemTime::UNIX_EPOCH.checked_add(Duration::from_nanos(ticks.checked_sub(116_444_736_000_000_000)?.checked_mul(100)?))
+    let [year, month, day] = [1980 + (date >> 9), date >> 5 & 15, date & 31];
+    let [hour, minute, second] = [time >> 11, time >> 5 & 63, ((time & 31) * 2).min(59)];
+    system::from_local_time([year, month, day, hour, minute, second].map(|n| n as u16))
 }
 
 // ---------------------------------------------------------------- đọc từng loại
@@ -734,8 +710,7 @@ fn extract_packed(path: &Path, zip: bool, password: &str, target: &Target) -> Re
     let total: u64 = entries.iter().filter(wanted).map(|e| e.size).fold(0, u64::saturating_add);
     target.total.store(total, Ordering::Relaxed);
     if let Some(folder) = &target.folder {
-        let mut free = 0u64;
-        if unsafe { GetDiskFreeSpaceExW(&HSTRING::from(folder.as_path()), Some(&mut free), None, None) }.is_ok() && total > free {
+        if let Some(free) = system::free_space(folder).filter(|free| total > *free) {
             bail!("{} ({} / {})", tr("Not enough free space.", "Ổ đĩa không đủ chỗ."), readable_size(total), readable_size(free));
         }
     }
@@ -851,20 +826,24 @@ fn read_stream(path: &Path, tar: bool, codec: Codec, target: &Target) -> Result<
     Ok(())
 }
 
-/// `tar.exe` có sẵn trong Windows đọc được CAB, LZH, CPIO, DEB, RPM...
+/// `tar` có sẵn trong Windows và macOS đọc được CAB, LZH, CPIO, DEB, RPM...
 fn read_with_system(path: &Path, target: &Target) -> Result<()> {
     if !target.only.is_empty() {
         bail!(tr("Choosing files is not possible with this format.", "Định dạng này không chọn lẻ từng file được."));
     }
-    let windows = std::env::var_os("SystemRoot").map_or_else(|| PathBuf::from(r"C:\Windows"), PathBuf::from);
-    let mut command = Command::new(windows.join(r"System32\tar.exe"));
+    let program = if cfg!(windows) {
+        std::env::var_os("SystemRoot").map_or_else(|| PathBuf::from(r"C:\Windows"), PathBuf::from).join(r"System32\tar.exe")
+    } else {
+        PathBuf::from("/usr/bin/tar")
+    };
+    let mut command = Command::new(program);
     // `tar.exe` không mở được đường dẫn ngoài bảng mã của máy (cả tiếng Việt), nên đưa file qua đầu vào và đặt thư mục làm việc.
     match &target.folder {
         Some(folder) => command.args(["-x", "-f", "-"]).current_dir(folder),
         // Đọc hết nội dung rồi bỏ đi, để kiểm tra.
         None => command.args(["-x", "-O", "-f", "-"]),
     };
-    let mut child = command.creation_flags(CREATE_NO_WINDOW.0).stdin(File::open(path).with_context(|| cannot_open(path))?).stdout(Stdio::null()).stderr(Stdio::piped()).spawn().context("tar.exe")?;
+    let mut child = platform::hide_window(&mut command).stdin(File::open(path).with_context(|| cannot_open(path))?).stdout(Stdio::null()).stderr(Stdio::piped()).spawn().context("tar")?;
     let _job = KillOnClose::attach(&child);
     let mut errors = child.stderr.take().context("no error pipe")?;
     let reader = std::thread::spawn(move || {
@@ -884,8 +863,9 @@ fn read_with_system(path: &Path, target: &Target) -> Result<()> {
     let log = reader.join().unwrap_or_default();
     target.control.check()?;
     if !status.success() {
-        let line = log.lines().find(|l| !l.trim().is_empty()).unwrap_or_default().trim_start_matches("tar.exe: ");
-        bail!("{} ({line})", tr("Windows cannot read this archive.", "Windows không đọc được file nén này."));
+        let line = log.lines().find(|l| !l.trim().is_empty()).unwrap_or_default().trim_start_matches("tar.exe: ").trim_start_matches("tar: ");
+        let reason = tr("Windows cannot read this archive.", "Windows không đọc được file nén này.");
+        bail!("{} ({line})", if cfg!(windows) { reason.to_owned() } else { reason.replace("Windows", "macOS") });
     }
     if let Some(folder) = &target.folder {
         let (found, _) = crate::folder::walk(folder, true, target.control)?;
@@ -1153,7 +1133,7 @@ fn stop(control: &Control, error: impl Into<anyhow::Error>) -> anyhow::Error {
 
 pub(crate) fn zip_time(path: &Path) -> zip::DateTime {
     let Some(modified) = fs::metadata(path).and_then(|m| m.modified()).ok() else { return zip::DateTime::default() };
-    let [year, month, day, hour, minute] = crate::folder::local_time(modified);
+    let [year, month, day, hour, minute] = system::local_time(modified);
     zip::DateTime::from_date_and_time(year, month as u8, day as u8, hour as u8, minute as u8, 0).unwrap_or_default()
 }
 

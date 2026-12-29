@@ -537,6 +537,12 @@ fn show_report(ui: &mut egui::Ui, report: &Report, text: &mut String) {
     });
 }
 
+#[cfg(not(windows))]
+pub fn open(path: &Path) {
+    let _ = std::process::Command::new("/usr/bin/open").arg(path).spawn();
+}
+
+#[cfg(windows)]
 pub fn open(path: &Path) {
     use windows::Win32::UI::Shell::ShellExecuteW;
     use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;

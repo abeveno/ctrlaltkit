@@ -6,7 +6,7 @@
 
 use std::borrow::Cow;
 use std::collections::HashMap;
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 use std::sync::atomic::{AtomicU8, Ordering};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -122,14 +122,14 @@ pub fn current() -> Language {
     ALL[CURRENT.load(Ordering::Relaxed) as usize]
 }
 
-/// `code` là mã trong thiết lập; rỗng nghĩa là theo ngôn ngữ của Windows.
+/// `code` là mã trong thiết lập; rỗng nghĩa là theo ngôn ngữ của máy.
 pub fn set(code: &str) {
-    let language = if code.is_empty() { windows_language() } else { Language::from_code(code) };
+    let language = if code.is_empty() { system_language() } else { Language::from_code(code) };
     CURRENT.store(language.unwrap_or(English) as u8, Ordering::Relaxed);
 }
 
 #[cfg(windows)]
-fn windows_language() -> Option<Language> {
+fn system_language() -> Option<Language> {
     #[link(name = "kernel32")]
     unsafe extern "system" {
         safe fn GetUserDefaultUILanguage() -> u16;
@@ -137,14 +137,64 @@ fn windows_language() -> Option<Language> {
     Language::from_windows(GetUserDefaultUILanguage())
 }
 
-#[cfg(not(windows))]
-fn windows_language() -> Option<Language> {
+/// Ngôn ngữ đầu tiên trong Cài đặt hệ thống mà ứng dụng có.
+#[cfg(target_os = "macos")]
+fn system_language() -> Option<Language> {
+    use std::ffi::{CStr, c_char, c_void};
+    #[link(name = "CoreFoundation", kind = "framework")]
+    unsafe extern "C" {
+        fn CFLocaleCopyPreferredLanguages() -> *const c_void;
+        fn CFArrayGetCount(array: *const c_void) -> isize;
+        fn CFArrayGetValueAtIndex(array: *const c_void, index: isize) -> *const c_void;
+        fn CFStringGetCString(string: *const c_void, buffer: *mut c_char, size: isize, encoding: u32) -> u8;
+        fn CFRelease(object: *const c_void);
+    }
+    const UTF8: u32 = 0x0800_0100;
+    // SAFETY: các chuỗi thuộc về mảng, mảng chỉ được trả lại sau khi đọc xong.
+    unsafe {
+        let list = CFLocaleCopyPreferredLanguages();
+        if list.is_null() {
+            return None;
+        }
+        let found = (0..CFArrayGetCount(list)).find_map(|index| {
+            let mut buffer = [0 as c_char; 64];
+            let read = CFStringGetCString(CFArrayGetValueAtIndex(list, index), buffer.as_mut_ptr(), buffer.len() as isize, UTF8);
+            (read != 0).then(|| CStr::from_ptr(buffer.as_ptr()).to_str().ok().and_then(Language::from_code)).flatten()
+        });
+        CFRelease(list);
+        found
+    }
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
+fn system_language() -> Option<Language> {
     None
 }
 
 /// Chọn câu theo ngôn ngữ giao diện.
 pub fn tr(english: &'static str, vietnamese: &'static str) -> &'static str {
-    current().translate(english, vietnamese).unwrap_or(english)
+    let text = current().translate(english, vietnamese).unwrap_or(english);
+    if cfg!(windows) { text } else { for_mac(text) }
+}
+
+/// Tên phím tắt theo cách viết của hệ điều hành.
+pub fn shortcut(keys: &'static str) -> &'static str {
+    if cfg!(windows) { keys } else { for_mac(keys) }
+}
+
+/// Các câu viết cho Windows, đổi vài từ cho đúng với macOS.
+fn for_mac(text: &'static str) -> &'static str {
+    const WORDS: &[(&str, &str)] = &[("Ctrl+", "⌘"), ("Recycle Bin", "Trash"), ("Explorer", "Finder"), ("回收站", "废纸篓"), ("資源回收筒", "垃圾桶")];
+    // Mỗi câu chỉ đổi một lần rồi giữ lại, vì giao diện hỏi lại ở mọi khung hình.
+    static DONE: Mutex<Option<HashMap<&'static str, &'static str>>> = Mutex::new(None);
+    if !WORDS.iter().any(|(from, _)| text.contains(from)) {
+        return text;
+    }
+    let mut done = DONE.lock().unwrap_or_else(|e| e.into_inner());
+    done.get_or_insert_default().entry(text).or_insert_with(|| {
+        let changed = WORDS.iter().fold(text.to_owned(), |text, (from, to)| text.replace(from, to));
+        Box::leak(changed.into_boxed_str())
+    })
 }
 
 /// Phần cần dùng của định dạng `.po`: `msgctxt`, `msgid`, `msgstr`, mỗi chuỗi có thể kéo dài nhiều dòng.
@@ -248,6 +298,14 @@ fn unescape(text: &'static str) -> Cow<'static, str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn windows_words_are_changed_for_mac() {
+        assert_eq!(for_mac("Undo (Ctrl+Z)"), "Undo (⌘Z)");
+        assert_eq!(for_mac("Move to the Recycle Bin"), "Move to the Trash");
+        assert_eq!(for_mac("Move to the Recycle Bin"), "Move to the Trash");
+        assert_eq!(for_mac("Ctrl-Alt-Kit"), "Ctrl-Alt-Kit");
+    }
 
     #[test]
     fn codes_are_understood() {

@@ -54,7 +54,7 @@ impl fmt::Display for JobError {
             JobError::NoText => write!(f, "The document has no text; it is probably a scan."),
             JobError::BookNotSupported(what) => write!(f, "This kind of e-book is not supported: {what}"),
             JobError::BookDamaged(why) => write!(f, "The file is damaged or is not a book: {why}"),
-            JobError::BrowserNotFound => write!(f, "Microsoft Edge is needed to make a PDF."),
+            JobError::BrowserNotFound => write!(f, "Microsoft Edge or Google Chrome is needed to make a PDF."),
             JobError::PostAction(message) => {
                 write!(f, "Converted, but the input file could not be processed: {message}")
             }
@@ -64,6 +64,9 @@ impl fmt::Display for JobError {
 }
 
 impl std::error::Error for JobError {}
+
+/// Các mã lỗi "hết chỗ" của hệ điều hành.
+const DISK_FULL: &[i32] = if cfg!(windows) { &[39, 112] } else { &[28, 69] };
 
 impl From<anyhow::Error> for JobError {
     fn from(error: anyhow::Error) -> Self {
@@ -79,8 +82,8 @@ impl From<anyhow::Error> for JobError {
         }
         match error.downcast::<JobError>() {
             Ok(job_error) => job_error,
-            // 39 và 112 là hai mã lỗi "hết chỗ" của Windows; ffmpeg thì chỉ nói bằng chữ.
-            Err(other) if other.chain().any(|c| c.downcast_ref::<std::io::Error>().is_some_and(|e| matches!(e.raw_os_error(), Some(39 | 112))) || c.to_string().contains("No space left on device")) => {
+            // ffmpeg chỉ nói bằng chữ.
+            Err(other) if other.chain().any(|c| c.downcast_ref::<std::io::Error>().is_some_and(|e| e.raw_os_error().is_some_and(|code| DISK_FULL.contains(&code))) || c.to_string().contains("No space left on device")) => {
                 JobError::DiskFull
             }
             Err(other) => {
@@ -112,7 +115,7 @@ mod tests {
 
     #[test]
     fn a_full_disk_is_recognized() {
-        assert_eq!(JobError::from(std::io::Error::from_raw_os_error(112)), JobError::DiskFull);
+        assert_eq!(JobError::from(std::io::Error::from_raw_os_error(DISK_FULL[0])), JobError::DiskFull);
         assert_eq!(JobError::from(anyhow::anyhow!("ffmpeg: Error writing trailer: No space left on device")), JobError::DiskFull);
         assert!(matches!(JobError::from(anyhow::anyhow!("a").context("b")), JobError::Other(text) if text == "b: a"));
     }

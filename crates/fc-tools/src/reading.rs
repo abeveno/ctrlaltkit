@@ -4,17 +4,14 @@ use std::ffi::{CStr, CString, c_char, c_int, c_void};
 use std::path::Path;
 use std::sync::Mutex;
 
-use anyhow::{Context, Result, anyhow, ensure};
+use anyhow::{Context, Result, ensure};
 use fc_capture::ocr::Word;
 use fc_capture::ocr;
 use fc_model::lang::{self, Language};
 use image::RgbaImage;
-use windows::Win32::Foundation::{FreeLibrary, HMODULE};
-use windows::Win32::System::LibraryLoader::GetProcAddress;
-use windows::core::PCSTR;
 
 use crate::components::{self, State};
-use crate::neural::load_library;
+use crate::system::Library;
 
 /// Giá trị của ô ngôn ngữ khi chọn bộ đọc tiếng Việt.
 pub const VIETNAMESE: &str = "vietnamese";
@@ -54,13 +51,13 @@ type Handle = *mut c_void;
 
 /// Các hàm C của Tesseract. DLL được trả lại khi đọc xong, để thành phần này xoá được dù thanh chụp vẫn đang chạy.
 pub struct Tesseract {
-    library: HMODULE,
+    library: Library,
     handle: Handle,
 }
 
 impl Tesseract {
     fn open(folder: &Path) -> Result<Tesseract> {
-        let library = load_library(&folder.join("tesseract50.dll"))?;
+        let library = Library::open(&folder.join("tesseract50.dll"))?;
         let mut result = Tesseract { library, handle: std::ptr::null_mut() };
         // SAFETY: kiểu của mỗi hàm chép từ capi.h của Tesseract 5.
         unsafe {
@@ -92,7 +89,7 @@ impl Tesseract {
     /// SAFETY: người gọi phải đưa đúng kiểu của hàm.
     unsafe fn function<T: Copy>(&self, name: &CStr) -> Result<T> {
         const { assert!(size_of::<T>() == size_of::<usize>()) };
-        let address = unsafe { GetProcAddress(self.library, PCSTR(name.as_ptr().cast())) }.ok_or_else(|| anyhow!("{} is missing", name.to_string_lossy()))?;
+        let address = self.library.function(name)?;
         Ok(unsafe { std::mem::transmute_copy(&address) })
     }
 
@@ -205,7 +202,7 @@ impl Drop for Tesseract {
                     delete(self.handle);
                 }
             }
-            let _ = FreeLibrary(self.library);
+            self.library.free();
         }
     }
 }

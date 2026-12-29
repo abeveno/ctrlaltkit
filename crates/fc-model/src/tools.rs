@@ -95,8 +95,16 @@ pub const TOOLS: &[Tool] = &[
     tool("qr", "Make a QR code...", "Tạo mã QR...", &[]),
 ];
 
+/// Những công cụ còn dựa vào thứ chỉ Windows có: bộ đọc chữ và giọng đọc của hệ thống.
+const WINDOWS_ONLY: &[&str] = &["ocr", "read-aloud"];
+
+/// Các công cụ chạy được trên hệ điều hành này.
+pub fn available() -> impl Iterator<Item = &'static Tool> {
+    TOOLS.iter().filter(|t| cfg!(windows) || !WINDOWS_ONLY.contains(&t.id))
+}
+
 pub fn find(id: &str) -> Option<&'static Tool> {
-    TOOLS.iter().find(|t| t.id == id)
+    available().find(|t| t.id == id)
 }
 
 pub fn is_archive(extension: &str) -> bool {
@@ -178,7 +186,7 @@ impl Tool {
 
 /// Các công cụ dùng được, chia thành công cụ riêng của loại file và công cụ cho mọi file.
 pub fn matching(selection: &Selection) -> (Vec<&'static Tool>, Vec<&'static Tool>) {
-    TOOLS.iter().filter(|t| t.accepts(selection)).partition(|t| !t.is_general())
+    available().filter(|t| t.accepts(selection)).partition(|t| !t.is_general())
 }
 
 #[cfg(test)]

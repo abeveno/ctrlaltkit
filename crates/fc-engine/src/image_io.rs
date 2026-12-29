@@ -1,6 +1,6 @@
 //! Đọc, biến đổi và ghi ảnh ngay trong tiến trình, không cần ImageMagick.
 //!
-//! Thứ tự đọc: thư viện Rust, rồi Windows Imaging Component (HEIC, RAW, AVIF...), rồi ffmpeg (PSD...).
+//! Thứ tự đọc: thư viện Rust, rồi bộ đọc của hệ điều hành (HEIC, RAW, AVIF...), rồi ffmpeg (PSD...).
 
 use std::fs::File;
 use std::io::{BufWriter, Cursor, Write};
@@ -41,7 +41,7 @@ pub fn decode(path: &Path, scale: f32, ffmpeg: Option<&Path>) -> Result<(Picture
 
     if RAW.contains(&extension.as_str()) {
         // File RAW trông giống TIFF nên phải tránh bộ đọc TIFF (chỉ thấy ảnh thu nhỏ).
-        let picture = wic::decode(path, true)
+        let picture = system::decode(path, true)
             .or_else(|error| embedded_preview(path).ok_or(error))
             .context("cannot read the RAW image")?;
         return Ok((picture, scale));
@@ -59,8 +59,8 @@ pub fn decode(path: &Path, scale: f32, ffmpeg: Option<&Path>) -> Result<(Picture
         Err(error) => error,
     };
     let layout = if matches!(extension.as_str(), "heic" | "heif") { crate::heif::read_file(path).ok() } else { None };
-    if let Ok(mut picture) = wic::decode(path, false) {
-        // Windows đã xoay ảnh cho đúng chiều, chỉ thiếu ngày chụp và thông tin máy ảnh.
+    if let Ok(mut picture) = system::decode(path, false) {
+        // Hệ điều hành đã xoay ảnh cho đúng chiều, chỉ thiếu ngày chụp và thông tin máy ảnh.
         picture.exif = layout.and_then(|l| upright_exif(l.exif));
         return Ok((picture, scale));
     }
@@ -189,90 +189,13 @@ fn embedded_preview(path: &Path) -> Option<Picture> {
     decode_bytes(data[start..].to_vec()).ok()
 }
 
-mod wic {
-    use super::*;
-    use windows::Win32::Foundation::GENERIC_READ;
-    use windows::Win32::Graphics::Imaging::*;
-    use windows::Win32::System::Com::StructuredStorage::{PROPVARIANT, PropVariantClear, PropVariantToUInt32};
-    use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
-    use windows::core::{HSTRING, w};
-
-    pub fn decode(path: &Path, apply_orientation: bool) -> Result<Picture> {
-        unsafe {
-            let factory: IWICImagingFactory =
-                CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER)?;
-            let decoder = factory.CreateDecoderFromFilename(
-                &HSTRING::from(path),
-                None,
-                GENERIC_READ,
-                WICDecodeMetadataCacheOnDemand,
-            )?;
-            let frame = decoder.GetFrame(0)?;
-            let converter = factory.CreateFormatConverter()?;
-            converter.Initialize(
-                &frame,
-                &GUID_WICPixelFormat32bppRGBA,
-                WICBitmapDitherTypeNone,
-                None,
-                0.0,
-                WICBitmapPaletteTypeCustom,
-            )?;
-
-            let (mut width, mut height) = (0, 0);
-            converter.GetSize(&mut width, &mut height)?;
-            let stride = width.checked_mul(4).context("image is too large")?;
-            let total = stride as u64 * height as u64;
-            if total == 0 || total > u32::MAX as u64 {
-                bail!("invalid image size");
-            }
-            let mut pixels = vec![0u8; total as usize];
-            converter.CopyPixels(std::ptr::null(), stride, &mut pixels)?;
-
-            let image = image::RgbaImage::from_raw(width, height, pixels).context("invalid image size")?;
-            let mut image = DynamicImage::from(image);
-            if !has_transparency(&image) {
-                image = image.into_rgb8().into();
-            }
-            if apply_orientation {
-                image.apply_orientation(orientation(&frame).unwrap_or(Orientation::NoTransforms));
-            }
-            Ok(Picture { image, icc: color_profile(&factory, &frame), exif: None, sampling: None })
-        }
-    }
-
-    unsafe fn orientation(frame: &IWICBitmapFrameDecode) -> Option<Orientation> {
-        unsafe {
-            let reader = frame.GetMetadataQueryReader().ok()?;
-            let mut value = PROPVARIANT::default();
-            reader.GetMetadataByName(w!("System.Photo.Orientation"), &mut value).ok()?;
-            let number = PropVariantToUInt32(&value).ok();
-            let _ = PropVariantClear(&mut value);
-            Orientation::from_exif(number? as u8)
-        }
-    }
-
-    unsafe fn color_profile(factory: &IWICImagingFactory, frame: &IWICBitmapFrameDecode) -> Option<Vec<u8>> {
-        unsafe {
-            let mut count = 0;
-            frame.GetColorContexts(&mut [], &mut count).ok()?;
-            let mut contexts = Vec::new();
-            for _ in 0..count {
-                contexts.push(Some(factory.CreateColorContext().ok()?));
-            }
-            frame.GetColorContexts(&mut contexts, &mut count).ok()?;
-            contexts.into_iter().flatten().find_map(|context| {
-                if context.GetType().ok()? != WICColorContextProfile {
-                    return None;
-                }
-                let mut size = 0;
-                context.GetProfileBytes(&mut [], &mut size).ok()?;
-                let mut profile = vec![0; size as usize];
-                context.GetProfileBytes(&mut profile, &mut size).ok()?;
-                (!profile.is_empty()).then_some(profile)
-            })
-        }
-    }
-}
+/// Bộ đọc ảnh của hệ điều hành.
+#[cfg(not(windows))]
+#[path = "image_io/mac.rs"]
+mod system;
+#[cfg(windows)]
+#[path = "image_io/win.rs"]
+mod system;
 
 fn has_transparency(image: &DynamicImage) -> bool {
     match image {

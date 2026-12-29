@@ -11,23 +11,11 @@ use ort::memory::Allocator;
 use ort::session::SessionInputValue;
 use ort::tensor::PrimitiveTensorElementType;
 use ort::value::{DynValue, Tensor, TensorRef, ValueType};
-use windows::Win32::Foundation::ERROR_MOD_NOT_FOUND;
-use windows::Win32::System::LibraryLoader::{LOAD_WITH_ALTERED_SEARCH_PATH, LoadLibraryExW};
-use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
-use windows::core::HSTRING;
 
 use crate::components;
+use crate::system::Library;
 
-/// Nạp một DLL cùng các DLL nằm cạnh nó. DLL được giữ tới khi chương trình tắt.
-pub fn load_library(path: &Path) -> Result<windows::Win32::Foundation::HMODULE> {
-    unsafe { LoadLibraryExW(&HSTRING::from(path), None, LOAD_WITH_ALTERED_SEARCH_PATH) }.map_err(|error| {
-        if error.code() == ERROR_MOD_NOT_FOUND.to_hresult() {
-            anyhow!("{} https://aka.ms/vs/17/release/vc_redist.x64.exe", tr("This computer needs Microsoft Visual C++ Redistributable (free, from Microsoft):", "Máy cần cài Microsoft Visual C++ Redistributable (miễn phí, của Microsoft):"))
-        } else {
-            anyhow!("{}: {error}", path.display())
-        }
-    })
-}
+const LIBRARY: &str = if cfg!(windows) { "onnxruntime.dll" } else { "libonnxruntime.1.32.0.dylib" };
 
 pub struct Model {
     session: Session,
@@ -40,9 +28,9 @@ fn plain(error: ort::Error) -> anyhow::Error {
 /// Nạp ONNX Runtime một lần. `ort` tự dừng cả chương trình nếu không nạp được, nên thử trước để báo lỗi tử tế.
 fn runtime() -> Result<()> {
     static RUNTIME: OnceLock<Result<(), String>> = OnceLock::new();
-    let library = components::require(components::RUNTIME)?.join("onnxruntime.dll");
+    let library = components::require(components::RUNTIME)?.join(LIBRARY);
     let ready = RUNTIME.get_or_init(|| {
-        load_library(&library).map_err(|e| format!("{e:#}"))?;
+        Library::open(&library).map_err(|e| format!("{e:#}"))?;
         ort::init_from(library.display()).with_telemetry(false).commit().map_err(|e| e.to_string())?;
         Ok(())
     });
@@ -130,14 +118,5 @@ impl Model {
         let last = outputs.len().checked_sub(1).context("the model returned nothing")?;
         let (shape, data) = outputs[last].try_extract_tensor::<f32>().map_err(plain)?;
         Ok((shape.iter().copied().collect(), data.to_vec()))
-    }
-}
-
-/// Số byte RAM còn trống.
-pub fn free_memory() -> u64 {
-    let mut status = MEMORYSTATUSEX { dwLength: size_of::<MEMORYSTATUSEX>() as u32, ..Default::default() };
-    match unsafe { GlobalMemoryStatusEx(&mut status) } {
-        Ok(()) => status.ullAvailPhys.min(status.ullAvailPageFile),
-        Err(_) => u64::MAX,
     }
 }

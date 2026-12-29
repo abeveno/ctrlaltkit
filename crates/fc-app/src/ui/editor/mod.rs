@@ -16,8 +16,8 @@ use fc_capture::config::{Config, Mode};
 use fc_capture::{effects, icons, ocr, output, tools, tr};
 use fc_engine::office::OfficeApp;
 use image::RgbaImage;
-use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_CONTROL, VK_SHIFT, VK_V};
 
+use super::paste::PasteKey;
 use super::{FAILURE, fonts, primary_button};
 use crate::ipc::{self, Item};
 use canvas::{Canvas, DRAWING, Icons, Tool, kind_name};
@@ -71,7 +71,7 @@ struct Editor {
     message: Option<(String, bool)>,
     inbox: Receiver<Vec<Item>>,
     reports: (Sender<Report>, Receiver<Report>),
-    paste_held: bool,
+    paste_key: PasteKey,
     pointer: Option<[f32; 2]>,
 }
 
@@ -79,14 +79,14 @@ fn shortcut(modifiers: Modifiers, key: Key) -> KeyboardShortcut {
     KeyboardShortcut::new(modifiers, key)
 }
 
-const SAVE: KeyboardShortcut = KeyboardShortcut::new(Modifiers::CTRL, Key::S);
-const SAVE_AS: KeyboardShortcut = KeyboardShortcut::new(Modifiers::CTRL.plus(Modifiers::SHIFT), Key::S);
-const OPEN: KeyboardShortcut = KeyboardShortcut::new(Modifiers::CTRL, Key::O);
-const PRINT: KeyboardShortcut = KeyboardShortcut::new(Modifiers::CTRL, Key::P);
-const CLOSE: KeyboardShortcut = KeyboardShortcut::new(Modifiers::CTRL, Key::W);
-const UNDO: KeyboardShortcut = KeyboardShortcut::new(Modifiers::CTRL, Key::Z);
-const REDO: KeyboardShortcut = KeyboardShortcut::new(Modifiers::CTRL, Key::Y);
-const DUPLICATE: KeyboardShortcut = KeyboardShortcut::new(Modifiers::CTRL, Key::D);
+const SAVE: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::S);
+const SAVE_AS: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND.plus(Modifiers::SHIFT), Key::S);
+const OPEN: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::O);
+const PRINT: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::P);
+const CLOSE: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::W);
+const UNDO: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::Z);
+const REDO: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::Y);
+const DUPLICATE: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::D);
 
 impl Editor {
     fn new(context: &egui::Context, items: Vec<Item>) -> Editor {
@@ -109,7 +109,7 @@ impl Editor {
                 wake.request_repaint();
             }),
             reports: channel(),
-            paste_held: false,
+            paste_key: PasteKey::default(),
             pointer: None,
         };
         editor.open(items);
@@ -365,13 +365,13 @@ impl Editor {
                     self.step(false);
                 }
                 ui.separator();
-                if item(ui, has_page, tr("Copy picture", "Chép ảnh"), Some(shortcut(Modifiers::CTRL, Key::C))) {
+                if item(ui, has_page, tr("Copy picture", "Chép ảnh"), Some(shortcut(Modifiers::COMMAND, Key::C))) {
                     self.copy();
                 }
-                if item(ui, true, tr("Paste picture", "Dán ảnh"), Some(shortcut(Modifiers::CTRL, Key::V))) {
+                if item(ui, true, tr("Paste picture", "Dán ảnh"), Some(shortcut(Modifiers::COMMAND, Key::V))) {
                     self.paste(false);
                 }
-                if item(ui, true, tr("Paste as a new tab", "Dán thành thẻ mới"), Some(shortcut(Modifiers::CTRL | Modifiers::SHIFT, Key::V))) {
+                if item(ui, true, tr("Paste as a new tab", "Dán thành thẻ mới"), Some(shortcut(Modifiers::COMMAND | Modifiers::SHIFT, Key::V))) {
                     self.paste(true);
                 }
                 if item(ui, has_page, tr("Insert a picture...", "Chèn ảnh..."), None) {
@@ -460,26 +460,28 @@ impl Editor {
                 }
             });
             ui.menu_button(tr("Send to", "Gửi tới"), |ui| {
-                if item(ui, has_page, tr("Pin to screen", "Ghim lên màn hình"), None) {
+                if cfg!(windows) && item(ui, has_page, tr("Pin to screen", "Ghim lên màn hình"), None) {
                     self.background(&context, |image, title| {
                         let path = output::temporary_png(&image)?;
                         std::process::Command::new(std::env::current_exe()?).arg("--pin").arg(path).arg("--title").arg(title).spawn()?;
                         Ok(Report::Text(String::new()))
                     });
                 }
-                if item(ui, has_page, tr("Recognize text (OCR)", "Nhận dạng chữ (OCR)"), None) {
+                if cfg!(windows) && item(ui, has_page, tr("Recognize text (OCR)", "Nhận dạng chữ (OCR)"), None) {
                     let area = self.pages[self.current].canvas.area;
                     self.background(&context, move |image, _| {
                         let image = area.map_or(image.clone(), |a| cut(&image, a));
                         Ok(Report::Recognized(ocr::recognize(&image, "")?))
                     });
                 }
-                ui.separator();
+                if cfg!(windows) {
+                    ui.separator();
+                }
                 if item(ui, has_page, "Email", None) {
                     self.background(&context, |image, _| output::email(&output::temporary_png(&image)?).map(|_| Report::Text(String::new())));
                 }
                 for (name, app) in [("Word", OfficeApp::Word), ("Excel", OfficeApp::Excel), ("PowerPoint", OfficeApp::PowerPoint)] {
-                    if item(ui, has_page, name, None) {
+                    if cfg!(windows) && item(ui, has_page, name, None) {
                         self.background(&context, move |image, _| output::send_to_office(&image, app).map(|_| Report::Text(format!("{} {name}.", tr("Sent to", "Đã gửi tới")))));
                     }
                 }
@@ -490,7 +492,7 @@ impl Editor {
                 }
             });
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.button(tr("New capture", "Chụp mới")).clicked() {
+                if cfg!(windows) && ui.button(tr("New capture", "Chụp mới")).clicked() {
                     ui.ctx().send_viewport_cmd(egui::ViewportCommand::Minimized(true));
                     let started = std::env::current_exe().and_then(|exe| std::process::Command::new(exe).args(["--capture-now", Mode::Region.key()]).spawn());
                     self.report(started.map(drop).map_err(Into::into));
@@ -577,14 +579,10 @@ impl Editor {
     }
 
     fn keys(&mut self, context: &egui::Context) {
-        // egui không báo Ctrl+V khi clipboard chỉ có ảnh, nên hỏi thẳng Windows.
-        let down = |key: windows::Win32::UI::Input::KeyboardAndMouse::VIRTUAL_KEY| unsafe { GetAsyncKeyState(key.0 as i32) } < 0;
         let typing = context.wants_keyboard_input();
-        let held = context.input(|i| i.focused) && down(VK_CONTROL) && down(VK_V);
-        if held && !self.paste_held && !typing {
-            self.paste(down(VK_SHIFT));
+        if let Some(shift) = self.paste_key.pressed(context).filter(|_| !typing) {
+            self.paste(shift);
         }
-        self.paste_held = held;
 
         let pressed = |key: &KeyboardShortcut| context.input_mut(|i| i.consume_shortcut(key));
         if pressed(&SAVE_AS) {
@@ -606,7 +604,7 @@ impl Editor {
             return;
         }
         // egui coi Ctrl+Shift+Z cũng khớp với Ctrl+Z, nên phải hỏi phím làm lại trước.
-        if pressed(&REDO) || pressed(&shortcut(Modifiers::CTRL | Modifiers::SHIFT, Key::Z)) {
+        if pressed(&REDO) || pressed(&shortcut(Modifiers::COMMAND | Modifiers::SHIFT, Key::Z)) {
             self.step(false);
         }
         if pressed(&UNDO) {
@@ -640,10 +638,10 @@ impl Editor {
                 page.canvas.selected = None;
             }
             context.input(|i| {
-                if i.modifiers.ctrl && i.key_pressed(Key::Num0) {
+                if i.modifiers.command && i.key_pressed(Key::Num0) {
                     page.canvas.fit_window();
                 }
-                if i.modifiers.ctrl && i.key_pressed(Key::Num1) {
+                if i.modifiers.command && i.key_pressed(Key::Num1) {
                     page.canvas.set_zoom(1.0);
                 }
             });

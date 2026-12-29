@@ -95,16 +95,10 @@ fn as_pdf(file: &Path) -> Result<(PathBuf, Option<TemporaryFile>)> {
     Ok((temporary.0.clone(), Some(temporary)))
 }
 
-/// So tên như Explorer: "Trang 2" trước "Trang 10".
-pub fn natural_order(a: &Path, b: &Path) -> std::cmp::Ordering {
-    use windows::Win32::UI::Shell::StrCmpLogicalW;
-    unsafe { StrCmpLogicalW(&windows::core::HSTRING::from(a), &windows::core::HSTRING::from(b)) }.cmp(&0)
-}
-
 fn merge(files: &[PathBuf], values: &Values, control: &Control) -> Result<Report> {
     let mut files = files.to_vec();
     if values.is("order", "name") {
-        files.sort_by(|a, b| natural_order(a, b));
+        files.sort_by(|a, b| crate::system::natural_order(a, b));
     }
     let mut builder = pdf::Builder::default();
     let mut total = 0;

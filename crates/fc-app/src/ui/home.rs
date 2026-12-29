@@ -2,6 +2,7 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+#[cfg(windows)]
 use std::time::{Duration, Instant};
 
 use eframe::egui;
@@ -11,22 +12,24 @@ use fc_model::lang::tr;
 use fc_model::{Preset, Settings, paths};
 use fc_tools::output::readable_size;
 
-use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VIRTUAL_KEY, VK_CONTROL, VK_V};
-
+use super::paste::PasteKey;
 use super::{FAILURE, Next, file_name, primary_button, settings_button, logo};
 use crate::i18n::{T, t};
-use crate::{capture, shell_menu, top_menu};
+use crate::launch::launch;
+#[cfg(windows)]
+use crate::{capture, top_menu};
+use crate::shell_menu;
 
 /// Danh sách file đi qua một file tạm, vì dòng lệnh của Windows có giới hạn độ dài.
 fn launch_with(arguments: &[&str], files: &[PathBuf]) -> anyhow::Result<()> {
     let mut arguments: Vec<PathBuf> = arguments.iter().map(PathBuf::from).collect();
     if files.is_empty() {
-        return capture::launch(arguments);
+        return launch(arguments);
     }
     let list = fc_engine::platform::temporary_file("files.txt");
     std::fs::write(&list, files.iter().map(|f| f.display().to_string()).collect::<Vec<_>>().join("\r\n"))?;
     arguments.extend(["--input-files-once".into(), list]);
-    capture::launch(arguments)
+    launch(arguments)
 }
 
 /// Mọi file trong các thư mục con, theo thứ tự tên. Thư mục không đọc được thì bỏ qua.
@@ -72,18 +75,27 @@ pub struct Home {
     summary: Option<String>,
     /// Ghi kết quả vào đây; không có thì theo preset.
     folder: Option<PathBuf>,
-    paste_held: bool,
+    paste: PasteKey,
     registered: Option<bool>,
+    #[cfg(windows)]
     /// Windows 11 đang giấu mục này trong "Show more options".
     hidden: Option<bool>,
+    #[cfg(windows)]
     /// Thanh chụp ẩn có tự bật cùng Windows không.
     startup: Option<bool>,
+    #[cfg(windows)]
     /// Vừa bấm bật hoặc tắt thanh: vẽ lại đều cho tới lúc này để thấy trạng thái mới.
     refresh_until: Option<Instant>,
     error: Option<String>,
 }
 
 impl Home {
+    pub fn with(files: Vec<PathBuf>) -> Home {
+        let mut home = Home::default();
+        home.add(files);
+        home
+    }
+
     pub fn files(&self) -> &[PathBuf] {
         &self.files
     }
@@ -109,14 +121,10 @@ impl Home {
     }
 
     fn keys(&mut self, context: &egui::Context) {
-        // egui không báo Ctrl+V khi clipboard chỉ có file, nên hỏi thẳng Windows.
-        let down = |key: VIRTUAL_KEY| unsafe { GetAsyncKeyState(key.0 as i32) } < 0;
-        let held = context.input(|i| i.focused) && down(VK_CONTROL) && down(VK_V);
-        if held && !self.paste_held {
+        if self.paste.pressed(context).is_some() {
             self.add(fc_capture::output::clipboard_files());
         }
-        self.paste_held = held;
-        if context.input_mut(|i| i.consume_key(egui::Modifiers::CTRL, egui::Key::O)) {
+        if context.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::O)) {
             self.choose_files();
         }
     }
@@ -336,6 +344,20 @@ impl Home {
         }
     }
 
+    /// Bản macOS chưa có phần chụp và quay màn hình.
+    #[cfg(not(windows))]
+    fn capture_tools(&mut self, ui: &mut egui::Ui) {
+        ui.horizontal(|ui| {
+            ui.strong(t(T::ImageEditor));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.button(tr("Open...", "Mở...")).clicked() {
+                    self.error = launch(["--edit"]).err().map(|e| format!("{e:#}"));
+                }
+            });
+        });
+    }
+
+    #[cfg(windows)]
     fn capture_tools(&mut self, ui: &mut egui::Ui) {
         let running = fc_capture::panel::is_running();
         ui.horizontal(|ui| {
@@ -346,13 +368,13 @@ impl Home {
                     if running {
                         capture::exit_panel();
                     } else {
-                        self.error = capture::launch(["--capture"]).err().map(|e| format!("{e:#}"));
+                        self.error = launch(["--capture"]).err().map(|e| format!("{e:#}"));
                     }
                     self.refresh_until = Some(Instant::now() + Duration::from_secs(3));
                 }
                 for (name, option) in [(T::ScreenRecorder, "--recorder"), (T::ImageEditor, "--edit")] {
                     if ui.button(t(name)).clicked() {
-                        self.error = capture::launch([option]).err().map(|e| format!("{e:#}"));
+                        self.error = launch([option]).err().map(|e| format!("{e:#}"));
                     }
                 }
             });
@@ -372,6 +394,38 @@ impl Home {
         }
     }
 
+    /// Mục trong menu chuột phải của Finder.
+    #[cfg(not(windows))]
+    fn context_menu(&mut self, ui: &mut egui::Ui) {
+        let registered = *self.registered.get_or_insert_with(shell_menu::is_registered);
+        ui.add_space(6.0);
+        self.cut_tools(ui);
+        ui.separator();
+        self.capture_tools(ui);
+        ui.separator();
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            ui.strong(tr("Finder context menu", "Menu chuột phải trong Finder"));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.button(t(if registered { T::Disable } else { T::Enable })).clicked() {
+                    let result = if registered { shell_menu::unregister() } else { shell_menu::register() };
+                    self.error = result.err().map(|e| format!("{e:#}"));
+                    self.registered = None;
+                }
+            });
+        });
+        ui.label(if registered {
+            tr("Enabled. Right-click files in Finder and pick Quick Actions > Ctrl-Alt-Kit.", "Đang bật. Chuột phải vào file trong Finder rồi chọn Tác vụ nhanh > Ctrl-Alt-Kit.")
+        } else {
+            t(T::ContextMenuOff)
+        });
+        if let Some(error) = &self.error {
+            ui.colored_label(FAILURE, error);
+        }
+        ui.add_space(8.0);
+    }
+
+    #[cfg(windows)]
     fn context_menu(&mut self, ui: &mut egui::Ui) {
         let registered = *self.registered.get_or_insert_with(shell_menu::is_registered);
         let hidden = registered && *self.hidden.get_or_insert_with(|| top_menu::is_supported() && !top_menu::has_folders());

@@ -6,7 +6,7 @@ use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 
 use crate::annotate::Style;
-use crate::screen::Rect;
+use crate::geometry::Rect;
 use crate::tr;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -372,7 +372,7 @@ impl Default for Config {
             fixed_height: 600,
             magnifier: true,
             date_stamp: false,
-            external_editor: "mspaint.exe".into(),
+            external_editor: if cfg!(windows) { "mspaint.exe" } else { "Preview" }.into(),
             color_format: 0,
             // Giống bố trí quen thuộc của FastStone Capture.
             hotkeys: vec![
@@ -404,7 +404,7 @@ impl Config {
     }
 
     pub fn save(&self) -> Result<()> {
-        let path = path().context("LOCALAPPDATA is not defined")?;
+        let path = path().context("the settings folder is unknown")?;
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent)?;
         }

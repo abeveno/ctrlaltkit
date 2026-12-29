@@ -169,7 +169,7 @@ texts! {
 pub fn error(error: &JobError) -> String {
     match error {
         JobError::Canceled => t(T::ErrorCanceled).into(),
-        JobError::FfmpegNotFound => t(T::ErrorFfmpeg).into(),
+        JobError::FfmpegNotFound => t(T::ErrorFfmpeg).replace(".exe", std::env::consts::EXE_SUFFIX),
         JobError::IncompatibleInput => t(T::ErrorIncompatible).into(),
         JobError::InputNotFound => t(T::ErrorInputMissing).into(),
         JobError::InvalidOutputPath(path) => format!("{} {path}", t(T::ErrorOutputPath)),
@@ -184,7 +184,7 @@ pub fn error(error: &JobError) -> String {
         JobError::NoText => t(T::ErrorNoText).into(),
         JobError::BookNotSupported(what) => format!("{} {what}", t(T::ErrorBookKind)),
         JobError::BookDamaged(why) => format!("{} {why}", t(T::ErrorBookDamaged)),
-        JobError::BrowserNotFound => t(T::ErrorBrowser).into(),
+        JobError::BrowserNotFound => t(T::ErrorBrowser).replace("Microsoft Edge", if cfg!(windows) { "Microsoft Edge" } else { "Google Chrome / Microsoft Edge" }),
         JobError::PostAction(message) => format!("{} {message}", t(T::ErrorPostAction)),
         JobError::Other(message) => message.clone(),
     }

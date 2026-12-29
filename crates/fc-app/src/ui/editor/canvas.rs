@@ -662,7 +662,7 @@ impl Canvas {
                 });
             });
         });
-        done |= ui.input(|i| i.key_pressed(Key::Escape) || (i.modifiers.ctrl && i.key_pressed(Key::Enter)));
+        done |= ui.input(|i| i.key_pressed(Key::Escape) || (i.modifiers.command && i.key_pressed(Key::Enter)));
         if done {
             self.finish(objects);
         }

@@ -10,6 +10,7 @@ pub mod form;
 mod iso;
 pub mod narrate;
 mod neural;
+#[cfg_attr(not(windows), path = "reading/mac.rs")]
 pub mod reading;
 pub mod retouch;
 mod listen;
@@ -21,7 +22,9 @@ pub mod pdf;
 pub mod picture;
 pub mod share;
 pub mod spelling;
+#[cfg_attr(not(windows), path = "speech/mac.rs")]
 pub mod speech;
+mod system;
 pub mod table;
 pub mod text;
 pub mod update;
@@ -124,7 +127,7 @@ pub fn run(id: &str, files: &[PathBuf], values: &Values, control: &Control) -> R
 mod tests {
     #[test]
     fn every_listed_tool_exists() {
-        for tool in fc_model::tools::TOOLS {
+        for tool in fc_model::tools::available() {
             if tool.id.starts_with("table-") {
                 continue;
             }

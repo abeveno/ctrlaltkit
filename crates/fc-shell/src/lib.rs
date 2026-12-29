@@ -1,3 +1,4 @@
+#![cfg(windows)]
 #![allow(non_snake_case)] // Tên crate cũng là tên file DLL.
 
 //! Menu chuột phải "Ctrl-Alt-Kit" cho Explorer.

@@ -1,4 +1,5 @@
 //! Đóng vai Explorer: nạp DLL, duyệt menu và bấm vào một mục. Không đụng tới Registry.
+#![cfg(windows)]
 
 use std::ffi::c_void;
 use std::path::{Path, PathBuf};

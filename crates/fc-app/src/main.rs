@@ -1,10 +1,14 @@
 #![windows_subsystem = "windows"]
 
+#[cfg(windows)]
 mod capture;
 mod cli;
 mod i18n;
 mod ipc;
+mod launch;
+#[cfg_attr(not(windows), path = "finder_menu.rs")]
 mod shell_menu;
+#[cfg(windows)]
 mod top_menu;
 mod ui;
 
@@ -22,6 +26,7 @@ use crate::i18n::{T, t};
 
 fn main() -> ExitCode {
     // In được ra cửa sổ dòng lệnh đã gọi ứng dụng.
+    #[cfg(windows)]
     unsafe {
         use windows::Win32::System::Console::{ATTACH_PARENT_PROCESS, AttachConsole};
         let _ = AttachConsole(ATTACH_PARENT_PROCESS);
@@ -42,11 +47,15 @@ fn main() -> ExitCode {
     match options.action {
         Action::Help => return print(cli::USAGE),
         Action::Version => return print(env!("CARGO_PKG_VERSION")),
+        #[cfg(not(windows))]
+        Action::RegisterShell { .. } => return report(shell_menu::register()),
+        #[cfg(windows)]
         Action::RegisterShell { top_level } => {
             // Menu cổ điển luôn được bật trước, để từ chối UAC thì vẫn còn menu.
             let result = shell_menu::register();
             return report(if top_level { result.and_then(|_| shell_menu::move_to_top_level()) } else { result });
         }
+        #[cfg(windows)]
         Action::InstallMenuPackage => {
             // Mã lỗi HRESULT đi qua mã thoát của tiến trình.
             match top_menu::install_package() {
@@ -54,6 +63,7 @@ fn main() -> ExitCode {
                 Err(code) => std::process::exit(if code == 0 { 1 } else { code }),
             }
         }
+        #[cfg(windows)]
         Action::ExitCapture => return if capture::exit_panel() { ExitCode::SUCCESS } else { ExitCode::FAILURE },
         Action::UnregisterShell => return report(shell_menu::unregister()),
         _ => {}
@@ -67,8 +77,11 @@ fn main() -> ExitCode {
     fc_tools::reading::serve_capture();
 
     match options.action {
+        #[cfg(windows)]
         Action::Capture { background } => capture::run_panel(background),
+        #[cfg(windows)]
         Action::CaptureNow(mode) => capture::capture_now(mode),
+        #[cfg(windows)]
         Action::CaptureSettings => ui::capture_settings::run(),
         Action::Edit { files, captured, title } => {
             ui::editor::run(files.into_iter().map(|f| ipc::Item { path: absolute(f), captured, title: title.clone() }).collect())
@@ -96,8 +109,11 @@ fn main() -> ExitCode {
         Action::InstallComponent(id) => report(find_component(&id).and_then(|c| install_component(c))),
         Action::RemoveComponent(id) => report(find_component(&id).and_then(fc_tools::components::remove)),
         Action::Components => ui::run(settings, settings_error, ui::Start::Components),
+        #[cfg(windows)]
         Action::Pin { file, title } => capture::pin(&file, title),
+        #[cfg(windows)]
         Action::Recorder => ui::recorder::run(),
+        #[cfg(windows)]
         Action::Record { start_at } => capture::record(start_at),
         Action::ListPresets => {
             print(&settings.presets.iter().map(|p| p.full_name()).collect::<Vec<_>>().join("\n"))
@@ -117,7 +133,11 @@ fn main() -> ExitCode {
             }
         }
         Action::Settings => ui::run(settings, settings_error, ui::Start::Settings),
-        _ => ui::run(settings, settings_error, ui::Start::Home),
+        Action::Home(files) => ui::run(settings, settings_error, ui::Start::Home(files.into_iter().map(absolute).collect())),
+        _ => {
+            print_error("this option is only available on Windows");
+            ExitCode::from(2)
+        }
     }
 }
 
@@ -198,7 +218,7 @@ fn tool_without_window(id: &str, files: Vec<std::path::PathBuf>, given: Vec<(Str
 fn list_tools() -> ExitCode {
     use fc_tools::Input;
     let mut text = String::new();
-    for tool in fc_model::tools::TOOLS {
+    for tool in fc_model::tools::available() {
         text += &format!("{:<16} {}\n", tool.id, tool.title());
         // Công cụ bảng tính phải mở file mới biết có những cột nào.
         for field in fc_tools::fields(tool.id, &[]).unwrap_or_default() {

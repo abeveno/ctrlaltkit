@@ -27,7 +27,7 @@ use super::editor::canvas::Icons;
 use super::video::export::Info;
 use super::video::player::Player;
 use super::{ACCENT, FAILURE, SUCCESS, file_name, fonts, primary_button, show_in_folder};
-use crate::capture::launch;
+use crate::launch::launch;
 use background::{Outcome, Scan, Task, Thumbnails};
 use dialogs::Dialog;
 use document::{Document, media_of_project, project_path};
@@ -745,8 +745,8 @@ impl Cutter {
         let context = ui.ctx().clone();
         let ready = self.opened.is_some();
         // `None` là vạch ngăn; nút mờ khi chưa mở file.
-        fn item(ui: &mut egui::Ui, enabled: bool, text: &str, keys: &str) -> bool {
-            let clicked = ui.add_enabled(enabled, egui::Button::new(text).shortcut_text(keys)).clicked();
+        fn item(ui: &mut egui::Ui, enabled: bool, text: &str, keys: &'static str) -> bool {
+            let clicked = ui.add_enabled(enabled, egui::Button::new(text).shortcut_text(fc_model::lang::shortcut(keys))).clicked();
             if clicked {
                 ui.close_menu();
             }
@@ -867,7 +867,7 @@ impl Cutter {
         });
     }
 
-    fn segment_menu(&mut self, ui: &mut egui::Ui, context: &egui::Context, item: fn(&mut egui::Ui, bool, &str, &str) -> bool) {
+    fn segment_menu(&mut self, ui: &mut egui::Ui, context: &egui::Context, item: fn(&mut egui::Ui, bool, &str, &'static str) -> bool) {
         let Some(opened) = &mut self.opened else {
             ui.weak(tr("Open a video first.", "Hãy mở video trước."));
             return;

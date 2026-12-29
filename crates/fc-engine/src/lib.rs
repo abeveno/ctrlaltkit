@@ -7,6 +7,8 @@ mod heif;
 pub mod image_io;
 pub mod job;
 mod jpeg;
+#[cfg(not(windows))]
+mod mac;
 pub mod office;
 pub mod pdf;
 pub mod platform;

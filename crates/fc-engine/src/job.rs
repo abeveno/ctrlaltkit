@@ -204,8 +204,8 @@ impl Engine {
         if !job.input.is_file() {
             return Err(JobError::InputNotFound);
         }
-        // 32 và 33: chương trình khác đang mở mà không cho đọc chung.
-        if std::fs::File::open(&job.input).is_err_and(|e| matches!(e.raw_os_error(), Some(32 | 33))) {
+        // 32 và 33: chương trình khác đang mở mà không cho đọc chung. Chỉ Windows khoá file như vậy.
+        if cfg!(windows) && std::fs::File::open(&job.input).is_err_and(|e| matches!(e.raw_os_error(), Some(32 | 33))) {
             return Err(JobError::InputInUse);
         }
         if extension == "cda" {
@@ -232,8 +232,9 @@ impl Engine {
             &self.context,
         );
         if let Some(folder) = &job.output_folder {
-            let name = path.rsplit('\\').next().unwrap_or_default();
-            path = format!("{}\\{name}", folder.display().to_string().trim_end_matches('\\'));
+            use std::path::MAIN_SEPARATOR;
+            let name = path.rsplit(MAIN_SEPARATOR).next().unwrap_or_default();
+            path = format!("{}{MAIN_SEPARATOR}{name}", folder.display().to_string().trim_end_matches(MAIN_SEPARATOR));
         }
         if !paths::is_valid_path(&path) {
             return Err(JobError::InvalidOutputPath(path));

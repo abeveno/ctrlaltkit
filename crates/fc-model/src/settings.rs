@@ -263,8 +263,13 @@ fn portable_folder() -> Option<&'static PathBuf> {
     PORTABLE_FOLDER.get()?.as_ref()
 }
 
-fn local_app_data() -> Option<PathBuf> {
-    std::env::var_os("LOCALAPPDATA").map(PathBuf::from)
+/// Thư mục riêng của ứng dụng trên máy này.
+fn data_folder() -> Option<PathBuf> {
+    if cfg!(windows) {
+        std::env::var_os("LOCALAPPDATA").map(|folder| PathBuf::from(folder).join("FileConverterRust"))
+    } else {
+        std::env::var_os("HOME").map(|home| PathBuf::from(home).join("Library/Application Support/Ctrl-Alt-Kit"))
+    }
 }
 
 pub fn user_settings_path() -> Option<PathBuf> {
@@ -274,12 +279,15 @@ pub fn user_settings_path() -> Option<PathBuf> {
     if let Some(folder) = portable_folder() {
         return Some(folder.join("Settings.user.xml"));
     }
-    Some(local_app_data()?.join("FileConverterRust").join("Settings.user.xml"))
+    Some(data_folder()?.join("Settings.user.xml"))
 }
 
 /// Thiết lập của bản .NET: chỉ đọc để nhập sang, không bao giờ ghi đè.
 pub fn legacy_settings_path() -> Option<PathBuf> {
-    Some(local_app_data()?.join("FileConverter").join("Settings.user.xml"))
+    if !cfg!(windows) {
+        return None;
+    }
+    Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("FileConverter").join("Settings.user.xml"))
 }
 
 fn add_inputs(preset: &mut Preset) {

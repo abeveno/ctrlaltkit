@@ -1,4 +1,4 @@
-//! Phát video để xem trước: ffmpeg giải mã, âm thanh qua waveOut.
+//! Phát video để xem trước: ffmpeg giải mã, âm thanh ra loa.
 
 use std::io::Read;
 use std::process::{Child, Stdio};
@@ -10,12 +10,9 @@ use eframe::egui;
 use fc_cut::{Media, run};
 use fc_engine::platform::KillOnClose;
 use image::RgbaImage;
-use windows::Win32::Media::Audio::{
-    CALLBACK_NULL, HWAVEOUT, WAVE_FORMAT_PCM, WAVE_MAPPER, WAVEFORMATEX, WAVEHDR, WHDR_DONE, waveOutClose, waveOutOpen, waveOutPrepareHeader,
-    waveOutReset, waveOutUnprepareHeader, waveOutWrite,
-};
 
 use super::export::Info;
+use super::speaker::Speaker;
 
 struct Shared {
     frame: Mutex<Option<(f64, Arc<RgbaImage>)>>,
@@ -231,61 +228,35 @@ impl Drop for Player {
     }
 }
 
-/// Loa đổi cờ này từ luồng khác, nên phải đọc lại từ bộ nhớ mỗi lần.
-fn is_done(header: &WAVEHDR) -> bool {
-    unsafe { std::ptr::read_volatile(header) }.dwFlags & WHDR_DONE != 0
-}
-
 fn play_sound(feed: &Feed, from: f64, to: f64, volume: f32, speed: f64, current: &dyn Fn() -> bool, ready: &AtomicBool) {
     let Some(audio) = feed.audio else { return };
     let length = format!("{:.4}", (to - from).max(0.0) / speed);
     let filter = format!("a{},volume={volume:.3}{}", run::TRIM, tempo(speed));
     let arguments = ["-map", &format!("0:{audio}"), "-t", &length, "-af", &filter, "-f", "s16le", "-ar", "48000", "-ac", "2"];
     let Some((_pipe, mut stdout)) = Pipe::open(&feed.media, from, &arguments) else { return };
-    const BLOCK: usize = 48_000 * 4 / 20;
-    let format = WAVEFORMATEX { wFormatTag: WAVE_FORMAT_PCM as u16, nChannels: 2, nSamplesPerSec: 48_000, nAvgBytesPerSec: 192_000, nBlockAlign: 4, wBitsPerSample: 16, cbSize: 0 };
-    unsafe {
-        let mut device = HWAVEOUT::default();
-        if waveOutOpen(Some(&mut device), WAVE_MAPPER, &format, None, None, CALLBACK_NULL) != 0 {
-            return;
-        }
-        // Bộ đệm và phần đầu của nó phải nằm yên một chỗ cho tới khi loa phát xong.
-        let mut blocks: Vec<(Box<WAVEHDR>, Vec<u8>)> = (0..6).map(|_| (Box::default(), vec![0u8; BLOCK])).collect();
-        for (header, data) in &mut blocks {
-            **header = WAVEHDR { lpData: windows::core::PSTR(data.as_mut_ptr()), dwBufferLength: BLOCK as u32, ..Default::default() };
-            waveOutPrepareHeader(device, &mut **header, size_of::<WAVEHDR>() as u32);
-            header.dwFlags |= WHDR_DONE;
-        }
-        'playing: loop {
-            for (header, data) in &mut blocks {
-                while !is_done(header) || !ready.load(Ordering::SeqCst) {
-                    if !current() {
-                        break 'playing;
-                    }
-                    std::thread::sleep(Duration::from_millis(4));
-                }
-                let mut filled = 0;
-                while filled < BLOCK {
-                    match stdout.read(&mut data[filled..]) {
-                        Ok(count) if count > 0 => filled += count,
-                        _ => break,
-                    }
-                }
-                if filled == 0 || !current() {
-                    break 'playing;
-                }
-                header.dwBufferLength = filled as u32;
-                header.dwFlags &= !WHDR_DONE;
-                waveOutWrite(device, &mut **header, size_of::<WAVEHDR>() as u32);
+    let Some(mut speaker) = Speaker::open() else { return };
+    loop {
+        while !speaker.has_room() || !ready.load(Ordering::SeqCst) {
+            if !current() {
+                return;
             }
+            std::thread::sleep(Duration::from_millis(4));
         }
-        while current() && blocks.iter().any(|(h, _)| !is_done(h)) {
-            std::thread::sleep(Duration::from_millis(5));
+        let filled = speaker.play(|block| {
+            let mut filled = 0;
+            while filled < block.len() {
+                match stdout.read(&mut block[filled..]) {
+                    Ok(count) if count > 0 => filled += count,
+                    _ => break,
+                }
+            }
+            if current() { filled } else { 0 }
+        });
+        if filled == 0 {
+            break;
         }
-        waveOutReset(device);
-        for (header, _) in &mut blocks {
-            waveOutUnprepareHeader(device, &mut **header, size_of::<WAVEHDR>() as u32);
-        }
-        waveOutClose(device);
+    }
+    while current() && !speaker.is_silent() {
+        std::thread::sleep(Duration::from_millis(5));
     }
 }

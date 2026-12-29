@@ -11,6 +11,10 @@ use fc_model::{Category, HardwareAcceleration, OutputType, PostAction, Preset, S
 use super::{FAILURE, Next, primary_button};
 use crate::i18n::{self, T, t};
 
+fn same_as_system() -> &'static str {
+    if cfg!(windows) { t(T::LanguageAuto) } else { tr("Same as the system", "Theo hệ thống") }
+}
+
 #[derive(Clone, Copy, PartialEq)]
 enum Tab {
     Presets,
@@ -72,7 +76,7 @@ impl Editor {
             context.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             self.leaving = Some(Leave::Window);
         }
-        if (changed || self.message.is_some()) && context.input_mut(|i| i.consume_key(egui::Modifiers::CTRL, egui::Key::S)) {
+        if (changed || self.message.is_some()) && context.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::S)) {
             self.save();
         }
         if let Some(leave) = self.leaving {
@@ -314,10 +318,10 @@ impl Editor {
         egui::Grid::new("application").num_columns(2).spacing([24.0, 12.0]).show(ui, |ui| {
             ui.label(t(T::Language));
             let current = Language::from_code(&settings.language);
-            let shown = if settings.language.is_empty() { t(T::LanguageAuto) } else { current.unwrap_or(Language::English).name() };
+            let shown = if settings.language.is_empty() { same_as_system() } else { current.unwrap_or(Language::English).name() };
             egui::ComboBox::from_id_salt("language").height(400.0).selected_text(shown).show_ui(ui, |ui| {
                 let languages = lang::ALL.map(|l| (l.code(), l.name()));
-                for (code, name) in [("", t(T::LanguageAuto))].into_iter().chain(languages) {
+                for (code, name) in [("", same_as_system())].into_iter().chain(languages) {
                     if ui.selectable_label(shown == name, name).clicked() {
                         settings.language = code.to_owned();
                         lang::set(code);
@@ -335,23 +339,26 @@ impl Editor {
             });
             ui.end_row();
 
-            ui.label(t(T::HardwareAcceleration));
-            let name = |mode| match mode {
-                HardwareAcceleration::Off => t(T::Off),
-                HardwareAcceleration::Cuda => "NVIDIA (NVENC)",
-                HardwareAcceleration::Amf => "AMD (AMF)",
-            };
-            egui::ComboBox::from_id_salt("hardware").selected_text(name(settings.hardware_acceleration)).show_ui(
-                ui,
-                |ui| {
-                    for mode in HardwareAcceleration::ALL {
-                        ui.selectable_value(&mut settings.hardware_acceleration, *mode, name(*mode));
-                    }
-                },
-            )
-            .response
-            .on_hover_text(t(T::HardwareHint));
-            ui.end_row();
+            // Hai cách này chỉ có trên máy có card NVIDIA hoặc AMD.
+            if cfg!(windows) {
+                ui.label(t(T::HardwareAcceleration));
+                let name = |mode| match mode {
+                    HardwareAcceleration::Off => t(T::Off),
+                    HardwareAcceleration::Cuda => "NVIDIA (NVENC)",
+                    HardwareAcceleration::Amf => "AMD (AMF)",
+                };
+                egui::ComboBox::from_id_salt("hardware").selected_text(name(settings.hardware_acceleration)).show_ui(
+                    ui,
+                    |ui| {
+                        for mode in HardwareAcceleration::ALL {
+                            ui.selectable_value(&mut settings.hardware_acceleration, *mode, name(*mode));
+                        }
+                    },
+                )
+                .response
+                .on_hover_text(t(T::HardwareHint));
+                ui.end_row();
+            }
         });
         ui.add_space(8.0);
         ui.checkbox(&mut settings.copy_to_clipboard, t(T::CopyToClipboard));
