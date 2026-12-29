@@ -39,7 +39,8 @@ pub struct Cf(*const c_void);
 impl Cf {
     /// `pointer` phải là đối tượng mà nơi gọi có quyền sở hữu (từ hàm "Create" hoặc "Copy").
     pub unsafe fn new(pointer: *const c_void) -> Option<Cf> {
-        (!pointer.is_null()).then_some(Cf(pointer))
+        // Không dùng `then_some`: đối tượng rỗng được tạo ra rồi huỷ ngay sẽ làm macOS dừng cả chương trình.
+        (!pointer.is_null()).then(|| Cf(pointer))
     }
 
     pub fn as_ptr(&self) -> *const c_void {

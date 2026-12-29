@@ -710,7 +710,7 @@ mod tests {
         // Thẻ hướng "xoay 90 độ" phải biến mất vì ảnh đã thẳng.
         let exif = b"II*\0\x08\0\0\0\x01\0\x12\x01\x03\0\x01\0\0\0\x06\0\0\0\0\0\0\0".to_vec();
         let picture = Picture { icc: Some(vec![7; 300]), exif: Some(exif.clone()), ..Picture::new(gradient(300, 200)) };
-        for (output, limit) in [(OutputType::Tiff, 0.0), (OutputType::Bmp, 0.0), (OutputType::Heic, 2.0), (OutputType::Jxl, 2.0)] {
+        for (output, limit) in [(OutputType::Tiff, 0.0), (OutputType::Bmp, 0.0), (OutputType::Heic, 2.0), (OutputType::Jxl, 2.0)].into_iter().filter(|(o, _)| o.is_available()) {
             let path = folder.path().join(format!("a.{}", output.extension()));
             // Hồ sơ màu giả làm libjxl từ chối.
             let source = if output == OutputType::Jxl { Picture::new(picture.image.clone()) } else { Picture { icc: picture.icc.clone(), exif: picture.exif.clone(), ..Picture::new(picture.image.clone()) } };

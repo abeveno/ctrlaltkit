@@ -124,12 +124,14 @@ jobs:
           hdiutil detach mounted
           result=0
           scripts/try-mac.sh "$RUNNER_TEMP/Ctrl-Alt-Kit.app" 2>&1 | tee try.txt || result=1
+          mv screenshots/windows.png "screenshots/windows-${{ matrix.os }}.png" || true
           python3 scripts/ci-notes.py notice try.txt
           exit $result
 
-      - uses: actions/upload-artifact@v6
+      # Một ảnh duy nhất, xem được ngay trong trình duyệt.
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: screenshots-${{ matrix.os }}
-          path: screenshots
+          path: screenshots/windows-${{ matrix.os }}.png
+          archive: false
           if-no-files-found: ignore

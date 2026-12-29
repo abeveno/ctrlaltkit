@@ -2,6 +2,7 @@
 # Dùng thử bản macOS đã đóng gói, như một người dùng mới: chuyển đổi, công cụ, rồi các phần AI phải tải về.
 #   scripts/try-mac.sh <Ctrl-Alt-Kit.app>
 set -uo pipefail
+shopt -s extglob
 app=$(cd "$1" && pwd)/Contents/MacOS
 kit="$app/CtrlAltKit"
 folder=$(mktemp -d)/"Thử nghiệm"
@@ -42,10 +43,31 @@ try "PDF → PNG" "" to "To Png" "ảnh.pdf"
 try "TXT → EPUB" "sách.epub" to "To Epub" "sách.txt"
 try "EPUB → MOBI" "sách.mobi" to "To Mobi" "sách.epub"
 try "EPUB → DOCX" "sách.docx" to "To Docx" "sách.epub"
+# Mọi preset mặc định, trừ các preset đổi cỡ và xoay.
+"$kit" --list-presets | grep -v '^\(Scale\|Rotate\|Extract\)' > presets.txt
+for source in "phim.mp4" "ảnh.png" "sách.epub"; do
+  mkdir -p presets && cp "$source" presets/
+  while read -r name; do
+    case "$source/$name" in
+      phim*/*"To "@(Mkv|Mp4|Webm|Ogv|Avi|Gif|Ogg|Flac|Wav|Mp3|Aac|M4a|Mov|Opus)*) ;;
+      ảnh*/*"To "@(Png|Webp|Jpg|Ico|Heic|Tiff|Bmp|Avif)) ;;
+      sách*/*"To "@(Azw3|Fb2|Html|Txt)) ;;
+      *) continue ;;
+    esac
+    try "$source: $name" "" "$kit" --no-window --conversion-preset "$name" --output-folder "$folder/presets" "$source"
+  done < presets.txt
+done
+ls presets | tr '\n' ' '; echo
 [ -d "/Applications/Google Chrome.app" ] && try "EPUB → PDF" "sách.pdf" to "To Pdf" "sách.epub"
 
-for id in onnxruntime upscale kokoro vieneu speech; do try "download $id" "" "$kit" --install-component "$id"; done
+for id in onnxruntime upscale background erase vocals kokoro vieneu speech; do try "download $id" "" "$kit" --install-component "$id"; done
 try "upscale" "" "$kit" --no-window --tool upscale "ảnh.png" --option scale=2
+try "remove the background" "" "$kit" --no-window --tool remove-background "ảnh.png"
+try "erase an object" "" "$kit" --no-window --tool erase-object "ảnh.png" --option "mask=box 0.2,0.2 0.4,0.4"
+try "separate vocals" "" "$kit" --no-window --tool vocals "phim.mp3"
+try "extract the sound" "" "$kit" --no-window --tool extract-audio "phim.mp4" --option format=original
+/usr/bin/zip -q "gói.zip" "sách.txt" && try "unpack" "sách (2).txt" "$kit" --no-window --tool extract "gói.zip" --option place=own
+printf '0.5,2,a\n' > "đoạn.csv" && try "cut" "" "$kit" --no-window --cut "phim.mp4" --segments "đoạn.csv"
 try "audiobook Kokoro" "" "$kit" --no-window --tool audiobook "book.txt" --option language=en-us --option format=mp3
 try "audiobook VieNeu" "" "$kit" --no-window --tool audiobook "sách.txt" --option language=vi --option format=mp3
 ls -la
@@ -78,5 +100,5 @@ for arguments in "" "--settings" "--edit ảnh.png" "--cut phim.mp4" "--tool aud
   fi
   kill $id 2>/dev/null; wait $id 2>/dev/null
 done
-[ -z "${SCREENSHOTS:-}" ] || { mkdir -p "$SCREENSHOTS"; cp "$folder"/cửa*.png "$SCREENSHOTS/" 2>/dev/null; }
+[ -z "${SCREENSHOTS:-}" ] || { mkdir -p "$SCREENSHOTS"; "$app/ffmpeg" -v error -y -pattern_type glob -i "$folder/cửa*.png" -vf "scale=1280:-2,tile=2x3" -frames:v 1 "$SCREENSHOTS/windows.png"; }
 exit $failed

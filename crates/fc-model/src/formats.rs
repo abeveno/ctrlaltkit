@@ -32,6 +32,13 @@ output_types! {
     Epub => "epub", Azw3 => "azw3", Mobi => "mobi", Fb2 => "fb2", Docx => "docx", Html => "html", Txt => "txt",
 }
 
+impl OutputType {
+    /// ffmpeg đi kèm bản macOS không ghi được JPEG XL.
+    pub fn is_available(self) -> bool {
+        cfg!(windows) || self != OutputType::Jxl
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Category {
     Audio,

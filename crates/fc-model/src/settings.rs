@@ -84,7 +84,7 @@ impl Settings {
         for preset in &mut self.presets {
             preset.input_types.retain(|t| t != "cda" && t != "xcf");
         }
-        self.presets.retain(|p| !p.input_types.is_empty());
+        self.presets.retain(|p| p.output().is_available() && !p.input_types.is_empty());
     }
 
     /// Bổ sung một lần các preset mặc định ra đời sau file thiết lập này. Đã nhận rồi mà người dùng xoá thì thôi.

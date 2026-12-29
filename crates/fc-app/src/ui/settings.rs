@@ -412,7 +412,7 @@ fn edit_preset(ui: &mut egui::Ui, preset: &mut Preset, context: &TemplateContext
         ui.label(t(T::OutputFormat));
         let mut output = preset.output();
         egui::ComboBox::from_id_salt("output").height(400.0).selected_text(output.name()).show_ui(ui, |ui| {
-            for candidate in OutputType::ALL {
+            for candidate in OutputType::ALL.iter().filter(|o| o.is_available()) {
                 ui.selectable_value(&mut output, *candidate, candidate.name());
             }
         });
