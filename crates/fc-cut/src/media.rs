@@ -295,6 +295,8 @@ pub fn parse(log: &str) -> Media {
             at = At::Other;
         }
     }
+    // ffmpeg mới in các luồng thuộc một nhóm trước, nên thứ tự có thể là 0, 2, 1.
+    media.streams.sort_by_key(|s| s.index);
     // Thẻ do bộ ghi file tự đặt; sửa hay hiện ra đều vô nghĩa.
     media.tags.retain(|(k, _)| !["major_brand", "minor_version", "compatible_brands"].contains(&k.as_str()));
     media
@@ -368,6 +370,31 @@ At least one output file must be specified
         assert_eq!((audio.language.as_str(), audio.sample_rate, audio.dispositions.len()), ("vie", 44100, 2));
         assert_eq!((media.streams[2].kind, media.streams[2].codec.as_str()), (Kind::Attachment, "ttf"));
         assert!(media.streams[3].is_cover());
+    }
+
+    /// Cách in của ffmpeg 9 với file MP4 có mã thời gian.
+    #[test]
+    fn grouped_streams_keep_their_order() {
+        let media = parse(
+            "Input #0, mov,mp4, from 'x.mp4':
+  Duration: 00:00:12.00, start: 0.000000, bitrate: 377 kb/s
+  Stream group #0:0[0x3]: Track Reference:
+    Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 320x240 [SAR 1:1 DAR 4:3], 301 kb/s, 30 fps, 30 tbr, 15360 tbn (default)
+      Metadata:
+        timecode        : 01:00:00:00
+      Side data:
+        Display Matrix: rotation of -90.00 degrees
+    Stream #0:2[0x3](eng): Data: none (tmcd / 0x64636D74), 0 kb/s
+      Metadata:
+        timecode        : 01:00:00:00
+  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, mono, fltp, 68 kb/s (default)
+    Metadata:
+      handler_name    : SoundHandler
+",
+        );
+        assert_eq!(media.streams.iter().map(|s| (s.index, s.kind)).collect::<Vec<_>>(), [(0, Kind::Video), (1, Kind::Audio), (2, Kind::Data)]);
+        assert_eq!(media.streams[0].display_size(), (240, 320));
+        assert_eq!(media.streams[1].tag("handler_name"), Some("SoundHandler"));
     }
 
     #[test]

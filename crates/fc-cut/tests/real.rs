@@ -81,7 +81,8 @@ fn hashes(path: &Path, arguments: &[&str]) -> Vec<(f64, String)> {
 }
 
 fn frames(path: &Path) -> Vec<(f64, String)> {
-    hashes(path, &["-map", "0:v:0", "-fps_mode", "passthrough", "-f", "framemd5"])
+    // Đếm giờ theo vạch của file; mặc định ffmpeg mới làm tròn về từng khung hình.
+    hashes(path, &["-map", "0:v:0", "-fps_mode", "passthrough", "-enc_time_base", "demux", "-f", "framemd5"])
 }
 
 fn sounds(path: &Path) -> Vec<(f64, String)> {

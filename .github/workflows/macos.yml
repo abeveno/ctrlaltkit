@@ -73,8 +73,8 @@ jobs:
           set -o pipefail
           cargo test --workspace --no-fail-fast --locked 2>&1 | tee test.txt || {
             # Giữ phần báo lỗi làm chú thích để đọc nhanh.
-            grep -E '^test .*FAILED|panicked at|^test result|^error|^  *(left|right):|^---- ' -A3 test.txt | grep -v '^test .* ok$' | tail -c 30000 > failed.txt
-            python3 -c "print('::error::' + open('failed.txt').read().replace('%', '%25').replace('\n', '%0A'))"
+            grep -E '^test .*FAILED|panicked at|^test result|^error|^  *(left|right):|^---- ' -A3 test.txt | grep -v '^test .* ok$' > failed.txt
+            python3 scripts/ci-notes.py error failed.txt
             exit 1
           }
 
@@ -86,7 +86,7 @@ jobs:
           cp "$RUNNER_TEMP/ffmpeg/versions.txt" licences/ffmpeg-versions.txt
           curl -fsSL --retry 3 -o licences/ffmpeg-LICENSE.txt https://raw.githubusercontent.com/FFmpeg/FFmpeg/n7.1.1/COPYING.GPLv3
           scripts/package-mac.sh "$RUNNER_TEMP/ffmpeg/ffmpeg" whisper/whisper-cli licences 2>&1 | tee package.txt || {
-            python3 -c "print('::error::' + open('package.txt').read()[-6000:].replace('%', '%25').replace('\n', '%0A'))"
+            python3 scripts/ci-notes.py error package.txt
             exit 1
           }
 
@@ -119,7 +119,7 @@ jobs:
           hdiutil detach mounted
           result=0
           scripts/try-mac.sh "$RUNNER_TEMP/Ctrl-Alt-Kit.app" 2>&1 | tee try.txt || result=1
-          python3 -c "print('::notice::' + open('try.txt').read()[-30000:].replace('%', '%25').replace('\n', '%0A'))"
+          python3 scripts/ci-notes.py notice try.txt
           exit $result
 
       - uses: actions/upload-artifact@v6
