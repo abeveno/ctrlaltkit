@@ -49,7 +49,8 @@ for source in "phim.mp4" "ảnh.png" "sách.epub"; do
   mkdir -p presets && cp "$source" presets/
   while read -r name; do
     case "$source/$name" in
-      phim*/*"To "@(Mkv|Mp4|Webm|Ogv|Avi|Gif|Ogg|Flac|Wav|Mp3|Aac|M4a|Mov|Opus)?(" ("*) ;;
+      phim*/*"To Avif") continue ;;
+      phim*/*"To "@(Mkv|Mp4|Webm|Ogv|Avi|Gif|Ogg|Flac|Wav|Mp3|Aac|M4a|Mov|Opus)*) ;;
       ảnh*/*"To "@(Png|Webp|Jpg|Ico|Heic|Tiff|Bmp|Avif)) ;;
       sách*/*"To "@(Azw3|Fb2|Html|Txt)) ;;
       *) continue ;;

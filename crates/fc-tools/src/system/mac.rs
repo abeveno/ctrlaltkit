@@ -22,8 +22,16 @@ pub fn free_space(folder: &Path) -> Option<u64> {
 /// Mở một file mà không ai khác khoá được nữa cho tới khi nó đóng, kể cả vì chương trình bị tắt ngang.
 pub fn lock_file(path: &Path, create: bool) -> std::io::Result<File> {
     let file = OpenOptions::new().write(true).create(create).truncate(false).open(path)?;
-    if unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } != 0 {
-        return Err(std::io::Error::last_os_error());
+    // Một chương trình con đang được mở giữ ké khoá vừa nhả trong chốc lát, nên thử lại vài lần rồi mới báo bận.
+    for attempt in 0.. {
+        if unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } == 0 {
+            break;
+        }
+        let error = std::io::Error::last_os_error();
+        if attempt == 15 || error.kind() != std::io::ErrorKind::WouldBlock {
+            return Err(error);
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
     }
     Ok(file)
 }
