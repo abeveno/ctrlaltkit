@@ -3720,3 +3720,126 @@ msgstr "O Microsoft Edge é necessário para criar um PDF de um livro, mas não 
 
 msgid "This book is protected against copying (DRM), so it cannot be opened here."
 msgstr "Este livro está protegido contra cópia (DRM), por isso não pode ser aberto aqui."
+
+msgid "About"
+msgstr "Faltam cerca de"
+
+msgid "Another window is already reading this book with this voice."
+msgstr "Outra janela já está lendo este livro com esta voz."
+
+msgid "Chinese (Mandarin)"
+msgstr "Chinês (mandarim)"
+
+msgid "Choose the language of the book first."
+msgstr "Escolha primeiro o idioma do livro."
+
+msgid "Choose the language..."
+msgstr "Escolha o idioma..."
+
+msgid "Continued from the part read last time."
+msgstr "Continuado a partir da parte lida da última vez."
+
+msgid "English (American)"
+msgstr "Inglês (americano)"
+
+msgid "English (British)"
+msgstr "Inglês (britânico)"
+
+msgid "French"
+msgstr "Francês"
+
+msgid "Hindi"
+msgstr "Hindi"
+
+msgid "Italian"
+msgstr "Italiano"
+
+msgid "Language of the book"
+msgstr "Idioma do livro"
+
+msgid "M4B, one file with chapters and a cover"
+msgstr "M4B, um arquivo com capítulos e capa"
+
+msgid "MP3, one file"
+msgstr "MP3, um arquivo"
+
+msgid "MP3, one file per chapter"
+msgstr "MP3, um arquivo por capítulo"
+
+msgid "Make an audiobook with an AI voice..."
+msgstr "Criar audiolivro com voz de IA..."
+
+msgid "Multilingual AI voices"
+msgstr "Vozes de IA multilíngues"
+
+msgid "Only read about one minute, to try the voice"
+msgstr "Ler só cerca de um minuto, para testar a voz"
+
+msgid "Portuguese (Brazil)"
+msgstr "Português (Brasil)"
+
+msgid "Read by an AI voice:"
+msgstr "Lido por uma voz de IA:"
+
+msgid "Reads Vietnamese books aloud with 25 voices (VieNeu-TTS)."
+msgstr "Lê livros em vietnamita em voz alta com 25 vozes (VieNeu-TTS)."
+
+msgid "Reads books aloud in English, Spanish, French, Hindi, Italian, Portuguese and Chinese (Kokoro)."
+msgstr "Lê livros em voz alta em inglês, espanhol, francês, hindi, italiano, português e chinês (Kokoro)."
+
+msgid "Spanish"
+msgstr "Espanhol"
+
+msgid "This document has no text, only scanned pages. Copy the text with OCR first."
+msgstr "Este documento não tem texto, só páginas digitalizadas. Copie o texto com OCR primeiro."
+
+msgid "Vietnamese"
+msgstr "Vietnamita"
+
+msgid "Vietnamese AI voices"
+msgstr "Vozes de IA em vietnamita"
+
+msgid "You can stop at any time. The part already read is kept for 14 days; run the tool again with the same voice to continue."
+msgstr "Você pode parar a qualquer momento. A parte já lida fica guardada por 14 dias; execute a ferramenta de novo com a mesma voz para continuar."
+
+msgid "_audiobook"
+msgstr "_audiolivro"
+
+msgid "_sample"
+msgstr "_amostra"
+
+msgid "central accent"
+msgstr "sotaque do centro"
+
+msgid "chapters:"
+msgstr "capítulos:"
+
+msgid "everyday speech"
+msgstr "fala do dia a dia"
+
+msgid "h"
+msgstr "h"
+
+msgid "man"
+msgstr "homem"
+
+msgid "min left"
+msgstr "min"
+
+msgid "news"
+msgstr "notícias"
+
+msgid "northern accent"
+msgstr "sotaque do norte"
+
+msgid "southern accent"
+msgstr "sotaque do sul"
+
+msgid "storytelling"
+msgstr "narração de histórias"
+
+msgid "the text looks like"
+msgstr "o texto parece estar em"
+
+msgid "woman"
+msgstr "mulher"

@@ -67,12 +67,37 @@ pub fn finished<T>(thread: &mut Option<JoinHandle<Result<T>>>) -> Option<Result<
 enum Stage {
     Loading(Option<JoinHandle<Result<Vec<Field>>>>),
     Form { error: Option<String> },
-    Running { control: Arc<Control>, thread: Option<JoinHandle<Result<Report>>>, canceling: bool },
+    Running { control: Arc<Control>, thread: Option<JoinHandle<Result<Report>>>, canceling: bool, pace: Pace },
     Done { report: Report, text: String },
     /// Chưa có mô hình mà công cụ cần.
     Missing { component: &'static Component, size: u64, job: Option<Job>, error: Option<String> },
     /// Không mở được file để biết có những ô nào.
     Broken(String),
+}
+
+/// Đoán thời gian còn lại của việc dài.
+#[derive(Default)]
+struct Pace {
+    /// Lúc tiến độ bắt đầu nhích. Việc làm tiếp từ lần trước bắt đầu từ giữa chừng nên không tính từ 0.
+    from: Option<(std::time::Instant, f32)>,
+}
+
+impl Pace {
+    fn left(&mut self, progress: f32) -> Option<String> {
+        if progress < 0.03 {
+            return None;
+        }
+        let (start, first) = *self.from.get_or_insert((std::time::Instant::now(), progress));
+        let elapsed = start.elapsed().as_secs_f32();
+        if elapsed < 20.0 || progress - first < 0.005 {
+            return None;
+        }
+        let minutes = (elapsed * (1.0 - progress) / (progress - first) / 60.0).ceil() as u32;
+        (minutes > 1).then(|| {
+            let time = if minutes >= 60 { format!("{} {} {}", minutes / 60, tr("h", "giờ"), minutes % 60) } else { minutes.to_string() };
+            format!("{} {time} {}", tr("About", "Còn khoảng"), tr("min left", "phút"))
+        })
+    }
 }
 
 struct Window {
@@ -97,7 +122,7 @@ impl Window {
         let control = Arc::new(Control::default());
         let (shared, id, files, values) = (Arc::clone(&control), self.tool.id, self.files.clone(), self.values.clone());
         let thread = work(context, move || fc_tools::run(id, &files, &values, &shared));
-        self.stage = Stage::Running { control, thread: Some(thread), canceling: false };
+        self.stage = Stage::Running { control, thread: Some(thread), canceling: false, pace: Pace::default() };
     }
 
     fn advance(&mut self, context: &egui::Context) {
@@ -291,8 +316,9 @@ impl eframe::App for Window {
                     }
                 });
             }
-            Stage::Running { control, canceling, .. } => {
+            Stage::Running { control, canceling, pace, .. } => {
                 let progress = control.progress();
+                let left = pace.left(progress);
                 ui.add_space(ui.available_height() * 0.35);
                 ui.vertical_centered(|ui| {
                     ui.label(if *canceling { tr("Canceling...", "Đang huỷ...") } else { tr("Working...", "Đang làm...") });
@@ -301,6 +327,16 @@ impl eframe::App for Window {
                         ui.add(egui::ProgressBar::new(progress).desired_width(ui.available_width() * 0.8).fill(ACCENT).text(format!("{:.0}%", progress * 100.0)));
                     } else {
                         ui.spinner();
+                    }
+                    if let Some(left) = left.filter(|_| !*canceling) {
+                        ui.weak(left);
+                    }
+                    if self.tool.id == "audiobook" {
+                        ui.add_space(12.0);
+                        ui.weak(tr(
+                            "You can stop at any time. The part already read is kept for 14 days; run the tool again with the same voice to continue.",
+                            "Dừng lúc nào cũng được. Phần đã đọc được giữ 14 ngày; chạy lại với cùng giọng đọc là làm tiếp.",
+                        ));
                     }
                 });
             }

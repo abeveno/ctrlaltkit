@@ -7,9 +7,13 @@ use anyhow::{Context, Result, anyhow, bail};
 use fc_capture::tr;
 use ort::session::Session;
 use ort::session::builder::GraphOptimizationLevel;
-use ort::value::{TensorRef, ValueType};
+use ort::memory::Allocator;
+use ort::session::SessionInputValue;
+use ort::tensor::PrimitiveTensorElementType;
+use ort::value::{DynValue, Tensor, TensorRef, ValueType};
 use windows::Win32::Foundation::ERROR_MOD_NOT_FOUND;
 use windows::Win32::System::LibraryLoader::{LOAD_WITH_ALTERED_SEARCH_PATH, LoadLibraryExW};
+use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
 use windows::core::HSTRING;
 
 use crate::components;
@@ -33,22 +37,74 @@ fn plain(error: ort::Error) -> anyhow::Error {
     anyhow!("ONNX Runtime: {error}")
 }
 
+/// Nạp ONNX Runtime một lần. `ort` tự dừng cả chương trình nếu không nạp được, nên thử trước để báo lỗi tử tế.
+fn runtime() -> Result<()> {
+    static RUNTIME: OnceLock<Result<(), String>> = OnceLock::new();
+    let library = components::require(components::RUNTIME)?.join("onnxruntime.dll");
+    let ready = RUNTIME.get_or_init(|| {
+        load_library(&library).map_err(|e| format!("{e:#}"))?;
+        ort::init_from(library.display()).with_telemetry(false).commit().map_err(|e| e.to_string())?;
+        Ok(())
+    });
+    ready.clone().map_err(|e| anyhow!(e))
+}
+
+fn open(model: &Path, threads: usize) -> Result<Session> {
+    runtime()?;
+    let open = || Session::builder()?.with_optimization_level(GraphOptimizationLevel::Level3)?.with_intra_threads(threads)?.commit_from_file(model);
+    open().map_err(plain).with_context(|| format!("{} {}", tr("Cannot open the model", "Không mở được mô hình"), model.display()))
+}
+
+/// Số nhân thật của máy; chạy cả nhân ảo thường không nhanh hơn.
+pub fn cores() -> usize {
+    std::thread::available_parallelism().map_or(4, usize::from).div_ceil(2)
+}
+
+/// Mô hình có nhiều đầu vào, đầu ra mang tên và kiểu khác nhau.
+pub struct Net {
+    session: Session,
+}
+
+impl Net {
+    pub fn open(model: &Path, threads: usize) -> Result<Net> {
+        Ok(Net { session: open(model, threads)? })
+    }
+
+    /// Tên, kích thước và kiểu của các đầu vào.
+    pub fn inputs(&self) -> impl Iterator<Item = (&str, Vec<i64>)> {
+        self.session.inputs.iter().map(|i| match &i.input_type {
+            ValueType::Tensor { shape, .. } => (i.name.as_str(), shape.iter().copied().collect()),
+            _ => (i.name.as_str(), Vec::new()),
+        })
+    }
+
+    /// Trả về các đầu ra theo thứ tự của mô hình.
+    pub fn run(&mut self, inputs: Vec<(&str, SessionInputValue)>) -> Result<Vec<(String, DynValue)>> {
+        let mut options = ort::session::RunOptions::new().map_err(plain)?;
+        // Câu dài ngắn khác nhau làm vùng nhớ dành sẵn phình mãi khi đọc cả cuốn sách; trả lại sau mỗi lượt không làm chậm.
+        options.add_config_entry("memory.enable_memory_arena_shrinkage", "cpu:0").map_err(plain)?;
+        let outputs = self.session.run_with_options(inputs, &options).map_err(plain)?;
+        Ok(outputs.into_iter().map(|(name, value)| (name.to_owned(), value)).collect())
+    }
+}
+
+pub fn tensor<T: PrimitiveTensorElementType + std::fmt::Debug + Clone + 'static>(shape: &[i64], data: Vec<T>) -> Result<DynValue> {
+    // Tạo dữ liệu cũng cần thư viện; thiếu bước này `ort` sẽ tự nạp bản cũ có sẵn trong Windows rồi dừng chương trình.
+    runtime()?;
+    // `from_array` không nhận chiều bằng 0, dùng cho bộ nhớ còn trống của mô hình tự hồi quy.
+    let value = if data.is_empty() { Tensor::new(&Allocator::default(), shape.to_vec()) } else { Tensor::from_array((shape.to_vec(), data)) };
+    Ok(value.map_err(plain)?.into_dyn())
+}
+
+pub fn numbers<T: PrimitiveTensorElementType>(value: &DynValue) -> Result<(Vec<i64>, &[T])> {
+    let (shape, data) = value.try_extract_tensor::<T>().map_err(plain)?;
+    Ok((shape.iter().copied().collect(), data))
+}
+
 impl Model {
     /// Mở mô hình của một thành phần đã tải.
     pub fn open(component: &str) -> Result<Model> {
-        static RUNTIME: OnceLock<Result<(), String>> = OnceLock::new();
-        let model = components::require(component)?.join("model.onnx");
-        let library = components::require(components::RUNTIME)?.join("onnxruntime.dll");
-        // `ort` tự dừng cả chương trình nếu không nạp được, nên thử trước để báo lỗi tử tế.
-        let ready = RUNTIME.get_or_init(|| {
-            load_library(&library).map_err(|e| format!("{e:#}"))?;
-            ort::init_from(library.display()).with_telemetry(false).commit().map_err(|e| e.to_string())?;
-            Ok(())
-        });
-        ready.clone().map_err(|e| anyhow!(e))?;
-        let threads = std::thread::available_parallelism().map_or(4, usize::from).div_ceil(2);
-        let open = || Session::builder()?.with_optimization_level(GraphOptimizationLevel::Level3)?.with_intra_threads(threads)?.commit_from_file(&model);
-        Ok(Model { session: open().map_err(plain).with_context(|| format!("{} {}", tr("Cannot open the model", "Không mở được mô hình"), model.display()))? })
+        Ok(Model { session: open(&components::require(component)?.join("model.onnx"), cores())? })
     }
 
     /// Kích thước cố định của một đầu vào; chiều thay đổi được là -1.
@@ -74,5 +130,14 @@ impl Model {
         let last = outputs.len().checked_sub(1).context("the model returned nothing")?;
         let (shape, data) = outputs[last].try_extract_tensor::<f32>().map_err(plain)?;
         Ok((shape.iter().copied().collect(), data.to_vec()))
+    }
+}
+
+/// Số byte RAM còn trống.
+pub fn free_memory() -> u64 {
+    let mut status = MEMORYSTATUSEX { dwLength: size_of::<MEMORYSTATUSEX>() as u32, ..Default::default() };
+    match unsafe { GlobalMemoryStatusEx(&mut status) } {
+        Ok(()) => status.ullAvailPhys.min(status.ullAvailPageFile),
+        Err(_) => u64::MAX,
     }
 }

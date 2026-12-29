@@ -39,11 +39,18 @@ pub struct Download {
     sha256: &'static str,
     /// Tên lưu lại; để trống nếu là file ZIP cần giải nén.
     name: &'static str,
-    /// Những file lấy ra từ ZIP: phần đầu và phần cuối của tên.
+    /// Những file lấy ra từ ZIP: phần đầu và phần cuối của tên. Phần cuối mở đầu bằng "/" thì giữ nguyên thư mục con.
     unpack: &'static [(&'static str, &'static str)],
 }
 
 pub const RUNTIME: &str = "onnxruntime";
+
+/// Một giọng của Kokoro.
+macro_rules! voice {
+    ($name:literal, $sha256:literal) => {
+        Download { url: concat!("https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/", $name), size: 522_240, sha256: $sha256, name: $name, unpack: &[] }
+    };
+}
 
 pub static COMPONENTS: &[Component] = &[
     Component {
@@ -190,6 +197,169 @@ pub static COMPONENTS: &[Component] = &[
         ],
     },
     Component {
+        id: "vieneu",
+        english: "Vietnamese AI voices",
+        vietnamese: "Giọng đọc AI tiếng Việt",
+        use_english: "Reads Vietnamese books aloud with 25 voices (VieNeu-TTS).",
+        use_vietnamese: "Đọc sách tiếng Việt thành audiobook, có 25 giọng ba miền (VieNeu-TTS).",
+        page: "https://github.com/pnnbao97/VieNeu-TTS",
+        licence: "Apache-2.0",
+        shared: false,
+        needs: &[RUNTIME],
+        files: &[
+            Download {
+                url: "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/onnx_int8/tokenizer.json",
+                size: 22_320,
+                sha256: "6cc6bcbe380b8c37bd9f2514e37c5dfa3e00e122c6e3125dae5c4afe48e39158",
+                name: "tokenizer.json",
+                unpack: &[],
+            },
+            Download {
+                url: "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/onnx_int8/vieneu_acoustic_cached.onnx",
+                size: 7_207_223,
+                sha256: "f631e3387c788c3d8b9a5ac5df94952af5bc4c4d1049ff8a751e76a246fff2d4",
+                name: "vieneu_acoustic_cached.onnx",
+                unpack: &[],
+            },
+            Download {
+                url: "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/onnx_int8/vieneu_backbone_shared.data",
+                size: 103_891_968,
+                sha256: "bb683925f7c8d826fadca4f8a0252ae4d5fc5b7837c14f6857e18f4c6666588d",
+                name: "vieneu_backbone_shared.data",
+                unpack: &[],
+            },
+            Download {
+                url: "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/onnx_int8/vieneu_decode_step.onnx",
+                size: 1_062_040,
+                sha256: "2c5b30bd8ccb751c58d651f44c074df10c4113efd08719adaa8e3dec6a6ce2ca",
+                name: "vieneu_decode_step.onnx",
+                unpack: &[],
+            },
+            Download {
+                url: "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/onnx_int8/vieneu_prefill.onnx",
+                size: 1_090_823,
+                sha256: "c6a80dabf67c820de798f8deb7d4e0f37d81b5d76e33fbe20ab5a67f2d371f4e",
+                name: "vieneu_prefill.onnx",
+                unpack: &[],
+            },
+            Download {
+                url: "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/onnx_int8/vieneu_v3_heads.npz",
+                size: 52_219_622,
+                sha256: "fb22484baa424bbb775133a6e5f0d00d6299b2b256fbe3312a864b85b9aed01e",
+                name: "vieneu_v3_heads.npz",
+                unpack: &[],
+            },
+            Download {
+                url: "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_decode_shared.data",
+                size: 44_198_912,
+                sha256: "e69d52e0f4e84ca27850557ee54face46632d3a5a16c89bd246c7c408466dcad",
+                name: "moss_audio_tokenizer_decode_shared.data",
+                unpack: &[],
+            },
+            Download {
+                url: "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_decode_step.onnx",
+                size: 351_400,
+                sha256: "9527c86a29e1837edec1f74db57d5eeaadb3a715af3382703566460afed25855",
+                name: "moss_audio_tokenizer_decode_step.onnx",
+                unpack: &[],
+            },
+            Download {
+                url: "https://raw.githubusercontent.com/pnnbao97/VieNeu-TTS/63aead5deb7b21c1301c6e4dcd6be1edf19a1bbb/src/vieneu/assets/voices_v3_turbo.json",
+                size: 180_331,
+                sha256: "16c4fb501f6ce07a3a39f6a85cc745c76879c163f1470b7ef579ffac2cef8832",
+                name: "voices.json",
+                unpack: &[],
+            },
+            Download {
+                url: "https://files.pythonhosted.org/packages/59/4c/42f7a66cb419874c4bd0db0585fab3d1300e93cf8d1e44f97354ea82104e/sea_g2p-0.13.1-cp310-abi3-win_amd64.whl",
+                size: 27_597_198,
+                sha256: "323edcaf68ab60e15bebddd7b96fa2e36139f1d3c2a230e45f2009e9a0e40fa6",
+                name: "",
+                unpack: &[("sea_g2p/", "sea_g2p.bin")],
+            },
+        ],
+    },
+    Component {
+        id: "kokoro",
+        english: "Multilingual AI voices",
+        vietnamese: "Giọng đọc AI đa ngôn ngữ",
+        use_english: "Reads books aloud in English, Spanish, French, Hindi, Italian, Portuguese and Chinese (Kokoro).",
+        use_vietnamese: "Đọc sách tiếng Anh, Tây Ban Nha, Pháp, Hindi, Ý, Bồ Đào Nha và Trung thành audiobook (Kokoro).",
+        page: "https://huggingface.co/hexgrad/Kokoro-82M",
+        licence: "Apache-2.0, GPL-3.0 (eSpeak NG), MIT (pinyin-data)",
+        shared: false,
+        needs: &[RUNTIME],
+        files: &[
+            Download {
+                url: "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/onnx/model_quantized.onnx",
+                size: 92_361_116,
+                sha256: "fbae9257e1e05ffc727e951ef9b9c98418e6d79f1c9b6b13bd59f5c9028a1478",
+                name: "model.onnx",
+                unpack: &[],
+            },
+            Download {
+                url: "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/tokenizer.json",
+                size: 3_497,
+                sha256: "77a02c8e164413299b4b4c403b14f8e0e1c1b727db4d46a09d6327b861060a34",
+                name: "tokenizer.json",
+                unpack: &[],
+            },
+            Download {
+                url: "https://raw.githubusercontent.com/mozillazg/pinyin-data/5294a278fbb187bd8fe966b7e83151e0416f22b3/pinyin.txt",
+                size: 985_564,
+                sha256: "5242bb4fb1efe352a9eeda8276c00cb6a503560f2c4a579382e9e2691e9846dc",
+                name: "pinyin.txt",
+                unpack: &[],
+            },
+            Download {
+                url: "https://raw.githubusercontent.com/mozillazg/phrase-pinyin-data/99b9fa87503f6598c94dd7c083c170b71675410b/pinyin.txt",
+                size: 1_257_452,
+                sha256: "8dc18f4d07772759d8a96ca3a0882d5aa8b5db012fe654c71ed5e48a6a457aa8",
+                name: "phrases.txt",
+                unpack: &[],
+            },
+            Download {
+                url: "https://files.pythonhosted.org/packages/9d/ed/a3d872fbad4f3a3f3db0e8c31768ab14e77cd77306de16b8b20b1e1df7ea/espeakng_loader-0.2.4-py3-none-win_amd64.whl",
+                size: 9_437_292,
+                sha256: "41f1e08ac9deda2efd1ea9de0b81dab9f5ae3c4b24284f76533d0a7b1dd7abd7",
+                name: "",
+                unpack: &[("espeakng_loader/", "espeak-ng.dll"), ("espeakng_loader/", "/espeak-ng-data/phondata"), ("espeakng_loader/", "/espeak-ng-data/phonindex"), ("espeakng_loader/", "/espeak-ng-data/phontab"), ("espeakng_loader/", "/espeak-ng-data/intonations"), ("espeakng_loader/", "/espeak-ng-data/en_dict"), ("espeakng_loader/", "/espeak-ng-data/es_dict"), ("espeakng_loader/", "/espeak-ng-data/fr_dict"), ("espeakng_loader/", "/espeak-ng-data/hi_dict"), ("espeakng_loader/", "/espeak-ng-data/it_dict"), ("espeakng_loader/", "/espeak-ng-data/pt_dict"), ("espeakng_loader/", "/espeak-ng-data/lang/gmw/en"), ("espeakng_loader/", "/espeak-ng-data/lang/gmw/en-US"), ("espeakng_loader/", "/espeak-ng-data/lang/roa/es"), ("espeakng_loader/", "/espeak-ng-data/lang/roa/fr"), ("espeakng_loader/", "/espeak-ng-data/lang/roa/it"), ("espeakng_loader/", "/espeak-ng-data/lang/roa/pt-BR"), ("espeakng_loader/", "/espeak-ng-data/lang/inc/hi")],
+            },
+            voice!("af_heart.bin", "d583ccff3cdca2f7fae535cb998ac07e9fcb90f09737b9a41fa2734ec44a8f0b"),
+            voice!("af_bella.bin", "f69d836209b78eb8c66e75e3cda491e26ea838a3674257e9d4e5703cbaf55c8b"),
+            voice!("af_nicole.bin", "cd2191ab31b914ed7b318416b0e4440fdf392ddad9106a060819aa600a64f59a"),
+            voice!("af_sarah.bin", "4409fbc125afabacc615d94db5398d847006a737b0247d6892b7a9a0007a2f0a"),
+            voice!("af_kore.bin", "9be5221b6a941c04b561959b8ff0b06e809444dcc4ab7e75a7b23606f691819e"),
+            voice!("af_aoede.bin", "4a004c33430762e2461eedb2013fad808ef4ab3121f5300f554476caf58d8361"),
+            voice!("am_michael.bin", "1d1f21dd8da39c30705cd4c75d039d265e9bc4a2a93ed09bc9e1b1225eb95ba1"),
+            voice!("am_fenrir.bin", "c27989f741f7ee34d273a39d8a595cc0837d35f5ced9a29b7cc162614616df43"),
+            voice!("am_puck.bin", "fcf73c989033e9233e0b98713eca600c8c74dcc1614b37009d5450ff4a2274a0"),
+            voice!("bf_emma.bin", "669fe0647f9dd04fcab92f1439a40eeb4c8b4ab1f82e4996fe3d918ce4a63b73"),
+            voice!("bf_isabella.bin", "3754352c4aaa46d17f27654ab7518d65b62ad6163a0f55a5f4330c2da2c4e94f"),
+            voice!("bm_george.bin", "c4b235a4c1f2cd3b939fed08b899ce9385638b763f7b73a59616c4fc9bd6c9bc"),
+            voice!("bm_fable.bin", "f889083196807b4adb15e9204252165f503b8d33d3982e681c52443c49d798f1"),
+            voice!("ef_dora.bin", "f66ec66bd295acb18372e37008533a9a3228483ccd294e7538d5d9294ac9a532"),
+            voice!("em_alex.bin", "27809e9eafdcbcfff90a3016c697568676531de2a2c39cee29c96c7bd6b83e95"),
+            voice!("ff_siwis.bin", "a35f5675ad08948e326ae75fd0ea16ba5d0042e4f76b5f3d1df77d0a48c54861"),
+            voice!("hf_alpha.bin", "040be6a4425411cc01fda5fd06693c76bfa78572632852bc8cda9c99232ffb56"),
+            voice!("hf_beta.bin", "cd83ae0bb9b2e4e4fb92b4973bd8d1822ca0036d3c498bf4fc89aa8e33917cc7"),
+            voice!("hm_omega.bin", "b02d9222d9ed00ce26b302173a862c2c93f96cc40b5c422b8d14910b9ff34137"),
+            voice!("hm_psi.bin", "644daf88ba8aeb7bd08950bbdcd4453bb280864e49dc4df93fabc6be32e03f37"),
+            voice!("if_sara.bin", "409b69248798fcdc2542330c76953d230710f19b057e59cb82fdc3c4cf71265c"),
+            voice!("im_nicola.bin", "bc578e510d52a96d6940d46f12e96d7b3df00905dbea075113226d100e6e1ab0"),
+            voice!("pf_dora.bin", "3da7b5b2d91847ebf5646f57631af6ececae3c29a89cd300f06edf9aa6cfe9ee"),
+            voice!("pm_alex.bin", "0175c753f59c54e7fd5a995bedef0c5ff2fb67e0043dd3dcb2ae74ec2acbeb2a"),
+            voice!("zf_xiaobei.bin", "5dde6e1c9c4f12c8b327bc29c0cee361a23b52b952c04636858ba637ec66e640"),
+            voice!("zf_xiaoni.bin", "08892b62a39af0a615cd0581238db7e19e44c578e8fa0bfd0e586e93327d9cba"),
+            voice!("zf_xiaoxiao.bin", "03adb5d5e3ddd88b047954e974e651cb0a4b524c985057e5d872e962c7be1169"),
+            voice!("zf_xiaoyi.bin", "bc1555c5c486099196ac254bae5e0bb543c121952a3092f50b7d8724f1bc36b3"),
+            voice!("zm_yunjian.bin", "de48a00bdbf3649f07162269a2b6e0513604389bfac8a2e6c75cb34b323ad6fa"),
+            voice!("zm_yunxi.bin", "7243892fb4e560d47014090ddf010f8b8b790f3c6b029ff82b2ac06aa4e27c8b"),
+            voice!("zm_yunxia.bin", "6b2b8fc15b3df19a368daebe5c581c7fabf433ee5b8a17ffd6b3d723cff8936d"),
+            voice!("zm_yunyang.bin", "261e2c89470534dbbcb8fd98b8fdc495ec94063d9bb6c8277f7be43cccba3f42"),
+        ],
+    },
+    Component {
         id: RUNTIME,
         english: "ONNX Runtime",
         vietnamese: "ONNX Runtime",
@@ -238,7 +408,11 @@ pub fn needed_by(tool: &str) -> Option<&'static Component> {
 
 /// Như trên, nhưng tuỳ theo cách làm đã chọn.
 pub fn needed_for(tool: &str, values: &crate::Values) -> Option<&'static Component> {
-    if tool == "ocr" && values.is("language", crate::reading::VIETNAMESE) { find("reading") } else { needed_by(tool) }
+    match tool {
+        "ocr" if values.is("language", crate::reading::VIETNAMESE) => find("reading"),
+        "audiobook" => find(crate::audiobook::component(values)?),
+        _ => needed_by(tool),
+    }
 }
 
 /// Thư mục chứa mọi thành phần.
@@ -304,6 +478,11 @@ impl Component {
 
     pub fn purpose(&self) -> &'static str {
         tr(self.use_english, self.use_vietnamese)
+    }
+
+    #[cfg(test)]
+    pub fn file_names(&self) -> Vec<&'static str> {
+        self.files.iter().map(|f| f.name).collect()
     }
 
     pub fn download_size(&self) -> u64 {
@@ -463,13 +642,20 @@ fn is_intact(path: &Path, sha256: &str, control: &Control) -> Result<bool> {
     Ok(hash.finalize().iter().map(|b| format!("{b:02x}")).collect::<String>() == sha256)
 }
 
-/// Chỉ lấy những file cần, đặt phẳng trong thư mục.
+/// Chỉ lấy những file cần, đặt phẳng trong thư mục trừ khi có yêu cầu giữ thư mục con.
 fn unpack(archive: &Path, wanted: &[(&str, &str)], folder: &Path) -> Result<()> {
     let mut archive = zip::ZipArchive::new(File::open(archive)?)?;
     let mut count = 0;
     for index in 0..archive.len() {
         let mut entry = archive.by_index(index)?;
         let name = entry.name().replace('\\', "/");
+        if let Some((_, inner)) = wanted.iter().find(|(start, end)| end.starts_with('/') && name.strip_prefix(start).is_some_and(|n| n == &end[1..])) {
+            let place = folder.join(&inner[1..]);
+            fs::create_dir_all(place.parent().unwrap_or(folder))?;
+            io::copy(&mut entry, &mut File::create(place)?)?;
+            count += 1;
+            continue;
+        }
         let base = name.rsplit('/').next().unwrap_or_default().to_owned();
         let is_wanted = wanted.iter().any(|(start, end)| name.starts_with(start) && if start.is_empty() || !end.starts_with('.') { base == *end } else { base.ends_with(end) });
         if entry.is_dir() || !is_wanted {
@@ -539,14 +725,14 @@ mod tests {
     fn download_use_remove() {
         let model: Vec<u8> = (0..700_000u32).map(|i| (i.wrapping_mul(2_654_435_761) >> 20) as u8).collect();
         let mut archive = zip::ZipWriter::new(io::Cursor::new(Vec::new()));
-        for name in ["pack/lib/run.dll", "pack/lib/other.dll", "pack/readme.txt"] {
+        for name in ["pack/lib/run.dll", "pack/lib/other.dll", "pack/readme.txt", "pack/data/lang/en", "pack/data/lang/en-US"] {
             archive.start_file(name, zip::write::SimpleFileOptions::default()).unwrap();
             archive.write_all(name.as_bytes()).unwrap();
         }
         let archive = archive.finish().unwrap().into_inner();
         let (address, requests) = serve(vec![("/model", model.clone()), ("/engine.zip", archive.clone())], 300_000);
         let url = |path: &str| leak(format!("{address}{path}"));
-        let engine = Download { url: url("/engine.zip"), size: archive.len() as u64, sha256: sha(&archive), name: "", unpack: &[("pack/lib/", "run.dll")] };
+        let engine = Download { url: url("/engine.zip"), size: archive.len() as u64, sha256: sha(&archive), name: "", unpack: &[("pack/lib/", "run.dll"), ("pack/", "/data/lang/en")] };
         let file = |url, sha256| Download { url, size: model.len() as u64, sha256, name: "model.bin", unpack: &[] };
         let all = [
             component("engine", true, &[], vec![engine]),
@@ -565,6 +751,8 @@ mod tests {
         assert_eq!(control.progress(), 1.0);
         assert_eq!(fs::read(store.root.join("a/model.bin")).unwrap(), model);
         assert_eq!(fs::read(store.root.join("engine/run.dll")).unwrap(), b"pack/lib/run.dll");
+        assert_eq!(fs::read(store.root.join("engine/data/lang/en")).unwrap(), b"pack/data/lang/en");
+        assert!(!store.root.join("engine/data/lang/en-US").exists());
         assert!(!store.root.join("engine/other.dll").exists() && !store.root.join(".download").exists());
         assert_eq!((store.state(&all[1]), store.state(&all[2])), (State::Ready, State::Missing));
         assert_eq!(store.missing(&all[2]).len(), 1);

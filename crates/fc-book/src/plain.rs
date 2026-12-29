@@ -16,7 +16,7 @@ const NUMBERS: &[&str] = &[
     "một", "hai", "ba", "bốn", "tư", "năm", "sáu", "bảy", "tám", "chín", "mười", "nhất", "nhì", "đầu", "cuối", "thứ", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
     "ten", "eleven", "twelve", "the", "first", "last",
 ];
-const PARTS: &[&str] = &["chương", "phần", "hồi", "quyển", "tập", "chapter", "part", "book", "volume", "section", "act", "scene", "bab", "capítulo", "chapitre", "kapitel", "глава", "часть"];
+pub const PARTS: &[&str] = &["chương", "phần", "hồi", "quyển", "tập", "chapter", "part", "book", "volume", "section", "act", "scene", "bab", "capítulo", "chapitre", "kapitel", "глава", "часть"];
 const ALONE: &[&str] = &[
     "lời nói đầu", "lời mở đầu", "lời tựa", "lời bạt", "lời kết", "mở đầu", "kết luận", "vĩ thanh", "ngoại truyện", "phụ lục", "tựa", "prologue", "epilogue", "preface", "foreword",
     "introduction", "afterword", "appendix", "contents", "mục lục", "序章", "終章", "序", "后记", "後記",

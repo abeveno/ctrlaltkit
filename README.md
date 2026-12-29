@@ -57,8 +57,8 @@ Making a PDF from a book uses Microsoft Edge.
 | Pictures | Remove the background\*, upscale\*, erase objects\*, crop to 1:1, 4:5, 9:16, 16:9, add a logo, compress to a size in KB, OCR, remove EXIF and GPS |
 | Video | Extract the sound (MP3, M4A, WAV, FLAC or the original sound untouched), subtitles\*, transcripts\*, separate vocals\*, cut silence, turn landscape into portrait, normalize loudness, extract frames, make proxies, compress to a size, remove noise |
 | Audio | Transcripts\*, subtitles\*, separate vocals\*, remove noise, cut silence, normalize loudness, trim |
-| PDF, Word | Merge, split, compress, make scans searchable, check spelling, read aloud |
-| E-books | Check spelling, read aloud |
+| PDF, Word | Merge, split, compress, make scans searchable, check spelling, read aloud, make an audiobook\* |
+| E-books | Make an audiobook with chapters and a cover\*, check spelling, read aloud |
 | Excel, CSV | Merge, remove duplicate rows, split by a column, quick charts |
 | Archives | Extract ZIP, RAR, 7Z, TAR, GZ, BZ2, XZ, ZST, ISO, CAB and more, with passwords and split parts; test for damage |
 | Folders | Find duplicates, see what takes up space, sort files by date or type, create a project folder tree, list files |
@@ -74,6 +74,8 @@ Tools marked \* use AI models that run locally. They are not part of the install
 | Speech to text | 557 MB | Whisper large-v3-turbo |
 | Vocal separation | 64 MB | UVR MDX-Net Voc FT (its author states no licence) |
 | Vietnamese text recognition | 17 MB | Tesseract |
+| Vietnamese AI voices | 227 MB | [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) v3 Turbo, 25 voices |
+| Multilingual AI voices | 115 MB | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), 32 voices: English, Spanish, French, Hindi, Italian, Portuguese, Chinese |
 
 ## Capture and record
 
@@ -122,6 +124,7 @@ setup program and the portable zip to `release\`.
 | `fc-engine` | Conversion and its queue |
 | `fc-capture` | Capture, recording, picture notes, toolbar (Win32) |
 | `fc-book` | Reading and writing e-books, text from PDF |
+| `sea-g2p` | Vietnamese text to phonemes for VieNeu-TTS (Apache-2.0, trimmed copy) |
 | `fc-cut` | Lossless cutting and merging |
 | `fc-tools` | Tools by file type and the AI components |
 | `fc-app` | `CtrlAltKit.exe`: egui interface and command line |
@@ -131,4 +134,5 @@ Some internal names still say `FileConverter`, so that new versions install over
 
 ## Licence
 
-GPL v3, like the original project by Adrien Allard. The default presets come from the original project.
+GPL v3, like the original project by Adrien Allard. The default presets come from the original project. `crates/sea-g2p` is
+Apache-2.0 and keeps its own licence. The AI components are downloaded from their authors under the licence shown in *Settings > Components*.

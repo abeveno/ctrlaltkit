@@ -3780,3 +3780,126 @@ msgstr "책으로 PDF를 만들려면 Microsoft Edge가 필요하지만 찾을 �
 
 msgid "This book is protected against copying (DRM), so it cannot be opened here."
 msgstr "이 책은 복사 방지(DRM)로 보호되어 있어 여기서 열 수 없습니다."
+
+msgid "About"
+msgstr "약"
+
+msgid "Another window is already reading this book with this voice."
+msgstr "다른 창에서 이미 이 목소리로 이 책을 읽고 있습니다."
+
+msgid "Chinese (Mandarin)"
+msgstr "중국어 (표준어)"
+
+msgid "Choose the language of the book first."
+msgstr "먼저 책의 언어를 선택하세요."
+
+msgid "Choose the language..."
+msgstr "언어 선택..."
+
+msgid "Continued from the part read last time."
+msgstr "지난번에 읽은 부분부터 이어서 진행했습니다."
+
+msgid "English (American)"
+msgstr "영어 (미국)"
+
+msgid "English (British)"
+msgstr "영어 (영국)"
+
+msgid "French"
+msgstr "프랑스어"
+
+msgid "Hindi"
+msgstr "힌디어"
+
+msgid "Italian"
+msgstr "이탈리아어"
+
+msgid "Language of the book"
+msgstr "책의 언어"
+
+msgid "M4B, one file with chapters and a cover"
+msgstr "M4B, 챕터와 표지가 있는 파일 하나"
+
+msgid "MP3, one file"
+msgstr "MP3, 파일 하나"
+
+msgid "MP3, one file per chapter"
+msgstr "MP3, 챕터마다 파일 하나"
+
+msgid "Make an audiobook with an AI voice..."
+msgstr "AI 음성으로 오디오북 만들기..."
+
+msgid "Multilingual AI voices"
+msgstr "다국어 AI 음성"
+
+msgid "Only read about one minute, to try the voice"
+msgstr "목소리를 들어 보기 위해 약 1분만 읽기"
+
+msgid "Portuguese (Brazil)"
+msgstr "포르투갈어 (브라질)"
+
+msgid "Read by an AI voice:"
+msgstr "AI 음성 낭독:"
+
+msgid "Reads Vietnamese books aloud with 25 voices (VieNeu-TTS)."
+msgstr "베트남어 책을 25가지 목소리로 읽어 줍니다 (VieNeu-TTS)."
+
+msgid "Reads books aloud in English, Spanish, French, Hindi, Italian, Portuguese and Chinese (Kokoro)."
+msgstr "영어, 스페인어, 프랑스어, 힌디어, 이탈리아어, 포르투갈어, 중국어 책을 읽어 줍니다 (Kokoro)."
+
+msgid "Spanish"
+msgstr "스페인어"
+
+msgid "This document has no text, only scanned pages. Copy the text with OCR first."
+msgstr "이 문서에는 텍스트가 없고 스캔한 페이지만 있습니다. 먼저 OCR로 텍스트를 추출하세요."
+
+msgid "Vietnamese"
+msgstr "베트남어"
+
+msgid "Vietnamese AI voices"
+msgstr "베트남어 AI 음성"
+
+msgid "You can stop at any time. The part already read is kept for 14 days; run the tool again with the same voice to continue."
+msgstr "언제든지 멈출 수 있습니다. 이미 읽은 부분은 14일 동안 보관되며, 같은 목소리로 다시 실행하면 이어서 진행합니다."
+
+msgid "_audiobook"
+msgstr "_오디오북"
+
+msgid "_sample"
+msgstr "_샘플"
+
+msgid "central accent"
+msgstr "중부 억양"
+
+msgid "chapters:"
+msgstr "챕터 수:"
+
+msgid "everyday speech"
+msgstr "일상 말투"
+
+msgid "h"
+msgstr "시간"
+
+msgid "man"
+msgstr "남성"
+
+msgid "min left"
+msgstr "분 남음"
+
+msgid "news"
+msgstr "뉴스"
+
+msgid "northern accent"
+msgstr "북부 억양"
+
+msgid "southern accent"
+msgstr "남부 억양"
+
+msgid "storytelling"
+msgstr "이야기 낭독"
+
+msgid "the text looks like"
+msgstr "본문 언어는 다음으로 보입니다:"
+
+msgid "woman"
+msgstr "여성"

@@ -16,6 +16,7 @@ mod model;
 mod pdf;
 mod plain;
 mod print;
+mod spoken;
 
 use std::fmt;
 use std::path::Path;
@@ -24,6 +25,7 @@ use anyhow::{Context, Result};
 
 pub use encoding::{composed, decode};
 pub use model::{Book, Chapter, Entry, Meta, Resource};
+pub use spoken::{Paragraph, Section};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Format {

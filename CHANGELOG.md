@@ -2,6 +2,23 @@
 
 **English** · [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.10.0
+
+Audiobooks. Turn a book or a document into an audiobook with an AI voice that runs on your computer.
+
+- New tool: **Make an audiobook with an AI voice**, for EPUB, AZW3, MOBI, FB2, HTML, Word, PDF, TXT and Markdown.
+- **Vietnamese**: 25 voices from the north, centre and south, by VieNeu-TTS. English words inside Vietnamese text are read too.
+- **English (American and British), Spanish, French, Hindi, Italian, Portuguese and Chinese**: 32 voices by Kokoro.
+- Saved as M4B with chapters and a cover, as one MP3, or as one MP3 per chapter. The speed can be set from 0.5x to 2x.
+- The language is chosen from the book. *Only read about one minute* lets you try a voice first.
+- Page numbers, contents pages and footnote marks are left out. Numbers, dates and money are read as words.
+- A long book can be stopped and continued: what was read is kept for 14 days, even after a crash or a power cut.
+- Tools that take long now show the time left.
+
+The voices are optional downloads in *Settings > Components*: 227 MB for Vietnamese and 115 MB for the other languages, plus ONNX Runtime (92 MB) if no other AI component is installed. The installer does not grow by that size.
+
+Good to know: reading runs on the processor, at about four to five times the speed of speech on an 8-core computer, so a ten-hour book takes two to three hours. Japanese is not supported. A scanned PDF needs the OCR tool first.
+
 ## 0.9.0
 
 E-books. Convert back and forth between the formats of e-readers, from the right-click menu.

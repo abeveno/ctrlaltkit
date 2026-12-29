@@ -3756,3 +3756,126 @@ msgstr "書籍から PDF を作るには Microsoft Edge が必要ですが、見
 
 msgid "This book is protected against copying (DRM), so it cannot be opened here."
 msgstr "この本はコピー防止 (DRM) で保護されているため、ここでは開けません。"
+
+msgid "About"
+msgstr "残り約"
+
+msgid "Another window is already reading this book with this voice."
+msgstr "別のウィンドウがこの声でこの本を読み上げています。"
+
+msgid "Chinese (Mandarin)"
+msgstr "中国語 (標準語)"
+
+msgid "Choose the language of the book first."
+msgstr "先に本の言語を選んでください。"
+
+msgid "Choose the language..."
+msgstr "言語を選択..."
+
+msgid "Continued from the part read last time."
+msgstr "前回読み終えたところから続けました。"
+
+msgid "English (American)"
+msgstr "英語 (アメリカ)"
+
+msgid "English (British)"
+msgstr "英語 (イギリス)"
+
+msgid "French"
+msgstr "フランス語"
+
+msgid "Hindi"
+msgstr "ヒンディー語"
+
+msgid "Italian"
+msgstr "イタリア語"
+
+msgid "Language of the book"
+msgstr "本の言語"
+
+msgid "M4B, one file with chapters and a cover"
+msgstr "M4B、チャプターと表紙付きの 1 ファイル"
+
+msgid "MP3, one file"
+msgstr "MP3、1 ファイル"
+
+msgid "MP3, one file per chapter"
+msgstr "MP3、章ごとに 1 ファイル"
+
+msgid "Make an audiobook with an AI voice..."
+msgstr "AI 音声でオーディオブックを作成..."
+
+msgid "Multilingual AI voices"
+msgstr "多言語 AI 音声"
+
+msgid "Only read about one minute, to try the voice"
+msgstr "声を試すため約 1 分だけ読む"
+
+msgid "Portuguese (Brazil)"
+msgstr "ポルトガル語 (ブラジル)"
+
+msgid "Read by an AI voice:"
+msgstr "AI 音声による朗読:"
+
+msgid "Reads Vietnamese books aloud with 25 voices (VieNeu-TTS)."
+msgstr "ベトナム語の本を 25 種類の声で読み上げます (VieNeu-TTS)。"
+
+msgid "Reads books aloud in English, Spanish, French, Hindi, Italian, Portuguese and Chinese (Kokoro)."
+msgstr "英語、スペイン語、フランス語、ヒンディー語、イタリア語、ポルトガル語、中国語の本を読み上げます (Kokoro)。"
+
+msgid "Spanish"
+msgstr "スペイン語"
+
+msgid "This document has no text, only scanned pages. Copy the text with OCR first."
+msgstr "この文書には文字がなく、スキャンしたページだけです。先に OCR で文字を取り出してください。"
+
+msgid "Vietnamese"
+msgstr "ベトナム語"
+
+msgid "Vietnamese AI voices"
+msgstr "ベトナム語 AI 音声"
+
+msgid "You can stop at any time. The part already read is kept for 14 days; run the tool again with the same voice to continue."
+msgstr "いつでも中止できます。読み終えた部分は 14 日間保存されます。同じ声でもう一度実行すると続きから始まります。"
+
+msgid "_audiobook"
+msgstr "_オーディオブック"
+
+msgid "_sample"
+msgstr "_試聴"
+
+msgid "central accent"
+msgstr "中部なまり"
+
+msgid "chapters:"
+msgstr "チャプター数:"
+
+msgid "everyday speech"
+msgstr "日常会話調"
+
+msgid "h"
+msgstr "時間"
+
+msgid "man"
+msgstr "男性"
+
+msgid "min left"
+msgstr "分"
+
+msgid "news"
+msgstr "ニュース調"
+
+msgid "northern accent"
+msgstr "北部なまり"
+
+msgid "southern accent"
+msgstr "南部なまり"
+
+msgid "storytelling"
+msgstr "朗読調"
+
+msgid "the text looks like"
+msgstr "本文の言語はおそらく"
+
+msgid "woman"
+msgstr "女性"

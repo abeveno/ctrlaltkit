@@ -61,8 +61,8 @@ nút "Công cụ" ở màn hình chính sau khi kéo thả file hoặc thư mụ
 | Ảnh | Tách nền\*, phóng nét\*, xoá vật thể\*, cắt khung 1:1, 4:5, 9:16, 16:9 (cắt bớt hoặc thêm nền mờ), đóng logo, nén về đúng số KB, lấy chữ (OCR), xoá EXIF và GPS |
 | Video | Tách nhạc, tiếng ra MP3, M4A, WAV, FLAC hoặc giữ nguyên tiếng gốc, tạo phụ đề SRT\*, chép lời\*, tách lời và nhạc\*, cắt khoảng lặng, đổi ngang sang dọc, chuẩn âm lượng -14 LUFS, trích khung hình làm thumbnail, tạo proxy, nén để gửi Zalo, lọc ồn |
 | Âm thanh | Chép lời\*, phụ đề\*, tách lời và nhạc\*, lọc ồn, cắt khoảng lặng, chuẩn âm lượng, cắt đoạn |
-| PDF, Word | Gộp (kèm được ảnh), tách, nén, OCR bản scan thành PDF tìm được chữ, soi chính tả, đọc thành giọng nói |
-| Sách điện tử | Soi chính tả, đọc thành giọng nói |
+| PDF, Word | Gộp (kèm được ảnh), tách, nén, OCR bản scan thành PDF tìm được chữ, soi chính tả, đọc thành giọng nói, tạo audiobook\* |
+| Sách điện tử | Tạo audiobook có chương và bìa\*, soi chính tả, đọc thành giọng nói |
 | Excel, CSV | Gộp nhiều file, lọc dòng trùng, tách theo cột, vẽ nhanh biểu đồ (ảnh PNG và Excel sửa được) |
 | File nén | Giải nén ngay, giải nén có tuỳ chọn (chọn file, mật khẩu, nơi giải nén), kiểm tra file nén có hỏng không |
 | Thư mục | Tìm file trùng, xem gì chiếm ổ, xếp file theo ngày hoặc loại, tạo cây thư mục dự án, xuất danh sách file |
@@ -73,6 +73,8 @@ không, tắt được ở *Cài đặt > Ứng dụng*. Những điều nên bi
 
 - **OCR** tiếng Việt cần thành phần "Đọc chữ tiếng Việt" (18 MB); tải rồi thì OCR trong phần chụp màn hình cũng dùng nó. Các
   ngôn ngữ khác dùng bộ đọc chữ của Windows.
+- **Tạo audiobook** dùng giọng AI tải thêm, chạy bằng CPU: máy 8 nhân đọc nhanh khoảng bốn đến năm lần tốc độ nói. Dừng giữa chừng thì phần
+  đã đọc được giữ 14 ngày, chạy lại với cùng giọng là làm tiếp. Nên bấm "đọc thử" một phút để chọn giọng. Chưa có tiếng Nhật.
 - **Đọc thành giọng nói** dùng giọng của Windows. Văn bản tiếng Việt cần giọng Việt: *Cài đặt > Thời gian và ngôn ngữ > Giọng nói*.
 - **Soi chính tả** tiếng Việt bắt âm tiết viết sai quy tắc và các cụm hay nhầm ("sử lý", "chia sẽ"), không bắt từ đúng chính tả nhưng
   dùng sai nghĩa. Tiếng Anh dùng từ điển của Windows.
@@ -97,8 +99,10 @@ công cụ lần đầu. Mọi thứ chạy trên máy (dùng CPU), không gửi
 | Nghe và chép lời | 557 MB | Phụ đề, chép lời | Whisper large-v3-turbo |
 | Tách lời và nhạc | 64 MB | Tách giọng hát và nhạc | UVR MDX-Net Voc FT (tác giả không ghi giấy phép) |
 | Đọc chữ tiếng Việt | 17 MB | OCR tiếng Việt | Tesseract |
+| Giọng đọc AI tiếng Việt | 227 MB | Audiobook tiếng Việt, 25 giọng ba miền | [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) v3 Turbo |
+| Giọng đọc AI đa ngôn ngữ | 115 MB | Audiobook tiếng Anh, Tây Ban Nha, Pháp, Hindi, Ý, Bồ Đào Nha, Trung; 32 giọng | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) |
 
-Bốn thành phần về ảnh và nhạc dùng chung ONNX Runtime (tải 92 MB, còn 20 MB trên ổ đĩa), tự tải và tự xoá theo. Các thành phần nằm trong
+Các thành phần về ảnh, nhạc và giọng đọc dùng chung ONNX Runtime (tải 92 MB, còn 20 MB trên ổ đĩa), tự tải và tự xoá theo. Các thành phần nằm trong
 thư mục `Components` cạnh file thiết lập. Mỗi file được kiểm tra bằng mã SHA-256; rớt mạng thì tải tiếp từ chỗ dở. Nếu máy báo thiếu
 Microsoft Visual C++ Redistributable, cài tại <https://aka.ms/vs/17/release/vc_redist.x64.exe>.
 
@@ -207,6 +211,7 @@ CtrlAltKit.exe --help
 | `fc-engine` | Chuyển đổi và hàng đợi |
 | `fc-capture` | Chụp, quay màn hình, chú thích ảnh, thanh công cụ (Win32) |
 | `fc-book` | Đọc và ghi sách điện tử, lấy chữ từ PDF |
+| `sea-g2p` | Đổi chữ tiếng Việt thành âm vị cho VieNeu-TTS (Apache-2.0, bản rút gọn) |
 | `fc-cut` | Cắt, ghép, sửa track không mã hoá lại; đọc file bằng ffmpeg |
 | `fc-tools` | Công cụ theo loại file: ảnh, video, tài liệu, bảng tính, thư mục, file nén, gửi và khoá; thành phần AI tải thêm |
 | `fc-app` | `CtrlAltKit.exe`: giao diện egui và dòng lệnh |
@@ -249,4 +254,5 @@ cargo build --features fc-app/screenshots          # cửa sổ tự lưu khung 
 
 ## Giấy phép
 
-GPL v3, theo dự án gốc của Adrien Allard. Preset mặc định lấy từ dự án gốc.
+GPL v3, theo dự án gốc của Adrien Allard. Preset mặc định lấy từ dự án gốc. `crates/sea-g2p` theo Apache-2.0 và giữ giấy phép riêng. Các
+thành phần AI tải từ tác giả của chúng, giấy phép ghi trong *Cài đặt > Thành phần*.

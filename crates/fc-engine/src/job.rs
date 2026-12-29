@@ -17,7 +17,7 @@ use fc_model::{Category, HardwareAcceleration, OutputType, PostAction, Preset};
 use crate::error::JobError;
 use crate::office::OfficeApp;
 use crate::platform::{self, ComGuard, TemporaryFile};
-use crate::{ffmpeg, image_io, office, pdf};
+use crate::{books, ffmpeg, image_io, office, pdf};
 
 type Outcome<T> = Result<T, JobError>;
 
@@ -392,18 +392,7 @@ impl Engine {
             progress: &|p| job.progress(if p < 0.5 { Phase::Reading } else { Phase::Converting }, p),
             canceled: &|| job.is_canceled(),
         };
-        let extension = paths::extension_of(&job.input);
-        let name = job.input.file_stem().unwrap_or_default().to_string_lossy();
         job.progress(Phase::Reading, 0.0);
-        let mut book = match OfficeApp::for_extension(&extension).filter(|_| !fc_book::can_read(&extension)) {
-            Some(app) => {
-                let intermediate = TemporaryFile(platform::temporary_file("office.pdf"));
-                office::export_pdf(app, &job.input, &intermediate.0)?;
-                job.check_canceled()?;
-                fc_book::read_named(&intermediate.0, &name, &control)?
-            }
-            None => fc_book::read(&job.input, &control)?,
-        };
         let format = match preset.output() {
             OutputType::Epub => Format::Epub,
             OutputType::Azw3 => Format::Azw3,
@@ -415,16 +404,8 @@ impl Engine {
             OutputType::Pdf => Format::Pdf,
             _ => return Err(JobError::IncompatibleInput),
         };
-        if extension == "pdf" && book.cover.is_none() && matches!(format, Format::Epub | Format::Azw3 | Format::Mobi | Format::Fb2) {
-            // Sách PDF nào cũng có trang đầu; tài liệu vài trang thì không cần bìa. Không vẽ được thì thôi.
-            let cover = pdf::Document::open(&job.input).and_then(|d| if d.page_count()? < 10 { Ok(None) } else { d.render(0, 0.5).map(Some) });
-            if let Ok(Some(page)) = cover {
-                let mut data = std::io::Cursor::new(Vec::new());
-                if page.image.write_to(&mut data, image::ImageFormat::Jpeg).is_ok() {
-                    book.cover = book.add_resource(data.into_inner());
-                }
-            }
-        }
+        let cover = matches!(format, Format::Epub | Format::Azw3 | Format::Mobi | Format::Fb2);
+        let book = books::read(&job.input, cover, &control)?;
         job.check_canceled()?;
         fc_book::write(&book, output, format, &page_options(preset), &control)?;
         Ok(())

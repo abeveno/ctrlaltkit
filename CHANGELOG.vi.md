@@ -2,6 +2,23 @@
 
 [English](CHANGELOG.md) · **Tiếng Việt**
 
+## 0.10.0
+
+Audiobook. Biến một cuốn sách hay tài liệu thành audiobook bằng giọng đọc AI chạy ngay trên máy.
+
+- Công cụ mới: **Tạo audiobook bằng giọng AI**, dùng cho EPUB, AZW3, MOBI, FB2, HTML, Word, PDF, TXT và Markdown.
+- **Tiếng Việt**: 25 giọng ba miền Bắc, Trung, Nam của VieNeu-TTS. Đọc được cả từ tiếng Anh xen trong bài.
+- **Tiếng Anh (Mỹ, Anh), Tây Ban Nha, Pháp, Hindi, Ý, Bồ Đào Nha, Trung**: 32 giọng của Kokoro.
+- Lưu thành M4B có chương và ảnh bìa, một file MP3, hoặc mỗi chương một file MP3. Tốc độ chỉnh từ 0.5x đến 2x.
+- Tự chọn ngôn ngữ theo sách. Mục *Chỉ đọc thử khoảng một phút* để nghe giọng trước.
+- Bỏ số trang, trang mục lục và dấu chú thích. Số, ngày tháng, số tiền được đọc thành chữ.
+- Sách dài dừng giữa chừng rồi làm tiếp được: phần đã đọc được giữ 14 ngày, kể cả khi máy treo hay mất điện.
+- Công cụ chạy lâu nay hiện thời gian còn lại.
+
+Giọng đọc là phần tải thêm trong *Cài đặt > Thành phần*: 227 MB cho tiếng Việt, 115 MB cho các tiếng khác, thêm ONNX Runtime (92 MB) nếu máy chưa có thành phần AI nào. Bộ cài không nặng thêm chừng đó.
+
+Nên biết: việc đọc chạy bằng CPU, nhanh khoảng bốn đến năm lần tốc độ nói trên máy 8 nhân, nên sách mười tiếng mất chừng hai đến ba tiếng. Chưa có tiếng Nhật. PDF quét từ giấy cần chạy OCR trước.
+
 ## 0.9.0
 
 Sách điện tử. Chuyển đổi qua lại các định dạng của máy đọc sách, ngay từ menu chuột phải.

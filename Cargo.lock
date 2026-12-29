@@ -50,6 +50,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "aho-corasick"
+version = "1.1.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c982642fa9e8606056828ee9a8505737230110bb1099153c79efe865c59d12ba"
+dependencies = [
+ "memchr",
+]
+
+[[package]]
 name = "aligned"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -234,6 +243,21 @@ name = "base64"
 version = "0.22.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
+
+[[package]]
+name = "bit-set"
+version = "0.5.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0700ddab506f33b20a03b13996eccd309a48e5ff77d0d95926aa0210fb4e95f1"
+dependencies = [
+ "bit-vec",
+]
+
+[[package]]
+name = "bit-vec"
+version = "0.6.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "349f9b6a179ed607305526ca489b34ad0a41aed5f7980fa90eb03160b69598fb"
 
 [[package]]
 name = "bit_field"
@@ -1034,6 +1058,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "fancy-regex"
+version = "0.13.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "531e46835a22af56d1e3b66f04844bed63158bc094a628bec1d321d9b4c44bf2"
+dependencies = [
+ "bit-set",
+ "regex-automata",
+ "regex-syntax",
+]
+
+[[package]]
 name = "fast-float2"
 version = "0.2.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1067,7 +1102,7 @@ checksum = "caf1079563223d5d59d83c85886a56e586cfd5c1a26292e971a0fa266531ac5a"
 
 [[package]]
 name = "fc-app"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "eframe",
@@ -1087,7 +1122,7 @@ dependencies = [
 
 [[package]]
 name = "fc-book"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "encoding_rs",
@@ -1102,7 +1137,7 @@ dependencies = [
 
 [[package]]
 name = "fc-capture"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "fast_image_resize",
@@ -1119,7 +1154,7 @@ dependencies = [
 
 [[package]]
 name = "fc-cut"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "fc-capture",
@@ -1133,7 +1168,7 @@ dependencies = [
 
 [[package]]
 name = "fc-engine"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "fast_image_resize",
@@ -1150,7 +1185,7 @@ dependencies = [
 
 [[package]]
 name = "fc-model"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "roxmltree 0.20.0",
@@ -1159,7 +1194,7 @@ dependencies = [
 
 [[package]]
 name = "fc-shell"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "fc-model",
  "tempfile",
@@ -1170,7 +1205,7 @@ dependencies = [
 
 [[package]]
 name = "fc-tools"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "blake3",
@@ -1193,6 +1228,7 @@ dependencies = [
  "realfft",
  "roxmltree 0.20.0",
  "rust_xlsxwriter",
+ "sea-g2p",
  "serde",
  "serde_json",
  "sevenz-rust2",
@@ -1200,6 +1236,7 @@ dependencies = [
  "similar",
  "tar",
  "tempfile",
+ "unicode-normalization",
  "windows",
  "zip",
  "zstd",
@@ -3047,6 +3084,35 @@ dependencies = [
 ]
 
 [[package]]
+name = "regex"
+version = "1.13.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9807af0e638c12e753aa1b4e601791bf2a8f71274023c8bbeec12fc149950857"
+dependencies = [
+ "aho-corasick",
+ "memchr",
+ "regex-automata",
+ "regex-syntax",
+]
+
+[[package]]
+name = "regex-automata"
+version = "0.4.19"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "41d60ef07df457506a0a1a2073112eb4aae5733dbd2813c3da77d1b0fd441158"
+dependencies = [
+ "aho-corasick",
+ "memchr",
+ "regex-syntax",
+]
+
+[[package]]
+name = "regex-syntax"
+version = "0.8.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
+
+[[package]]
 name = "resvg"
 version = "0.45.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3207,6 +3273,17 @@ name = "scopeguard"
 version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
+
+[[package]]
+name = "sea-g2p"
+version = "0.13.1"
+dependencies = [
+ "fancy-regex",
+ "memmap2",
+ "once_cell",
+ "regex",
+ "unicode-normalization",
+]
 
 [[package]]
 name = "semver"

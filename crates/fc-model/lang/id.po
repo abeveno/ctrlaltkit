@@ -3748,3 +3748,126 @@ msgstr "Microsoft Edge diperlukan untuk membuat PDF dari buku, tetapi tidak dite
 
 msgid "This book is protected against copying (DRM), so it cannot be opened here."
 msgstr "Buku ini dilindungi dari penyalinan (DRM), jadi tidak bisa dibuka di sini."
+
+msgid "About"
+msgstr "Kira-kira"
+
+msgid "Another window is already reading this book with this voice."
+msgstr "Jendela lain sedang membacakan buku ini dengan suara ini."
+
+msgid "Chinese (Mandarin)"
+msgstr "Tionghoa (Mandarin)"
+
+msgid "Choose the language of the book first."
+msgstr "Pilih bahasa buku terlebih dahulu."
+
+msgid "Choose the language..."
+msgstr "Pilih bahasa..."
+
+msgid "Continued from the part read last time."
+msgstr "Dilanjutkan dari bagian yang dibaca terakhir kali."
+
+msgid "English (American)"
+msgstr "Inggris (Amerika)"
+
+msgid "English (British)"
+msgstr "Inggris (Britania)"
+
+msgid "French"
+msgstr "Prancis"
+
+msgid "Hindi"
+msgstr "Hindi"
+
+msgid "Italian"
+msgstr "Italia"
+
+msgid "Language of the book"
+msgstr "Bahasa buku"
+
+msgid "M4B, one file with chapters and a cover"
+msgstr "M4B, satu file dengan bab dan sampul"
+
+msgid "MP3, one file"
+msgstr "MP3, satu file"
+
+msgid "MP3, one file per chapter"
+msgstr "MP3, satu file per bab"
+
+msgid "Make an audiobook with an AI voice..."
+msgstr "Buat buku audio dengan suara AI..."
+
+msgid "Multilingual AI voices"
+msgstr "Suara AI multibahasa"
+
+msgid "Only read about one minute, to try the voice"
+msgstr "Hanya bacakan sekitar satu menit untuk mencoba suaranya"
+
+msgid "Portuguese (Brazil)"
+msgstr "Portugis (Brasil)"
+
+msgid "Read by an AI voice:"
+msgstr "Dibacakan oleh suara AI:"
+
+msgid "Reads Vietnamese books aloud with 25 voices (VieNeu-TTS)."
+msgstr "Membacakan buku berbahasa Vietnam dengan 25 suara (VieNeu-TTS)."
+
+msgid "Reads books aloud in English, Spanish, French, Hindi, Italian, Portuguese and Chinese (Kokoro)."
+msgstr "Membacakan buku dalam bahasa Inggris, Spanyol, Prancis, Hindi, Italia, Portugis, dan Tionghoa (Kokoro)."
+
+msgid "Spanish"
+msgstr "Spanyol"
+
+msgid "This document has no text, only scanned pages. Copy the text with OCR first."
+msgstr "Dokumen ini tidak memiliki teks, hanya halaman hasil pindai. Salin teksnya dengan OCR terlebih dahulu."
+
+msgid "Vietnamese"
+msgstr "Vietnam"
+
+msgid "Vietnamese AI voices"
+msgstr "Suara AI bahasa Vietnam"
+
+msgid "You can stop at any time. The part already read is kept for 14 days; run the tool again with the same voice to continue."
+msgstr "Anda bisa berhenti kapan saja. Bagian yang sudah dibacakan disimpan selama 14 hari; jalankan lagi alat ini dengan suara yang sama untuk melanjutkan."
+
+msgid "_audiobook"
+msgstr "_buku audio"
+
+msgid "_sample"
+msgstr "_contoh"
+
+msgid "central accent"
+msgstr "logat tengah"
+
+msgid "chapters:"
+msgstr "bab:"
+
+msgid "everyday speech"
+msgstr "gaya sehari-hari"
+
+msgid "h"
+msgstr "jam"
+
+msgid "man"
+msgstr "pria"
+
+msgid "min left"
+msgstr "menit lagi"
+
+msgid "news"
+msgstr "berita"
+
+msgid "northern accent"
+msgstr "logat utara"
+
+msgid "southern accent"
+msgstr "logat selatan"
+
+msgid "storytelling"
+msgstr "bercerita"
+
+msgid "the text looks like"
+msgstr "teksnya tampaknya berbahasa"
+
+msgid "woman"
+msgstr "wanita"

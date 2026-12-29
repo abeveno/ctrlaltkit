@@ -73,6 +73,7 @@ pub const TOOLS: &[Tool] = &[
     tool("pdf-compress", "Compress the document...", "Nén tài liệu...", &[PDF, &["docx", "pptx"]]),
     tool("spelling", "Check the spelling...", "Soi chính tả...", &[PDF, OFFICE, TEXT, BOOK]),
     tool("read-aloud", "Read aloud to an audio file...", "Đọc thành giọng nói...", &[PDF, OFFICE, TEXT, BOOK]),
+    tool("audiobook", "Make an audiobook with an AI voice...", "Tạo audiobook bằng giọng AI...", &[PDF, OFFICE, &["txt", "md"], BOOK]),
     Tool { at_least: 2, ..tool("table-merge", "Merge the tables...", "Gộp nhiều bảng...", &[TABLE]) },
     tool("table-dedupe", "Remove duplicate rows...", "Lọc dòng trùng...", &[TABLE]),
     tool("table-split", "Split by column...", "Tách theo cột...", &[TABLE]),

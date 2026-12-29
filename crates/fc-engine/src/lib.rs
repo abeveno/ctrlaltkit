@@ -1,5 +1,6 @@
 //! Bộ chuyển đổi: nhận danh sách file + preset, chạy song song và báo tiến độ.
 
+pub mod books;
 pub mod error;
 pub mod ffmpeg;
 mod heif;

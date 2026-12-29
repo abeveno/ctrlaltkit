@@ -1,12 +1,14 @@
 //! Công cụ theo loại file: mỗi công cụ có các ô nhập (`fields`) và một hàm chạy (`run`).
 
 pub mod archive;
+pub mod audiobook;
 pub mod components;
 pub mod document;
 mod download;
 pub mod folder;
 pub mod form;
 mod iso;
+pub mod narrate;
 mod neural;
 pub mod reading;
 pub mod retouch;
@@ -84,6 +86,7 @@ pub fn fields(id: &str, files: &[PathBuf]) -> Result<Vec<Field>> {
         "remove-background" | "upscale" | "erase-object" => retouch::fields(id),
         "subtitles" | "transcribe" => listen::fields(id),
         "vocals" => vocals::fields(),
+        "audiobook" => audiobook::fields(files),
         _ => bail!("{} \"{id}\"", tr("Unknown tool", "Không có công cụ")),
     })
 }
@@ -110,6 +113,7 @@ pub fn run(id: &str, files: &[PathBuf], values: &Values, control: &Control) -> R
         "remove-background" | "upscale" | "erase-object" => retouch::run(id, &files, values, control),
         "subtitles" | "transcribe" => listen::run(id, &files, values, control),
         "vocals" => vocals::run(&files, values, control),
+        "audiobook" => audiobook::run(&files, values, control),
         _ => bail!("{} \"{id}\"", tr("Unknown tool", "Không có công cụ")),
     }?;
     control.set_progress(1.0);

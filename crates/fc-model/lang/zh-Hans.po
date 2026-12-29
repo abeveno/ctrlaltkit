@@ -3764,3 +3764,126 @@ msgstr "用书籍制作 PDF 需要 Microsoft Edge，但未找到。"
 
 msgid "This book is protected against copying (DRM), so it cannot be opened here."
 msgstr "此书受版权保护 (DRM)，无法在此打开。"
+
+msgid "About"
+msgstr "大约还需"
+
+msgid "Another window is already reading this book with this voice."
+msgstr "另一个窗口正在用这个声音朗读这本书。"
+
+msgid "Chinese (Mandarin)"
+msgstr "中文 (普通话)"
+
+msgid "Choose the language of the book first."
+msgstr "请先选择书的语言。"
+
+msgid "Choose the language..."
+msgstr "选择语言..."
+
+msgid "Continued from the part read last time."
+msgstr "已从上次读到的地方继续。"
+
+msgid "English (American)"
+msgstr "英语 (美国)"
+
+msgid "English (British)"
+msgstr "英语 (英国)"
+
+msgid "French"
+msgstr "法语"
+
+msgid "Hindi"
+msgstr "印地语"
+
+msgid "Italian"
+msgstr "意大利语"
+
+msgid "Language of the book"
+msgstr "书的语言"
+
+msgid "M4B, one file with chapters and a cover"
+msgstr "M4B，一个带章节和封面的文件"
+
+msgid "MP3, one file"
+msgstr "MP3，一个文件"
+
+msgid "MP3, one file per chapter"
+msgstr "MP3，每章一个文件"
+
+msgid "Make an audiobook with an AI voice..."
+msgstr "用 AI 语音制作有声书..."
+
+msgid "Multilingual AI voices"
+msgstr "多语言 AI 语音"
+
+msgid "Only read about one minute, to try the voice"
+msgstr "只读约一分钟，试听声音"
+
+msgid "Portuguese (Brazil)"
+msgstr "葡萄牙语 (巴西)"
+
+msgid "Read by an AI voice:"
+msgstr "由 AI 语音朗读:"
+
+msgid "Reads Vietnamese books aloud with 25 voices (VieNeu-TTS)."
+msgstr "用 25 种声音朗读越南语书籍 (VieNeu-TTS)。"
+
+msgid "Reads books aloud in English, Spanish, French, Hindi, Italian, Portuguese and Chinese (Kokoro)."
+msgstr "朗读英语、西班牙语、法语、印地语、意大利语、葡萄牙语和中文书籍 (Kokoro)。"
+
+msgid "Spanish"
+msgstr "西班牙语"
+
+msgid "This document has no text, only scanned pages. Copy the text with OCR first."
+msgstr "这个文档没有文字，只有扫描页。请先用 OCR 提取文字。"
+
+msgid "Vietnamese"
+msgstr "越南语"
+
+msgid "Vietnamese AI voices"
+msgstr "越南语 AI 语音"
+
+msgid "You can stop at any time. The part already read is kept for 14 days; run the tool again with the same voice to continue."
+msgstr "随时可以停止。已读的部分会保留 14 天；用同一个声音再次运行即可继续。"
+
+msgid "_audiobook"
+msgstr "_有声书"
+
+msgid "_sample"
+msgstr "_试听"
+
+msgid "central accent"
+msgstr "中部口音"
+
+msgid "chapters:"
+msgstr "章节数:"
+
+msgid "everyday speech"
+msgstr "日常说话"
+
+msgid "h"
+msgstr "小时"
+
+msgid "man"
+msgstr "男声"
+
+msgid "min left"
+msgstr "分钟"
+
+msgid "news"
+msgstr "新闻"
+
+msgid "northern accent"
+msgstr "北部口音"
+
+msgid "southern accent"
+msgstr "南部口音"
+
+msgid "storytelling"
+msgstr "讲故事"
+
+msgid "the text looks like"
+msgstr "文字看起来是"
+
+msgid "woman"
+msgstr "女声"

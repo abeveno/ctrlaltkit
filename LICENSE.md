@@ -673,3 +673,17 @@ the library.  If this is what you want to do, use the GNU Lesser General
 Public License instead of this License.  But first, please read
 <http://www.gnu.org/philosophy/why-not-lgpl.html>.
 
+---
+
+# Third-party notices
+
+The audiobook tool contains Rust code based on these projects, all under the
+[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0):
+
+- **VieNeu-TTS**, Copyright 2025-2026 Pham Nguyen Ngoc Bao. This product includes software and models developed by
+  Pham Nguyen Ngoc Bao (<https://github.com/pnnbao97/VieNeu-TTS>). The code was rewritten in Rust.
+- **sea-g2p**, by the same author (<https://github.com/pnnbao97/sea-g2p>), a trimmed copy.
+- **misaki** and **Kokoro**, by hexgrad (<https://github.com/hexgrad/misaki>). The rules were rewritten in Rust.
+
+The AI models, eSpeak NG (GPL-3.0) and pinyin-data (MIT) are not part of this product. They are downloaded from their
+authors when the user asks for them.
