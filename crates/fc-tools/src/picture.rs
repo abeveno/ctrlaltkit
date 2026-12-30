@@ -121,6 +121,7 @@ pub fn preview(id: &str, image: &RgbaImage, values: &Values) -> Option<RgbaImage
             crop(image, &values).ok()
         }
         "add-logo" => Some(place_logo(image, &open_logo(values).ok()?, values)),
+        "burn-subtitles" => crate::captions::preview(image, values),
         _ => None,
     }
 }

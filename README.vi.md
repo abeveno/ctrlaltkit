@@ -71,7 +71,7 @@ nút "Công cụ" ở màn hình chính sau khi kéo thả file hoặc thư mụ
 | Bấm phải vào | Có thể làm |
 |---|---|
 | Ảnh | Tách nền\*, phóng nét\*, xoá vật thể\*, cắt khung 1:1, 4:5, 9:16, 16:9 (cắt bớt hoặc thêm nền mờ), đóng logo, nén về đúng số KB, lấy chữ (OCR), xoá EXIF và GPS |
-| Video | Tách nhạc, tiếng ra MP3, M4A, WAV, FLAC hoặc giữ nguyên tiếng gốc, tạo phụ đề SRT\*, chép lời\*, tách lời và nhạc\*, cắt khoảng lặng, đổi ngang sang dọc, chuẩn âm lượng -14 LUFS, trích khung hình làm thumbnail, tạo proxy, nén để gửi Zalo, lọc ồn |
+| Video | Tách nhạc, tiếng ra MP3, M4A, WAV, FLAC hoặc giữ nguyên tiếng gốc, tạo phụ đề SRT\*, gắn phụ đề thẳng vào hình\*, chép lời\*, tách lời và nhạc\*, cắt khoảng lặng, đổi ngang sang dọc, chuẩn âm lượng -14 LUFS, trích khung hình làm thumbnail, tạo proxy, nén để gửi Zalo, lọc ồn |
 | Âm thanh | Chép lời\*, phụ đề\*, tách lời và nhạc\*, lọc ồn, cắt khoảng lặng, chuẩn âm lượng, cắt đoạn |
 | PDF, Word | Gộp (kèm được ảnh), tách, nén, OCR bản scan thành PDF tìm được chữ, soi chính tả, đọc thành giọng nói, tạo audiobook\* |
 | Sách điện tử | Tạo audiobook có chương và bìa\*, soi chính tả, đọc thành giọng nói |
@@ -97,6 +97,14 @@ không, tắt được ở *Cài đặt > Ứng dụng*. Những điều nên bi
 - **PDF bị khoá** quyền chỉnh sửa hoặc có mật khẩu thì không gộp, tách, nén được.
 
 Chưa có: tóm tắt và dịch (cần dịch vụ AI).
+
+### Quy trình và công cụ đã ghim
+
+Quy trình chạy nhiều công cụ nối nhau trên mọi file đang chọn và chỉ giữ kết quả cuối. Có sẵn *Ảnh sản phẩm* (tách nền, cắt vuông, đóng logo, nén
+dưới 200 KB) và *Video dọc* (cắt khoảng lặng, đổi sang dọc, gắn phụ đề, chuẩn âm lượng). Sửa hoặc tạo quy trình riêng trong *Cài đặt > Quy trình*.
+File mà một bước cần, như logo, chỉ hỏi một lần rồi nhớ. Preset chuyển đổi chưa dùng làm bước được.
+
+Trong menu chuột phải, quy trình đứng đầu, sau những công cụ đã bấm *Ghim* trong cửa sổ của chúng.
 
 ### Thành phần tải thêm
 

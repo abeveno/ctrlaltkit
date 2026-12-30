@@ -10,6 +10,7 @@ mod fonts;
 mod home;
 mod mask;
 mod paste;
+mod recipes;
 #[cfg(windows)]
 pub mod recorder;
 mod settings;
@@ -31,6 +32,8 @@ pub enum Start {
     /// Màn hình chính với các file này.
     Home(Vec<PathBuf>),
     Settings,
+    /// Trang tạo và sửa quy trình.
+    Recipes,
     /// Trang tải và xoá mô hình.
     Components,
     Convert(Vec<Arc<Job>>),
@@ -48,6 +51,7 @@ enum Next {
     Close,
     Home,
     Settings,
+    Recipes,
     Convert(Vec<Arc<Job>>),
 }
 
@@ -66,7 +70,7 @@ const FAILURE: egui::Color32 = egui::Color32::from_rgb(0xd1, 0x43, 0x43);
 
 pub fn run(settings: Settings, settings_error: Option<String>, start: Start) -> ExitCode {
     let size = match &start {
-        Start::Settings | Start::Components => [900.0, 640.0],
+        Start::Settings | Start::Recipes | Start::Components => [900.0, 640.0],
         _ => [640.0, 580.0],
     };
     open_window("Ctrl-Alt-Kit", size, move |context| {
@@ -81,6 +85,7 @@ pub fn run(settings: Settings, settings_error: Option<String>, start: Start) -> 
         match start {
             Start::Home(files) => app.screen = Screen::Home(home::Home::with(files)),
             Start::Settings => app.go(context, Next::Settings),
+            Start::Recipes => app.go(context, Next::Recipes),
             Start::Components => {
                 app.go(context, Next::Settings);
                 if let Screen::Settings(editor) = &mut app.screen {
@@ -207,8 +212,16 @@ impl App {
             Next::Stay => {}
             Next::Close => context.send_viewport_cmd(egui::ViewportCommand::Close),
             Next::Home => self.screen = Screen::Home(home::Home::default()),
+            Next::Recipes => {
+                self.go(context, Next::Settings);
+                if let Screen::Settings(editor) = &mut self.screen {
+                    editor.show_recipes();
+                }
+            }
             Next::Settings => {
-                self.fonts.ensure(context, self.settings.presets.iter().map(|p| p.full_name()));
+                self.reload();
+                let names = self.settings.presets.iter().map(|p| p.full_name()).chain(self.settings.recipes.iter().map(|r| r.name.clone()));
+                self.fonts.ensure(context, names);
                 let editor = settings::Editor::new(self.settings.clone(), self.settings_error.clone());
                 self.screen = Screen::Settings(Box::new(editor));
                 self.components.refresh();
@@ -217,6 +230,17 @@ impl App {
             Next::Convert(jobs) => {
                 self.fonts.ensure(context, jobs.iter().map(|j| j.input.to_string_lossy().into_owned()));
                 self.screen = Screen::Convert(convert::Convert::start(context, &self.settings, jobs));
+            }
+        }
+    }
+}
+
+impl App {
+    /// Cửa sổ công cụ ghi thẳng vào thiết lập (ghim, logo của quy trình), nên đọc lại để không ghi đè mất.
+    fn reload(&mut self) {
+        if self.settings_error.is_none() {
+            if let Ok(settings) = Settings::load() {
+                self.settings = settings;
             }
         }
     }
@@ -237,6 +261,9 @@ impl eframe::App for App {
         self.update.advance(context, self.settings.check_upgrade);
         if !matches!(self.screen, Screen::Settings(_)) {
             self.update.show(context);
+        }
+        if matches!(self.screen, Screen::Home(_)) && context.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::WindowFocused(true)))) {
+            self.reload();
         }
         let next = match &mut self.screen {
             Screen::Home(home) => {

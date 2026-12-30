@@ -59,6 +59,7 @@ pub const TOOLS: &[Tool] = &[
     tool("strip-metadata", "Remove EXIF and GPS...", "Xoá EXIF, GPS...", &[TAGGED]),
     tool("extract-audio", "Extract the sound to MP3, M4A, WAV...", "Tách nhạc, tiếng ra MP3, M4A, WAV...", &[VIDEO]),
     tool("subtitles", "Make subtitles (SRT)...", "Tạo phụ đề SRT...", &[VIDEO, AUDIO]),
+    tool("burn-subtitles", "Burn subtitles into the video...", "Gắn phụ đề thẳng vào video...", &[VIDEO]),
     tool("transcribe", "Speech to text...", "Chép lời thành văn bản...", &[AUDIO, VIDEO]),
     tool("vocals", "Separate vocals and music...", "Tách lời và nhạc...", &[AUDIO, VIDEO]),
     tool("cut-silence", "Cut out the silences...", "Cắt khoảng lặng...", &[VIDEO, AUDIO]),
@@ -97,6 +98,16 @@ pub const TOOLS: &[Tool] = &[
 
 /// Những công cụ còn dựa vào thứ chỉ Windows có: bộ đọc chữ và giọng đọc của hệ thống.
 const WINDOWS_ONLY: &[&str] = &["ocr", "read-aloud"];
+
+/// Công cụ làm từng file một và cho ra cùng loại file, nên nối tiếp được trong quy trình.
+const CHAINED: &[&str] = &[
+    "crop-ratio", "add-logo", "compress-image", "remove-background", "upscale", "strip-metadata", "cut-silence", "vertical", "burn-subtitles", "loudness", "denoise",
+    "proxy", "compress-video", "pdf-compress",
+];
+/// Như trên, nhưng kết quả là âm thanh.
+const CHAINED_TO_SOUND: &[&str] = &["extract-audio", "vocals", "read-aloud", "audiobook"];
+/// Chỉ đứng cuối quy trình được: kết quả là chữ hoặc cả một thư mục.
+const LAST: &[&str] = &["subtitles", "transcribe", "thumbnails", "pdf-split"];
 
 /// Các công cụ chạy được trên hệ điều hành này.
 pub fn available() -> impl Iterator<Item = &'static Tool> {
@@ -180,7 +191,49 @@ impl Tool {
             && count <= self.at_most
             && (selection.files == 0 || self.files)
             && (selection.folders == 0 || self.folders)
-            && (self.accepts.is_empty() || selection.extensions.iter().all(|e| self.accepts.iter().any(|l| l.contains(&e.as_str()))))
+            && (self.accepts.is_empty() || selection.extensions.iter().all(|e| self.accepts_extension(e)))
+    }
+
+    pub fn accepts_extension(&self, extension: &str) -> bool {
+        self.accepts.iter().any(|l| l.contains(&extension))
+    }
+
+    pub fn extensions(&self) -> impl Iterator<Item = &'static str> + use<> {
+        self.accepts.iter().flat_map(|l| l.iter().copied())
+    }
+
+    /// Các loại file công cụ có thể cho ra từ một loại file. Rỗng khi không bước nào đi tiếp được.
+    pub fn results(&self, extension: &str) -> Vec<&'static str> {
+        const SOUND: &[&str] = &["mp3", "m4a", "wav", "flac", "ogg", "opus", "aiff"];
+        if CHAINED_TO_SOUND.contains(&self.id) {
+            SOUND.to_vec()
+        } else if !CHAINED.contains(&self.id) {
+            Vec::new()
+        } else if IMAGE.contains(&extension) {
+            vec!["jpg", "png", "webp"]
+        } else if VIDEO.contains(&extension) {
+            vec!["mp4", "mkv", "mov", "webm"]
+        } else if AUDIO.contains(&extension) {
+            SOUND.to_vec()
+        } else {
+            self.extensions().filter(|e| *e == extension).collect()
+        }
+    }
+
+    /// Đặt công cụ này sau một bước cho ra `flow` (`None`: đứng đầu quy trình) thì kết quả là những loại file nào.
+    /// `None` khi không đặt được.
+    pub fn passes(&self, flow: Option<&[&'static str]>) -> Option<Vec<&'static str>> {
+        if ![CHAINED, CHAINED_TO_SOUND, LAST].iter().any(|l| l.contains(&self.id)) {
+            return None;
+        }
+        let inputs: Vec<&'static str> = match flow {
+            Some(flow) => flow.iter().copied().filter(|e| self.accepts_extension(e)).collect(),
+            None => self.extensions().collect(),
+        };
+        let mut results: Vec<&'static str> = inputs.iter().flat_map(|e| self.results(e)).collect();
+        results.sort();
+        results.dedup();
+        (!inputs.is_empty()).then_some(results)
     }
 }
 

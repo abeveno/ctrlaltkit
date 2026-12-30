@@ -5,6 +5,7 @@ use std::ffi::OsString;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use fc_model::lang::{self, tr};
+use fc_model::Recipe;
 use fc_model::menu::{self, MenuItem};
 use fc_model::tools::{self, Selection, Tool};
 use windows::Win32::Foundation::{E_FAIL, E_NOTIMPL, S_FALSE, S_OK};
@@ -29,7 +30,13 @@ enum Kind {
     /// Nhóm công cụ theo loại file.
     Tools { title: &'static str, tools: Vec<&'static Tool> },
     Tool { tool: &'static Tool },
+    /// Nhiều quy trình thì gom vào một nhóm.
+    Recipes { recipes: Vec<Recipe> },
+    Recipe { recipe: Recipe },
 }
+
+/// Quá số này thì các quy trình không đứng thẳng ở đầu menu nữa.
+const RECIPES_IN_SIGHT: usize = 4;
 
 #[implement(IExplorerCommand)]
 struct Command {
@@ -68,6 +75,8 @@ impl IExplorerCommand_Impl for Command_Impl {
             Kind::Separator => Err(E_NOTIMPL.into()),
             Kind::Configure { title } | Kind::Cut { title, .. } | Kind::Tools { title, .. } => duplicate(title),
             Kind::Tool { tool } => duplicate(tool.name()),
+            Kind::Recipes { .. } => duplicate(tr("Recipes", "Quy trình")),
+            Kind::Recipe { recipe } => duplicate(recipe.title()),
         })
     }
 
@@ -92,6 +101,10 @@ impl IExplorerCommand_Impl for Command_Impl {
             let enabled = ECS_ENABLED.0 as u32;
             if let (Kind::Tool { tool, .. }, Some(items)) = (&self.kind, items.as_ref()) {
                 let usable = tool.accepts(&Selection::of(&selection::paths(items)?));
+                return Ok(if usable { enabled } else { hidden });
+            }
+            if let (Kind::Recipe { recipe }, Some(items)) = (&self.kind, items.as_ref()) {
+                let usable = recipe.accepts(&Selection::of(&selection::paths(items)?));
                 return Ok(if usable { enabled } else { hidden });
             }
             if let (Kind::Cut { at_least, .. }, Some(items)) = (&self.kind, items.as_ref()) {
@@ -137,6 +150,10 @@ impl IExplorerCommand_Impl for Command_Impl {
                 let files = selection::paths(items.ok()?)?;
                 selection::launch(&selection::file_arguments(&["--tool", tool.id], &files).map_err(failure)?)
             }
+            Kind::Recipe { recipe } => {
+                let files = selection::paths(items.ok()?)?;
+                selection::launch(&selection::file_arguments(&["--recipe", &recipe.name], &files).map_err(failure)?)
+            }
             Kind::Cut { option, .. } => {
                 let files = selection::paths(items.ok()?)?;
                 selection::launch(&selection::file_arguments(&[option], &files).map_err(failure)?)
@@ -148,7 +165,7 @@ impl IExplorerCommand_Impl for Command_Impl {
 
     fn GetFlags(&self) -> Result<u32> {
         Ok(match &self.kind {
-            Kind::Root { .. } | Kind::Folder { .. } | Kind::Tools { .. } => ECF_HASSUBCOMMANDS.0 as u32,
+            Kind::Root { .. } | Kind::Folder { .. } | Kind::Tools { .. } | Kind::Recipes { .. } => ECF_HASSUBCOMMANDS.0 as u32,
             Kind::Separator => ECF_ISSEPARATOR.0 as u32,
             _ => ECF_DEFAULT.0 as u32,
         })
@@ -172,8 +189,20 @@ impl IExplorerCommand_Impl for Command_Impl {
                     // Có cả thư mục trong vùng chọn thì không chuyển đổi hay cắt được.
                     let only_files = selection.as_ref().is_none_or(|s| s.folders == 0);
                     let presets = if only_files { menu::build(&settings.presets, &extensions) } else { Vec::new() };
-                    let mut commands: Vec<_> = presets.into_iter().map(from_menu).collect();
                     lang::set(&settings.language);
+                    // Thứ người dùng tự chọn đứng trên cùng: công cụ đã ghim, rồi quy trình.
+                    let fits = |tool: &Tool| selection.as_ref().is_none_or(|s| tool.accepts(s));
+                    let mut commands: Vec<_> = settings.pinned_tools().filter(|t| fits(t)).map(|tool| command(Kind::Tool { tool })).collect();
+                    let recipes: Vec<Recipe> = settings.recipes.iter().filter(|r| selection.as_ref().is_none_or(|s| r.accepts(s))).cloned().collect();
+                    if recipes.len() > RECIPES_IN_SIGHT {
+                        commands.push(command(Kind::Recipes { recipes }));
+                    } else {
+                        commands.extend(recipes.into_iter().map(|recipe| command(Kind::Recipe { recipe })));
+                    }
+                    if !commands.is_empty() && !presets.is_empty() {
+                        commands.push(command(Kind::Separator));
+                    }
+                    commands.extend(presets.into_iter().map(from_menu));
                     // Vùng chọn chưa biết thì cứ thêm vào, `GetState` sẽ ẩn khi không hợp.
                     if !known || only_files && menu::can_cut(&extensions) {
                         let tools = [tr("Cut without re-encoding...", "Cắt không mã hoá lại..."), tr("Merge into one file...", "Ghép thành một file...")];
@@ -201,6 +230,7 @@ impl IExplorerCommand_Impl for Command_Impl {
                     commands
                 }
                 Kind::Tools { tools, .. } => tools.iter().map(|tool| command(Kind::Tool { tool })).collect(),
+                Kind::Recipes { recipes } => recipes.iter().map(|recipe| command(Kind::Recipe { recipe: recipe.clone() })).collect(),
                 Kind::Folder { children, .. } => children.iter().cloned().map(from_menu).collect(),
                 _ => return Err(E_NOTIMPL.into()),
             };

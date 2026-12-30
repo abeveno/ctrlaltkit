@@ -156,7 +156,7 @@ fn original_audio(stream: &Stream) -> (&'static str, &'static str) {
     }
 }
 
-const H264: &[&str] = &["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p"];
+pub const H264: &[&str] = &["-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p"];
 
 struct Job<'a> {
     values: &'a Values,

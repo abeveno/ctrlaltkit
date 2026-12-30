@@ -2,6 +2,17 @@
 
 [English](CHANGELOG.md) · **Tiếng Việt**
 
+## 0.11.0
+
+Quy trình. Một lần bấm chạy nhiều công cụ, cho bao nhiêu file cũng được.
+
+- **Quy trình**: xếp các công cụ nối nhau, đặt tên, rồi nó hiện trong menu chuột phải. File nào cũng đi qua đủ các bước; chỉ giữ kết quả cuối, đặt cạnh file gốc.
+- Có sẵn hai quy trình. *Ảnh sản phẩm*: tách nền, cắt vuông, đóng logo, nén dưới 200 KB. *Video dọc*: cắt khoảng lặng, đổi sang dọc, gắn phụ đề, chuẩn âm lượng.
+- Tạo và sửa trong *Cài đặt > Quy trình*. Chỉ những công cụ nối tiếp được bước trước mới hiện ra để chọn.
+- Công cụ mới: **Gắn phụ đề thẳng vào video**, lấy từ lời nói (AI chạy trên máy) hoặc từ file SRT, VTT. Chọn cỡ chữ, màu, vị trí, viền chữ hoặc nền sau chữ, có xem trước trên một khung hình của video.
+- **Ghim công cụ**: bấm *Ghim* trong cửa sổ công cụ thì nó lên đầu menu chuột phải. Danh sách đầy đủ ở *Cài đặt > Ứng dụng*.
+- Dòng lệnh: `--recipe "Video dọc" *.mp4 --no-window` và `--list-recipes`.
+
 ## 0.10.1
 
 Sửa lỗi menu chuột phải.

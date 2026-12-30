@@ -25,6 +25,7 @@ Usage:
   CtrlAltKit.exe --merge <files>                       merge files without re-encoding
   CtrlAltKit.exe --merge <files> --output <file> --no-window
   CtrlAltKit.exe --tool <id> <files or folders>        open a tool (see --list-tools)
+  CtrlAltKit.exe --recipe <name> <files>               run a recipe: several tools, one after the other
   CtrlAltKit.exe --tool <id> <files> --option <name>=<value> --no-window
                                                      run it right away; repeat --option as needed
 
@@ -35,6 +36,8 @@ Options:
   --cut-mode <mode>             with --cut --no-window: keyframe (default), normal or smart
   --merge-segments              with --cut --no-window: write one file with every segment
   --list-presets                print the preset names
+  --list-recipes                print the recipes and their steps
+  --recipes                     open Settings > Recipes
   --list-tools                  print the tools and their options
   --capture-settings            capture and recording settings
   --record [--start-at HH:MM]   record right away with the saved settings
@@ -67,6 +70,10 @@ pub enum Action {
     Merge { files: Vec<PathBuf>, output: Option<PathBuf> },
     Tool { id: String, files: Vec<PathBuf>, values: Vec<(String, String)> },
     ListTools,
+    Recipe { name: String, files: Vec<PathBuf> },
+    ListRecipes,
+    /// Trang tạo và sửa quy trình.
+    Recipes,
     Components,
     ListComponents,
     InstallComponent(String),
@@ -139,6 +146,9 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
             "cut" => action = Some(Action::Cut { files: Vec::new(), segments: None, mode: cut_mode, merge: false }),
             "merge" => action = Some(Action::Merge { files: Vec::new(), output: None }),
             "tool" => action = Some(Action::Tool { id: value()?.to_string_lossy().into_owned(), files: Vec::new(), values: Vec::new() }),
+            "recipe" => action = Some(Action::Recipe { name: value()?.to_string_lossy().into_owned(), files: Vec::new() }),
+            "list-recipes" => action = Some(Action::ListRecipes),
+            "recipes" => action = Some(Action::Recipes),
             "option" => {
                 let text = value()?.to_string_lossy().into_owned();
                 let (name, value) = text.split_once('=').with_context(|| format!("--option {text} is not <name>=<value>"))?;
@@ -192,7 +202,8 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
             let close = fc_model::closest(&id, fc_model::tools::available().map(|t| t.id.to_owned()));
             bail!("unknown tool {id}{}", did_you_mean(&close, "--list-tools"))
         }
-        (Some(Action::Tool { .. }), _) if files.is_empty() => bail!("no input file"),
+        (Some(Action::Tool { .. } | Action::Recipe { .. }), _) if files.is_empty() => bail!("no input file"),
+        (Some(Action::Recipe { name, .. }), _) => Action::Recipe { name, files },
         (Some(Action::Tool { id, .. }), _) => Action::Tool { id, files, values },
         (Some(Action::Pin { file, .. }), _) => Action::Pin { file, title },
         (Some(Action::Record { .. }), _) => Action::Record { start_at },
@@ -281,6 +292,8 @@ mod tests {
         assert!(run(&["--tool", "nope", "a.txt"]).is_err());
         assert!(run(&["--tool", "pdf-mege", "a.pdf"]).unwrap_err().to_string().contains("pdf-merge"));
         assert!(run(&["--tool", "qr"]).is_err());
+        assert_eq!(run(&["--recipe", "Video dọc", "a.mp4"]).unwrap().action, Action::Recipe { name: "Video dọc".into(), files: vec!["a.mp4".into()] });
+        assert!(run(&["--recipe", "Video dọc"]).is_err());
         assert!(run(&["--tool", "qr", "a.txt", "--option", "text"]).is_err());
     }
 

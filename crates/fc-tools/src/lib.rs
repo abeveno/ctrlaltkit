@@ -2,6 +2,7 @@
 
 pub mod archive;
 pub mod audiobook;
+pub mod captions;
 pub mod components;
 pub mod document;
 mod download;
@@ -12,6 +13,7 @@ pub mod narrate;
 mod neural;
 #[cfg_attr(not(windows), path = "reading/mac.rs")]
 pub mod reading;
+pub mod recipe;
 pub mod retouch;
 mod listen;
 mod vocals;
@@ -46,6 +48,8 @@ pub struct Report {
     pub notes: Vec<String>,
     /// Các mục không làm được, kèm lý do.
     pub errors: Vec<String>,
+    /// File đưa vào mà không làm được. File không nằm đây và cũng không có kết quả là file vốn đã đúng yêu cầu.
+    pub failed: Vec<PathBuf>,
 }
 
 impl Report {
@@ -69,7 +73,10 @@ impl Report {
                     report.notes.extend(one.notes.into_iter().filter(|n| !report.notes.contains(n)).collect::<Vec<_>>());
                     report.errors.extend(one.errors);
                 }
-                Err(error) => report.errors.push(format!("{}: {error:#}", output::name(file))),
+                Err(error) => {
+                    report.errors.push(format!("{}: {error:#}", output::name(file)));
+                    report.failed.push(file.clone());
+                }
             }
         }
         report
@@ -88,6 +95,7 @@ pub fn fields(id: &str, files: &[PathBuf]) -> Result<Vec<Field>> {
         "unpack" | "extract" | "archive-test" | "compress" => archive::fields(id, files),
         "remove-background" | "upscale" | "erase-object" => retouch::fields(id),
         "subtitles" | "transcribe" => listen::fields(id),
+        "burn-subtitles" => captions::fields(files),
         "vocals" => vocals::fields(),
         "audiobook" => audiobook::fields(files),
         _ => bail!("{} \"{id}\"", tr("Unknown tool", "Không có công cụ")),
@@ -115,6 +123,7 @@ pub fn run(id: &str, files: &[PathBuf], values: &Values, control: &Control) -> R
         "unpack" | "extract" | "archive-test" | "compress" => archive::run(id, &files, values, control),
         "remove-background" | "upscale" | "erase-object" => retouch::run(id, &files, values, control),
         "subtitles" | "transcribe" => listen::run(id, &files, values, control),
+        "burn-subtitles" => captions::run(&files, values, control),
         "vocals" => vocals::run(&files, values, control),
         "audiobook" => audiobook::run(&files, values, control),
         _ => bail!("{} \"{id}\"", tr("Unknown tool", "Không có công cụ")),

@@ -460,6 +460,7 @@ pub fn needed_by(tool: &str) -> Option<&'static Component> {
 pub fn needed_for(tool: &str, values: &crate::Values) -> Option<&'static Component> {
     match tool {
         "ocr" if values.is("language", crate::reading::VIETNAMESE) => find("reading"),
+        "burn-subtitles" if values.is("source", "speech") => find("speech"),
         "audiobook" => find(crate::audiobook::component(values)?),
         _ => needed_by(tool),
     }

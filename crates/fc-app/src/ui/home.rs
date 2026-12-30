@@ -163,8 +163,8 @@ impl Home {
         egui::CentralPanel::default().show(context, |ui| {
             if self.files.is_empty() {
                 self.drop_zone(ui);
-            } else if let Some(jobs) = self.selection(ui, settings) {
-                next = Next::Convert(jobs);
+            } else {
+                next = self.selection(ui, settings);
             }
         });
         next
@@ -203,7 +203,7 @@ impl Home {
         }
     }
 
-    fn selection(&mut self, ui: &mut egui::Ui, settings: &Settings) -> Option<Vec<Arc<Job>>> {
+    fn selection(&mut self, ui: &mut egui::Ui, settings: &Settings) -> Next {
         let compatible = self.compatible(settings);
         let extension = paths::extension_of(&self.files[0]);
         if self.preset.is_none() {
@@ -217,7 +217,7 @@ impl Home {
             .or(compatible.first())
             .copied();
 
-        let mut start = false;
+        let (mut start, mut manage) = (false, false);
         ui.add_space(4.0);
         ui.horizontal(|ui| {
             let Some(selected) = selected else {
@@ -249,7 +249,7 @@ impl Home {
                 self.files.clear();
                 self.preset = None;
             }
-            self.tools_menu(ui);
+            manage = self.tools_menu(ui, settings);
         });
         ui.separator();
         let text = self.summary.get_or_insert_with(|| summary(&self.files)).clone();
@@ -277,10 +277,13 @@ impl Home {
             self.summary = None;
         }
 
-        let selected = selected.filter(|_| start && !self.files.is_empty())?;
+        if manage {
+            return Next::Recipes;
+        }
+        let Some(selected) = selected.filter(|_| start && !self.files.is_empty()) else { return Next::Stay };
         super::tools::remember_preset(&extension, &selected.full_name());
         let preset = Arc::new(selected.clone());
-        Some(self.files.iter().map(|f| Job::into_folder(f.clone(), Arc::clone(&preset), self.folder.clone())).collect())
+        Next::Convert(self.files.iter().map(|f| Job::into_folder(f.clone(), Arc::clone(&preset), self.folder.clone())).collect())
     }
 
     /// Nơi ghi kết quả: theo preset, hoặc một thư mục chọn riêng cho lần này.
@@ -301,26 +304,46 @@ impl Home {
         });
     }
 
-    /// Các công cụ hợp với những file đang có, như trong menu chuột phải.
-    fn tools_menu(&mut self, ui: &mut egui::Ui) {
+    /// Các công cụ hợp với những file đang có, như trong menu chuột phải. Trả `true` khi muốn sửa quy trình.
+    fn tools_menu(&mut self, ui: &mut egui::Ui, settings: &Settings) -> bool {
+        enum Choice {
+            Open(&'static str, String),
+            Manage,
+        }
         let response = ui.menu_button(t(T::Tools), |ui| {
-            let (special, general) = matching(&Selection::of(&self.files));
+            let selection = Selection::of(&self.files);
+            let (special, general) = matching(&selection);
+            let pinned: Vec<_> = settings.pinned_tools().filter(|t| t.accepts(&selection)).collect();
+            let recipes: Vec<_> = settings.recipes.iter().filter(|r| r.accepts(&selection)).map(|r| ("--recipe", r.name.clone(), r.title())).collect();
+            let tools = |list: Vec<&'static fc_model::tools::Tool>| list.into_iter().map(|t| ("--tool", t.id.to_owned(), t.name())).collect::<Vec<_>>();
             let mut chosen = None;
-            for (index, group) in [special, general].iter().enumerate() {
-                if index == 1 && !group.is_empty() {
-                    ui.separator();
-                }
-                for tool in group {
-                    if ui.button(tool.name()).clicked() {
-                        chosen = Some(tool.id);
-                        ui.close_menu();
+            egui::ScrollArea::vertical().max_height(ui.ctx().screen_rect().height() * 0.8).show(ui, |ui| {
+                for (index, group) in [tools(pinned), recipes, tools(special), tools(general)].into_iter().enumerate() {
+                    if index > 1 && !group.is_empty() {
+                        ui.separator();
+                    }
+                    for (option, name, title) in group {
+                        if ui.button(title).clicked() {
+                            chosen = Some(Choice::Open(option, name));
+                        }
+                    }
+                    if index == 1 && ui.button(tr("Make or edit recipes...", "Tạo, sửa quy trình...")).clicked() {
+                        chosen = Some(Choice::Manage);
                     }
                 }
+            });
+            if chosen.is_some() {
+                ui.close_menu();
             }
             chosen
         });
-        if let Some(id) = response.inner.flatten() {
-            self.error = launch_with(&["--tool", id], &self.files).err().map(|e| format!("{e:#}"));
+        match response.inner.flatten() {
+            Some(Choice::Open(option, name)) => {
+                self.error = launch_with(&[option, &name], &self.files).err().map(|e| format!("{e:#}"));
+                false
+            }
+            Some(Choice::Manage) => true,
+            None => false,
         }
     }
 

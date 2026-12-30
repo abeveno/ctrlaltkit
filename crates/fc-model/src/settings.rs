@@ -5,12 +5,13 @@ use anyhow::{Context, Result, bail};
 
 use crate::formats::{Category, OutputType};
 use crate::preset::{PostAction, Preset, keys};
+use crate::recipe::{Recipe, Step};
 
 /// Phiên bản định dạng XML, giống bản .NET 2.2.
 pub const SERIALIZATION_VERSION: u32 = 4;
 
-/// Tăng khi có thêm preset mặc định, để người đang dùng bản cũ cũng nhận được.
-const PRESET_GENERATION: u32 = 3;
+/// Tăng khi có thêm preset hoặc quy trình mặc định, để người đang dùng bản cũ cũng nhận được.
+const PRESET_GENERATION: u32 = 4;
 
 /// Các preset mặc định thêm vào ở từng thế hệ.
 const ADDED_PRESETS: &[(u32, &[&str])] = &[
@@ -78,6 +79,9 @@ pub struct Settings {
     /// Thế hệ preset mặc định mà file này đã nhận.
     pub generation: u32,
     pub presets: Vec<Preset>,
+    pub recipes: Vec<Recipe>,
+    /// Mã các công cụ đứng đầu menu.
+    pub pinned: Vec<String>,
 }
 
 impl Settings {
@@ -85,6 +89,8 @@ impl Settings {
     pub fn defaults() -> Settings {
         let mut settings = Settings::parse(DEFAULT_XML).expect("preset mặc định hợp lệ");
         settings.drop_unsupported();
+        settings.recipes = Recipe::samples();
+        settings.generation = PRESET_GENERATION;
         settings
     }
 
@@ -132,7 +138,22 @@ impl Settings {
                 Category::Book.extensions().iter().for_each(|extension| preset.toggle_input(extension, true));
             }
         }
+        if self.generation < 4 {
+            self.recipes.extend(Recipe::samples());
+        }
         self.generation = PRESET_GENERATION;
+    }
+
+    /// Công cụ đã ghim hợp với vùng chọn, theo thứ tự ghim.
+    pub fn pinned_tools(&self) -> impl Iterator<Item = &'static crate::tools::Tool> {
+        self.pinned.iter().filter_map(|id| crate::tools::find(id))
+    }
+
+    pub fn pin(&mut self, id: &str, on: bool) {
+        self.pinned.retain(|p| p != id);
+        if on {
+            self.pinned.push(id.to_owned());
+        }
     }
 
     pub fn find(&self, full_name: &str) -> Option<&Preset> {
@@ -185,6 +206,8 @@ impl Settings {
                 .filter(|n| n.has_tag_name("ConversionPreset"))
                 .filter_map(|n| parse_preset(n, version))
                 .collect(),
+            recipes: root.children().filter(|n| n.has_tag_name("Recipe")).filter_map(parse_recipe).collect(),
+            pinned: root.children().filter(|n| n.has_tag_name("PinnedTool")).filter_map(|n| n.text()).map(|t| t.trim().to_owned()).collect(),
         })
     }
 
@@ -203,8 +226,12 @@ impl Settings {
         element("PresetGeneration", &self.generation.to_string());
         element("CopyFilesInClipboardAfterConversion", &self.copy_to_clipboard.to_string());
         element("HardwareAccelerationMode", self.hardware_acceleration.name());
+        self.pinned.iter().for_each(|id| element("PinnedTool", id));
         for preset in &self.presets {
             write_preset(&mut xml, preset);
+        }
+        for recipe in &self.recipes {
+            write_recipe(&mut xml, recipe);
         }
         xml.push_str("</Settings>\n");
         xml
@@ -252,6 +279,14 @@ impl Settings {
 
     pub fn save(&self) -> Result<()> {
         self.save_file(&user_settings_path().context("LOCALAPPDATA is not defined")?)
+    }
+
+    /// Sửa một chỗ trong thiết lập đang lưu, giữ nguyên mọi thứ mà cửa sổ khác vừa đổi.
+    pub fn change(change: impl FnOnce(&mut Settings)) -> Result<Settings> {
+        let mut settings = Settings::load()?;
+        change(&mut settings);
+        settings.save()?;
+        Ok(settings)
     }
 }
 
@@ -343,6 +378,27 @@ fn parse_preset(node: roxmltree::Node, version: u32) -> Option<Preset> {
     Some(preset)
 }
 
+fn parse_recipe(node: roxmltree::Node) -> Option<Recipe> {
+    let steps = node.children().filter(|n| n.has_tag_name("Step")).filter_map(|step| {
+        let options = step.children().filter(|n| n.has_tag_name("Option"));
+        let options = options.filter_map(|o| Some((o.attribute("Key")?.to_owned(), o.attribute("Value")?.to_owned()))).collect();
+        Some(Step { tool: step.attribute("Tool")?.to_owned(), options })
+    });
+    Some(Recipe { name: node.attribute("Name")?.to_owned(), steps: steps.collect() })
+}
+
+fn write_recipe(xml: &mut String, recipe: &Recipe) {
+    xml.push_str(&format!("  <Recipe Name=\"{}\">\n", escape(&recipe.name)));
+    for step in &recipe.steps {
+        xml.push_str(&format!("    <Step Tool=\"{}\">\n", escape(&step.tool)));
+        for (key, value) in &step.options {
+            xml.push_str(&format!("      <Option Key=\"{}\" Value=\"{}\" />\n", escape(key), escape(value)));
+        }
+        xml.push_str("    </Step>\n");
+    }
+    xml.push_str("  </Recipe>\n");
+}
+
 fn migrate_value(key: &str, value: &str, version: u32) -> String {
     if version <= 2 && key == keys::VIDEO_ENCODING_SPEED {
         return value.replace(' ', "");
@@ -426,6 +482,13 @@ mod tests {
         let preset = settings.presets.iter_mut().find(|p| p.has(keys::CUSTOM_COMMAND)).unwrap();
         preset.name = "A & B <\"x\">".into();
         preset.set(keys::CUSTOM_COMMAND, "-vf \"scale=1:2\" \n -x <&>");
+        settings.recipes[0].name = "Ảnh & <\"logo\">".into();
+        settings.recipes[0].steps[2].options.insert("logo".into(), "D:\\a & b\\\"x\".png".into());
+        settings.recipes.push(Recipe::default());
+        settings.pin("loudness", true);
+        settings.pin("add-logo", true);
+        settings.pin("loudness", true);
+        assert_eq!(settings.pinned_tools().map(|t| t.id).collect::<Vec<_>>(), ["add-logo", "loudness"]);
         assert_eq!(Settings::parse(&settings.to_xml()).unwrap(), settings);
     }
 
@@ -491,6 +554,17 @@ mod tests {
         old.add_new_presets();
         assert_eq!(names(&old), names(&Settings::defaults()));
         assert_eq!(sorted(&old, "To Pdf"), sorted(&Settings::defaults(), "To Pdf"));
+
+        // Quy trình mẫu, từ bản 0.11: nhận một lần, xoá rồi thì thôi.
+        let mut old = Settings::defaults();
+        old.recipes.clear();
+        old.generation = 3;
+        old.add_new_presets();
+        assert_eq!(old.recipes, Recipe::samples());
+        old.recipes.clear();
+        let mut again = Settings::parse(&old.to_xml()).unwrap();
+        again.add_new_presets();
+        assert!(again.recipes.is_empty());
 
         // Xoá preset mới rồi lưu thì nó không quay lại.
         settings.presets.retain(|p| p.name != "To M4a");

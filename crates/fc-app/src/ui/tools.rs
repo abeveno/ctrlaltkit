@@ -10,34 +10,80 @@ use anyhow::Result;
 use eframe::egui::{self, RichText, vec2};
 use fc_capture::{effects, tr};
 use fc_model::tools::{Selection, Tool};
+use fc_model::{Recipe, Settings};
 use fc_tools::components::{self, Component};
-use fc_tools::{Control, Field, Input, Report, Values};
+use fc_tools::{Control, Field, Input, Report, Values, recipe};
 use image::RgbaImage;
 
 use super::components::Job;
 use super::mask::Painter;
 use super::{ACCENT, FAILURE, SUCCESS, file_name, fonts, primary_button, show_in_folder};
 
+/// Việc mà cửa sổ này làm.
+#[derive(Clone)]
+enum Task {
+    Tool(&'static Tool),
+    Recipe(Recipe),
+}
+
+impl Task {
+    /// Rỗng khi là quy trình.
+    fn id(&self) -> &'static str {
+        if let Task::Tool(tool) = self { tool.id } else { "" }
+    }
+
+    fn title(&self) -> &str {
+        match self {
+            Task::Tool(tool) => tool.title(),
+            Task::Recipe(recipe) => recipe.title(),
+        }
+    }
+
+    /// Mở file để biết có những ô nào.
+    fn load(&self, context: &egui::Context, files: &[PathBuf]) -> Stage {
+        let (task, files) = (self.clone(), files.to_owned());
+        Stage::Loading(Some(work(context, move || match task {
+            Task::Tool(tool) => fc_tools::fields(tool.id, &files),
+            Task::Recipe(recipe) => recipe::questions(&recipe),
+        })))
+    }
+
+    /// Thành phần chưa tải mà không có nó thì không mở được, hoặc không chạy được với các lựa chọn này.
+    fn missing(&self, values: Option<&Values>) -> Option<Stage> {
+        let component = match (self, values) {
+            (Task::Tool(tool), None) => components::needed_by(tool.id),
+            (Task::Tool(tool), Some(values)) => components::needed_for(tool.id, values),
+            (Task::Recipe(recipe), _) => recipe::missing_component(recipe),
+        };
+        let component = component.filter(|c| components::state(c) != components::State::Ready)?;
+        Some(Stage::Missing { component, size: components::missing_size(component), job: None, error: None })
+    }
+}
+
 pub fn run(id: &str, files: Vec<PathBuf>, given: Vec<(String, String)>) -> ExitCode {
     let Some(tool) = fc_model::tools::find(id) else { return ExitCode::from(2) };
-    let size = if is_painted(id) { [1100.0, 740.0] } else if has_preview(id) { [900.0, 600.0] } else { [600.0, 560.0] };
-    let title = format!("{} - Ctrl-Alt-Kit", tool.title());
+    let size = if is_painted(id) { [1100.0, 740.0] } else if has_preview(id) { [940.0, 640.0] } else { [600.0, 560.0] };
+    open_task(Task::Tool(tool), size, files, given)
+}
+
+pub fn run_recipe(recipe: Recipe, files: Vec<PathBuf>) -> ExitCode {
+    open_task(Task::Recipe(recipe), [640.0, 520.0], files, Vec::new())
+}
+
+fn open_task(task: Task, size: [f32; 2], files: Vec<PathBuf>, given: Vec<(String, String)>) -> ExitCode {
+    let title = window_title(&task);
     super::open_window(&title, size, move |context| {
         let mut fonts = fonts::Fonts::install(context);
-        fonts.ensure(context, files.iter().map(|f| f.to_string_lossy().into_owned()));
-        let stage = match components::needed_by(tool.id).filter(|c| components::state(c) != components::State::Ready) {
-            Some(component) => Stage::Missing { component, size: components::missing_size(component), job: None, error: None },
-            None => load(context, tool.id, &files),
-        };
-        let preview = has_preview(tool.id).then(|| Preview::start(context, &files[0]));
-        Box::new(Window { tool, files, given, fields: Vec::new(), values: Values::default(), stage, preview, fonts })
+        fonts.ensure(context, files.iter().map(|f| f.to_string_lossy().into_owned()).chain([task.title().to_owned()]));
+        let stage = task.missing(None).unwrap_or_else(|| task.load(context, &files));
+        let preview = has_preview(task.id()).then(|| Preview::start(context, task.id(), &files[0]));
+        let pinned = Settings::load().is_ok_and(|s| s.pinned.iter().any(|p| p == task.id()));
+        Box::new(Window { task, files, given, fields: Vec::new(), values: Values::default(), stage, preview, pinned, fonts })
     })
 }
 
-/// Mở file để biết có những ô nào.
-fn load(context: &egui::Context, id: &'static str, files: &[PathBuf]) -> Stage {
-    let files = files.to_owned();
-    Stage::Loading(Some(work(context, move || fc_tools::fields(id, &files))))
+fn window_title(task: &Task) -> String {
+    format!("{} - Ctrl-Alt-Kit", task.title())
 }
 
 /// Tô thẳng lên ảnh, nên ảnh cần thật to.
@@ -46,7 +92,7 @@ fn is_painted(id: &str) -> bool {
 }
 
 fn has_preview(id: &str) -> bool {
-    matches!(id, "crop-ratio" | "add-logo") || is_painted(id)
+    matches!(id, "crop-ratio" | "add-logo" | "burn-subtitles") || is_painted(id)
 }
 
 pub fn work<T: Send + 'static>(context: &egui::Context, work: impl FnOnce() -> T + Send + 'static) -> JoinHandle<T> {
@@ -101,7 +147,7 @@ impl Pace {
 }
 
 struct Window {
-    tool: &'static Tool,
+    task: Task,
     files: Vec<PathBuf>,
     /// Giá trị đưa vào từ dòng lệnh, đè lên giá trị đã nhớ.
     given: Vec<(String, String)>,
@@ -109,34 +155,52 @@ struct Window {
     values: Values,
     stage: Stage,
     preview: Option<Preview>,
+    /// Công cụ này đang đứng đầu menu chuột phải.
+    pinned: bool,
     fonts: fonts::Fonts,
 }
 
 impl Window {
     fn start(&mut self, context: &egui::Context) {
-        remember(self.tool.id, &self.fields, &self.values);
-        if let Some(component) = components::needed_for(self.tool.id, &self.values).filter(|c| components::state(c) != components::State::Ready) {
-            self.stage = Stage::Missing { component, size: components::missing_size(component), job: None, error: None };
+        match &mut self.task {
+            Task::Tool(tool) => remember(tool.id, &self.fields, &self.values),
+            Task::Recipe(recipe) if !self.fields.is_empty() => {
+                recipe::answer(recipe, &self.values);
+                // File vừa chọn được ghi vào quy trình để lần sau khỏi hỏi. Không ghi được thì lần này vẫn chạy.
+                let _ = Settings::change(|s| {
+                    if let Some(saved) = s.recipes.iter_mut().find(|r| r.name == recipe.name) {
+                        recipe::answer(saved, &self.values);
+                    }
+                });
+            }
+            Task::Recipe(_) => {}
+        }
+        if let Some(missing) = self.task.missing(Some(&self.values)) {
+            self.stage = missing;
             return;
         }
         let control = Arc::new(Control::default());
-        let (shared, id, files, values) = (Arc::clone(&control), self.tool.id, self.files.clone(), self.values.clone());
-        let thread = work(context, move || fc_tools::run(id, &files, &values, &shared));
+        let (shared, task, files, values) = (Arc::clone(&control), self.task.clone(), self.files.clone(), self.values.clone());
+        let thread = work(context, move || match task {
+            Task::Tool(tool) => fc_tools::run(tool.id, &files, &values, &shared),
+            Task::Recipe(recipe) => recipe::run(&recipe, &files, &shared),
+        });
         self.stage = Stage::Running { control, thread: Some(thread), canceling: false, pace: Pace::default() };
     }
 
     /// Công cụ đọc bằng giọng của Windows dễ bị nhầm với audiobook giọng AI: file nào làm được cả hai thì mời đổi sang.
     fn ai_voice(&self) -> Option<&'static Tool> {
-        let tool = fc_model::tools::find("audiobook").filter(|_| self.tool.id == "read-aloud")?;
+        let tool = fc_model::tools::find("audiobook").filter(|_| self.task.id() == "read-aloud")?;
         tool.accepts(&Selection::of(&self.files)).then_some(tool)
     }
 
     /// Đổi sang công cụ khác cho cùng những file này, ngay trong cửa sổ.
     fn switch_to(&mut self, context: &egui::Context, tool: &'static Tool) {
-        self.tool = tool;
+        self.task = Task::Tool(tool);
         self.fields.clear();
-        self.stage = load(context, tool.id, &self.files);
-        context.send_viewport_cmd(egui::ViewportCommand::Title(format!("{} - Ctrl-Alt-Kit", tool.title())));
+        self.stage = self.task.load(context, &self.files);
+        self.pinned = Settings::load().is_ok_and(|s| s.pinned.iter().any(|p| p == tool.id));
+        context.send_viewport_cmd(egui::ViewportCommand::Title(window_title(&self.task)));
     }
 
     fn advance(&mut self, context: &egui::Context) {
@@ -144,7 +208,7 @@ impl Window {
             Stage::Loading(thread) => match finished(thread) {
                 Some(Ok(fields)) => {
                     self.values = Values::defaults(&fields);
-                    recall(self.tool.id, &fields, &mut self.values);
+                    recall(self.task.id(), &fields, &mut self.values);
                     let error = crate::set_values(&fields, &mut self.values, std::mem::take(&mut self.given)).err().map(|e| format!("{e:#}"));
                     self.fonts.ensure(context, fields.iter().filter_map(|f| if let Input::Many(options) = &f.input { Some(options.concat()) } else { None }));
                     self.fields = fields;
@@ -158,7 +222,7 @@ impl Window {
                 None => {}
             },
             Stage::Missing { size, job, error, component } => match job.as_mut().and_then(|j| j.poll(context)) {
-                Some(Ok(())) if components::state(component) == components::State::Ready => self.stage = load(context, self.tool.id, &self.files),
+                Some(Ok(())) if components::state(component) == components::State::Ready => self.stage = self.task.load(context, &self.files),
                 Some(result) => {
                     *job = None;
                     *error = result.err();
@@ -182,14 +246,33 @@ impl Window {
         }
     }
 
-    fn header(&self, ui: &mut egui::Ui) {
+    fn header(&mut self, ui: &mut egui::Ui) {
         ui.add_space(6.0);
-        ui.heading(self.tool.title());
+        ui.horizontal(|ui| {
+            ui.heading(self.task.title());
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| self.pin_button(ui));
+        });
+        if let Task::Recipe(recipe) = &self.task {
+            let steps: Vec<_> = recipe.steps.iter().map(|s| s.tool().map_or(s.tool.as_str(), |t| t.title())).collect();
+            ui.label(steps.join("  >  "));
+        }
         let names: Vec<String> = self.files.iter().take(30).map(|f| file_name(f)).collect();
         let summary = if self.files.len() == 1 { names[0].clone() } else { format!("{} {}: {}", self.files.len(), tr("items", "mục"), names.join(", ")) };
         let all = self.files.iter().take(30).map(|f| f.display().to_string()).collect::<Vec<_>>().join("\n");
         ui.add(egui::Label::new(RichText::new(summary).weak()).truncate()).on_hover_text(all);
         ui.add_space(4.0);
+    }
+
+    fn pin_button(&mut self, ui: &mut egui::Ui) {
+        let id = self.task.id();
+        if id.is_empty() {
+            return;
+        }
+        let text = if self.pinned { tr("Unpin", "Bỏ ghim") } else { tr("Pin", "Ghim") };
+        let hint = tr("Pinned tools come first in the right-click menu.", "Công cụ đã ghim đứng đầu menu chuột phải.");
+        if ui.button(text).on_hover_text(hint).clicked() && Settings::change(|s| s.pin(id, !self.pinned)).is_ok() {
+            self.pinned = !self.pinned;
+        }
     }
 
     fn footer(&mut self, context: &egui::Context, ui: &mut egui::Ui) {
@@ -279,12 +362,12 @@ impl eframe::App for Window {
         egui::TopBottomPanel::bottom("actions").show(context, |ui| self.footer(context, ui));
         if matches!(self.stage, Stage::Form { .. }) {
             if let Some(preview) = &mut self.preview {
-                if is_painted(self.tool.id) {
-                    preview.update(context, self.tool.id, &Values::default());
+                if is_painted(self.task.id()) {
+                    preview.update(context, self.task.id(), &Values::default());
                     let mask = self.values.0.entry("mask".into()).or_default();
                     egui::SidePanel::right("preview").exact_width(context.screen_rect().width() * 0.78).resizable(false).show(context, |ui| preview.paint(ui, mask));
                 } else {
-                    preview.update(context, self.tool.id, &self.values);
+                    preview.update(context, self.task.id(), &self.values);
                     egui::SidePanel::right("preview").exact_width(context.screen_rect().width() * 0.52).resizable(false).show(context, |ui| preview.show(ui));
                 }
             }
@@ -297,7 +380,8 @@ impl eframe::App for Window {
             }
             Stage::Missing { component, size, job, error } => {
                 ui.add_space(12.0);
-                ui.label(RichText::new(format!("{} \"{}\"", tr("This tool needs the component", "Công cụ này cần thành phần"), component.name())).strong());
+                let needs = if matches!(self.task, Task::Recipe(_)) { tr("This recipe needs the component", "Quy trình này cần thành phần") } else { tr("This tool needs the component", "Công cụ này cần thành phần") };
+                ui.label(RichText::new(format!("{needs} \"{}\"", component.name())).strong());
                 ui.label(format!("{} {}.", tr("It has not been downloaded yet. Size:", "Máy chưa có phần này. Dung lượng cần tải:"), fc_tools::output::readable_size(*size)));
                 ui.label(tr(
                     "It runs on this computer; your files are not sent anywhere. You can remove it in Settings > Components.",
@@ -354,7 +438,7 @@ impl eframe::App for Window {
                     if let Some(left) = left.filter(|_| !*canceling) {
                         ui.weak(left);
                     }
-                    if self.tool.id == "audiobook" {
+                    if self.task.id() == "audiobook" {
                         ui.add_space(12.0);
                         ui.weak(tr(
                             "You can stop at any time. The part already read is kept for 14 days; run the tool again with the same voice to continue.",
@@ -381,7 +465,8 @@ impl eframe::App for Window {
     }
 }
 
-fn edit(ui: &mut egui::Ui, field: &Field, value: &mut String) {
+/// Vẽ một ô nhập.
+pub fn edit(ui: &mut egui::Ui, field: &Field, value: &mut String) {
     if field.input == Input::Switch {
         let mut on = value == "true";
         if ui.checkbox(&mut on, field.label).changed() {
@@ -562,11 +647,11 @@ struct Preview {
 }
 
 impl Preview {
-    fn start(context: &egui::Context, file: &Path) -> Preview {
+    fn start(context: &egui::Context, id: &'static str, file: &Path) -> Preview {
         let file = file.to_owned();
         let source = work(context, move || {
             let _com = fc_engine::platform::ComGuard::multithreaded();
-            let image = fc_tools::picture::decode(&file)?.image.into_rgba8();
+            let image = if id == "burn-subtitles" { fc_tools::captions::frame(&file)? } else { fc_tools::picture::decode(&file)?.image.into_rgba8() };
             let scale = 1400.0 / image.width().max(image.height()) as f32;
             Ok(if scale < 1.0 { effects::resize(&image, ((image.width() as f32 * scale) as u32).max(1), ((image.height() as f32 * scale) as u32).max(1)) } else { image })
         });

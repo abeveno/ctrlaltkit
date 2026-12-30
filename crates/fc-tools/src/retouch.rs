@@ -64,14 +64,17 @@ pub fn run(id: &str, files: &[PathBuf], values: &Values, control: &Control) -> R
 fn background(values: &Values) -> Result<Option<Rgba<u8>>> {
     match values.text("background") {
         "white" => Ok(Some(Rgba([255; 4]))),
-        "color" => {
-            let text = values.text("color").trim().trim_start_matches('#');
-            let parsed = (text.len() == 6).then(|| u32::from_str_radix(text, 16).ok()).flatten();
-            let value = parsed.with_context(|| format!("{} \"{text}\"", tr("Invalid colour; write it like #ED2125:", "Mã màu không hợp lệ, viết như #ED2125:")))?;
-            Ok(Some(Rgba([(value >> 16) as u8, (value >> 8) as u8, value as u8, 255])))
-        }
+        "color" => parse_color(values.text("color")).map(|[r, g, b]| Some(Rgba([r, g, b, 255]))),
         _ => Ok(None),
     }
+}
+
+/// Mã màu như `#ED2125`.
+pub fn parse_color(text: &str) -> Result<[u8; 3]> {
+    let text = text.trim().trim_start_matches('#');
+    let parsed = (text.len() == 6).then(|| u32::from_str_radix(text, 16).ok()).flatten();
+    let value = parsed.with_context(|| format!("{} \"{text}\"", tr("Invalid colour; write it like #ED2125:", "Mã màu không hợp lệ, viết như #ED2125:")))?;
+    Ok([(value >> 16) as u8, (value >> 8) as u8, value as u8])
 }
 
 fn save(picture: &mut fc_engine::image_io::Picture, image: DynamicImage, file: &Path, suffix: &str, extension: &str) -> Result<Report> {

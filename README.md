@@ -67,7 +67,7 @@ Making a PDF from a book uses Microsoft Edge.
 | Right-click | What you can do |
 |---|---|
 | Pictures | Remove the background\*, upscale\*, erase objects\*, crop to 1:1, 4:5, 9:16, 16:9, add a logo, compress to a size in KB, OCR, remove EXIF and GPS |
-| Video | Extract the sound (MP3, M4A, WAV, FLAC or the original sound untouched), subtitles\*, transcripts\*, separate vocals\*, cut silence, turn landscape into portrait, normalize loudness, extract frames, make proxies, compress to a size, remove noise |
+| Video | Extract the sound (MP3, M4A, WAV, FLAC or the original sound untouched), subtitles as a file or burned into the picture\*, transcripts\*, separate vocals\*, cut silence, turn landscape into portrait, normalize loudness, extract frames, make proxies, compress to a size, remove noise |
 | Audio | Transcripts\*, subtitles\*, separate vocals\*, remove noise, cut silence, normalize loudness, trim |
 | PDF, Word | Merge, split, compress, make scans searchable, check spelling, read aloud, make an audiobook\* |
 | E-books | Make an audiobook with chapters and a cover\*, check spelling, read aloud |
@@ -88,6 +88,15 @@ Tools marked \* use AI models that run locally. They are not part of the install
 | Vietnamese text recognition | 17 MB | Tesseract |
 | Vietnamese AI voices | 227 MB | [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) v3 Turbo, 25 voices |
 | Multilingual AI voices | 115 MB | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), 32 voices: English, Spanish, French, Hindi, Italian, Portuguese, Chinese |
+
+### Recipes and pinned tools
+
+A recipe runs several tools one after the other on every selected file and keeps only the final result. *Product picture* (remove the background,
+crop to a square, add a logo, compress to under 200 KB) and *Vertical video* (cut the silence, turn to portrait, burn in subtitles, normalize the
+loudness) are ready to use. Change them or make your own in *Settings > Recipes*. A file a step needs, such as the logo, is asked for once and
+remembered. Conversion presets cannot be a step yet.
+
+Recipes come first in the right-click menu, after the tools you pinned with *Pin* in their window.
 
 ## Capture and record
 
@@ -116,6 +125,7 @@ keyframe; the experimental "smart" mode re-encodes just the first part.
 ```powershell
 CtrlAltKit.exe --conversion-preset "To Mp3" --no-window a.wav b.flac
 CtrlAltKit.exe --conversion-preset "To Mp4" --output-folder D:\out --no-window film.mkv
+CtrlAltKit.exe --recipe "Vertical video" --no-window talk.mp4
 CtrlAltKit.exe --tool crop-ratio --option ratio=9:16 --option mode=blur --no-window photo.jpg
 CtrlAltKit.exe --help
 ```

@@ -3917,3 +3917,191 @@ msgstr "已启用。在访达中右键点击文件，选择“快速操作”>�
 # Theo hệ thống
 msgid "Same as the system"
 msgstr "跟随系统"
+
+# Có quy trình chưa đặt tên.
+msgid "A recipe has no name."
+msgstr "有一个流程没有名称。"
+
+# Quy trình chạy nhiều công cụ nối nhau trên mọi file bạn chọn. Chỉ giữ lại kết quả cuối, đặt cạnh file gốc.
+msgid "A recipe runs several tools one after the other on every file you select. Only the final result is kept, next to the original."
+msgstr "流程会对所选的每个文件依次运行多个工具，只保留最终结果，放在原文件旁边。"
+
+# Thêm bước
+msgid "Add a step"
+msgstr "添加步骤"
+
+# File phụ đề khác
+msgid "Another subtitle file"
+msgstr "其他字幕文件"
+
+# Phía sau chữ
+msgid "Behind the text"
+msgstr "文字背景"
+
+# Viền đen quanh chữ
+msgid "Black outline"
+msgstr "黑色描边"
+
+# Gắn phụ đề thẳng vào video...
+msgid "Burn subtitles into the video..."
+msgstr "将字幕烧录到视频中..."
+
+# Hãy chọn file phụ đề trước.
+msgid "Choose the subtitle file first."
+msgstr "请先选择字幕文件。"
+
+# Khung nền tối
+msgid "Dark box"
+msgstr "深色底框"
+
+# Lớn
+msgid "Large"
+msgstr "大"
+
+# Nghe tiếng trong video rồi tự viết
+msgid "Listen to the video and write them"
+msgstr "聆听视频并自动生成"
+
+# Tạo, sửa quy trình...
+msgid "Make or edit recipes..."
+msgstr "创建或编辑流程..."
+
+# Giữa
+msgid "Middle"
+msgstr "中间"
+
+# Quy trình mới
+msgid "New recipe"
+msgstr "新流程"
+
+# Không thêm được gì sau bước cuối.
+msgid "Nothing can follow the last step."
+msgstr "最后一步之后不能再添加步骤。"
+
+# Tuỳ chọn
+msgid "Options"
+msgstr "选项"
+
+# Ghim
+msgid "Pin"
+msgstr "固定"
+
+# Công cụ đã ghim đứng đầu menu chuột phải.
+msgid "Pinned tools come first in the right-click menu."
+msgstr "固定的工具显示在右键菜单最前面。"
+
+# Bấm Mới để làm một quy trình.
+msgid "Press New to make a recipe."
+msgstr "点击“新建”创建流程。"
+
+# Ảnh sản phẩm
+msgid "Product picture"
+msgstr "商品图片"
+
+# Quy trình
+msgid "Recipes"
+msgstr "流程"
+
+# File phụ đề (SRT, VTT, ASS)
+msgid "Subtitle file (SRT, VTT, ASS)"
+msgstr "字幕文件 (SRT, VTT, ASS)"
+
+# Màu chữ
+msgid "Text colour"
+msgstr "文字颜色"
+
+# File phụ đề cùng tên nằm cạnh video
+msgid "The subtitle file with the same name next to the video"
+msgstr "视频旁边的同名字幕文件"
+
+# Không có file phụ đề cùng tên nằm cạnh video này.
+msgid "There is no subtitle file with the same name next to this video."
+msgstr "此视频旁边没有同名字幕文件。"
+
+# Chỉ hiện với loại file dùng được. Ghim trước thì đứng trước.
+msgid "They show up only for the files they work with. The first one pinned comes first."
+msgstr "仅在适用的文件上显示。先固定的排在前面。"
+
+# Quy trình này chưa có bước nào.
+msgid "This recipe has no steps yet."
+msgstr "此流程还没有步骤。"
+
+# Quy trình này cần thành phần
+msgid "This recipe needs the component"
+msgstr "此流程需要组件"
+
+# Bước này không dùng được kết quả của bước trước.
+msgid "This step cannot work with what the step before it makes."
+msgstr "此步骤无法处理上一步的结果。"
+
+# Bản này không có công cụ này.
+msgid "This version does not have this tool."
+msgstr "此版本没有该工具。"
+
+# Công cụ ghim lên đầu menu
+msgid "Tools pinned to the top of the menu"
+msgstr "固定在菜单顶部的工具"
+
+# Hai quy trình cùng tên
+msgid "Two recipes are named"
+msgstr "有两个流程同名："
+
+# Bỏ ghim
+msgid "Unpin"
+msgstr "取消固定"
+
+# Video dọc
+msgid "Vertical video"
+msgstr "竖屏视频"
+
+# Rất lớn
+msgid "Very large"
+msgstr "特大"
+
+# Dùng cho:
+msgid "Works with:"
+msgstr "适用于："
+
+# Vàng
+msgid "Yellow"
+msgstr "黄色"
+
+# Phụ đề của bạn sẽ trông như thế này
+msgid "Your subtitles will look like this"
+msgstr "字幕显示效果如下"
+
+# _phụ đề
+msgid "_subtitled"
+msgstr "_带字幕"
+
+# hãy chọn các bước nối tiếp nhau được
+msgid "add steps that can follow each other"
+msgstr "请添加能够衔接的步骤"
+
+# hỏi khi chạy
+msgid "asked when it runs"
+msgstr "运行时询问"
+
+# hãy chọn file này trước
+msgid "choose this file first"
+msgstr "请先选择此文件"
+
+# không có phụ đề nào trong file này
+msgid "no subtitles in this file"
+msgstr "此文件中没有字幕"
+
+# không tìm thấy
+msgid "not found"
+msgstr "未找到"
+
+# quy trình này không dùng được với loại file này
+msgid "this recipe does not work with this kind of file"
+msgstr "此流程不支持这类文件"
+
+# bước này không dùng được kết quả của bước trước
+msgid "this step cannot work with what the step before it makes"
+msgstr "此步骤无法处理上一步的结果"
+
+# bước này không dùng được với loại file này
+msgid "this step does not work with this kind of file"
+msgstr "此步骤不支持这类文件"

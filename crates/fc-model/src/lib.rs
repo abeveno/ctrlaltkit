@@ -7,12 +7,14 @@ pub mod lang;
 pub mod menu;
 pub mod paths;
 pub mod preset;
+pub mod recipe;
 pub mod settings;
 pub mod shell;
 pub mod tools;
 
 pub use formats::{Category, OutputType};
 pub use preset::{PostAction, Preset, keys};
+pub use recipe::Recipe;
 pub use settings::{HardwareAcceleration, Settings};
 
 /// Các tên gần với chữ đã gõ, giống nhất trước, để gợi ý khi gõ sai.

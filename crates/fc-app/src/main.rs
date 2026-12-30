@@ -100,6 +100,20 @@ fn main() -> ExitCode {
             let files = files.into_iter().map(absolute).collect();
             if options.no_window { tool_without_window(&id, files, values) } else { ui::tools::run(&id, files, values) }
         }
+        Action::Recipe { name, files } => {
+            let Some(recipe) = fc_model::recipe::find(&settings.recipes, &name) else {
+                let close = fc_model::closest(&name, settings.recipes.iter().map(|r| r.title().to_owned()));
+                print_error(&format!("Unknown recipe: {name}{}", cli::did_you_mean(&close, "--list-recipes")));
+                return ExitCode::from(2);
+            };
+            let files: Vec<_> = files.into_iter().map(absolute).collect();
+            if options.no_window { print_report(fc_tools::recipe::run(recipe, &files, &Default::default())) } else { ui::tools::run_recipe(recipe.clone(), files) }
+        }
+        Action::ListRecipes => {
+            let line = |r: &fc_model::Recipe| format!("{}: {}", r.title(), r.steps.iter().map(|s| s.tool.as_str()).collect::<Vec<_>>().join(" > "));
+            print(&settings.recipes.iter().map(line).collect::<Vec<_>>().join("\n"))
+        }
+        Action::Recipes => ui::run(settings, settings_error, ui::Start::Recipes),
         Action::CheckUpdate => match fc_tools::update::check() {
             Ok(version) => print(&version.to_string()),
             Err(error) => report(Err(error)),
@@ -197,11 +211,14 @@ fn set_values(fields: &[fc_tools::Field], values: &mut fc_tools::Values, given: 
 }
 
 fn tool_without_window(id: &str, files: Vec<std::path::PathBuf>, given: Vec<(String, String)>) -> ExitCode {
-    let result = fc_tools::fields(id, &files).and_then(|fields| {
+    print_report(fc_tools::fields(id, &files).and_then(|fields| {
         let mut values = fc_tools::Values::defaults(&fields);
         set_values(&fields, &mut values, given)?;
         fc_tools::run(id, &files, &values, &Default::default())
-    });
+    }))
+}
+
+fn print_report(result: anyhow::Result<fc_tools::Report>) -> ExitCode {
     let done = match result {
         Ok(done) => done,
         Err(error) => return report(Err(error)),

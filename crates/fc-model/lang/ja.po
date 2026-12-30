@@ -3909,3 +3909,191 @@ msgstr "有効です。Finder でファイルを右クリックし、「クイ�
 # Theo hệ thống
 msgid "Same as the system"
 msgstr "システムと同じ"
+
+# Có quy trình chưa đặt tên.
+msgid "A recipe has no name."
+msgstr "名前のないレシピがあります。"
+
+# Quy trình chạy nhiều công cụ nối nhau trên mọi file bạn chọn. Chỉ giữ lại kết quả cuối, đặt cạnh file gốc.
+msgid "A recipe runs several tools one after the other on every file you select. Only the final result is kept, next to the original."
+msgstr "レシピは、選んだすべてのファイルに複数のツールを順番に実行します。最後の結果だけを元のファイルの隣に保存します。"
+
+# Thêm bước
+msgid "Add a step"
+msgstr "手順を追加"
+
+# File phụ đề khác
+msgid "Another subtitle file"
+msgstr "別の字幕ファイル"
+
+# Phía sau chữ
+msgid "Behind the text"
+msgstr "文字の背景"
+
+# Viền đen quanh chữ
+msgid "Black outline"
+msgstr "黒い縁取り"
+
+# Gắn phụ đề thẳng vào video...
+msgid "Burn subtitles into the video..."
+msgstr "字幕を動画に焼き込む..."
+
+# Hãy chọn file phụ đề trước.
+msgid "Choose the subtitle file first."
+msgstr "先に字幕ファイルを選んでください。"
+
+# Khung nền tối
+msgid "Dark box"
+msgstr "暗い背景"
+
+# Lớn
+msgid "Large"
+msgstr "大"
+
+# Nghe tiếng trong video rồi tự viết
+msgid "Listen to the video and write them"
+msgstr "動画の音声を聞き取って作成"
+
+# Tạo, sửa quy trình...
+msgid "Make or edit recipes..."
+msgstr "レシピの作成と編集..."
+
+# Giữa
+msgid "Middle"
+msgstr "中央"
+
+# Quy trình mới
+msgid "New recipe"
+msgstr "新しいレシピ"
+
+# Không thêm được gì sau bước cuối.
+msgid "Nothing can follow the last step."
+msgstr "最後の手順の後に追加できるものはありません。"
+
+# Tuỳ chọn
+msgid "Options"
+msgstr "オプション"
+
+# Ghim
+msgid "Pin"
+msgstr "ピン留め"
+
+# Công cụ đã ghim đứng đầu menu chuột phải.
+msgid "Pinned tools come first in the right-click menu."
+msgstr "ピン留めしたツールは右クリック メニューの先頭に表示されます。"
+
+# Bấm Mới để làm một quy trình.
+msgid "Press New to make a recipe."
+msgstr "「新規」を押してレシピを作成します。"
+
+# Ảnh sản phẩm
+msgid "Product picture"
+msgstr "商品写真"
+
+# Quy trình
+msgid "Recipes"
+msgstr "レシピ"
+
+# File phụ đề (SRT, VTT, ASS)
+msgid "Subtitle file (SRT, VTT, ASS)"
+msgstr "字幕ファイル (SRT, VTT, ASS)"
+
+# Màu chữ
+msgid "Text colour"
+msgstr "文字の色"
+
+# File phụ đề cùng tên nằm cạnh video
+msgid "The subtitle file with the same name next to the video"
+msgstr "動画の隣にある同じ名前の字幕ファイル"
+
+# Không có file phụ đề cùng tên nằm cạnh video này.
+msgid "There is no subtitle file with the same name next to this video."
+msgstr "この動画の隣に同じ名前の字幕ファイルがありません。"
+
+# Chỉ hiện với loại file dùng được. Ghim trước thì đứng trước.
+msgid "They show up only for the files they work with. The first one pinned comes first."
+msgstr "対応するファイルのときだけ表示されます。先にピン留めしたものが先に並びます。"
+
+# Quy trình này chưa có bước nào.
+msgid "This recipe has no steps yet."
+msgstr "このレシピにはまだ手順がありません。"
+
+# Quy trình này cần thành phần
+msgid "This recipe needs the component"
+msgstr "このレシピに必要なコンポーネント:"
+
+# Bước này không dùng được kết quả của bước trước.
+msgid "This step cannot work with what the step before it makes."
+msgstr "この手順は前の手順の結果を扱えません。"
+
+# Bản này không có công cụ này.
+msgid "This version does not have this tool."
+msgstr "このバージョンにはこのツールがありません。"
+
+# Công cụ ghim lên đầu menu
+msgid "Tools pinned to the top of the menu"
+msgstr "メニューの先頭にピン留めしたツール"
+
+# Hai quy trình cùng tên
+msgid "Two recipes are named"
+msgstr "同じ名前のレシピが 2 つあります:"
+
+# Bỏ ghim
+msgid "Unpin"
+msgstr "ピン留めを外す"
+
+# Video dọc
+msgid "Vertical video"
+msgstr "縦動画"
+
+# Rất lớn
+msgid "Very large"
+msgstr "特大"
+
+# Dùng cho:
+msgid "Works with:"
+msgstr "対応:"
+
+# Vàng
+msgid "Yellow"
+msgstr "黄"
+
+# Phụ đề của bạn sẽ trông như thế này
+msgid "Your subtitles will look like this"
+msgstr "字幕はこのように表示されます"
+
+# _phụ đề
+msgid "_subtitled"
+msgstr "_字幕付き"
+
+# hãy chọn các bước nối tiếp nhau được
+msgid "add steps that can follow each other"
+msgstr "つながる手順を追加してください"
+
+# hỏi khi chạy
+msgid "asked when it runs"
+msgstr "実行時に確認"
+
+# hãy chọn file này trước
+msgid "choose this file first"
+msgstr "先にこのファイルを選んでください"
+
+# không có phụ đề nào trong file này
+msgid "no subtitles in this file"
+msgstr "このファイルに字幕がありません"
+
+# không tìm thấy
+msgid "not found"
+msgstr "見つかりません"
+
+# quy trình này không dùng được với loại file này
+msgid "this recipe does not work with this kind of file"
+msgstr "このレシピはこの種類のファイルに対応していません"
+
+# bước này không dùng được kết quả của bước trước
+msgid "this step cannot work with what the step before it makes"
+msgstr "この手順は前の手順の結果を扱えません"
+
+# bước này không dùng được với loại file này
+msgid "this step does not work with this kind of file"
+msgstr "この手順はこの種類のファイルに対応していません"

@@ -70,13 +70,13 @@ pub fn run(id: &str, files: &[PathBuf], values: &Values, control: &Control) -> R
 }
 
 #[derive(Clone, Debug, PartialEq)]
-struct Line {
-    start: f64,
-    end: f64,
-    text: String,
+pub struct Line {
+    pub start: f64,
+    pub end: f64,
+    pub text: String,
 }
 
-fn listen(file: &Path, subtitles: bool, values: &Values, share: (f64, f64), control: &Control) -> Result<Vec<Line>> {
+pub fn listen(file: &Path, subtitles: bool, values: &Values, share: (f64, f64), control: &Control) -> Result<Vec<Line>> {
     let folder = components::require("speech")?;
     let media = Media::open(file)?;
     if media.audio().next().is_none() {

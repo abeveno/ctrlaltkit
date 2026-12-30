@@ -163,6 +163,29 @@ fn browse_and_convert() {
                 assert_eq!(find(items, &selected, "Merge into one file...").GetState(&selected, true).unwrap(), merge.0 as u32);
             }
 
+            // Thứ đã ghim đứng đầu, rồi tới quy trình; cái nào không hợp với file đang chọn thì không có mặt.
+            settings.pin("loudness", true);
+            settings.pin("strip-metadata", true);
+            settings.save_file(&settings_path).unwrap();
+            let titles = |selected: &IShellItemArray| -> Vec<String> {
+                let root: IExplorerCommand = factory.CreateInstance(None).unwrap();
+                root.GetState(selected, true).unwrap();
+                children(&root).iter().filter_map(|c| c.GetTitle(selected).ok().map(|t| take(t))).collect()
+            };
+            assert_eq!(titles(&images)[..2], ["Remove EXIF and GPS...", "Product picture"]);
+            assert_eq!(titles(&select(&videos))[..2], ["Normalize loudness (-14 LUFS)...", "Vertical video"]);
+            assert!(!titles(&mixed).contains(&"Product picture".to_owned()));
+            for number in 0..4 {
+                settings.recipes.push(fc_model::Recipe { name: format!("R{number}"), ..settings.recipes[0].clone() });
+            }
+            settings.save_file(&settings_path).unwrap();
+            assert_eq!(titles(&images)[1], "Recipes");
+            let root: IExplorerCommand = factory.CreateInstance(None).unwrap();
+            root.GetState(&images, true).unwrap();
+            let recipe = find(children(&find(children(&root), &images, "Recipes")), &images, "R2");
+            assert_eq!(recipe.GetState(&images, true).unwrap(), ECS_ENABLED.0 as u32);
+            assert_eq!(recipe.GetState(&mixed, true).unwrap(), ECS_HIDDEN.0 as u32);
+
             let folder_item = find(items, &images, "Scale 25%");
             let command = find(children(&folder_item), &images, "To Jpg");
             assert_eq!(command.GetState(&images, true).unwrap(), ECS_ENABLED.0 as u32);

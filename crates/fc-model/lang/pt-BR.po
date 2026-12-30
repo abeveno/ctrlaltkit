@@ -3873,3 +3873,191 @@ msgstr "Ativado. Clique com o botão direito nos arquivos no Finder e escolha A�
 # Theo hệ thống
 msgid "Same as the system"
 msgstr "Igual ao sistema"
+
+# Có quy trình chưa đặt tên.
+msgid "A recipe has no name."
+msgstr "Há uma receita sem nome."
+
+# Quy trình chạy nhiều công cụ nối nhau trên mọi file bạn chọn. Chỉ giữ lại kết quả cuối, đặt cạnh file gốc.
+msgid "A recipe runs several tools one after the other on every file you select. Only the final result is kept, next to the original."
+msgstr "Uma receita executa várias ferramentas em sequência em cada arquivo selecionado. Só o resultado final é mantido, ao lado do original."
+
+# Thêm bước
+msgid "Add a step"
+msgstr "Adicionar etapa"
+
+# File phụ đề khác
+msgid "Another subtitle file"
+msgstr "Outro arquivo de legenda"
+
+# Phía sau chữ
+msgid "Behind the text"
+msgstr "Atrás do texto"
+
+# Viền đen quanh chữ
+msgid "Black outline"
+msgstr "Contorno preto"
+
+# Gắn phụ đề thẳng vào video...
+msgid "Burn subtitles into the video..."
+msgstr "Gravar legendas no vídeo..."
+
+# Hãy chọn file phụ đề trước.
+msgid "Choose the subtitle file first."
+msgstr "Escolha primeiro o arquivo de legenda."
+
+# Khung nền tối
+msgid "Dark box"
+msgstr "Caixa escura"
+
+# Lớn
+msgid "Large"
+msgstr "Grande"
+
+# Nghe tiếng trong video rồi tự viết
+msgid "Listen to the video and write them"
+msgstr "Ouvir o vídeo e escrevê-las"
+
+# Tạo, sửa quy trình...
+msgid "Make or edit recipes..."
+msgstr "Criar ou editar receitas..."
+
+# Giữa
+msgid "Middle"
+msgstr "Meio"
+
+# Quy trình mới
+msgid "New recipe"
+msgstr "Nova receita"
+
+# Không thêm được gì sau bước cuối.
+msgid "Nothing can follow the last step."
+msgstr "Nada pode vir depois da última etapa."
+
+# Tuỳ chọn
+msgid "Options"
+msgstr "Opções"
+
+# Ghim
+msgid "Pin"
+msgstr "Fixar"
+
+# Công cụ đã ghim đứng đầu menu chuột phải.
+msgid "Pinned tools come first in the right-click menu."
+msgstr "As ferramentas fixadas aparecem primeiro no menu do botão direito."
+
+# Bấm Mới để làm một quy trình.
+msgid "Press New to make a recipe."
+msgstr "Clique em Novo para criar uma receita."
+
+# Ảnh sản phẩm
+msgid "Product picture"
+msgstr "Foto de produto"
+
+# Quy trình
+msgid "Recipes"
+msgstr "Receitas"
+
+# File phụ đề (SRT, VTT, ASS)
+msgid "Subtitle file (SRT, VTT, ASS)"
+msgstr "Arquivo de legenda (SRT, VTT, ASS)"
+
+# Màu chữ
+msgid "Text colour"
+msgstr "Cor do texto"
+
+# File phụ đề cùng tên nằm cạnh video
+msgid "The subtitle file with the same name next to the video"
+msgstr "O arquivo de legenda com o mesmo nome ao lado do vídeo"
+
+# Không có file phụ đề cùng tên nằm cạnh video này.
+msgid "There is no subtitle file with the same name next to this video."
+msgstr "Não há arquivo de legenda com o mesmo nome ao lado deste vídeo."
+
+# Chỉ hiện với loại file dùng được. Ghim trước thì đứng trước.
+msgid "They show up only for the files they work with. The first one pinned comes first."
+msgstr "Só aparecem para os arquivos com que funcionam. A primeira fixada vem primeiro."
+
+# Quy trình này chưa có bước nào.
+msgid "This recipe has no steps yet."
+msgstr "Esta receita ainda não tem etapas."
+
+# Quy trình này cần thành phần
+msgid "This recipe needs the component"
+msgstr "Esta receita precisa do componente"
+
+# Bước này không dùng được kết quả của bước trước.
+msgid "This step cannot work with what the step before it makes."
+msgstr "Esta etapa não funciona com o resultado da etapa anterior."
+
+# Bản này không có công cụ này.
+msgid "This version does not have this tool."
+msgstr "Esta versão não tem esta ferramenta."
+
+# Công cụ ghim lên đầu menu
+msgid "Tools pinned to the top of the menu"
+msgstr "Ferramentas fixadas no topo do menu"
+
+# Hai quy trình cùng tên
+msgid "Two recipes are named"
+msgstr "Duas receitas têm o nome"
+
+# Bỏ ghim
+msgid "Unpin"
+msgstr "Desafixar"
+
+# Video dọc
+msgid "Vertical video"
+msgstr "Vídeo vertical"
+
+# Rất lớn
+msgid "Very large"
+msgstr "Muito grande"
+
+# Dùng cho:
+msgid "Works with:"
+msgstr "Funciona com:"
+
+# Vàng
+msgid "Yellow"
+msgstr "Amarelo"
+
+# Phụ đề của bạn sẽ trông như thế này
+msgid "Your subtitles will look like this"
+msgstr "Suas legendas ficarão assim"
+
+# _phụ đề
+msgid "_subtitled"
+msgstr "_legendado"
+
+# hãy chọn các bước nối tiếp nhau được
+msgid "add steps that can follow each other"
+msgstr "adicione etapas que possam vir uma após a outra"
+
+# hỏi khi chạy
+msgid "asked when it runs"
+msgstr "perguntado ao executar"
+
+# hãy chọn file này trước
+msgid "choose this file first"
+msgstr "escolha este arquivo primeiro"
+
+# không có phụ đề nào trong file này
+msgid "no subtitles in this file"
+msgstr "não há legendas neste arquivo"
+
+# không tìm thấy
+msgid "not found"
+msgstr "não encontrado"
+
+# quy trình này không dùng được với loại file này
+msgid "this recipe does not work with this kind of file"
+msgstr "esta receita não funciona com este tipo de arquivo"
+
+# bước này không dùng được kết quả của bước trước
+msgid "this step cannot work with what the step before it makes"
+msgstr "esta etapa não funciona com o resultado da etapa anterior"
+
+# bước này không dùng được với loại file này
+msgid "this step does not work with this kind of file"
+msgstr "esta etapa não funciona com este tipo de arquivo"

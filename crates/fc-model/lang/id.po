@@ -3901,3 +3901,191 @@ msgstr "Aktif. Klik kanan file di Finder lalu pilih Tindakan Cepat > Ctrl-Alt-Ki
 # Theo hệ thống
 msgid "Same as the system"
 msgstr "Sama dengan sistem"
+
+# Có quy trình chưa đặt tên.
+msgid "A recipe has no name."
+msgstr "Ada resep yang belum diberi nama."
+
+# Quy trình chạy nhiều công cụ nối nhau trên mọi file bạn chọn. Chỉ giữ lại kết quả cuối, đặt cạnh file gốc.
+msgid "A recipe runs several tools one after the other on every file you select. Only the final result is kept, next to the original."
+msgstr "Resep menjalankan beberapa alat secara berurutan pada setiap file yang dipilih. Hanya hasil akhirnya yang disimpan, di samping file asli."
+
+# Thêm bước
+msgid "Add a step"
+msgstr "Tambah langkah"
+
+# File phụ đề khác
+msgid "Another subtitle file"
+msgstr "File subtitle lain"
+
+# Phía sau chữ
+msgid "Behind the text"
+msgstr "Di belakang teks"
+
+# Viền đen quanh chữ
+msgid "Black outline"
+msgstr "Garis tepi hitam"
+
+# Gắn phụ đề thẳng vào video...
+msgid "Burn subtitles into the video..."
+msgstr "Tanam subtitle ke dalam video..."
+
+# Hãy chọn file phụ đề trước.
+msgid "Choose the subtitle file first."
+msgstr "Pilih file subtitle dulu."
+
+# Khung nền tối
+msgid "Dark box"
+msgstr "Kotak gelap"
+
+# Lớn
+msgid "Large"
+msgstr "Besar"
+
+# Nghe tiếng trong video rồi tự viết
+msgid "Listen to the video and write them"
+msgstr "Dengarkan video lalu tulis otomatis"
+
+# Tạo, sửa quy trình...
+msgid "Make or edit recipes..."
+msgstr "Buat atau ubah resep..."
+
+# Giữa
+msgid "Middle"
+msgstr "Tengah"
+
+# Quy trình mới
+msgid "New recipe"
+msgstr "Resep baru"
+
+# Không thêm được gì sau bước cuối.
+msgid "Nothing can follow the last step."
+msgstr "Tidak ada yang bisa ditambahkan setelah langkah terakhir."
+
+# Tuỳ chọn
+msgid "Options"
+msgstr "Opsi"
+
+# Ghim
+msgid "Pin"
+msgstr "Sematkan"
+
+# Công cụ đã ghim đứng đầu menu chuột phải.
+msgid "Pinned tools come first in the right-click menu."
+msgstr "Alat yang disematkan tampil paling atas di menu klik kanan."
+
+# Bấm Mới để làm một quy trình.
+msgid "Press New to make a recipe."
+msgstr "Tekan Baru untuk membuat resep."
+
+# Ảnh sản phẩm
+msgid "Product picture"
+msgstr "Foto produk"
+
+# Quy trình
+msgid "Recipes"
+msgstr "Resep"
+
+# File phụ đề (SRT, VTT, ASS)
+msgid "Subtitle file (SRT, VTT, ASS)"
+msgstr "File subtitle (SRT, VTT, ASS)"
+
+# Màu chữ
+msgid "Text colour"
+msgstr "Warna teks"
+
+# File phụ đề cùng tên nằm cạnh video
+msgid "The subtitle file with the same name next to the video"
+msgstr "File subtitle bernama sama di samping video"
+
+# Không có file phụ đề cùng tên nằm cạnh video này.
+msgid "There is no subtitle file with the same name next to this video."
+msgstr "Tidak ada file subtitle bernama sama di samping video ini."
+
+# Chỉ hiện với loại file dùng được. Ghim trước thì đứng trước.
+msgid "They show up only for the files they work with. The first one pinned comes first."
+msgstr "Hanya tampil untuk file yang didukung. Yang disematkan lebih dulu tampil lebih dulu."
+
+# Quy trình này chưa có bước nào.
+msgid "This recipe has no steps yet."
+msgstr "Resep ini belum punya langkah."
+
+# Quy trình này cần thành phần
+msgid "This recipe needs the component"
+msgstr "Resep ini memerlukan komponen"
+
+# Bước này không dùng được kết quả của bước trước.
+msgid "This step cannot work with what the step before it makes."
+msgstr "Langkah ini tidak bisa memakai hasil langkah sebelumnya."
+
+# Bản này không có công cụ này.
+msgid "This version does not have this tool."
+msgstr "Versi ini tidak memiliki alat ini."
+
+# Công cụ ghim lên đầu menu
+msgid "Tools pinned to the top of the menu"
+msgstr "Alat yang disematkan di atas menu"
+
+# Hai quy trình cùng tên
+msgid "Two recipes are named"
+msgstr "Dua resep bernama sama:"
+
+# Bỏ ghim
+msgid "Unpin"
+msgstr "Lepas sematan"
+
+# Video dọc
+msgid "Vertical video"
+msgstr "Video vertikal"
+
+# Rất lớn
+msgid "Very large"
+msgstr "Sangat besar"
+
+# Dùng cho:
+msgid "Works with:"
+msgstr "Untuk:"
+
+# Vàng
+msgid "Yellow"
+msgstr "Kuning"
+
+# Phụ đề của bạn sẽ trông như thế này
+msgid "Your subtitles will look like this"
+msgstr "Subtitle Anda akan tampak seperti ini"
+
+# _phụ đề
+msgid "_subtitled"
+msgstr "_bersubtitle"
+
+# hãy chọn các bước nối tiếp nhau được
+msgid "add steps that can follow each other"
+msgstr "tambahkan langkah yang bisa saling menyambung"
+
+# hỏi khi chạy
+msgid "asked when it runs"
+msgstr "ditanyakan saat dijalankan"
+
+# hãy chọn file này trước
+msgid "choose this file first"
+msgstr "pilih file ini dulu"
+
+# không có phụ đề nào trong file này
+msgid "no subtitles in this file"
+msgstr "tidak ada subtitle di file ini"
+
+# không tìm thấy
+msgid "not found"
+msgstr "tidak ditemukan"
+
+# quy trình này không dùng được với loại file này
+msgid "this recipe does not work with this kind of file"
+msgstr "resep ini tidak mendukung jenis file ini"
+
+# bước này không dùng được kết quả của bước trước
+msgid "this step cannot work with what the step before it makes"
+msgstr "langkah ini tidak bisa memakai hasil langkah sebelumnya"
+
+# bước này không dùng được với loại file này
+msgid "this step does not work with this kind of file"
+msgstr "langkah ini tidak mendukung jenis file ini"

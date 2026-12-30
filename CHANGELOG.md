@@ -2,6 +2,17 @@
 
 **English** · [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.11.0
+
+Recipes. Several tools in one click, on as many files as you select.
+
+- **Recipes**: put tools one after the other, give the recipe a name, and it shows up in the right-click menu. Every file goes through all the steps; only the final result is kept, next to the original.
+- Two recipes are ready to use. *Product picture*: remove the background, crop to a square, add your logo, compress to under 200 KB. *Vertical video*: cut the silence, turn to portrait, burn in the subtitles, normalize the loudness.
+- Make and edit recipes in *Settings > Recipes*. Only tools that can follow the previous step are offered.
+- New tool: **Burn subtitles into the video**, from speech (AI, on your computer) or from an SRT or VTT file. Choose the size, colour, position, and an outline or a box behind the text, with a preview on a frame of the video.
+- **Pinned tools**: press *Pin* in the window of a tool and it moves to the top of the right-click menu. The full list is in *Settings > Application*.
+- Command line: `--recipe "Vertical video" *.mp4 --no-window` and `--list-recipes`.
+
 ## 0.10.1
 
 A fix for the right-click menu.

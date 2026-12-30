@@ -18,6 +18,7 @@ fn same_as_system() -> &'static str {
 #[derive(Clone, Copy, PartialEq)]
 enum Tab {
     Presets,
+    Recipes,
     Application,
     Components,
 }
@@ -32,6 +33,7 @@ pub struct Editor {
     settings: Settings,
     original: Settings,
     tab: Tab,
+    recipes: super::recipes::Panel,
     selected: Option<usize>,
     scroll_to_selected: bool,
     message: Option<String>,
@@ -46,6 +48,7 @@ impl Editor {
         Editor {
             original: settings.clone(),
             tab: Tab::Presets,
+            recipes: Default::default(),
             selected: (!settings.presets.is_empty()).then_some(0),
             settings,
             scroll_to_selected: false,
@@ -63,6 +66,10 @@ impl Editor {
 
     pub fn take_saved(&mut self) -> Option<Settings> {
         self.saved.take()
+    }
+
+    pub fn show_recipes(&mut self) {
+        self.tab = Tab::Recipes;
     }
 
     pub fn show_components(&mut self) {
@@ -86,6 +93,7 @@ impl Editor {
             ui.add_space(6.0);
             ui.horizontal(|ui| {
                 ui.selectable_value(&mut self.tab, Tab::Presets, t(T::Presets));
+                ui.selectable_value(&mut self.tab, Tab::Recipes, tr("Recipes", "Quy trình"));
                 ui.selectable_value(&mut self.tab, Tab::Application, t(T::Application));
                 ui.selectable_value(&mut self.tab, Tab::Components, fc_capture::tr("Components", "Thành phần"));
             });
@@ -125,6 +133,7 @@ impl Editor {
                     });
                 });
             }
+            Tab::Recipes => self.recipes.show(context, &mut self.settings.recipes),
             Tab::Application => {
                 egui::CentralPanel::default().show(context, |ui| {
                     egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| self.application(ui, update));
@@ -182,7 +191,7 @@ impl Editor {
                 return Err(format!("{} {name}", t(T::DuplicateName)));
             }
         }
-        Ok(())
+        super::recipes::validate(&self.settings.recipes)
     }
 
     fn save(&mut self) {
@@ -308,7 +317,7 @@ impl Editor {
         else {
             return;
         };
-        let export = Settings { presets, ..self.settings.clone() };
+        let export = Settings { presets, recipes: Vec::new(), pinned: Vec::new(), ..self.settings.clone() };
         self.message = export.save_file(&path).err().map(|e| format!("{e:#}"));
     }
 
@@ -377,7 +386,14 @@ impl Editor {
                     settings.presets.push(preset);
                 }
             }
+            for recipe in fc_model::Recipe::samples() {
+                if fc_model::recipe::find(&settings.recipes, &recipe.name).is_none() {
+                    settings.recipes.push(recipe);
+                }
+            }
         }
+        ui.add_space(12.0);
+        pinned_tools(ui, settings);
         ui.add_space(12.0);
         update.settings(ui, &mut settings.check_upgrade);
         ui.add_space(12.0);
@@ -388,6 +404,25 @@ impl Editor {
             }
         });
     }
+}
+
+/// Chọn những công cụ đứng đầu menu chuột phải.
+fn pinned_tools(ui: &mut egui::Ui, settings: &mut Settings) {
+    let title = format!("{} ({})", tr("Tools pinned to the top of the menu", "Công cụ ghim lên đầu menu"), settings.pinned_tools().count());
+    egui::CollapsingHeader::new(title).id_salt("pinned").show(ui, |ui| {
+        ui.weak(tr("They show up only for the files they work with. The first one pinned comes first.", "Chỉ hiện với loại file dùng được. Ghim trước thì đứng trước."));
+        egui::Grid::new("pinned").num_columns(2).spacing([24.0, 4.0]).show(ui, |ui| {
+            for (index, tool) in fc_model::tools::available().enumerate() {
+                let mut on = settings.pinned.iter().any(|p| p == tool.id);
+                if ui.checkbox(&mut on, tool.title()).changed() {
+                    settings.pin(tool.id, on);
+                }
+                if index % 2 == 1 {
+                    ui.end_row();
+                }
+            }
+        });
+    });
 }
 
 fn edit_preset(ui: &mut egui::Ui, preset: &mut Preset, context: &TemplateContext) {
