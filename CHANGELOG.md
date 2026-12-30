@@ -2,6 +2,17 @@
 
 **English** · [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.12.0
+
+Speech to text without the big download.
+
+- **Speech to text** and **subtitles** have a new AI model, [tinyasr](https://github.com/dkaraush/tinyasr): about 40 MB per language instead of 557 MB. A minute and a half of speech takes about 3 seconds on a desktop computer. It writes punctuation, capital letters and numbers, and splits long transcripts into paragraphs.
+- Download only the languages you need: Vietnamese, English, Spanish, Italian, Portuguese, Chinese, Japanese, Korean, Indonesian, Malay, French, German, Russian, Ukrainian, Thai.
+- *Detect* recognizes the language of each file; when its model is missing, the tool says which one to download.
+- Whisper is still there: choose it under *AI model*. If you have already downloaded it, it stays the default until you download a small model.
+- Subtitles from tinyasr are split into even lines, after a comma or a pause where possible.
+- Chinese and Japanese transcripts no longer have spaces between sentences.
+
 ## 0.11.0
 
 Recipes. Several tools in one click, on as many files as you select.

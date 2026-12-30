@@ -11,9 +11,6 @@ msgstr "Memperbesar gambar kecil atau buram 2 hingga 4 kali."
 msgid "Fills in the place of things you paint over."
 msgstr "Menghapus yang Anda warnai lalu mengisi latar di belakangnya."
 
-msgid "Makes subtitles and transcripts, Vietnamese included."
-msgstr "Membuat subtitel SRT dan transkrip, termasuk bahasa Vietnam."
-
 msgid "Splits a song into the singing and the music."
 msgstr "Memisahkan lagu menjadi vokal dan musik (karaoke)."
 
@@ -31,9 +28,6 @@ msgstr "Peningkatan resolusi gambar"
 
 msgid "Object eraser"
 msgstr "Penghapus objek"
-
-msgid "Speech to text"
-msgstr "Ucapan ke teks"
 
 msgid "Vocal separation"
 msgstr "Pemisahan vokal dan musik"
@@ -4089,3 +4083,78 @@ msgstr "langkah ini tidak bisa memakai hasil langkah sebelumnya"
 # bước này không dùng được với loại file này
 msgid "this step does not work with this kind of file"
 msgstr "langkah ini tidak mendukung jenis file ini"
+
+# Mô hình AI
+msgid "AI model"
+msgstr "Model AI"
+
+# Không nhận ra đang nói tiếng gì. Hãy tự chọn ngôn ngữ.
+msgid "Could not tell which language is spoken. Choose it yourself."
+msgstr "Bahasa yang diucapkan tidak dikenali. Pilih sendiri bahasanya."
+
+# Nghe như một tiếng khác ({language}). Hãy tải "{name}" trong Cài đặt > Thành phần, hoặc tự chọn ngôn ngữ.
+msgid "This sounds like another language ({language}). Download \"{name}\" in Settings > Components, or choose the language yourself."
+msgstr "Terdengar seperti bahasa lain ({language}). Unduh \"{name}\" di Pengaturan > Komponen, atau pilih sendiri bahasanya."
+
+# tinyasr: nhẹ và nhanh, khoảng 40 MB mỗi tiếng
+msgid "tinyasr: small and fast, about 40 MB per language"
+msgstr "tinyasr: kecil dan cepat, sekitar 40 MB per bahasa"
+
+# Whisper: nặng và chậm hơn, một mô hình cho mọi tiếng, 557 MB
+msgid "Whisper: large and slower, one model for every language, 557 MB"
+msgstr "Whisper: besar dan lebih lambat, satu model untuk semua bahasa, 557 MB"
+
+# Nhẹ và nhanh (tinyasr). Chép lời và làm phụ đề.
+msgid "Small and fast (tinyasr). Makes transcripts and subtitles."
+msgstr "Kecil dan cepat (tinyasr). Membuat transkrip dan subtitle."
+
+# Một mô hình lớn (Whisper). Chép lời và làm phụ đề.
+msgid "One large model (Whisper). Makes transcripts and subtitles."
+msgstr "Satu model besar (Whisper). Membuat transkrip dan subtitle."
+
+# Tìm tiếng nói và nhận ra ngôn ngữ cho các mô hình chép lời nhẹ.
+msgid "Finds the voice and the language for the small speech models."
+msgstr "Mengenali suara dan bahasa untuk model ucapan yang kecil."
+
+# Chép lời: mọi ngôn ngữ
+msgid "Speech to text: every language"
+msgstr "Ucapan ke teks: semua bahasa"
+
+# Chép lời: tiếng Việt
+msgid "Speech to text: Vietnamese"
+msgstr "Ucapan ke teks: Vietnam"
+
+# Chép lời: tiếng Anh, Tây Ban Nha, Ý, Bồ Đào Nha
+msgid "Speech to text: English, Spanish, Italian, Portuguese"
+msgstr "Ucapan ke teks: Inggris, Spanyol, Italia, Portugis"
+
+# Chép lời: tiếng Trung
+msgid "Speech to text: Chinese"
+msgstr "Ucapan ke teks: Tionghoa"
+
+# Chép lời: tiếng Nhật
+msgid "Speech to text: Japanese"
+msgstr "Ucapan ke teks: Jepang"
+
+# Chép lời: tiếng Hàn
+msgid "Speech to text: Korean"
+msgstr "Ucapan ke teks: Korea"
+
+# Chép lời: tiếng Indonesia, Mã Lai
+msgid "Speech to text: Indonesian, Malay"
+msgstr "Ucapan ke teks: Indonesia, Melayu"
+
+# Chép lời: tiếng Pháp, Đức
+msgid "Speech to text: French, German"
+msgstr "Ucapan ke teks: Prancis, Jerman"
+
+# Chép lời: tiếng Nga, Ukraina
+msgid "Speech to text: Russian, Ukrainian"
+msgstr "Ucapan ke teks: Rusia, Ukraina"
+
+# Chép lời: tiếng Thái
+msgid "Speech to text: Thai"
+msgstr "Ucapan ke teks: Thai"
+
+msgid "tinyasr"
+msgstr "tinyasr"

@@ -1,4 +1,6 @@
-//! Nghe và chép lời bằng whisper.cpp: phụ đề hoặc văn bản.
+//! Nghe và chép lời thành phụ đề hoặc văn bản, bằng tinyasr (nhẹ) hoặc whisper.cpp.
+
+mod tiny;
 
 use std::fs::File;
 use std::io::{BufRead, BufReader, Read};
@@ -16,36 +18,64 @@ use fc_engine::platform::{self, KillOnClose, TemporaryFile, temporary_file};
 use crate::output::{self, Draft, beside};
 use crate::{Control, Field, Input, Report, Values, components};
 
+const LANGUAGES: &[(&str, &str)] = &[
+    ("vi", "Tiếng Việt"),
+    ("en", "English"),
+    ("auto", ""),
+    ("zh", "中文"),
+    ("ja", "日本語"),
+    ("ko", "한국어"),
+    ("id", "Bahasa Indonesia"),
+    ("ms", "Bahasa Melayu"),
+    ("pt", "Português"),
+    ("fr", "Français"),
+    ("de", "Deutsch"),
+    ("es", "Español"),
+    ("it", "Italiano"),
+    ("ru", "Русский"),
+    ("uk", "Українська"),
+    ("th", "ไทย"),
+];
+
+/// Tiếng của người dùng, đoán theo ngôn ngữ giao diện.
+fn spoken_here() -> &'static str {
+    match lang::current() {
+        Language::English => "en",
+        Language::Vietnamese => "vi",
+        Language::TraditionalChinese | Language::SimplifiedChinese => "zh",
+        Language::Indonesian => "id",
+        Language::Portuguese => "pt",
+        Language::Korean => "ko",
+        Language::Japanese => "ja",
+    }
+}
+
+/// Người đã tải Whisper từ trước thì vẫn dùng tiếp, khỏi phải tải thêm.
+fn usual_engine() -> &'static str {
+    let whisper = components::find("speech").is_some_and(|c| components::state(c) == components::State::Ready);
+    if whisper && !tiny::any_ready() { "whisper" } else { "tinyasr" }
+}
+
+/// Thành phần mà các lựa chọn này cần.
+pub fn component(values: &Values) -> &'static str {
+    if values.is("engine", "whisper") { "speech" } else { tiny::component(values.text("language")) }
+}
+
 pub fn fields(id: &str) -> Vec<Field> {
-    let mut fields = vec![Field::choice(
-        "language",
-        tr("Spoken language", "Ngôn ngữ đang nói"),
-        &[
-            ("vi", "Tiếng Việt"),
-            ("en", "English"),
-            ("auto", tr("Detect", "Tự nhận ra")),
-            ("zh", "中文"),
-            ("ja", "日本語"),
-            ("ko", "한국어"),
-            ("id", "Bahasa Indonesia"),
-            ("pt", "Português"),
-            ("fr", "Français"),
-            ("de", "Deutsch"),
-            ("es", "Español"),
-            ("ru", "Русский"),
-            ("th", "ไทย"),
-        ],
+    let languages: Vec<_> = LANGUAGES.iter().map(|(code, name)| (*code, if *code == "auto" { tr("Detect", "Tự nhận ra") } else { *name })).collect();
+    let mut fields = vec![
         // Người dùng thường cần chép lời tiếng của mình. Giao diện tiếng Anh thì dùng cho mọi nơi nên để tự nhận ra.
-        match lang::current() {
-            Language::English => "auto",
-            Language::Vietnamese => "vi",
-            Language::TraditionalChinese | Language::SimplifiedChinese => "zh",
-            Language::Indonesian => "id",
-            Language::Portuguese => "pt",
-            Language::Korean => "ko",
-            Language::Japanese => "ja",
-        },
-    )];
+        Field::choice("language", tr("Spoken language", "Ngôn ngữ đang nói"), &languages, if lang::current() == Language::English { "auto" } else { spoken_here() }),
+        Field::choice(
+            "engine",
+            tr("AI model", "Mô hình AI"),
+            &[
+                ("tinyasr", tr("tinyasr: small and fast, about 40 MB per language", "tinyasr: nhẹ và nhanh, khoảng 40 MB mỗi tiếng")),
+                ("whisper", tr("Whisper: large and slower, one model for every language, 557 MB", "Whisper: nặng và chậm hơn, một mô hình cho mọi tiếng, 557 MB")),
+            ],
+            usual_engine(),
+        ),
+    ];
     if id == "subtitles" {
         fields.push(Field::choice("format", tr("Format", "Định dạng"), &[("srt", "SRT"), ("vtt", "VTT")], "srt"));
         fields.push(Field::number("line", tr("Longest subtitle (0 = whole sentences)", "Phụ đề dài nhất (0 = cả câu)"), (0.0, 200.0, 1.0), tr("characters", "ký tự"), 70.0));
@@ -74,23 +104,31 @@ pub struct Line {
     pub start: f64,
     pub end: f64,
     pub text: String,
+    /// Mở đầu một đoạn văn mới.
+    pub paragraph: bool,
 }
 
 pub fn listen(file: &Path, subtitles: bool, values: &Values, share: (f64, f64), control: &Control) -> Result<Vec<Line>> {
-    let folder = components::require("speech")?;
+    // Thiếu mô hình thì báo ngay, khỏi mất công tách tiếng.
+    let folder = components::require(component(values))?;
     let media = Media::open(file)?;
     if media.audio().next().is_none() {
         bail!(tr("There is no sound in this file.", "File này không có tiếng."));
     }
     let middle = share.0 + (share.1 - share.0) * 0.05;
-    let sound = TemporaryFile(temporary_file("speech.wav"));
+    let small = !values.is("engine", "whisper");
+    let sound = TemporaryFile(temporary_file(if small { "speech.pcm" } else { "speech.wav" }));
     let mut command = ffmpeg::command(&ffmpeg::ffmpeg()?);
-    command.args(["-loglevel", "error", "-i"]).arg(&media.path).args(["-map", "0:a:0", "-af", "aresample=async=1:first_pts=0", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le"]).arg(&sound.0);
+    command.args(["-loglevel", "error", "-i"]).arg(&media.path).args(["-map", "0:a:0", "-af", "aresample=async=1:first_pts=0", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", "-f", if small { "s16le" } else { "wav" }]).arg(&sound.0);
     ffmpeg::run(&mut command, media.duration, (share.0, middle), control)?;
+
+    let threads = std::thread::available_parallelism().map_or(4, usize::from).div_ceil(2).clamp(2, 12);
+    if small {
+        return tiny::listen(&sound.0, media.duration, threads, subtitles, values, |done| control.set_progress(middle + (share.1 - middle) * done), control);
+    }
 
     // `-of` không ghi file nào cả; thiếu nó thì khi đọc từ đầu vào, chương trình không in kết quả ra.
     // Chạy ngay trong thư mục của nó với tên file ASCII, tiếng đưa qua đầu vào: chương trình này không mở được đường dẫn có dấu.
-    let threads = std::thread::available_parallelism().map_or(4, usize::from).div_ceil(2).clamp(2, 12);
     let mut command = Command::new(program(&folder)?);
     command.current_dir(&folder).args(["-m", "model.bin", "-f", "-", "-of", "unused", "-np", "-t", &threads.to_string(), "-l", values.text("language")]);
     // Bỏ qua đoạn không có tiếng nói; nếu không mô hình hay bịa ra lời ở đoạn nhạc hoặc im lặng.
@@ -192,7 +230,7 @@ fn parse_line(line: &str) -> Option<Line> {
     let time = |text: &str| -> Option<f64> { text.trim().split(':').try_fold(0.0, |total, part| Some(total * 60.0 + part.parse::<f64>().ok()?)) };
     let text = text.trim();
     (!text.is_empty()).then_some(())?;
-    Some(Line { start: time(start)?, end: time(end)?, text: text.to_owned() })
+    Some(Line { start: time(start)?, end: time(end)?, text: text.to_owned(), paragraph: false })
 }
 
 /// Bỏ ghi chú như "[Âm nhạc]" và những dòng bị lặp liền nhau nhiều lần (mô hình bị kẹt).
@@ -264,6 +302,11 @@ fn subtitle(lines: &[Line], format: &str) -> (String, &'static str) {
     }
 }
 
+/// Chữ Hán, chữ Nhật và dấu câu của chúng viết liền nhau, không có dấu cách.
+fn is_unspaced(c: char) -> bool {
+    matches!(c, '\u{2e80}'..='\u{9fff}' | '\u{ff00}'..='\u{ff60}')
+}
+
 /// Nối thành đoạn văn; xuống đoạn mới khi người nói ngừng lâu và đã hết câu.
 fn transcript(lines: &[Line], times: bool) -> String {
     if times {
@@ -275,10 +318,10 @@ fn transcript(lines: &[Line], times: bool) -> String {
         if index > 0 {
             let ended = text.ends_with(['.', '?', '!', '…', '。']);
             let pause = line.start - lines[index - 1].end;
-            if ended && (pause > 1.5 || length > 600) {
+            if line.paragraph || ended && (pause > 1.5 || length > 600) {
                 text.push_str("\n\n");
                 length = 0;
-            } else {
+            } else if !(text.ends_with(is_unspaced) && line.text.starts_with(is_unspaced)) {
                 text.push(' ');
             }
         }
@@ -294,7 +337,7 @@ mod tests {
     use super::*;
 
     fn line(start: f64, end: f64, text: &str) -> Line {
-        Line { start, end, text: text.into() }
+        Line { start, end, text: text.into(), paragraph: false }
     }
 
     #[test]
@@ -322,6 +365,10 @@ mod tests {
         assert_eq!(fold("Hôm nay chúng ta cùng xem ba chiếc tủ lạnh mới rất tiết kiệm điện"), "Hôm nay chúng ta cùng xem ba chiếc\ntủ lạnh mới rất tiết kiệm điện");
         assert!(subtitle(&lines, "vtt").0.starts_with("WEBVTT\n\n00:00:00.000 --> 00:00:01.500\n"));
         assert_eq!(transcript(&lines, false), "Xin chào.\n\nTạm biệt\n");
+        let mut next = line(1.6, 2.0, "你好。");
+        assert_eq!(transcript(&[line(0.0, 1.5, "天气很好。"), next.clone()], false), "天气很好。你好。\n");
+        next.paragraph = true;
+        assert_eq!(transcript(&[line(0.0, 1.5, "天气很好"), next], false), "天气很好\n\n你好。\n");
         assert_eq!(transcript(&lines, true), "[00:00:00] Xin chào.\n[01:01:01] Tạm biệt\n");
     }
 }

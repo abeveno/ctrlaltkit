@@ -83,7 +83,8 @@ Tools marked \* use AI models that run locally. They are not part of the install
 | Background removal | 214 MB | BiRefNet lite |
 | Picture upscaling | 5 MB | Real-ESRGAN |
 | Object eraser | 198 MB | LaMa |
-| Speech to text | 557 MB | Whisper large-v3-turbo |
+| Speech to text, one per language group | 36 to 43 MB | [tinyasr](https://github.com/dkaraush/tinyasr): Vietnamese; English, Spanish, Italian, Portuguese; Chinese; Japanese; Korean; Indonesian, Malay; French, German; Russian, Ukrainian; Thai |
+| Speech to text, every language | 557 MB | Whisper large-v3-turbo |
 | Vocal separation | 64 MB | UVR MDX-Net Voc FT (its author states no licence) |
 | Vietnamese text recognition | 17 MB | Tesseract |
 | Vietnamese AI voices | 227 MB | [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) v3 Turbo, 25 voices |
@@ -150,6 +151,7 @@ setup program and the portable zip to `release\`.
 | `fc-capture` | Capture, recording, picture notes, toolbar (Win32) |
 | `fc-book` | Reading and writing e-books, text from PDF |
 | `sea-g2p` | Vietnamese text to phonemes for VieNeu-TTS (Apache-2.0, trimmed copy) |
+| `tinyasr` | Small speech-to-text engine (Apache-2.0, copy without the AVX-512 code) |
 | `fc-cut` | Lossless cutting and merging |
 | `fc-tools` | Tools by file type and the AI components |
 | `fc-app` | `CtrlAltKit.exe`: egui interface and command line |
@@ -159,5 +161,5 @@ Some internal names still say `FileConverter`, so that new versions install over
 
 ## Licence
 
-GPL v3, like the original project by Adrien Allard. The default presets come from the original project. `crates/sea-g2p` is
-Apache-2.0 and keeps its own licence. The AI components are downloaded from their authors under the licence shown in *Settings > Components*.
+GPL v3, like the original project by Adrien Allard. The default presets come from the original project. `crates/sea-g2p` and
+`crates/tinyasr` are Apache-2.0 and keep their own licences. The AI components are downloaded from their authors under the licence shown in *Settings > Components*.

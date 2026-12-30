@@ -11,9 +11,6 @@ msgstr "Amplia imagens pequenas ou desfocadas de 2 a 4 vezes."
 msgid "Fills in the place of things you paint over."
 msgstr "Apaga o que você pintar por cima e reconstrói o fundo."
 
-msgid "Makes subtitles and transcripts, Vietnamese included."
-msgstr "Cria legendas e transcrições, inclusive em vietnamita."
-
 msgid "Splits a song into the singing and the music."
 msgstr "Separa uma música em voz e instrumental."
 
@@ -31,9 +28,6 @@ msgstr "Ampliação de imagens"
 
 msgid "Object eraser"
 msgstr "Apagador de objetos"
-
-msgid "Speech to text"
-msgstr "Fala para texto"
 
 msgid "Vocal separation"
 msgstr "Separação de voz"
@@ -4061,3 +4055,78 @@ msgstr "esta etapa não funciona com o resultado da etapa anterior"
 # bước này không dùng được với loại file này
 msgid "this step does not work with this kind of file"
 msgstr "esta etapa não funciona com este tipo de arquivo"
+
+# Mô hình AI
+msgid "AI model"
+msgstr "Modelo de IA"
+
+# Không nhận ra đang nói tiếng gì. Hãy tự chọn ngôn ngữ.
+msgid "Could not tell which language is spoken. Choose it yourself."
+msgstr "Não foi possível identificar o idioma falado. Escolha você mesmo."
+
+# Nghe như một tiếng khác ({language}). Hãy tải "{name}" trong Cài đặt > Thành phần, hoặc tự chọn ngôn ngữ.
+msgid "This sounds like another language ({language}). Download \"{name}\" in Settings > Components, or choose the language yourself."
+msgstr "Parece ser outro idioma ({language}). Baixe \"{name}\" em Configurações > Componentes ou escolha o idioma você mesmo."
+
+# tinyasr: nhẹ và nhanh, khoảng 40 MB mỗi tiếng
+msgid "tinyasr: small and fast, about 40 MB per language"
+msgstr "tinyasr: pequeno e rápido, cerca de 40 MB por idioma"
+
+# Whisper: nặng và chậm hơn, một mô hình cho mọi tiếng, 557 MB
+msgid "Whisper: large and slower, one model for every language, 557 MB"
+msgstr "Whisper: grande e mais lento, um modelo para todos os idiomas, 557 MB"
+
+# Nhẹ và nhanh (tinyasr). Chép lời và làm phụ đề.
+msgid "Small and fast (tinyasr). Makes transcripts and subtitles."
+msgstr "Pequeno e rápido (tinyasr). Faz transcrições e legendas."
+
+# Một mô hình lớn (Whisper). Chép lời và làm phụ đề.
+msgid "One large model (Whisper). Makes transcripts and subtitles."
+msgstr "Um modelo grande (Whisper). Faz transcrições e legendas."
+
+# Tìm tiếng nói và nhận ra ngôn ngữ cho các mô hình chép lời nhẹ.
+msgid "Finds the voice and the language for the small speech models."
+msgstr "Encontra a voz e o idioma para os modelos de fala pequenos."
+
+# Chép lời: mọi ngôn ngữ
+msgid "Speech to text: every language"
+msgstr "Fala para texto: todos os idiomas"
+
+# Chép lời: tiếng Việt
+msgid "Speech to text: Vietnamese"
+msgstr "Fala para texto: vietnamita"
+
+# Chép lời: tiếng Anh, Tây Ban Nha, Ý, Bồ Đào Nha
+msgid "Speech to text: English, Spanish, Italian, Portuguese"
+msgstr "Fala para texto: inglês, espanhol, italiano, português"
+
+# Chép lời: tiếng Trung
+msgid "Speech to text: Chinese"
+msgstr "Fala para texto: chinês"
+
+# Chép lời: tiếng Nhật
+msgid "Speech to text: Japanese"
+msgstr "Fala para texto: japonês"
+
+# Chép lời: tiếng Hàn
+msgid "Speech to text: Korean"
+msgstr "Fala para texto: coreano"
+
+# Chép lời: tiếng Indonesia, Mã Lai
+msgid "Speech to text: Indonesian, Malay"
+msgstr "Fala para texto: indonésio, malaio"
+
+# Chép lời: tiếng Pháp, Đức
+msgid "Speech to text: French, German"
+msgstr "Fala para texto: francês, alemão"
+
+# Chép lời: tiếng Nga, Ukraina
+msgid "Speech to text: Russian, Ukrainian"
+msgstr "Fala para texto: russo, ucraniano"
+
+# Chép lời: tiếng Thái
+msgid "Speech to text: Thai"
+msgstr "Fala para texto: tailandês"
+
+msgid "tinyasr"
+msgstr "tinyasr"

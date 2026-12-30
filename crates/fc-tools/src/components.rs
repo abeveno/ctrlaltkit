@@ -35,13 +35,41 @@ pub struct Download {
     url: &'static str,
     size: u64,
     sha256: &'static str,
-    /// Tên lưu lại; để trống nếu là file ZIP hoặc TAR.GZ cần giải nén.
+    /// Tên lưu lại; để trống nếu là file ZIP hoặc TAR.GZ cần giải nén. File chỉ nén GZ thì tự giải nén.
     name: &'static str,
     /// Những file lấy ra từ đó: phần đầu và phần cuối của tên. Phần cuối mở đầu bằng "/" thì giữ nguyên thư mục con.
     unpack: &'static [(&'static str, &'static str)],
 }
 
 pub const RUNTIME: &str = "onnxruntime";
+
+/// Phần dùng chung của các mô hình tinyasr: nhận ra tiếng nói, nhận ra ngôn ngữ, chia đoạn văn.
+pub const HEARING: &str = "tinyasr";
+
+/// Một file của tinyasr.
+macro_rules! tinyasr {
+    ($file:literal, $size:literal, $sha256:literal, $name:literal) => {
+        Download { url: concat!("https://huggingface.co/TelegramMessenger/TinyASR/resolve/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/models/", $file, ".gz"), size: $size, sha256: $sha256, name: $name, unpack: &[] }
+    };
+}
+
+/// Mô hình chép lời của một nhóm tiếng.
+macro_rules! hearing {
+    ($id:literal, english: $english:literal, vietnamese: $vietnamese:literal, $file:literal, $size:literal, $sha256:literal) => {
+        Component {
+            id: $id,
+            english: $english,
+            vietnamese: $vietnamese,
+            use_english: "Small and fast (tinyasr). Makes transcripts and subtitles.",
+            use_vietnamese: "Nhẹ và nhanh (tinyasr). Chép lời và làm phụ đề.",
+            page: "https://github.com/dkaraush/tinyasr",
+            licence: "Apache-2.0",
+            shared: false,
+            needs: &[HEARING],
+            files: &[tinyasr!($file, $size, $sha256, "model.tzf")],
+        }
+    };
+}
 
 /// Một giọng của Kokoro.
 macro_rules! voice {
@@ -136,12 +164,21 @@ pub static COMPONENTS: &[Component] = &[
             unpack: &[],
         }],
     },
+    hearing! { "tinyasr-vi", english: "Speech to text: Vietnamese", vietnamese: "Chép lời: tiếng Việt", "vi.tzf", 36_794_068, "57435cb0ccc03aabd571b15fe550dcb5474f7abc75d4e7f541aaa7d5cf6d25fe" },
+    hearing! { "tinyasr-en", english: "Speech to text: English, Spanish, Italian, Portuguese", vietnamese: "Chép lời: tiếng Anh, Tây Ban Nha, Ý, Bồ Đào Nha", "en-es-it-pt.tzf", 32_201_841, "7f2dcfcf16abd076769291aff538afa48ae08697c1ec69b90c7b9896f28b2e20" },
+    hearing! { "tinyasr-zh", english: "Speech to text: Chinese", vietnamese: "Chép lời: tiếng Trung", "zh.tzf", 37_248_428, "533cd1ccf30fc6f4e0308dfa81f80f0323bacc51a927c1850a24e7a8e176bb59" },
+    hearing! { "tinyasr-ja", english: "Speech to text: Japanese", vietnamese: "Chép lời: tiếng Nhật", "ja.tzf", 38_764_152, "a45ae9ceefd835f445129186d305162ee40a2c7603b2c8bd762e4a51cbb303d7" },
+    hearing! { "tinyasr-ko", english: "Speech to text: Korean", vietnamese: "Chép lời: tiếng Hàn", "ko.tzf", 37_771_646, "90628502ceb88b0d06f7d47a0d01f2a2c5be7ff5df940050c8a58837396a24f0" },
+    hearing! { "tinyasr-id", english: "Speech to text: Indonesian, Malay", vietnamese: "Chép lời: tiếng Indonesia, Mã Lai", "id-ms.tzf", 31_307_736, "5f4dc3a9a59b4ffbac3dfcef3cbd487c1859cb3967f38c1400e7a85230ae7eac" },
+    hearing! { "tinyasr-fr", english: "Speech to text: French, German", vietnamese: "Chép lời: tiếng Pháp, Đức", "fr-de.tzf", 32_274_593, "bad824503ae2250abab9004e36e863746e540209e01200a2294314e185a6b226" },
+    hearing! { "tinyasr-ru", english: "Speech to text: Russian, Ukrainian", vietnamese: "Chép lời: tiếng Nga, Ukraina", "en-ru-uk.tzf", 33_400_935, "5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53" },
+    hearing! { "tinyasr-th", english: "Speech to text: Thai", vietnamese: "Chép lời: tiếng Thái", "th-lo.tzf", 36_804_870, "0293cfe94a3a344c308365e348570427d6436f7bcc737da961d69eedc4c2b7d8" },
     Component {
         id: "speech",
-        english: "Speech to text",
-        vietnamese: "Nghe và chép lời",
-        use_english: "Makes subtitles and transcripts, Vietnamese included.",
-        use_vietnamese: "Tạo phụ đề SRT và chép lời, nghe được tiếng Việt.",
+        english: "Speech to text: every language",
+        vietnamese: "Chép lời: mọi ngôn ngữ",
+        use_english: "One large model (Whisper). Makes transcripts and subtitles.",
+        use_vietnamese: "Một mô hình lớn (Whisper). Chép lời và làm phụ đề.",
         page: "https://github.com/ggml-org/whisper.cpp",
         licence: "MIT",
         shared: false,
@@ -401,6 +438,22 @@ pub static COMPONENTS: &[Component] = &[
         ],
     },
     Component {
+        id: HEARING,
+        english: "tinyasr",
+        vietnamese: "tinyasr",
+        use_english: "Finds the voice and the language for the small speech models.",
+        use_vietnamese: "Tìm tiếng nói và nhận ra ngôn ngữ cho các mô hình chép lời nhẹ.",
+        page: "https://github.com/dkaraush/tinyasr",
+        licence: "Apache-2.0, MIT (Silero VAD)",
+        shared: true,
+        needs: &[],
+        files: &[
+            tinyasr!("silero_vad.onnx", 1_936_861, "4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13", "voice.onnx"),
+            tinyasr!("tinylid.bin", 3_877_996, "40237963d6012b31ac8a62a3efe887f0a1a1a07ed6dd99bf0b3e48b739029876", "language.bin"),
+            tinyasr!("tinypar.tpar", 714_826, "cc84c450dd4e4fd84932e09f1e4154cced22ce2026a2e949d26ceeca072a4d50", "paragraphs.tpar"),
+        ],
+    },
+    Component {
         id: RUNTIME,
         english: "ONNX Runtime",
         vietnamese: "ONNX Runtime",
@@ -450,7 +503,6 @@ pub fn needed_by(tool: &str) -> Option<&'static Component> {
         "remove-background" => "background",
         "upscale" => "upscale",
         "erase-object" => "erase",
-        "subtitles" | "transcribe" => "speech",
         "vocals" => "vocals",
         _ => return None,
     })
@@ -460,7 +512,8 @@ pub fn needed_by(tool: &str) -> Option<&'static Component> {
 pub fn needed_for(tool: &str, values: &crate::Values) -> Option<&'static Component> {
     match tool {
         "ocr" if values.is("language", crate::reading::VIETNAMESE) => find("reading"),
-        "burn-subtitles" if values.is("source", "speech") => find("speech"),
+        "subtitles" | "transcribe" => find(crate::listen::component(values)),
+        "burn-subtitles" if values.is("source", "speech") => find(crate::listen::component(values)),
         "audiobook" => find(crate::audiobook::component(values)?),
         _ => needed_by(tool),
     }
@@ -626,11 +679,14 @@ impl<'a> Store<'a> {
                 fs::remove_file(&part)?;
                 bail!("{}: {}", tr("The downloaded file is damaged; try again", "File tải về bị hỏng, hãy thử lại"), file.url);
             }
-            if file.unpack.is_empty() {
-                fs::rename(&part, staging.join(file.name))?;
-            } else {
+            if !file.unpack.is_empty() {
                 unpack(&part, file.unpack, &staging)?;
                 fs::remove_file(&part)?;
+            } else if file.url.ends_with(".gz") {
+                io::copy(&mut flate2::read::GzDecoder::new(File::open(&part)?), &mut File::create(staging.join(file.name))?)?;
+                fs::remove_file(&part)?;
+            } else {
+                fs::rename(&part, staging.join(file.name))?;
             }
         }
         fs::write(staging.join(MARKER), component.version())?;
@@ -802,7 +858,10 @@ mod tests {
             archive.write_all(name.as_bytes()).unwrap();
         }
         let archive = archive.finish().unwrap().into_inner();
-        let (address, requests) = serve(vec![("/model", model.clone()), ("/engine.zip", archive.clone())], 300_000);
+        let mut packed = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
+        packed.write_all(b"abc").unwrap();
+        let packed = packed.finish().unwrap();
+        let (address, requests) = serve(vec![("/model", model.clone()), ("/engine.zip", archive.clone()), ("/small.gz", packed.clone())], 300_000);
         let url = |path: &str| leak(format!("{address}{path}"));
         let engine = Download { url: url("/engine.zip"), size: archive.len() as u64, sha256: sha(&archive), name: "", unpack: &[("pack/lib/", "run.dll"), ("pack/", "/data/lang/en")] };
         let file = |url, sha256| Download { url, size: model.len() as u64, sha256, name: "model.bin", unpack: &[] };
@@ -812,6 +871,7 @@ mod tests {
             component("b", false, &["engine"], vec![file(url("/model"), sha(&model))]),
             component("damaged", false, &[], vec![file(url("/model"), sha(b"x"))]),
             component("gone", false, &[], vec![file(url("/nothing"), sha(b"y"))]),
+            component("packed", false, &[], vec![Download { url: url("/small.gz"), size: packed.len() as u64, sha256: sha(&packed), name: "small.bin", unpack: &[] }]),
         ];
         let folder = tempfile::tempdir().unwrap();
         let store = Store { root: folder.path().join("Thành phần"), all: &all };
@@ -846,6 +906,9 @@ mod tests {
 
         assert!(store.install(&all[3], &control).is_err());
         assert_eq!(store.state(&all[3]), State::Missing);
+        store.install(&all[5], &control).unwrap();
+        assert_eq!(fs::read(store.root.join("packed/small.bin")).unwrap(), b"abc");
+        store.remove(&all[5]).unwrap();
         let error = format!("{:#}", store.install(&all[4], &control).unwrap_err());
         assert!(error.contains("404"), "{error}");
         let lock = store.lock().unwrap();

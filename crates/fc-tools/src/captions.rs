@@ -157,7 +157,7 @@ pub fn frame(file: &Path) -> Result<RgbaImage> {
 
 /// Khung hình với một câu mẫu.
 pub fn preview(picture: &RgbaImage, values: &Values) -> Option<RgbaImage> {
-    let line = Line { start: 0.0, end: 10.0, text: tr("Your subtitles will look like this", "Phụ đề của bạn sẽ trông như thế này").into() };
+    let line = Line { start: 0.0, end: 10.0, text: tr("Your subtitles will look like this", "Phụ đề của bạn sẽ trông như thế này").into(), paragraph: false };
     let work = Work::new(&script(&[line], picture.dimensions(), values, color(values).ok()?)).ok()?;
     picture.save(work.0.join("frame.png")).ok()?;
     let mut command: Command = ffmpeg::command(&ffmpeg::ffmpeg().ok()?);
@@ -222,7 +222,7 @@ fn parse(text: &str) -> Vec<Line> {
     let mut inside = false;
     for line in text.trim_start_matches('\u{feff}').lines().map(str::trim) {
         if let Some((start, end)) = line.split_once("-->").and_then(|(start, end)| Some((time(start)?, time(end.split_whitespace().next()?)?))) {
-            found.push(Line { start, end, text: String::new() });
+            found.push(Line { start, end, text: String::new(), paragraph: false });
             inside = true;
         } else if line.is_empty() {
             inside = false;
@@ -266,7 +266,7 @@ mod tests {
     #[test]
     fn subtitle_files_are_read() {
         let srt = "\u{feff}1\r\n00:00:01,000 --> 00:00:02,500\r\n<i>Xin chào</i>\r\ncác bạn\r\n\r\n2\r\n01:00:00,000 --> 01:00:01,000 X1:0\r\n{\\an8}3 < 5\r\n\r\n3\r\n00:00:09,000 --> 00:00:10,000\r\n\r\n";
-        let line = |start, end, text: &str| Line { start, end, text: text.into() };
+        let line = |start, end, text: &str| Line { start, end, text: text.into(), paragraph: false };
         assert_eq!(parse(srt), [line(1.0, 2.5, "Xin chào\ncác bạn"), line(3600.0, 3601.0, "3 < 5")]);
         assert_eq!(parse("WEBVTT\n\nNOTE ghi chú\n\nmở đầu\n00:01.000 --> 00:02.000 align:start\n<v An>Chào</v>\n"), [line(1.0, 2.0, "Chào")]);
         assert!(parse("không phải phụ đề").is_empty());

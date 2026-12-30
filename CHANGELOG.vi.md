@@ -2,6 +2,17 @@
 
 [English](CHANGELOG.md) · **Tiếng Việt**
 
+## 0.12.0
+
+Chép lời mà không phải tải nặng.
+
+- **Chép lời** và **phụ đề** có mô hình AI mới là [tinyasr](https://github.com/dkaraush/tinyasr): khoảng 40 MB mỗi tiếng thay vì 557 MB. Một phút rưỡi lời nói chép hết khoảng 3 giây trên máy để bàn. Có dấu câu, viết hoa, viết số, và tự chia đoạn cho bài dài.
+- Cần tiếng nào tải tiếng đó: Việt, Anh, Tây Ban Nha, Ý, Bồ Đào Nha, Trung, Nhật, Hàn, Indonesia, Mã Lai, Pháp, Đức, Nga, Ukraina, Thái.
+- *Tự nhận ra* sẽ nhận ra tiếng đang nói trong từng file; thiếu mô hình thì báo cần tải phần nào.
+- Vẫn còn Whisper: chọn ở ô *Mô hình AI*. Ai đã tải Whisper thì ứng dụng vẫn dùng nó cho đến khi tải một mô hình nhẹ.
+- Phụ đề làm bằng tinyasr được chia dòng đều nhau, ưu tiên ngắt sau dấu phẩy hoặc chỗ ngừng.
+- Bản chép tiếng Trung, tiếng Nhật không còn dấu cách thừa giữa các câu.
+
 ## 0.11.0
 
 Quy trình. Một lần bấm chạy nhiều công cụ, cho bao nhiêu file cũng được.

@@ -116,7 +116,8 @@ công cụ lần đầu. Mọi thứ chạy trên máy (dùng CPU), không gửi
 | Tách nền ảnh | 214 MB | Tách nền | BiRefNet lite |
 | Phóng nét ảnh | 5 MB | Phóng to 2x, 3x, 4x | Real-ESRGAN |
 | Xoá vật thể trong ảnh | 198 MB | Xoá vật thể | LaMa |
-| Nghe và chép lời | 557 MB | Phụ đề, chép lời | Whisper large-v3-turbo |
+| Chép lời, mỗi nhóm tiếng một phần | 36 đến 43 MB | Phụ đề, chép lời | [tinyasr](https://github.com/dkaraush/tinyasr): Việt; Anh, Tây Ban Nha, Ý, Bồ Đào Nha; Trung; Nhật; Hàn; Indonesia, Mã Lai; Pháp, Đức; Nga, Ukraina; Thái |
+| Chép lời, mọi ngôn ngữ | 557 MB | Phụ đề, chép lời | Whisper large-v3-turbo |
 | Tách lời và nhạc | 64 MB | Tách giọng hát và nhạc | UVR MDX-Net Voc FT (tác giả không ghi giấy phép) |
 | Đọc chữ tiếng Việt | 17 MB | OCR tiếng Việt | Tesseract |
 | Giọng đọc AI tiếng Việt | 227 MB | Audiobook tiếng Việt, 25 giọng ba miền | [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) v3 Turbo |
@@ -218,8 +219,8 @@ CtrlAltKit.exe --merge a.mp4 b.mp4 --output ghep.mp4 --no-window
 CtrlAltKit.exe --list-tools
 CtrlAltKit.exe --tool crop-ratio --option ratio=9:16 --option mode=blur --no-window anh.jpg
 CtrlAltKit.exe --list-components
-CtrlAltKit.exe --install-component speech
-CtrlAltKit.exe --remove-component speech
+CtrlAltKit.exe --install-component tinyasr-vi
+CtrlAltKit.exe --remove-component tinyasr-vi
 CtrlAltKit.exe --help
 ```
 
@@ -232,6 +233,7 @@ CtrlAltKit.exe --help
 | `fc-capture` | Chụp, quay màn hình, chú thích ảnh, thanh công cụ (Win32) |
 | `fc-book` | Đọc và ghi sách điện tử, lấy chữ từ PDF |
 | `sea-g2p` | Đổi chữ tiếng Việt thành âm vị cho VieNeu-TTS (Apache-2.0, bản rút gọn) |
+| `tinyasr` | Bộ chép lời nhẹ (Apache-2.0, bản chép bỏ phần AVX-512) |
 | `fc-cut` | Cắt, ghép, sửa track không mã hoá lại; đọc file bằng ffmpeg |
 | `fc-tools` | Công cụ theo loại file: ảnh, video, tài liệu, bảng tính, thư mục, file nén, gửi và khoá; thành phần AI tải thêm |
 | `fc-app` | `CtrlAltKit.exe`: giao diện egui và dòng lệnh |
@@ -274,5 +276,5 @@ cargo build --features fc-app/screenshots          # cửa sổ tự lưu khung 
 
 ## Giấy phép
 
-GPL v3, theo dự án gốc của Adrien Allard. Preset mặc định lấy từ dự án gốc. `crates/sea-g2p` theo Apache-2.0 và giữ giấy phép riêng. Các
+GPL v3, theo dự án gốc của Adrien Allard. Preset mặc định lấy từ dự án gốc. `crates/sea-g2p` và `crates/tinyasr` theo Apache-2.0 và giữ giấy phép riêng. Các
 thành phần AI tải từ tác giả của chúng, giấy phép ghi trong *Cài đặt > Thành phần*.

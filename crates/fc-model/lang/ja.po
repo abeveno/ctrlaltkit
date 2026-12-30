@@ -11,9 +11,6 @@ msgstr "小さい画像やぼやけた画像を 2～4 倍に拡大します。"
 msgid "Fills in the place of things you paint over."
 msgstr "塗りつぶした部分を消して、背景を補います。"
 
-msgid "Makes subtitles and transcripts, Vietnamese included."
-msgstr "字幕と文字起こしを作成します。ベトナム語にも対応しています。"
-
 msgid "Splits a song into the singing and the music."
 msgstr "曲をボーカルと伴奏に分離します。"
 
@@ -31,9 +28,6 @@ msgstr "画像の高画質拡大"
 
 msgid "Object eraser"
 msgstr "オブジェクト消去"
-
-msgid "Speech to text"
-msgstr "音声の文字起こし"
 
 msgid "Vocal separation"
 msgstr "ボーカル分離"
@@ -4097,3 +4091,78 @@ msgstr "この手順は前の手順の結果を扱えません"
 # bước này không dùng được với loại file này
 msgid "this step does not work with this kind of file"
 msgstr "この手順はこの種類のファイルに対応していません"
+
+# Mô hình AI
+msgid "AI model"
+msgstr "AI モデル"
+
+# Không nhận ra đang nói tiếng gì. Hãy tự chọn ngôn ngữ.
+msgid "Could not tell which language is spoken. Choose it yourself."
+msgstr "話されている言語を判別できませんでした。言語を選んでください。"
+
+# Nghe như một tiếng khác ({language}). Hãy tải "{name}" trong Cài đặt > Thành phần, hoặc tự chọn ngôn ngữ.
+msgid "This sounds like another language ({language}). Download \"{name}\" in Settings > Components, or choose the language yourself."
+msgstr "別の言語（{language}）のようです。「設定 > コンポーネント」で「{name}」をダウンロードするか、言語を選んでください。"
+
+# tinyasr: nhẹ và nhanh, khoảng 40 MB mỗi tiếng
+msgid "tinyasr: small and fast, about 40 MB per language"
+msgstr "tinyasr：小さくて高速、1 言語あたり約 40 MB"
+
+# Whisper: nặng và chậm hơn, một mô hình cho mọi tiếng, 557 MB
+msgid "Whisper: large and slower, one model for every language, 557 MB"
+msgstr "Whisper：大きくて低速、1 つのモデルで全言語に対応、557 MB"
+
+# Nhẹ và nhanh (tinyasr). Chép lời và làm phụ đề.
+msgid "Small and fast (tinyasr). Makes transcripts and subtitles."
+msgstr "小さくて高速（tinyasr）。文字起こしと字幕を作成します。"
+
+# Một mô hình lớn (Whisper). Chép lời và làm phụ đề.
+msgid "One large model (Whisper). Makes transcripts and subtitles."
+msgstr "大きな 1 つのモデル（Whisper）。文字起こしと字幕を作成します。"
+
+# Tìm tiếng nói và nhận ra ngôn ngữ cho các mô hình chép lời nhẹ.
+msgid "Finds the voice and the language for the small speech models."
+msgstr "小型の音声モデルのために、声と言語を検出します。"
+
+# Chép lời: mọi ngôn ngữ
+msgid "Speech to text: every language"
+msgstr "文字起こし：すべての言語"
+
+# Chép lời: tiếng Việt
+msgid "Speech to text: Vietnamese"
+msgstr "文字起こし：ベトナム語"
+
+# Chép lời: tiếng Anh, Tây Ban Nha, Ý, Bồ Đào Nha
+msgid "Speech to text: English, Spanish, Italian, Portuguese"
+msgstr "文字起こし：英語、スペイン語、イタリア語、ポルトガル語"
+
+# Chép lời: tiếng Trung
+msgid "Speech to text: Chinese"
+msgstr "文字起こし：中国語"
+
+# Chép lời: tiếng Nhật
+msgid "Speech to text: Japanese"
+msgstr "文字起こし：日本語"
+
+# Chép lời: tiếng Hàn
+msgid "Speech to text: Korean"
+msgstr "文字起こし：韓国語"
+
+# Chép lời: tiếng Indonesia, Mã Lai
+msgid "Speech to text: Indonesian, Malay"
+msgstr "文字起こし：インドネシア語、マレー語"
+
+# Chép lời: tiếng Pháp, Đức
+msgid "Speech to text: French, German"
+msgstr "文字起こし：フランス語、ドイツ語"
+
+# Chép lời: tiếng Nga, Ukraina
+msgid "Speech to text: Russian, Ukrainian"
+msgstr "文字起こし：ロシア語、ウクライナ語"
+
+# Chép lời: tiếng Thái
+msgid "Speech to text: Thai"
+msgstr "文字起こし：タイ語"
+
+msgid "tinyasr"
+msgstr "tinyasr"

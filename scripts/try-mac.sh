@@ -61,7 +61,7 @@ done
 ls presets | tr '\n' ' '; echo
 [ -d "/Applications/Google Chrome.app" ] && { try "EPUB → PDF" "sách.pdf" to "To Pdf" "sách.epub"; try "DOCX → PDF" "" to "To Pdf" "sách.docx"; }
 
-for id in onnxruntime upscale background erase vocals kokoro vieneu speech; do try "download $id" "" "$kit" --install-component "$id"; done
+for id in onnxruntime upscale background erase vocals kokoro vieneu speech tinyasr-vi tinyasr-en; do try "download $id" "" "$kit" --install-component "$id"; done
 try "upscale" "" "$kit" --no-window --tool upscale "ảnh.png" --option scale=2
 try "remove the background" "" "$kit" --no-window --tool remove-background "ảnh.png"
 try "erase an object" "" "$kit" --no-window --tool erase-object "ảnh.png" --option "mask=box 0.2,0.2 0.4,0.4"
@@ -73,15 +73,17 @@ try "audiobook Kokoro" "" "$kit" --no-window --tool audiobook "book.txt" --optio
 try "audiobook VieNeu" "" "$kit" --no-window --tool audiobook "sách.txt" --option language=vi --option format=mp3
 ls -la
 for made in book*.mp3 sách*.mp3; do lasts "$made" 4 15; done
-for pair in "book en weather park" "sách vi công viên"; do
-  set -- $pair
+for pair in "tinyasr book en weather park" "tinyasr sách vi công viên" "whisper book en weather park" "whisper sách vi công viên"; do
+  engine=${pair%% *}
+  # shellcheck disable=SC2086
+  set -- ${pair#* }
   sound=$(ls "$1"*.mp3 2>/dev/null | head -1)
   [ -n "$sound" ] || { echo "FAILED  no sound for $1"; failed=1; continue; }
-  heard=$("$kit" --no-window --tool transcribe "$sound" --option language="$2" --option times=false 2>&1)
-  echo "        heard: $heard"
-  text=$(cat "$1"*[!0-9a-z.]*.txt 2>/dev/null; echo "$heard")
+  heard=$("$kit" --no-window --tool transcribe "$sound" --option engine="$engine" --option language="$2" --option times=false 2>&1)
+  echo "        $engine heard: $heard"
+  text=$heard
   for word in "${@:3}"; do
-    echo "$text" | grep -qi "$word" || { echo "FAILED  transcribe: no \"$word\""; failed=1; }
+    echo "$text" | grep -qi "$word" || { echo "FAILED  $engine transcribe: no \"$word\""; failed=1; }
   done
 done
 try "Finder menu on" "$HOME/Library/Services/Ctrl-Alt-Kit.workflow/Contents/document.wflow" "$kit" --register-shell-extension

@@ -11,9 +11,6 @@ msgstr "將小尺寸或模糊的圖片放大 2 到 4 倍。"
 msgid "Fills in the place of things you paint over."
 msgstr "移除您塗抹的物件，並補上後方背景。"
 
-msgid "Makes subtitles and transcripts, Vietnamese included."
-msgstr "產生字幕和逐字稿，支援越南語。"
-
 msgid "Splits a song into the singing and the music."
 msgstr "將歌曲分成人聲和音樂。"
 
@@ -31,9 +28,6 @@ msgstr "圖片放大"
 
 msgid "Object eraser"
 msgstr "物件清除"
-
-msgid "Speech to text"
-msgstr "語音轉文字"
 
 msgid "Vocal separation"
 msgstr "人聲分離"
@@ -4105,3 +4099,78 @@ msgstr "此步驟無法處理上一步的結果"
 # bước này không dùng được với loại file này
 msgid "this step does not work with this kind of file"
 msgstr "此步驟不支援這類檔案"
+
+# Mô hình AI
+msgid "AI model"
+msgstr "AI 模型"
+
+# Không nhận ra đang nói tiếng gì. Hãy tự chọn ngôn ngữ.
+msgid "Could not tell which language is spoken. Choose it yourself."
+msgstr "無法判斷說的是哪種語言。請自行選擇。"
+
+# Nghe như một tiếng khác ({language}). Hãy tải "{name}" trong Cài đặt > Thành phần, hoặc tự chọn ngôn ngữ.
+msgid "This sounds like another language ({language}). Download \"{name}\" in Settings > Components, or choose the language yourself."
+msgstr "聽起來像另一種語言（{language}）。請在「設定 > 元件」下載「{name}」，或自行選擇語言。"
+
+# tinyasr: nhẹ và nhanh, khoảng 40 MB mỗi tiếng
+msgid "tinyasr: small and fast, about 40 MB per language"
+msgstr "tinyasr：小巧快速，每種語言約 40 MB"
+
+# Whisper: nặng và chậm hơn, một mô hình cho mọi tiếng, 557 MB
+msgid "Whisper: large and slower, one model for every language, 557 MB"
+msgstr "Whisper：較大也較慢，一個模型支援所有語言，557 MB"
+
+# Nhẹ và nhanh (tinyasr). Chép lời và làm phụ đề.
+msgid "Small and fast (tinyasr). Makes transcripts and subtitles."
+msgstr "小巧快速（tinyasr）。可轉成文字稿和字幕。"
+
+# Một mô hình lớn (Whisper). Chép lời và làm phụ đề.
+msgid "One large model (Whisper). Makes transcripts and subtitles."
+msgstr "單一大型模型（Whisper）。可轉成文字稿和字幕。"
+
+# Tìm tiếng nói và nhận ra ngôn ngữ cho các mô hình chép lời nhẹ.
+msgid "Finds the voice and the language for the small speech models."
+msgstr "為小型語音模型偵測人聲與語言。"
+
+# Chép lời: mọi ngôn ngữ
+msgid "Speech to text: every language"
+msgstr "語音轉文字：所有語言"
+
+# Chép lời: tiếng Việt
+msgid "Speech to text: Vietnamese"
+msgstr "語音轉文字：越南文"
+
+# Chép lời: tiếng Anh, Tây Ban Nha, Ý, Bồ Đào Nha
+msgid "Speech to text: English, Spanish, Italian, Portuguese"
+msgstr "語音轉文字：英文、西班牙文、義大利文、葡萄牙文"
+
+# Chép lời: tiếng Trung
+msgid "Speech to text: Chinese"
+msgstr "語音轉文字：中文"
+
+# Chép lời: tiếng Nhật
+msgid "Speech to text: Japanese"
+msgstr "語音轉文字：日文"
+
+# Chép lời: tiếng Hàn
+msgid "Speech to text: Korean"
+msgstr "語音轉文字：韓文"
+
+# Chép lời: tiếng Indonesia, Mã Lai
+msgid "Speech to text: Indonesian, Malay"
+msgstr "語音轉文字：印尼文、馬來文"
+
+# Chép lời: tiếng Pháp, Đức
+msgid "Speech to text: French, German"
+msgstr "語音轉文字：法文、德文"
+
+# Chép lời: tiếng Nga, Ukraina
+msgid "Speech to text: Russian, Ukrainian"
+msgstr "語音轉文字：俄文、烏克蘭文"
+
+# Chép lời: tiếng Thái
+msgid "Speech to text: Thai"
+msgstr "語音轉文字：泰文"
+
+msgid "tinyasr"
+msgstr "tinyasr"

@@ -34,6 +34,7 @@ sha2 = "0.11"
 # 0.21 trở đi cần Rust 1.93.
 sevenz-rust2 = { version = "0.20.2", default-features = false, features = ["aes256", "compress", "util"] }
 similar = { version = "3", features = ["inline"] }
+tinyasr.workspace = true
 tar = { version = "0.4", default-features = false }
 zip = { version = "7", default-features = false, features = ["aes-crypto", "deflate"] }
 zstd = { version = "0.14", default-features = false }
