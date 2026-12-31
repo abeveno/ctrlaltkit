@@ -58,18 +58,32 @@ pub fn run(files: &[PathBuf], values: &Values, control: &Control) -> Result<Repo
 }
 
 fn separate(file: &Path, model: &mut Model, values: &Values, share: (f64, f64), control: &Control) -> Result<Report> {
-    let media = Media::open(file)?;
+    let format = values.text("format");
+    let codec: &[&str] = match format {
+        "wav" => &["-c:a", "pcm_s24le"],
+        "flac" => &["-c:a", "flac"],
+        "m4a" => &["-c:a", "aac", "-b:a", "256k"],
+        _ => &["-c:a", "libmp3lame", "-b:a", "320k"],
+    };
+    let wanted = [(true, "vocals", tr("_vocals", "_lời")), (false, "music", tr("_music", "_nhạc"))].into_iter().filter(|(_, name, _)| values.is("keep", "both") || values.is("keep", name));
+    let drafts: Vec<(bool, Draft)> = wanted.map(|(vocals, _, suffix)| (vocals, Draft::new(beside(file, suffix, format)))).collect();
+    let outputs: Vec<(bool, &Path)> = drafts.iter().map(|(vocals, draft)| (*vocals, draft.temporary.as_path())).collect();
+    write(&Media::open(file)?, model, &outputs, codec, share, control)?;
+    Ok(Report { files: drafts.into_iter().map(|(_, draft)| draft.keep()).collect::<Result<_>>()?, ..Report::default() })
+}
+
+/// Tách tiếng của một file ra các file mới: `true` là lời, `false` là phần còn lại.
+pub fn write(media: &Media, model: &mut Model, outputs: &[(bool, &Path)], codec: &[&str], share: (f64, f64), control: &Control) -> Result<()> {
     if media.audio().next().is_none() {
         bail!(tr("There is no sound in this file.", "File này không có tiếng."));
     }
     let at = |part: f64| share.0 + (share.1 - share.0) * part;
     let sound = TemporaryFile(temporary_file("mix.f32"));
     let mut command = ffmpeg::command(&ffmpeg::ffmpeg()?);
-    command.args(["-loglevel", "error", "-i"]).arg(&media.path).args(["-map", "0:a:0", "-ac", "2", "-ar", RATE, "-f", "f32le"]).arg(&sound.0);
+    command.args(["-loglevel", "error", "-i"]).arg(&media.path).args(["-map", "0:a:0", "-af", "aresample=async=1:first_pts=0", "-ac", "2", "-ar", RATE, "-f", "f32le"]).arg(&sound.0);
     ffmpeg::run(&mut command, media.duration, (at(0.0), at(0.05)), control)?;
 
-    let wanted: Vec<(bool, &str)> = [(true, "vocals"), (false, "music")].into_iter().filter(|(_, name)| values.is("keep", "both") || values.is("keep", name)).collect();
-    let raw: Vec<TemporaryFile> = wanted.iter().map(|(_, name)| TemporaryFile(temporary_file(&format!("{name}.f32")))).collect();
+    let raw: Vec<TemporaryFile> = outputs.iter().map(|_| TemporaryFile(temporary_file("part.f32"))).collect();
     {
         let mut writers = raw.iter().map(|f| Ok(BufWriter::new(File::create(&f.0)?))).collect::<Result<Vec<_>>>()?;
         let total = size_of(&sound.0) / 8;
@@ -81,7 +95,7 @@ fn separate(file: &Path, model: &mut Model, values: &Values, share: (f64, f64), 
         };
         split(&mut BufReader::with_capacity(1 << 20, File::open(&sound.0)?), &mut run, &mut |mix, vocals| {
             control.check()?;
-            for ((is_vocals, _), writer) in wanted.iter().zip(&mut writers) {
+            for ((is_vocals, _), writer) in outputs.iter().zip(&mut writers) {
                 for (m, v) in mix.iter().zip(vocals) {
                     writer.write_all(&if *is_vocals { *v } else { m - v }.to_le_bytes())?;
                 }
@@ -92,25 +106,13 @@ fn separate(file: &Path, model: &mut Model, values: &Values, share: (f64, f64), 
         })?;
         writers.iter_mut().try_for_each(|w| w.flush())?;
     }
-
-    let format = values.text("format");
-    let codec: &[&str] = match format {
-        "wav" => &["-c:a", "pcm_s24le"],
-        "flac" => &["-c:a", "flac"],
-        "m4a" => &["-c:a", "aac", "-b:a", "256k"],
-        _ => &["-c:a", "libmp3lame", "-b:a", "320k"],
-    };
-    let mut report = Report::default();
-    for (index, ((_, name), raw)) in wanted.iter().zip(&raw).enumerate() {
-        let suffix = if *name == "vocals" { tr("_vocals", "_lời") } else { tr("_music", "_nhạc") };
-        let draft = Draft::new(beside(file, suffix, format));
+    for (index, ((_, output), raw)) in outputs.iter().zip(&raw).enumerate() {
         let mut command = ffmpeg::command(&ffmpeg::ffmpeg()?);
-        command.args(["-loglevel", "error", "-f", "f32le", "-ar", RATE, "-ac", "2", "-i"]).arg(&raw.0).args(codec).arg(&draft.temporary);
-        let step = |i: usize| at(0.9 + 0.1 * i as f64 / wanted.len() as f64);
+        command.args(["-loglevel", "error", "-f", "f32le", "-ar", RATE, "-ac", "2", "-i"]).arg(&raw.0).args(codec).arg(output);
+        let step = |i: usize| at(0.9 + 0.1 * i as f64 / outputs.len() as f64);
         ffmpeg::run(&mut command, media.duration, (step(index), step(index + 1)), control)?;
-        report.files.push(draft.keep()?);
     }
-    Ok(report)
+    Ok(())
 }
 
 struct Fourier {

@@ -2056,9 +2056,6 @@ msgstr "実行"
 msgid "Back"
 msgstr "戻る"
 
-msgid "This tool needs the component"
-msgstr "このツールに必要なコンポーネント:"
-
 msgid "It has not been downloaded yet. Size:"
 msgstr "まだダウンロードされていません。サイズ:"
 
@@ -4012,10 +4009,6 @@ msgstr "対応するファイルのときだけ表示されます。先にピン
 msgid "This recipe has no steps yet."
 msgstr "このレシピにはまだ手順がありません。"
 
-# Quy trình này cần thành phần
-msgid "This recipe needs the component"
-msgstr "このレシピに必要なコンポーネント:"
-
 # Bước này không dùng được kết quả của bước trước.
 msgid "This step cannot work with what the step before it makes."
 msgstr "この手順は前の手順の結果を扱えません。"
@@ -4166,3 +4159,355 @@ msgstr "文字起こし：タイ語"
 
 msgid "tinyasr"
 msgstr "tinyasr"
+
+# gọi người kia
+msgid "\"you\" as"
+msgstr "相手の呼び方"
+
+# (không có câu nào)
+msgid "(nothing here)"
+msgstr "（ここには何もありません）"
+
+# Đổi tên hay cách xưng hô xong thì bấm Dịch lại. Câu nào bạn đã tự sửa thì được giữ nguyên.
+msgid "After changing names or how people address each other, press Translate again. Lines you edited yourself are kept."
+msgstr "名前や呼び方を変えたら「もう一度翻訳」を押してください。自分で直したセリフはそのまま残ります。"
+
+# Làm thêm video có sẵn phụ đề trên hình
+msgid "Also make a video with the subtitles in the picture"
+msgstr "字幕を映像に焼き込んだ動画も作成"
+
+# Ghi thêm file phụ đề đã dịch (SRT)
+msgid "Also write the translated subtitles (SRT)"
+msgstr "翻訳した字幕（SRT）も保存"
+
+# Một cửa sổ khác đang làm file này.
+msgid "Another window is already working on this file."
+msgstr "別のウィンドウがこのファイルを処理中です。"
+
+# Quay lại lời thoại
+msgid "Back to the lines"
+msgstr "セリフに戻る"
+
+# Làm tiếp
+msgid "Continue"
+msgstr "続ける"
+
+# Xoá câu này
+msgid "Delete this line"
+msgstr "このセリフを削除"
+
+# Lồng tiếng sang
+msgid "Dub into"
+msgstr "吹き替え先の言語"
+
+# Lồng tiếng, thuyết minh...
+msgid "Dub into another language..."
+msgstr "別の言語に吹き替え..."
+
+# Lồng tiếng: thay lời gốc, giữ nhạc và tiếng động
+msgid "Dub: replace the voices, keep the music and effects"
+msgstr "吹き替え：声を置き換え、音楽と効果音は残す"
+
+# Đã sửa
+msgid "Edited"
+msgstr "編集済み"
+
+# Mọi người
+msgid "Everyone"
+msgstr "全員"
+
+# Ví dụ: Celia và Thom là người yêu; giữ nguyên tên Barley.
+msgid "For example: Celia and Thom are a couple; keep the name Barley."
+msgstr "例：Celia と Thom は恋人同士。Barley という名前はそのまま残す。"
+
+# Gộp với câu sau
+msgid "Join with the next line"
+msgstr "次のセリフとつなげる"
+
+# Lớn: tự nhiên hơn, 4,8 GB, cần card đồ hoạ 8 GB
+msgid "Large: more natural, 4.8 GB, needs a graphics card with 8 GB"
+msgstr "大：より自然、4.8 GB、8 GB のグラフィックスカードが必要"
+
+# Để giọng AI tiếng Việt nghe giống người nói gốc khi lồng tiếng.
+msgid "Lets the Vietnamese AI voices sound like the original speaker when dubbing."
+msgstr "吹き替えのとき、ベトナム語の AI 音声を元の話者に似せます。"
+
+# Câu nào đọc rồi được giữ lại, nên lần xuất sau nhanh hơn.
+msgid "Lines already read are kept, so making it again is quicker."
+msgstr "読み上げ済みのセリフは残るので、次回の作成は速くなります。"
+
+# Số câu phải đọc rất nhanh cho kịp hình:
+msgid "Lines read very fast to keep up:"
+msgstr "映像に合わせてかなり速く読んだセリフ："
+
+# Số câu:
+msgid "Lines:"
+msgstr "セリフ数："
+
+# Nghe trong file rồi tự chép
+msgid "Listen to the file and write it down"
+msgstr "ファイルを聞いて文字にする"
+
+# Đang nghe và dịch...
+msgid "Listening and translating..."
+msgstr "聞き取りと翻訳をしています..."
+
+# Đang nghe, nhận ra người nói và dịch...
+msgid "Listening, telling the speakers apart and translating..."
+msgstr "聞き取り、話者の区別、翻訳をしています..."
+
+# Xuất file
+msgid "Make the file"
+msgstr "ファイルを作成"
+
+# Đang xuất file...
+msgid "Making the file..."
+msgstr "ファイルを作成しています..."
+
+# Nam
+msgid "Man"
+msgstr "男性"
+
+# Dịch tự nhiên hơn (Hy-MT3 7B). Cần card đồ hoạ 8 GB, nếu không sẽ rất chậm.
+msgid "More natural translations (Hy-MT3 7B). Needs a graphics card with 8 GB, otherwise it is very slow."
+msgstr "より自然な翻訳（Hy-MT3 7B）。8 GB のグラフィックスカードが必要です。ない場合はとても遅くなります。"
+
+# Sau bước này bạn được xem và sửa từng câu trước khi xuất.
+msgid "Next you can check and change every line before the file is made."
+msgstr "次に、ファイルを作る前にすべてのセリフを確認して直せます。"
+
+# Để sau
+msgid "Not now"
+msgstr "あとで"
+
+# Dặn người dịch
+msgid "Notes for the translator"
+msgstr "翻訳へのメモ"
+
+# Chỉ hiện câu quá dài
+msgid "Only lines that are too long"
+msgstr "長すぎるセリフだけ"
+
+# Chỉ dùng khi người đó đã cho phép.
+msgid "Only use this when that person has given permission."
+msgstr "本人の許可がある場合にだけ使ってください。"
+
+# Người
+msgid "Person"
+msgstr "人物"
+
+# Nghe câu gốc
+msgid "Play the original"
+msgstr "元の音声を再生"
+
+# Chạy mô hình dịch bằng card đồ hoạ hoặc bộ xử lý.
+msgid "Runs the translation models on the graphics card or the processor."
+msgstr "翻訳モデルをグラフィックスカードまたはプロセッサで動かします。"
+
+# Cùng một người với
+msgid "Same person as"
+msgstr "次の人と同一人物"
+
+# Tự xưng
+msgid "Says \"I\" as"
+msgstr "自分の呼び方"
+
+# Rút ngắn các câu này thì nghe hay hơn.
+msgid "Shorten them for a better result."
+msgstr "短くすると、より自然になります。"
+
+# Song ngữ: lời gốc ở trên, bản dịch ở dưới
+msgid "Show the original above the translation"
+msgstr "翻訳の上に原文を表示"
+
+# Nhỏ: nhanh trên hầu hết các máy, 1,3 GB
+msgid "Small: fast on most computers, 1.3 GB"
+msgstr "小：ほとんどのパソコンで高速、1.3 GB"
+
+# Giọng giống người nói gốc
+msgid "Sound like the original speaker"
+msgstr "元の話者に似た声"
+
+# Nhận ra ai đang nói
+msgid "Speaker recognition"
+msgstr "話者の認識"
+
+# Số người nói:
+msgid "Speakers:"
+msgstr "話者の数："
+
+# Bắt đầu lại thì bản đó bị thay.
+msgid "Starting again replaces that work."
+msgstr "最初からやり直すと、その作業は置き換えられます。"
+
+# Dừng
+msgid "Stop"
+msgstr "停止"
+
+# Dừng dịch
+msgid "Stop translating"
+msgstr "翻訳を停止"
+
+# File phụ đề (SRT, VTT)
+msgid "Subtitle file (SRT, VTT)"
+msgstr "字幕ファイル（SRT、VTT）"
+
+# Phân biệt từng người nói, mỗi người một giọng (tối đa 8 người)
+msgid "Tell the speakers apart and give each one a voice (up to 8)"
+msgstr "話者を区別し、それぞれに声を割り当てる（最大 8 人）"
+
+# Phân biệt người nói, để xưng hô đúng hơn
+msgid "Tell the speakers apart, for better forms of address"
+msgstr "話者を区別して、呼び方をより正確にする"
+
+# Phân biệt tối đa 8 người nói trong video (Nemotron 3 Diarization).
+msgid "Tells up to 8 speakers apart in a video (Nemotron 3 Diarization)."
+msgstr "動画の話者を最大 8 人まで区別します（Nemotron 3 Diarization）。"
+
+# File phụ đề đã là tiếng này, không cần dịch
+msgid "The subtitle file is already in this language"
+msgstr "字幕ファイルはすでにこの言語"
+
+# File phụ đề cùng tên nằm bên cạnh
+msgid "The subtitle file with the same name next to it"
+msgstr "隣にある同じ名前の字幕ファイル"
+
+# Không có file phụ đề cùng tên nằm cạnh file này.
+msgid "There is no subtitle file with the same name next to this file."
+msgstr "このファイルの隣に同じ名前の字幕ファイルがありません。"
+
+# Không có lời nào để đọc.
+msgid "There is nothing to read."
+msgstr "読み上げる内容がありません。"
+
+# Các câu này phải đọc rất nhanh mới kịp. Hãy viết ngắn lại.
+msgid "These would have to be read very fast. Use fewer words."
+msgstr "とても速く読まないと間に合いません。言葉を減らしてください。"
+
+# Máy chưa có các phần này. Tổng dung lượng cần tải:
+msgid "They have not been downloaded yet. Total size:"
+msgstr "まだダウンロードされていません。合計サイズ："
+
+# Việc này cần
+msgid "This needs"
+msgstr "必要なもの："
+
+# Người này nói quá ít nên không bắt chước được.
+msgid "This person says too little for that."
+msgstr "この人の発話が少なすぎるため、まねできません。"
+
+# Quy trình này cần
+msgid "This recipe needs"
+msgstr "このレシピに必要なもの："
+
+# Công cụ này cần
+msgid "This tool needs"
+msgstr "このツールに必要なもの："
+
+# Câu này phải đọc rất nhanh mới kịp. Hãy viết ngắn lại.
+msgid "This would have to be read very fast. Use fewer words."
+msgstr "このセリフはとても速く読まないと間に合いません。言葉を減らしてください。"
+
+# Quá dài
+msgid "Too long"
+msgstr "長すぎます"
+
+# Dịch lại
+msgid "Translate again"
+msgstr "もう一度翻訳"
+
+# Dịch sang
+msgid "Translate into"
+msgstr "翻訳先の言語"
+
+# Dịch phụ đề sang tiếng khác...
+msgid "Translate the subtitles..."
+msgstr "字幕を翻訳..."
+
+# Dịch lại câu này
+msgid "Translate this line again"
+msgstr "このセリフをもう一度翻訳"
+
+# Dịch lời thoại sang 102 thứ tiếng (Hy-MT3 1.8B). Chạy nhanh trên hầu hết các máy.
+msgid "Translates subtitles into 102 languages (Hy-MT3 1.8B). Fast on most computers."
+msgstr "字幕を 102 言語に翻訳します（Hy-MT3 1.8B）。ほとんどのパソコンで高速です。"
+
+# Mô hình dịch
+msgid "Translation model"
+msgstr "翻訳モデル"
+
+# Dịch: mô hình lớn
+msgid "Translation: large model"
+msgstr "翻訳：大きいモデル"
+
+# Dịch: mô hình nhỏ
+msgid "Translation: small model"
+msgstr "翻訳：小さいモデル"
+
+# Nghe thử
+msgid "Try"
+msgstr "試聴"
+
+# Giọng giống người nói gốc
+msgid "Voice likeness"
+msgstr "声の再現"
+
+# Thuyết minh: đọc đè lên, tiếng gốc nhỏ lại
+msgid "Voice-over: read on top of the quieter original sound"
+msgstr "ボイスオーバー：小さくした元の音声に重ねて読み上げ"
+
+# Lời gốc
+msgid "What is said"
+msgstr "元のセリフ"
+
+# Điều người dịch nên biết (không bắt buộc)
+msgid "What the translator should know (optional)"
+msgstr "翻訳で知っておくべきこと（任意）"
+
+# Nhân vật
+msgid "Who is speaking"
+msgstr "話している人"
+
+# Ai là ai, tên riêng cần giữ...
+msgid "Who is who, names to keep..."
+msgstr "誰が誰か、残す名前など..."
+
+# Nữ
+msgid "Woman"
+msgstr "女性"
+
+# Ghi phụ đề
+msgid "Write the subtitles"
+msgstr "字幕を保存"
+
+# File này đã làm dở lần trước.
+msgid "You already started on this file."
+msgstr "このファイルは作業の途中です。"
+
+# _lồng tiếng
+msgid "_dubbed"
+msgstr "_吹き替え"
+
+# _thuyết minh
+msgid "_voice-over"
+msgstr "_ボイスオーバー"
+
+# câu
+msgid "lines"
+msgstr "セリフ"
+
+# llama.cpp
+msgid "llama.cpp"
+msgstr "llama.cpp"
+
+# quá dài:
+msgid "too long:"
+msgstr "長すぎ："
+
+# Thêm nhân vật
+msgid "Add a person"
+msgstr "人物を追加"
+
+# Đang dịch...
+msgid "Translating..."
+msgstr "翻訳しています..."

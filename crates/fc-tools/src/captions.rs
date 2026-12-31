@@ -113,7 +113,18 @@ fn burn(file: &Path, values: &Values, color: [u8; 3], share: (f64, f64), control
             script(&lines, (width, height), values, color)
         }
     };
-    let work = Work::new(&script)?;
+    Ok(Report { files: vec![encode(&media, &script, (middle, share.1), control)?], ..Report::default() })
+}
+
+/// Video mới có sẵn các dòng này trên hình, kiểu chữ mặc định.
+pub fn draw(media: &Media, lines: &[Line], share: (f64, f64), control: &Control) -> Result<PathBuf> {
+    let video = media.video().context(tr("There is no picture.", "File không có hình."))?;
+    encode(media, &script(lines, video.display_size(), &Values::defaults(&fields(&[])), [255; 3]), share, control)
+}
+
+fn encode(media: &Media, script: &str, share: (f64, f64), control: &Control) -> Result<PathBuf> {
+    let video = media.video().context(tr("There is no picture.", "File không có hình."))?;
+    let work = Work::new(script)?;
     let mut command = ffmpeg::command(&ffmpeg::ffmpeg()?);
     command.current_dir(&work.0).args(["-loglevel", "error", "-i"]).arg(&media.path);
     command.args(["-map", &format!("0:{}", video.index), "-map", "0:a:0?", "-vf", &format!("scale=trunc(iw*sar/2)*2:trunc(ih/2)*2,setsar=1,{FILTER}")]).args(H264);
@@ -121,9 +132,9 @@ fn burn(file: &Path, values: &Values, color: [u8; 3], share: (f64, f64), control
         Some(audio) if ["aac", "mp3"].contains(&audio.codec.as_str()) => command.args(["-c:a", "copy"]),
         _ => command.args(["-c:a", "aac", "-b:a", "256k"]),
     };
-    let draft = Draft::new(beside(file, tr("_subtitled", "_phụ đề"), "mp4"));
-    ffmpeg::run(command.args(["-movflags", "+faststart"]).arg(&draft.temporary), media.duration, (middle, share.1), control)?;
-    Ok(Report { files: vec![draft.keep()?], ..Report::default() })
+    let draft = Draft::new(beside(&media.path, tr("_subtitled", "_phụ đề"), "mp4"));
+    ffmpeg::run(command.args(["-movflags", "+faststart"]).arg(&draft.temporary), media.duration, share, control)?;
+    draft.keep()
 }
 
 const FILTER: &str = "ass=f=text.ass";
@@ -217,7 +228,7 @@ fn escape(text: &str) -> String {
 }
 
 /// Đọc SRT và VTT. Bỏ các thẻ như `<i>` và `{\an8}`.
-fn parse(text: &str) -> Vec<Line> {
+pub fn parse(text: &str) -> Vec<Line> {
     let mut found: Vec<Line> = Vec::new();
     let mut inside = false;
     for line in text.trim_start_matches('\u{feff}').lines().map(str::trim) {

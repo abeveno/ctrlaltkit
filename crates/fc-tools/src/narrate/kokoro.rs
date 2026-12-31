@@ -3,14 +3,14 @@
 //! Mô hình còn có giọng Nhật, nhưng phải có từ điển mới biết cách đọc chữ Hán trong tiếng Nhật nên chưa dùng.
 
 use std::collections::HashMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail, ensure};
 use serde_json::Value;
 
 use super::chinese::Chinese;
 use super::espeak::{self, Espeak};
-use super::{Piece, Reader, chunks};
+use super::{Piece, Reader, Timbre, chunks};
 use crate::neural::{Net, numbers, tensor};
 
 const RATE: u32 = 24_000;
@@ -19,6 +19,7 @@ const LONGEST: usize = 510;
 const STYLE: usize = 256;
 
 pub struct Kokoro {
+    folder: PathBuf,
     language: Language,
     net: Net,
     vocabulary: HashMap<char, i64>,
@@ -49,10 +50,7 @@ impl Kokoro {
         };
         let tokenizer: Value = serde_json::from_slice(&std::fs::read(folder.join("tokenizer.json"))?)?;
         let vocabulary = tokenizer["model"]["vocab"].as_object().context("no vocabulary")?.iter().filter_map(|(k, v)| Some((k.chars().next()?, v.as_i64()?))).collect();
-        let bytes = std::fs::read(folder.join(format!("{voice}.bin"))).with_context(|| voice.to_owned())?;
-        let voice: Vec<f32> = bytes.chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect();
-        ensure!(voice.len() == LONGEST * STYLE, "unexpected voice size");
-        Ok(Kokoro { language, net: Net::open(&folder.join("model.onnx"), threads)?, vocabulary, voice })
+        Ok(Kokoro { folder: folder.to_owned(), language, net: Net::open(&folder.join("model.onnx"), threads)?, vocabulary, voice: read_voice(folder, voice)? })
     }
 
     fn sounds(&self, text: &str) -> Result<String> {
@@ -64,6 +62,13 @@ impl Kokoro {
         let known: String = sounds.chars().filter(|c| self.vocabulary.contains_key(c)).collect();
         Ok(tidy(&known))
     }
+}
+
+fn read_voice(folder: &Path, voice: &str) -> Result<Vec<f32>> {
+    let bytes = std::fs::read(folder.join(format!("{voice}.bin"))).with_context(|| voice.to_owned())?;
+    let voice: Vec<f32> = bytes.chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect();
+    ensure!(voice.len() == LONGEST * STYLE, "unexpected voice size");
+    Ok(voice)
 }
 
 /// Gộp khoảng trắng và bỏ khoảng trắng trước dấu câu.
@@ -112,5 +117,10 @@ impl Reader for Kokoro {
         ])?;
         let sound = outputs.first().context("the model returned nothing")?;
         Ok(numbers::<f32>(&sound.1)?.1.to_vec())
+    }
+
+    fn change(&mut self, voice: &str, _timbre: Option<&Timbre>) -> Result<()> {
+        self.voice = read_voice(&self.folder, voice)?;
+        Ok(())
     }
 }

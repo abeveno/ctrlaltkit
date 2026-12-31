@@ -20,7 +20,7 @@ pub struct Voice {
     pub id: &'static str,
     /// Tên riêng; trống nếu trùng với `id`.
     name: &'static str,
-    woman: bool,
+    pub woman: bool,
     /// Miền và kiểu đọc, chỉ có ở giọng tiếng Việt.
     kind: Option<(Region, Style)>,
 }
@@ -193,6 +193,11 @@ impl Voice {
             });
         }
         format!("{} ({})", self.name(), about.join(", "))
+    }
+
+    /// Hợp để nói chuyện hơn là kể chuyện hay đọc tin.
+    pub fn is_talk(&self) -> bool {
+        !matches!(self.kind, Some((_, Story | News)))
     }
 
     /// Mở mô hình; mỗi luồng đọc cần một bản riêng.

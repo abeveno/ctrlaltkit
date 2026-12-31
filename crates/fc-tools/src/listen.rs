@@ -2,6 +2,8 @@
 
 mod tiny;
 
+pub use tiny::width;
+
 use std::fs::File;
 use std::io::{BufRead, BufReader, Read};
 use std::path::{Path, PathBuf};
@@ -18,7 +20,7 @@ use fc_engine::platform::{self, KillOnClose, TemporaryFile, temporary_file};
 use crate::output::{self, Draft, beside};
 use crate::{Control, Field, Input, Report, Values, components};
 
-const LANGUAGES: &[(&str, &str)] = &[
+pub const LANGUAGES: &[(&str, &str)] = &[
     ("vi", "Tiếng Việt"),
     ("en", "English"),
     ("auto", ""),
@@ -108,7 +110,15 @@ pub struct Line {
     pub paragraph: bool,
 }
 
+/// Người đang nói trong một quãng, nếu biết.
+pub type Who<'a> = &'a dyn Fn(f64, f64) -> Option<usize>;
+
 pub fn listen(file: &Path, subtitles: bool, values: &Values, share: (f64, f64), control: &Control) -> Result<Vec<Line>> {
+    hear(file, subtitles, None, values, share, control)
+}
+
+/// Như `listen`; khi biết ai nói lúc nào thì câu của người này không dính sang câu của người khác.
+pub fn hear(file: &Path, subtitles: bool, who: Option<Who>, values: &Values, share: (f64, f64), control: &Control) -> Result<Vec<Line>> {
     // Thiếu mô hình thì báo ngay, khỏi mất công tách tiếng.
     let folder = components::require(component(values))?;
     let media = Media::open(file)?;
@@ -124,7 +134,7 @@ pub fn listen(file: &Path, subtitles: bool, values: &Values, share: (f64, f64), 
 
     let threads = std::thread::available_parallelism().map_or(4, usize::from).div_ceil(2).clamp(2, 12);
     if small {
-        return tiny::listen(&sound.0, media.duration, threads, subtitles, values, |done| control.set_progress(middle + (share.1 - middle) * done), control);
+        return tiny::listen(&sound.0, media.duration, threads, subtitles, who, values, |done| control.set_progress(middle + (share.1 - middle) * done), control);
     }
 
     // `-of` không ghi file nào cả; thiếu nó thì khi đọc từ đầu vào, chương trình không in kết quả ra.
@@ -257,9 +267,15 @@ fn tidy(lines: Vec<Line>) -> Vec<Line> {
     result
 }
 
-fn clock(seconds: f64, separator: char) -> String {
+pub fn clock(seconds: f64, separator: char) -> String {
     let ms = (seconds.max(0.0) * 1000.0).round() as u64;
     format!("{:02}:{:02}:{:02}{separator}{:03}", ms / 3_600_000, ms / 60_000 % 60, ms / 1000 % 60, ms % 1000)
+}
+
+/// Trình phát cũ và Notepad cần dấu đầu file để biết là UTF-8; VTT thì chuẩn đã là UTF-8.
+pub fn write_text(path: &Path, text: &str, extension: &str) -> Result<()> {
+    let mark = if extension == "vtt" { "" } else { "\u{feff}" };
+    Ok(std::fs::write(path, format!("{mark}{}", text.replace('\n', "\r\n")))?)
 }
 
 fn write(id: &str, file: &Path, lines: &[Line], several: bool, values: &Values) -> Result<Report> {
@@ -272,9 +288,7 @@ fn write(id: &str, file: &Path, lines: &[Line], several: bool, values: &Values) 
         (transcript(lines, values.on("times")), "txt")
     };
     let draft = Draft::new(beside(file, "", extension));
-    // Trình phát cũ và Notepad cần dấu đầu file để biết là UTF-8; VTT thì chuẩn đã là UTF-8.
-    let mark = if extension == "vtt" { "" } else { "\u{feff}" };
-    std::fs::write(&draft.temporary, format!("{mark}{}", text.replace('\n', "\r\n")))?;
+    write_text(&draft.temporary, &text, extension)?;
     let text = if several { format!("== {} ==\n{text}", output::name(file)) } else { text };
     Ok(Report { files: vec![draft.keep()?], text, ..Report::default() })
 }
@@ -282,7 +296,7 @@ fn write(id: &str, file: &Path, lines: &[Line], several: bool, values: &Values) 
 /// Phụ đề dài thì chia làm hai dòng gần bằng nhau.
 fn fold(text: &str) -> String {
     let length = text.chars().count();
-    if length <= 42 {
+    if length <= 42 || text.contains('\n') {
         return text.to_owned();
     }
     let spaces = text.char_indices().enumerate().filter(|(_, (_, c))| *c == ' ');
@@ -292,7 +306,7 @@ fn fold(text: &str) -> String {
     }
 }
 
-fn subtitle(lines: &[Line], format: &str) -> (String, &'static str) {
+pub fn subtitle(lines: &[Line], format: &str) -> (String, &'static str) {
     if format == "vtt" {
         let cues = lines.iter().map(|l| format!("{} --> {}\n{}\n", clock(l.start, '.'), clock(l.end, '.'), fold(&l.text)));
         (format!("WEBVTT\n\n{}", cues.collect::<Vec<_>>().join("\n")), "vtt")
@@ -303,7 +317,7 @@ fn subtitle(lines: &[Line], format: &str) -> (String, &'static str) {
 }
 
 /// Chữ Hán, chữ Nhật và dấu câu của chúng viết liền nhau, không có dấu cách.
-fn is_unspaced(c: char) -> bool {
+pub fn is_unspaced(c: char) -> bool {
     matches!(c, '\u{2e80}'..='\u{9fff}' | '\u{ff00}'..='\u{ff60}')
 }
 

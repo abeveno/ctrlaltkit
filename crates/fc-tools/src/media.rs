@@ -111,7 +111,7 @@ pub fn run(id: &str, files: &[PathBuf], values: &Values, control: &Control) -> R
 }
 
 /// Đuôi file và bộ nén cho kết quả âm thanh, theo loại của file nguồn.
-fn audio_format(path: &Path) -> (&'static str, &'static [&'static str]) {
+pub fn audio_format(path: &Path) -> (&'static str, &'static [&'static str]) {
     match extension_of(path).as_str() {
         "wav" => ("wav", &["-c:a", "pcm_s24le"]),
         "flac" | "ape" => ("flac", &["-c:a", "flac"]),
@@ -124,7 +124,7 @@ fn audio_format(path: &Path) -> (&'static str, &'static [&'static str]) {
 }
 
 /// Ảnh bìa: WAV, OGG và Opus không nhận luồng hình, đưa vào là ffmpeg dừng.
-fn keep_cover(command: &mut Command, extension: &str) {
+pub fn keep_cover(command: &mut Command, extension: &str) {
     if ["mp3", "m4a", "flac", "aiff"].contains(&extension) {
         command.args(["-map", "0:v?", "-c:v", "copy"]);
         if extension == "aiff" {
@@ -134,7 +134,7 @@ fn keep_cover(command: &mut Command, extension: &str) {
 }
 
 /// Đuôi file giữ được hình y nguyên, và bộ nén tiếng hợp với nó.
-fn video_format(path: &Path) -> (&'static str, &'static [&'static str]) {
+pub fn video_format(path: &Path) -> (&'static str, &'static [&'static str]) {
     match extension_of(path).as_str() {
         "mp4" | "m4v" => ("mp4", &["-c:a", "aac", "-b:a", "256k"]),
         "mov" => ("mov", &["-c:a", "aac", "-b:a", "256k"]),

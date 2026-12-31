@@ -46,6 +46,9 @@ pub const RUNTIME: &str = "onnxruntime";
 /// Phần dùng chung của các mô hình tinyasr: nhận ra tiếng nói, nhận ra ngôn ngữ, chia đoạn văn.
 pub const HEARING: &str = "tinyasr";
 
+/// Bộ chạy mô hình ngôn ngữ.
+pub const LLAMA: &str = "llama";
+
 /// Một file của tinyasr.
 macro_rules! tinyasr {
     ($file:literal, $size:literal, $sha256:literal, $name:literal) => {
@@ -227,6 +230,103 @@ pub static COMPONENTS: &[Component] = &[
             name: "model.onnx",
             unpack: &[],
         }],
+    },
+    Component {
+        id: "translate",
+        english: "Translation: small model",
+        vietnamese: "Dịch: mô hình nhỏ",
+        use_english: "Translates subtitles into 102 languages (Hy-MT3 1.8B). Fast on most computers.",
+        use_vietnamese: "Dịch lời thoại sang 102 thứ tiếng (Hy-MT3 1.8B). Chạy nhanh trên hầu hết các máy.",
+        page: "https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF",
+        licence: "Apache-2.0",
+        shared: false,
+        needs: &[LLAMA],
+        files: &[Download {
+            url: "https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/02969629feae5b30a9c084179517a5de188f8862/Hy-MT3-1.8B-Q4_K_M.gguf",
+            size: 1_348_432_160,
+            sha256: "bae6e591103654ff43ef0de7d1492f6e6df1f955505f6bb2cc52e86fc399a942",
+            name: "model.gguf",
+            unpack: &[],
+        }],
+    },
+    Component {
+        id: "translate-large",
+        english: "Translation: large model",
+        vietnamese: "Dịch: mô hình lớn",
+        use_english: "More natural translations (Hy-MT3 7B). Needs a graphics card with 8 GB, otherwise it is very slow.",
+        use_vietnamese: "Dịch tự nhiên hơn (Hy-MT3 7B). Cần card đồ hoạ 8 GB, nếu không sẽ rất chậm.",
+        page: "https://huggingface.co/tencent/Hy-MT3-7B-GGUF",
+        licence: "Apache-2.0",
+        shared: false,
+        needs: &[LLAMA],
+        files: &[Download {
+            url: "https://huggingface.co/tencent/Hy-MT3-7B-GGUF/resolve/4447cb3fa166b0a9b7219fe942a7fa979ac46423/Hy-MT3-7B-Q4_K_M.gguf",
+            size: 5_145_531_232,
+            sha256: "e08a5098918c6615e1a84fbe714637237bfdc832e17761bdde4bb65878eb17c9",
+            name: "model.gguf",
+            unpack: &[],
+        }],
+    },
+    Component {
+        id: "speakers",
+        english: "Speaker recognition",
+        vietnamese: "Nhận ra ai đang nói",
+        use_english: "Tells up to 8 speakers apart in a video (Nemotron 3 Diarization).",
+        use_vietnamese: "Phân biệt tối đa 8 người nói trong video (Nemotron 3 Diarization).",
+        page: "https://huggingface.co/onnx-community/Nemotron-3-Diarization-ONNX",
+        licence: "OpenMDW-1.1",
+        shared: false,
+        needs: &[RUNTIME],
+        files: &[
+            Download {
+                url: "https://huggingface.co/onnx-community/Nemotron-3-Diarization-ONNX/resolve/353b6f8ad2cac3580e982d7fbdf0a010786b0406/onnx/model_q4.onnx",
+                size: 359_731,
+                sha256: "3e5e93dfd8289770343c402079d36034faa4a2eac260f66115f85ba9a2de41b2",
+                name: "model_q4.onnx",
+                unpack: &[],
+            },
+            Download {
+                url: "https://huggingface.co/onnx-community/Nemotron-3-Diarization-ONNX/resolve/353b6f8ad2cac3580e982d7fbdf0a010786b0406/onnx/model_q4.onnx_data",
+                size: 82_768_000,
+                sha256: "4513ed877d7cb83944bcb27c747221a7180e03f790d1c703e50af01792b7b8f4",
+                name: "model_q4.onnx_data",
+                unpack: &[],
+            },
+        ],
+    },
+    Component {
+        id: "timbre",
+        english: "Voice likeness",
+        vietnamese: "Giọng giống người nói gốc",
+        use_english: "Lets the Vietnamese AI voices sound like the original speaker when dubbing.",
+        use_vietnamese: "Để giọng AI tiếng Việt nghe giống người nói gốc khi lồng tiếng.",
+        page: "https://github.com/pnnbao97/VieNeu-TTS",
+        licence: "Apache-2.0",
+        shared: false,
+        needs: &[RUNTIME],
+        files: &[
+            Download {
+                url: "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/speaker_encoder.onnx",
+                size: 28_303_423,
+                sha256: "a6ac6a63997761ae2997373e2ee1c47040854b4b759ea41ec48e4e42df0f4d73",
+                name: "speaker_encoder.onnx",
+                unpack: &[],
+            },
+            Download {
+                url: "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_encode.onnx",
+                size: 815_775,
+                sha256: "eadea4a645abdcf98714c7aead122ee2ce7da6e080f9f80b977cd1ca8e19473a",
+                name: "moss_audio_tokenizer_encode.onnx",
+                unpack: &[],
+            },
+            Download {
+                url: "https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX/resolve/ceff0d0749bfb3fa2d61149794ec6feef0d1e1ae/moss_audio_tokenizer_encode.data",
+                size: 44_507_136,
+                sha256: "aa751265b2bab2887eac224484546b194875aa7494b607115439b3dc6b228a2c",
+                name: "moss_audio_tokenizer_encode.data",
+                unpack: &[],
+            },
+        ],
     },
     #[cfg(windows)]
     Component {
@@ -454,6 +554,45 @@ pub static COMPONENTS: &[Component] = &[
         ],
     },
     Component {
+        id: LLAMA,
+        english: "llama.cpp",
+        vietnamese: "llama.cpp",
+        use_english: "Runs the translation models on the graphics card or the processor.",
+        use_vietnamese: "Chạy mô hình dịch bằng card đồ hoạ hoặc bộ xử lý.",
+        page: "https://github.com/ggml-org/llama.cpp",
+        licence: "MIT",
+        shared: true,
+        needs: &[],
+        #[cfg(not(windows))]
+        files: &[Download {
+            url: "https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-macos-arm64.tar.gz",
+            size: 17_971_729,
+            sha256: "74b8d79a1d99bb9bb8bfa15ac78321560cfbefb8950cc486b410907f0c4382ed",
+            name: "",
+            unpack: &[("", "llama-server"), ("", "LICENSE"), ("llama-b13816/lib", ".dylib")],
+        }],
+        #[cfg(windows)]
+        files: &[Download {
+            url: "https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-win-vulkan-x64.zip",
+            size: 31_228_562,
+            sha256: "67f728bc4dd33dbf12750da5f0c46bc35da8f2274230e580a650d723154722da",
+            name: "",
+            unpack: &[
+                ("", "llama-server.exe"),
+                ("", "llama-server-impl.dll"),
+                ("", "llama-common.dll"),
+                ("", "llama.dll"),
+                ("", "mtmd.dll"),
+                ("", "ggml.dll"),
+                ("", "ggml-base.dll"),
+                ("", "ggml-vulkan.dll"),
+                ("ggml-cpu-", ".dll"),
+                ("", "libomp.dll"),
+                ("", "LICENSE-LLVM-OpenMP"),
+            ],
+        }],
+    },
+    Component {
         id: RUNTIME,
         english: "ONNX Runtime",
         vietnamese: "ONNX Runtime",
@@ -508,15 +647,35 @@ pub fn needed_by(tool: &str) -> Option<&'static Component> {
     })
 }
 
-/// Như trên, nhưng tuỳ theo cách làm đã chọn.
-pub fn needed_for(tool: &str, values: &crate::Values) -> Option<&'static Component> {
-    match tool {
-        "ocr" if values.is("language", crate::reading::VIETNAMESE) => find("reading"),
-        "subtitles" | "transcribe" => find(crate::listen::component(values)),
-        "burn-subtitles" if values.is("source", "speech") => find(crate::listen::component(values)),
-        "audiobook" => find(crate::audiobook::component(values)?),
-        _ => needed_by(tool),
+/// Những thành phần cần cho cách làm đã chọn.
+pub fn needed_for(tool: &str, values: &crate::Values) -> Vec<&'static Component> {
+    let ids = match tool {
+        "ocr" if values.is("language", crate::reading::VIETNAMESE) => vec!["reading"],
+        "subtitles" | "transcribe" => vec![crate::listen::component(values)],
+        "burn-subtitles" if values.is("source", "speech") => vec![crate::listen::component(values)],
+        "audiobook" => crate::audiobook::component(values).into_iter().collect(),
+        "translate" | "dub" => crate::dub::components(tool, values),
+        _ => return needed_by(tool).into_iter().collect(),
+    };
+    ids.into_iter().filter_map(find).collect()
+}
+
+/// Trong số đó, những thành phần chưa tải.
+pub fn missing_for(tool: &str, values: &crate::Values) -> Vec<&'static Component> {
+    needed_for(tool, values).into_iter().filter(|c| state(c) != State::Ready).collect()
+}
+
+/// Dung lượng phải tải để có đủ các thành phần này; bộ chạy dùng chung chỉ tính một lần.
+pub fn total_missing_size(components: &[&'static Component]) -> u64 {
+    let Ok(root) = folder() else { return 0 };
+    let store = Store { root, all: COMPONENTS };
+    let mut parts: Vec<&Component> = Vec::new();
+    for part in components.iter().flat_map(|c| store.missing(c)) {
+        if !parts.iter().any(|p| p.id == part.id) {
+            parts.push(part);
+        }
     }
+    parts.iter().map(|c| c.download_size()).sum()
 }
 
 /// Thư mục chứa mọi thành phần.
@@ -775,11 +934,31 @@ fn unpack(archive: &Path, wanted: &[(&str, &str)], folder: &Path) -> Result<()> 
     let mut start = [0u8; 2];
     io::Read::read_exact(&mut File::open(archive)?, &mut start)?;
     if start == [0x1f, 0x8b] {
+        let mut links = Vec::new();
         for entry in tar::Archive::new(flate2::read::GzDecoder::new(File::open(archive)?)).entries()? {
             let mut entry = entry?;
             let name = entry.path()?.to_string_lossy().into_owned();
+            let base = |path: &Path| path.file_name().map(|n| n.to_string_lossy().into_owned());
             if entry.header().entry_type().is_file() {
                 take(&name, &mut entry)?;
+                #[cfg(unix)]
+                if entry.header().mode().is_ok_and(|m| m & 0o100 != 0) {
+                    use std::os::unix::fs::PermissionsExt;
+                    if let Some(place) = base(Path::new(&name)).map(|n| folder.join(n)).filter(|p| p.is_file()) {
+                        fs::set_permissions(place, fs::Permissions::from_mode(0o755))?;
+                    }
+                }
+            } else if let (true, Some(target)) = (entry.header().entry_type().is_symlink(), entry.link_name()?.and_then(|t| base(&t))) {
+                links.extend(base(Path::new(&name)).map(|name| (name, target)));
+            }
+        }
+        // Thư viện macOS gọi nhau bằng tên tắt, và tên tắt có khi lại trỏ tới một tên tắt khác.
+        for _ in 0..links.len().min(4) {
+            for (name, target) in &links {
+                let (place, target) = (folder.join(crate::output::clean_name(name)), folder.join(crate::output::clean_name(target)));
+                if target.is_file() && !place.exists() {
+                    fs::hard_link(&target, &place).or_else(|_| fs::copy(&target, &place).map(drop))?;
+                }
             }
         }
     } else {
@@ -930,12 +1109,20 @@ mod tests {
             header.set_size(name.len() as u64);
             builder.append_data(&mut header, name, name.as_bytes()).unwrap();
         }
+        for (name, target) in [("pack/lib/run.dylib", "run.0.dylib"), ("pack/lib/run.0.dylib", "run.1.dylib"), ("pack/lib/gone.dylib", "other.txt")] {
+            let mut header = tar::Header::new_gnu();
+            header.set_entry_type(tar::EntryType::Symlink);
+            header.set_size(0);
+            builder.append_link(&mut header, name, target).unwrap();
+        }
         builder.into_inner().unwrap().finish().unwrap();
         let place = folder.path().join("ra");
         fs::create_dir(&place).unwrap();
         unpack(&packed, &[("pack/lib/", "run.1.dylib"), ("pack/", "LICENSE")], &place).unwrap();
-        assert_eq!(fs::read_dir(&place).unwrap().count(), 2);
-        assert_eq!(fs::read_to_string(place.join("run.1.dylib")).unwrap(), "./pack/lib/run.1.dylib");
+        assert_eq!(fs::read_dir(&place).unwrap().count(), 4);
+        for name in ["run.1.dylib", "run.0.dylib", "run.dylib"] {
+            assert_eq!(fs::read_to_string(place.join(name)).unwrap(), "./pack/lib/run.1.dylib");
+        }
     }
 
     #[test]

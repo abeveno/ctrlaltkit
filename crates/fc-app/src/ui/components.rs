@@ -58,6 +58,81 @@ impl Job {
     }
 }
 
+/// Tải lần lượt mọi thành phần mà một việc đang cần.
+pub struct Download {
+    components: Vec<&'static Component>,
+    size: u64,
+    job: Option<Job>,
+    error: Option<String>,
+    stopped: bool,
+}
+
+impl Download {
+    pub fn new(components: Vec<&'static Component>) -> Download {
+        Download { size: components::total_missing_size(&components), components, job: None, error: None, stopped: false }
+    }
+
+    pub fn is_running(&self) -> bool {
+        self.job.is_some()
+    }
+
+    pub fn start(&mut self, context: &egui::Context) {
+        self.error = None;
+        self.stopped = false;
+        self.job = self.components.first().map(|c| Job::start(context, c));
+    }
+
+    /// `true` khi đã có đủ.
+    pub fn poll(&mut self, context: &egui::Context) -> bool {
+        if let Some(job) = &mut self.job {
+            let Some(result) = job.poll(context) else { return false };
+            self.stopped = job.control.is_canceled();
+            self.job = None;
+            self.error = result.err();
+            self.components.retain(|c| components::state(c) != State::Ready);
+            self.size = components::total_missing_size(&self.components);
+            if self.error.is_none() && !self.stopped {
+                self.start(context);
+            }
+        }
+        self.components.is_empty()
+    }
+
+    /// `needs` là câu mở đầu, ví dụ "Công cụ này cần".
+    pub fn show(&self, ui: &mut egui::Ui, needs: &str) {
+        ui.add_space(12.0);
+        let one = self.components.len() == 1;
+        ui.label(RichText::new(needs).strong());
+        for component in &self.components {
+            ui.horizontal(|ui| {
+                ui.label(format!("•  {}", component.name())).on_hover_text(component.purpose());
+                ui.weak(readable_size(components::missing_size(component)));
+                ui.hyperlink_to(tr("Where it comes from", "Xem nguồn"), component.page);
+            });
+        }
+        let size = if one { tr("It has not been downloaded yet. Size:", "Máy chưa có phần này. Dung lượng cần tải:") } else { tr("They have not been downloaded yet. Total size:", "Máy chưa có các phần này. Tổng dung lượng cần tải:") };
+        ui.label(format!("{size} {}.", readable_size(self.size)));
+        ui.label(tr(
+            "It runs on this computer; your files are not sent anywhere. You can remove it in Settings > Components.",
+            "Nó chạy ngay trên máy này, không gửi file đi đâu. Khi không cần nữa, xoá trong Cài đặt > Thành phần.",
+        ));
+        ui.add_space(8.0);
+        if let Some(job) = &self.job {
+            ui.label(job.component.name());
+            job.show(ui, ui.available_width());
+        }
+        if let Some(error) = &self.error {
+            ui.colored_label(FAILURE, error.as_str());
+        }
+    }
+
+    pub fn cancel_button(&self, ui: &mut egui::Ui) {
+        if let Some(job) = &self.job {
+            job.cancel_button(ui);
+        }
+    }
+}
+
 struct Row {
     component: &'static Component,
     state: State,

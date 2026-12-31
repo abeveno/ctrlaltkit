@@ -2,6 +2,19 @@
 
 **English** · [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.13.0
+
+Translated subtitles and dubbing. Everything runs on your computer.
+
+- New tool: **Translate the subtitles**, for videos, sound files, SRT and VTT. It writes down what is said, or takes a subtitle file you already have, and translates it into about 100 languages. Save it as SRT or VTT, with both languages if you like, or burn it into the picture.
+- New tool: **Dub into another language**. It tells the speakers apart (up to 8), gives each one a voice, and either replaces the original voices while keeping the music and sound effects, or reads over the quieter original sound.
+- Voices: VieNeu-TTS for Vietnamese; Kokoro for English, Spanish, French, Hindi, Italian, Portuguese and Chinese.
+- **You check every line before the file is made**: correct the text, change who is speaking and with which voice, set how each person says "I" and "you" (in Vietnamese), listen to a line, or translate it again. Lines that are too long for their place are marked. Your work is saved as you go and kept for 7 days.
+- The voice can sound like the original speaker, in Vietnamese only. This is off unless you turn it on for a person. Only use it with that person's permission.
+- Translation uses Hy-MT3: a small model (1.3 GB), or a large one (4.8 GB) for a graphics card with 8 GB.
+- With several files selected, both tools do everything in one go without the review.
+- When a tool needs several components, they are listed together and downloaded with one button.
+
 ## 0.12.0
 
 Speech to text without the big download.

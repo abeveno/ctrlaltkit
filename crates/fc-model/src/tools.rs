@@ -15,6 +15,7 @@ const AUDIO: &[&str] = &["aac", "ac3", "aif", "aiff", "amr", "ape", "caf", "dts"
 const PDF: &[&str] = &["pdf"];
 const OFFICE: &[&str] = &["doc", "docx", "odt", "rtf", "ppt", "pptx", "odp"];
 const TEXT: &[&str] = &["txt", "md", "srt"];
+const SUBTITLES: &[&str] = &["srt", "vtt"];
 const BOOK: &[&str] = &["azw", "azw3", "epub", "fb2", "fbz", "htm", "html", "mobi", "prc", "xhtml"];
 const TABLE: &[&str] = &["xlsx", "xlsm", "xlsb", "xls", "ods", "csv", "tsv"];
 /// Gồm cả phần đầu của file nén bị chia nhỏ (`.001`, `.r00`, `.z01`).
@@ -60,6 +61,8 @@ pub const TOOLS: &[Tool] = &[
     tool("extract-audio", "Extract the sound to MP3, M4A, WAV...", "Tách nhạc, tiếng ra MP3, M4A, WAV...", &[VIDEO]),
     tool("subtitles", "Make subtitles (SRT)...", "Tạo phụ đề SRT...", &[VIDEO, AUDIO]),
     tool("burn-subtitles", "Burn subtitles into the video...", "Gắn phụ đề thẳng vào video...", &[VIDEO]),
+    tool("translate", "Translate the subtitles...", "Dịch phụ đề sang tiếng khác...", &[VIDEO, AUDIO, SUBTITLES]),
+    tool("dub", "Dub into another language...", "Lồng tiếng, thuyết minh...", &[VIDEO, AUDIO]),
     tool("transcribe", "Speech to text...", "Chép lời thành văn bản...", &[AUDIO, VIDEO]),
     tool("vocals", "Separate vocals and music...", "Tách lời và nhạc...", &[AUDIO, VIDEO]),
     tool("cut-silence", "Cut out the silences...", "Cắt khoảng lặng...", &[VIDEO, AUDIO]),

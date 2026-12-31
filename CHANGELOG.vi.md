@@ -2,6 +2,19 @@
 
 [English](CHANGELOG.md) · **Tiếng Việt**
 
+## 0.13.0
+
+Dịch phụ đề và lồng tiếng. Mọi thứ chạy ngay trên máy bạn.
+
+- Công cụ mới: **Dịch phụ đề sang tiếng khác**, cho video, file tiếng, SRT và VTT. Ứng dụng tự chép lời, hoặc lấy file phụ đề có sẵn, rồi dịch sang khoảng 100 thứ tiếng. Lưu thành SRT hoặc VTT, để song ngữ nếu muốn, hoặc gắn thẳng vào hình.
+- Công cụ mới: **Lồng tiếng, thuyết minh**. Ứng dụng nhận ra từng người nói (tối đa 8 người), cho mỗi người một giọng, rồi thay hẳn tiếng gốc mà vẫn giữ nhạc và tiếng động, hoặc đọc đè lên tiếng gốc vặn nhỏ.
+- Giọng đọc: tiếng Việt dùng VieNeu-TTS; tiếng Anh, Tây Ban Nha, Pháp, Hindi, Ý, Bồ Đào Nha, Trung dùng Kokoro.
+- **Bạn duyệt từng câu trước khi xuất**: sửa lời, đổi người nói và giọng, đặt cách xưng hô (khi dịch sang tiếng Việt), nghe thử từng câu hoặc dịch lại. Câu nào dài quá so với chỗ của nó thì được đánh dấu. Việc đang làm tự lưu và giữ 7 ngày.
+- Giọng đọc có thể giống người nói gốc, chỉ với tiếng Việt. Mặc định tắt, bật riêng cho từng người. Chỉ dùng khi người đó đã cho phép.
+- Phần dịch dùng Hy-MT3: mô hình nhỏ (1,3 GB), hoặc mô hình lớn (4,8 GB) cho máy có card đồ hoạ 8 GB.
+- Chọn nhiều file thì cả hai công cụ làm thẳng một lượt, không qua bước duyệt.
+- Công cụ cần nhiều thành phần thì liệt kê chung và tải bằng một nút.
+
 ## 0.12.0
 
 Chép lời mà không phải tải nặng.

@@ -14,6 +14,7 @@ mod recipes;
 #[cfg(windows)]
 pub mod recorder;
 mod settings;
+mod studio;
 pub mod tools;
 mod update;
 pub mod video;

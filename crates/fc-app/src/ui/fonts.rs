@@ -16,6 +16,9 @@ mod names {
     pub const TRADITIONAL: &str = "msjh.ttc";
     pub const THAI: &str = "LeelawUI.ttf";
     pub const INDIC: &str = "Nirmala.ttc";
+    pub const BURMESE: &str = "mmrtext.ttf";
+    pub const ETHIOPIC: &str = "ebrima.ttf";
+    pub const TIBETAN: &str = "himalaya.ttf";
     /// Trong ba file này, font thứ hai là bản "UI", có đường chân chữ khớp với Segoe UI.
     pub const SECOND: &[&str] = &[JAPANESE, SIMPLIFIED, TRADITIONAL];
 }
@@ -59,6 +62,15 @@ fn special_font(c: char) -> Option<&'static str> {
         0x1100..=0x11ff | 0x3130..=0x318f | 0xac00..=0xd7af => Some(KOREAN),
         0x2e80..=0x9fff | 0xf900..=0xfaff | 0xff00..=0xffef => Some(SIMPLIFIED),
         0x0e00..=0x0e7f => Some(THAI),
+        // Bản đang dịch có thể là các tiếng này; font tiếng Thái của Windows có luôn chữ Lào và Khmer.
+        #[cfg(windows)]
+        0x0e80..=0x0eff | 0x1780..=0x17ff => Some(THAI),
+        #[cfg(windows)]
+        0x1000..=0x109f => Some(BURMESE),
+        #[cfg(windows)]
+        0x1200..=0x139f => Some(ETHIOPIC),
+        #[cfg(windows)]
+        0x0f00..=0x0fff => Some(TIBETAN),
         0x0900..=0x0dff => Some(INDIC),
         _ => None,
     }

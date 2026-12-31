@@ -2,7 +2,7 @@
 
 pub mod export;
 pub mod player;
-mod speaker;
+pub mod speaker;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;

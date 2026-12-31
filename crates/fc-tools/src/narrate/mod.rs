@@ -44,4 +44,16 @@ pub trait Reader: Send {
     /// Chia một đoạn văn thành các phần để đọc.
     fn pieces(&mut self, paragraph: &str) -> Result<Vec<Piece>>;
     fn say(&mut self, sounds: &str) -> Result<Vec<f32>>;
+    /// Đổi giọng mà không phải nạp lại mô hình. Giọng mới phải cùng ngôn ngữ.
+    fn change(&mut self, _voice: &str, _timbre: Option<&Timbre>) -> Result<()> {
+        anyhow::bail!("this voice cannot be changed")
+    }
+}
+
+/// Dấu ấn giọng của một người thật, lấy từ vài giây tiếng nói.
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Timbre {
+    pub speaker: Vec<f32>,
+    /// Đoạn tiếng mẫu đã mã hoá, mỗi khung 16 mã.
+    pub codes: Vec<usize>,
 }

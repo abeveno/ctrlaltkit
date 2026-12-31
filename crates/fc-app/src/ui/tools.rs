@@ -11,11 +11,11 @@ use eframe::egui::{self, RichText, vec2};
 use fc_capture::{effects, tr};
 use fc_model::tools::{Selection, Tool};
 use fc_model::{Recipe, Settings};
-use fc_tools::components::{self, Component};
+use fc_tools::components;
 use fc_tools::{Control, Field, Input, Report, Values, recipe};
 use image::RgbaImage;
 
-use super::components::Job;
+use super::components::Download;
 use super::mask::Painter;
 use super::{ACCENT, FAILURE, SUCCESS, file_name, fonts, primary_button, show_in_folder};
 
@@ -50,18 +50,21 @@ impl Task {
 
     /// Thành phần chưa tải mà không có nó thì không mở được, hoặc không chạy được với các lựa chọn này.
     fn missing(&self, values: Option<&Values>) -> Option<Stage> {
-        let component = match (self, values) {
-            (Task::Tool(tool), None) => components::needed_by(tool.id),
-            (Task::Tool(tool), Some(values)) => components::needed_for(tool.id, values),
-            (Task::Recipe(recipe), _) => recipe::missing_component(recipe),
+        let missing = match (self, values) {
+            (Task::Tool(tool), None) => components::needed_by(tool.id).filter(|c| components::state(c) != components::State::Ready).into_iter().collect(),
+            (Task::Tool(tool), Some(values)) => components::missing_for(tool.id, values),
+            (Task::Recipe(recipe), _) => recipe::missing_components(recipe),
         };
-        let component = component.filter(|c| components::state(c) != components::State::Ready)?;
-        Some(Stage::Missing { component, size: components::missing_size(component), job: None, error: None })
+        (!missing.is_empty()).then(|| Stage::Missing(Download::new(missing)))
     }
 }
 
 pub fn run(id: &str, files: Vec<PathBuf>, given: Vec<(String, String)>) -> ExitCode {
     let Some(tool) = fc_model::tools::find(id) else { return ExitCode::from(2) };
+    // Dịch và lồng tiếng từng file thì có màn hình duyệt lời; nhiều file thì làm thẳng một lượt.
+    if let ("translate" | "dub", [file]) = (id, files.as_slice()) {
+        return super::studio::run(tool, file.clone(), given);
+    }
     let size = if is_painted(id) { [1100.0, 740.0] } else if has_preview(id) { [940.0, 640.0] } else { [600.0, 560.0] };
     open_task(Task::Tool(tool), size, files, given)
 }
@@ -116,20 +119,20 @@ enum Stage {
     Running { control: Arc<Control>, thread: Option<JoinHandle<Result<Report>>>, canceling: bool, pace: Pace },
     Done { report: Report, text: String },
     /// Chưa có mô hình mà công cụ cần.
-    Missing { component: &'static Component, size: u64, job: Option<Job>, error: Option<String> },
+    Missing(Download),
     /// Không mở được file để biết có những ô nào.
     Broken(String),
 }
 
 /// Đoán thời gian còn lại của việc dài.
 #[derive(Default)]
-struct Pace {
+pub struct Pace {
     /// Lúc tiến độ bắt đầu nhích. Việc làm tiếp từ lần trước bắt đầu từ giữa chừng nên không tính từ 0.
     from: Option<(std::time::Instant, f32)>,
 }
 
 impl Pace {
-    fn left(&mut self, progress: f32) -> Option<String> {
+    pub fn left(&mut self, progress: f32) -> Option<String> {
         if progress < 0.03 {
             return None;
         }
@@ -221,15 +224,11 @@ impl Window {
                 Some(Err(error)) => self.stage = Stage::Broken(format!("{error:#}")),
                 None => {}
             },
-            Stage::Missing { size, job, error, component } => match job.as_mut().and_then(|j| j.poll(context)) {
-                Some(Ok(())) if components::state(component) == components::State::Ready => self.stage = self.task.load(context, &self.files),
-                Some(result) => {
-                    *job = None;
-                    *error = result.err();
-                    *size = components::missing_size(component);
+            Stage::Missing(download) => {
+                if download.poll(context) {
+                    self.stage = self.task.load(context, &self.files);
                 }
-                None => {}
-            },
+            }
             Stage::Running { control, thread, .. } => match finished(thread) {
                 Some(Ok(report)) => {
                     self.fonts.ensure(context, std::iter::once(report.text.clone()));
@@ -309,8 +308,8 @@ impl Window {
                         press = Some(Press::Back);
                     }
                 }
-                Stage::Missing { job: Some(job), .. } => job.cancel_button(ui),
-                Stage::Missing { .. } => {
+                Stage::Missing(download) if download.is_running() => download.cancel_button(ui),
+                Stage::Missing(_) => {
                     if ui.add(primary_button(tr("Download", "Tải về"))).clicked() {
                         press = Some(Press::Download);
                     }
@@ -331,15 +330,19 @@ impl Window {
         if matches!(self.stage, Stage::Form { .. }) && !typing && context.input(|i| i.key_pressed(egui::Key::Enter)) {
             press = Some(Press::Run);
         }
-        if !matches!(self.stage, Stage::Running { .. } | Stage::Missing { job: Some(_), .. }) && !typing && context.input(|i| i.key_pressed(egui::Key::Escape)) {
+        let busy = match &self.stage {
+            Stage::Running { .. } => true,
+            Stage::Missing(download) => download.is_running(),
+            _ => false,
+        };
+        if !busy && !typing && context.input(|i| i.key_pressed(egui::Key::Escape)) {
             press = Some(Press::Close);
         }
         match press {
             Some(Press::Run) => self.start(context),
             Some(Press::Download) => {
-                if let Stage::Missing { component, job, error, .. } = &mut self.stage {
-                    *error = None;
-                    *job = Some(Job::start(context, component));
+                if let Stage::Missing(download) = &mut self.stage {
+                    download.start(context);
                 }
             }
             Some(Press::Close) => context.send_viewport_cmd(egui::ViewportCommand::Close),
@@ -378,24 +381,7 @@ impl eframe::App for Window {
             Stage::Loading(_) => {
                 ui.centered_and_justified(|ui| ui.spinner());
             }
-            Stage::Missing { component, size, job, error } => {
-                ui.add_space(12.0);
-                let needs = if matches!(self.task, Task::Recipe(_)) { tr("This recipe needs the component", "Quy trình này cần thành phần") } else { tr("This tool needs the component", "Công cụ này cần thành phần") };
-                ui.label(RichText::new(format!("{needs} \"{}\"", component.name())).strong());
-                ui.label(format!("{} {}.", tr("It has not been downloaded yet. Size:", "Máy chưa có phần này. Dung lượng cần tải:"), fc_tools::output::readable_size(*size)));
-                ui.label(tr(
-                    "It runs on this computer; your files are not sent anywhere. You can remove it in Settings > Components.",
-                    "Nó chạy ngay trên máy này, không gửi file đi đâu. Khi không cần nữa, xoá trong Cài đặt > Thành phần.",
-                ));
-                ui.hyperlink_to(tr("Where it comes from", "Xem nguồn"), component.page);
-                ui.add_space(8.0);
-                if let Some(job) = job {
-                    job.show(ui, ui.available_width());
-                }
-                if let Some(error) = error {
-                    ui.colored_label(FAILURE, error.as_str());
-                }
-            }
+            Stage::Missing(download) => download.show(ui, if matches!(self.task, Task::Recipe(_)) { tr("This recipe needs", "Quy trình này cần") } else { tr("This tool needs", "Công cụ này cần") }),
             Stage::Broken(error) => {
                 ui.add_space(8.0);
                 ui.colored_label(FAILURE, error.as_str());
@@ -580,7 +566,7 @@ pub fn edit(ui: &mut egui::Ui, field: &Field, value: &mut String) {
     }
 }
 
-fn show_report(ui: &mut egui::Ui, report: &Report, text: &mut String) {
+pub fn show_report(ui: &mut egui::Ui, report: &Report, text: &mut String) {
     ui.add_space(4.0);
     if report.errors.is_empty() {
         ui.colored_label(SUCCESS, RichText::new(tr("Done", "Xong")).strong().size(17.0));
@@ -710,7 +696,7 @@ fn read_memory() -> Memory {
 }
 
 /// Đặt lại các giá trị dùng lần trước; giá trị không còn hợp lệ thì bỏ qua.
-fn recall(id: &str, fields: &[Field], values: &mut Values) {
+pub fn recall(id: &str, fields: &[Field], values: &mut Values) {
     for (key, value) in read_memory().remove(id).unwrap_or_default() {
         if fields.iter().any(|f| f.key == key && !f.transient) {
             let _ = values.set(fields, &key, &value);
@@ -718,7 +704,7 @@ fn recall(id: &str, fields: &[Field], values: &mut Values) {
     }
 }
 
-fn remember(id: &str, fields: &[Field], values: &Values) {
+pub fn remember(id: &str, fields: &[Field], values: &Values) {
     keep(id, fields.iter().filter(|f| !f.transient).map(|f| (f.key.to_owned(), values.text(f.key).to_owned())).collect());
 }
 

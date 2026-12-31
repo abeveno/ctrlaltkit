@@ -71,8 +71,9 @@ nút "Công cụ" ở màn hình chính sau khi kéo thả file hoặc thư mụ
 | Bấm phải vào | Có thể làm |
 |---|---|
 | Ảnh | Tách nền\*, phóng nét\*, xoá vật thể\*, cắt khung 1:1, 4:5, 9:16, 16:9 (cắt bớt hoặc thêm nền mờ), đóng logo, nén về đúng số KB, lấy chữ (OCR), xoá EXIF và GPS |
-| Video | Tách nhạc, tiếng ra MP3, M4A, WAV, FLAC hoặc giữ nguyên tiếng gốc, tạo phụ đề SRT\*, gắn phụ đề thẳng vào hình\*, chép lời\*, tách lời và nhạc\*, cắt khoảng lặng, đổi ngang sang dọc, chuẩn âm lượng -14 LUFS, trích khung hình làm thumbnail, tạo proxy, nén để gửi Zalo, lọc ồn |
-| Âm thanh | Chép lời\*, phụ đề\*, tách lời và nhạc\*, lọc ồn, cắt khoảng lặng, chuẩn âm lượng, cắt đoạn |
+| Video | Tách nhạc, tiếng ra MP3, M4A, WAV, FLAC hoặc giữ nguyên tiếng gốc, tạo phụ đề SRT\*, gắn phụ đề thẳng vào hình\*, chép lời\*, dịch phụ đề\*, lồng tiếng nhiều nhân vật\*, tách lời và nhạc\*, cắt khoảng lặng, đổi ngang sang dọc, chuẩn âm lượng -14 LUFS, trích khung hình làm thumbnail, tạo proxy, nén để gửi Zalo, lọc ồn |
+| Âm thanh | Chép lời\*, phụ đề\*, dịch\*, lồng tiếng\*, tách lời và nhạc\*, lọc ồn, cắt khoảng lặng, chuẩn âm lượng, cắt đoạn |
+| Phụ đề (SRT, VTT) | Dịch sang tiếng khác\* |
 | PDF, Word | Gộp (kèm được ảnh), tách, nén, OCR bản scan thành PDF tìm được chữ, soi chính tả, đọc thành giọng nói, tạo audiobook\* |
 | Sách điện tử | Tạo audiobook có chương và bìa\*, soi chính tả, đọc thành giọng nói |
 | Excel, CSV | Gộp nhiều file, lọc dòng trùng, tách theo cột, vẽ nhanh biểu đồ (ảnh PNG và Excel sửa được) |
@@ -96,7 +97,19 @@ không, tắt được ở *Cài đặt > Ứng dụng*. Những điều nên bi
 - **Đặt mật khẩu**: PDF thành PDF có mật khẩu; file khác thành ZIP mã hoá AES-256, mở bằng 7-Zip hoặc WinRAR. File gốc vẫn còn.
 - **PDF bị khoá** quyền chỉnh sửa hoặc có mật khẩu thì không gộp, tách, nén được.
 
-Chưa có: tóm tắt và dịch (cần dịch vụ AI).
+Chưa có: tóm tắt, và dịch cả tài liệu (mới dịch được lời thoại, phụ đề).
+
+### Dịch phụ đề và lồng tiếng
+
+*Dịch phụ đề* và *Lồng tiếng* nghe file, dịch, rồi hiện từng câu cho bạn duyệt: lời, người nói, giọng đọc và cách xưng hô. Những điều nên biết:
+
+- **Bản dịch AI có lỗi**, nhất là tên riêng, câu đùa và xưng hô, nên hãy đọc lại trước khi đăng. Đặt "Tự xưng" và "gọi người kia" cho từng nhân vật rồi
+  bấm *Dịch lại*; câu bạn đã tự sửa được giữ nguyên.
+- **Câu quá dài** so với chỗ của nó được đánh dấu. Hãy tự viết ngắn lại, nếu không câu đó sẽ bị đọc rất nhanh.
+- **Nam hay nữ** do ứng dụng đoán theo độ cao của giọng nên có thể sai. Xem lại ở khung nhân vật.
+- **Giọng giống người nói gốc** chỉ có cho tiếng Việt và mặc định tắt. Chỉ dùng khi người đó đã cho phép.
+- File lồng tiếng có ghi chú là đọc bằng giọng AI.
+- Việc làm dở nằm trong thư mục `Dubbing` cạnh file thiết lập, giữ 7 ngày.
 
 ### Quy trình và công cụ đã ghim
 
@@ -122,6 +135,10 @@ công cụ lần đầu. Mọi thứ chạy trên máy (dùng CPU), không gửi
 | Đọc chữ tiếng Việt | 17 MB | OCR tiếng Việt | Tesseract |
 | Giọng đọc AI tiếng Việt | 227 MB | Audiobook tiếng Việt, 25 giọng ba miền | [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) v3 Turbo |
 | Giọng đọc AI đa ngôn ngữ | 115 MB | Audiobook tiếng Anh, Tây Ban Nha, Pháp, Hindi, Ý, Bồ Đào Nha, Trung; 32 giọng | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) |
+| Dịch: mô hình nhỏ | 1,3 GB | Dịch phụ đề, lồng tiếng | [Hy-MT3 1.8B](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF), chạy bằng llama.cpp |
+| Dịch: mô hình lớn | 4,8 GB | Như trên, tự nhiên hơn; cần card đồ hoạ 8 GB | [Hy-MT3 7B](https://huggingface.co/tencent/Hy-MT3-7B-GGUF) |
+| Nhận ra ai đang nói | 79 MB | Lồng tiếng, phụ đề có tên người nói; tối đa 8 người | [Nemotron 3 Diarization](https://huggingface.co/onnx-community/Nemotron-3-Diarization-ONNX) |
+| Giọng giống người nói gốc | 70 MB | Lồng tiếng Việt | VieNeu-TTS v3 Turbo |
 
 Các thành phần về ảnh, nhạc và giọng đọc dùng chung ONNX Runtime (tải 92 MB, còn 20 MB trên ổ đĩa), tự tải và tự xoá theo. Các thành phần nằm trong
 thư mục `Components` cạnh file thiết lập. Mỗi file được kiểm tra bằng mã SHA-256; rớt mạng thì tải tiếp từ chỗ dở. Nếu máy báo thiếu

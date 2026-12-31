@@ -338,7 +338,7 @@ impl Workplace {
     }
 }
 
-fn write_wav(path: &Path, sound: &[f32], rate: u32) -> Result<()> {
+pub fn write_wav(path: &Path, sound: &[f32], rate: u32) -> Result<()> {
     let length = u32::try_from(sound.len() * 2)?;
     let mut bytes = Vec::with_capacity(sound.len() * 2 + 44);
     bytes.extend_from_slice(b"RIFF");
@@ -410,7 +410,7 @@ fn read_parts(parts: &[Part], first: Box<dyn Reader>, open: Open, work: &Workpla
 const QUIET: f32 = 0.0056;
 
 /// Nối một đoạn vào sau, để khoảng im lặng nghe được đúng bằng `pause` bất kể mô hình chừa bao nhiêu ở hai đầu.
-fn join(sound: &mut Vec<f32>, piece: &[f32], pause: f64, rate: u32) {
+pub fn join(sound: &mut Vec<f32>, piece: &[f32], pause: f64, rate: u32) {
     let at = |seconds: f64| (seconds * f64::from(rate)) as usize;
     let loud = |v: &f32| v.abs() > QUIET;
     let (Some(start), Some(end)) = (piece.iter().position(loud), piece.iter().rposition(loud)) else { return };

@@ -96,12 +96,13 @@ pub fn answer(recipe: &mut Recipe, values: &Values) {
 }
 
 /// Thành phần còn phải tải.
-pub fn missing_component(recipe: &Recipe) -> Option<&'static Component> {
-    let needed = recipe.steps.iter().filter_map(|step| {
-        let values = step_values(step, &step_fields(&step.tool).ok()?).ok()?;
-        components::needed_for(&step.tool, &values)
-    });
-    needed.into_iter().find(|c| components::state(c) != components::State::Ready)
+pub fn missing_components(recipe: &Recipe) -> Vec<&'static Component> {
+    let mut missing: Vec<&'static Component> = Vec::new();
+    for step in &recipe.steps {
+        let Some(values) = step_fields(&step.tool).ok().and_then(|f| step_values(step, &f).ok()) else { continue };
+        missing.extend(components::missing_for(&step.tool, &values).into_iter().filter(|c| !missing.iter().any(|m| m.id == c.id)).collect::<Vec<_>>());
+    }
+    missing
 }
 
 /// Thư mục tạm cạnh file gốc: cùng ổ đĩa nên đặt kết quả vào chỗ thật là tức thì.
@@ -241,7 +242,7 @@ pub fn run(recipe: &Recipe, files: &[PathBuf], control: &Control) -> Result<Repo
     if let Some(question) = questions(recipe)?.first() {
         bail!("{}: {}", question.label, tr("choose this file first", "hãy chọn file này trước"));
     }
-    if let Some(component) = missing_component(recipe) {
+    if let Some(component) = missing_components(recipe).first() {
         components::require(component.id)?;
     }
     let files = files.iter().map(std::path::absolute).collect::<std::io::Result<Vec<_>>>()?;

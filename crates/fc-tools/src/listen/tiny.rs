@@ -9,7 +9,7 @@ use fc_capture::tr;
 use fc_model::lang::{self, Language};
 use tinyasr::{DEFAULT_BEAM, Models, SAMPLE_RATE, Transcription, Word, lid};
 
-use super::Line;
+use super::{Line, Who};
 use crate::components::{self, State};
 use crate::{Control, Values};
 
@@ -47,8 +47,9 @@ pub fn component(language: &str) -> &'static str {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 /// `sound` là tiếng 16 kHz một kênh, mỗi mẫu 16 bit, không có phần đầu.
-pub fn listen(sound: &Path, duration: f64, threads: usize, subtitles: bool, values: &Values, progress: impl Fn(f64), control: &Control) -> Result<Vec<Line>> {
+pub fn listen(sound: &Path, duration: f64, threads: usize, subtitles: bool, who: Option<Who>, values: &Values, progress: impl Fn(f64), control: &Control) -> Result<Vec<Line>> {
     let chosen = values.text("language");
     let folder = components::require(component(chosen))?;
     let shared = components::require(components::HEARING)?;
@@ -120,7 +121,7 @@ pub fn listen(sound: &Path, duration: f64, threads: usize, subtitles: bool, valu
         }
     }
     let longest = values.number("line") as usize;
-    Ok(lines(&words, if subtitles { longest } else { 0 }, subtitles))
+    Ok(lines(&words, if subtitles { longest } else { 0 }, subtitles, &who.map(|w| turns(&words, w)).unwrap_or_default()))
 }
 
 /// Đọc dần từng 10 giây để file dài cũng không tốn bộ nhớ.
@@ -135,8 +136,41 @@ impl Pieces {
     }
 }
 
+/// Những từ mở đầu lượt nói của người khác, theo thứ tự.
+fn turns(words: &[Word], who: Who) -> Vec<usize> {
+    // Nhìn rộng ra hai bên một chút: giờ của từng từ chỉ gần đúng.
+    let owners: Vec<Option<usize>> = words.iter().map(|w| who(w.start as f64 - 0.1, w.end as f64 + 0.1)).collect();
+    let mut result = Vec::new();
+    let mut speaking: Option<usize> = None;
+    let mut index = 0;
+    while index < words.len() {
+        let owner = owners[index];
+        let end = (index..words.len()).find(|i| owners[*i] != owner).unwrap_or(words.len());
+        let long = words[end - 1].end - words[index].start >= 0.5;
+        if owner.is_some() && owner != speaking && (long || speaking.is_none()) {
+            if speaking.is_some() {
+                result.push(place(words, index));
+            }
+            speaking = owner;
+        }
+        index = end;
+    }
+    result.dedup();
+    result
+}
+
+/// Lượt nói thường đổi ở chỗ ngừng hay hết câu, nên lệch một từ thì dời về đó.
+fn place(words: &[Word], index: usize) -> usize {
+    let natural = |i: usize| {
+        let (before, after) = (&words[i - 1], &words[i]);
+        let mark = before.text.ends_with(['.', '?', '!', ',', '…', '。', '？', '！', '，', '、']);
+        f64::from(after.start - before.end).max(0.0) + if mark { 0.3 } else { 0.0 } - 0.1 * i.abs_diff(index) as f64
+    };
+    (index.saturating_sub(1).max(1)..=(index + 1).min(words.len() - 1)).max_by(|a, b| natural(*a).total_cmp(&natural(*b))).unwrap_or(index)
+}
+
 /// Xếp các từ thành câu; câu dài hơn `longest` chữ (0 là không giới hạn) thì chia nhỏ cho đều.
-fn lines(words: &[Word], longest: usize, linger: bool) -> Vec<Line> {
+fn lines(words: &[Word], longest: usize, linger: bool, turns: &[usize]) -> Vec<Line> {
     let mut result = Vec::new();
     let mut sentence: Vec<&Word> = Vec::new();
     let mut paragraph = false;
@@ -149,6 +183,9 @@ fn lines(words: &[Word], longest: usize, linger: bool) -> Vec<Line> {
         }
     };
     for (index, word) in words.iter().enumerate() {
+        if turns.contains(&index) {
+            flush(&mut sentence, &mut paragraph);
+        }
         // Chỗ xuống đoạn là một "từ" riêng, hoặc nằm đầu từ kế tiếp.
         if word.text.starts_with('\n') {
             flush(&mut sentence, &mut paragraph);
@@ -188,7 +225,7 @@ fn text_of(words: &[&Word]) -> String {
 }
 
 /// Chữ Trung, Nhật, Hàn rộng gấp đôi chữ Latinh nên tính là hai.
-fn width(text: &str) -> usize {
+pub fn width(text: &str) -> usize {
     text.chars().map(|c| if super::is_unspaced(c) || matches!(c, '\u{ac00}'..='\u{d7a3}') { 2 } else { 1 }).sum()
 }
 
@@ -267,35 +304,48 @@ mod tests {
     fn words_become_sentences() {
         let mut heard = words("Xin chào. Hôm nay \n\n trời đẹp quá!");
         heard[2].text = "Hôm".into();
-        let found = lines(&heard, 0, false);
+        let found = lines(&heard, 0, false, &[]);
         assert_eq!(found.iter().map(|l| (l.text.as_str(), l.paragraph)).collect::<Vec<_>>(), [("Xin chào.", false), ("Hôm nay", false), ("trời đẹp quá!", true)]);
         assert_eq!((found[0].start, found[2].start), (0.0, 5.0));
         // Chữ còn ở lại một chút nhưng không đè lên câu sau.
-        let shown = lines(&heard, 0, true);
+        let shown = lines(&heard, 0, true, &[]);
         assert!(shown[0].end <= shown[1].start && shown[2].end > found[2].end);
-        assert!(lines(&[], 0, true).is_empty());
+        assert!(lines(&[], 0, true, &[]).is_empty());
+    }
+
+    #[test]
+    fn people_do_not_share_a_sentence() {
+        let heard = words("Anh thấy sao, An, chừng mười phút nữa. Tốt quá.");
+        let at = |index: f64| if index < 3.6 { Some(0) } else { Some(4) };
+        let found = lines(&heard, 0, false, &turns(&heard, &|start, end| at((start + end) / 2.0)));
+        assert_eq!(found.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(), ["Anh thấy sao, An,", "chừng mười phút nữa.", "Tốt quá."]);
+        // Một từ nhận nhầm người thì bỏ qua.
+        let short = |start: f64, _: f64| Some(usize::from((1.8..2.2).contains(&start)));
+        let mut quick = heard.clone();
+        quick.iter_mut().for_each(|w| w.end = w.start + 0.3);
+        assert!(turns(&quick, &short).is_empty() && turns(&heard, &|_, _| None).is_empty());
     }
 
     #[test]
     fn long_sentences_are_split_evenly() {
         let text = "Hôm nay chúng ta cùng xem ba chiếc tủ lạnh mới, loại nào cũng rất tiết kiệm điện và chạy êm.";
-        let found = lines(&words(text), 40, false);
+        let found = lines(&words(text), 40, false, &[]);
         assert!(found.iter().all(|l| (15..=40).contains(&l.text.chars().count())), "{found:?}");
         assert_eq!(found.iter().map(|l| l.text.as_str()).collect::<Vec<_>>().join(" "), text);
-        let halves = lines(&words(text), 60, false);
+        let halves = lines(&words(text), 60, false, &[]);
         assert!(halves.len() == 2 && halves[0].text.ends_with("mới,"), "{halves:?}");
         // Tiếng Trung viết liền; một từ dài quá mức thì đành để nguyên.
         let chinese: Vec<Word> = "今天天气很好。".chars().enumerate().map(|(i, c)| Word { text: c.into(), start: i as f32, end: i as f32 + 1.0, join: i > 0 }).collect();
-        assert_eq!(lines(&chinese, 0, false)[0].text, "今天天气很好。");
+        assert_eq!(lines(&chinese, 0, false, &[])[0].text, "今天天气很好。");
         let units = |text: &str| -> Vec<Word> {
             let mut join = false;
             text.chars().enumerate().filter_map(|(i, c)| { let word = (c != ' ').then(|| Word { text: c.into(), start: i as f32, end: i as f32 + 1.0, join }); join = c != ' '; word }).collect()
         };
         // Chữ rộng tính là hai; tiếng Nhật ngắt sau trợ từ, tiếng Hàn chỉ ngắt ở dấu cách.
-        let japanese = lines(&units("私は妹やその友人とはぐれてしまった"), 24, false);
+        let japanese = lines(&units("私は妹やその友人とはぐれてしまった"), 24, false, &[]);
         assert_eq!(japanese.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(), ["私は妹やその", "友人とはぐれてしまった"]);
-        let korean = lines(&units("과학적데이터가 거대한규모의 탄소경제는"), 20, false);
+        let korean = lines(&units("과학적데이터가 거대한규모의 탄소경제는"), 20, false, &[]);
         assert_eq!(korean.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(), ["과학적데이터가", "거대한규모의", "탄소경제는"]);
-        assert_eq!(lines(&words("Donaudampfschifffahrt"), 5, false).len(), 1);
+        assert_eq!(lines(&words("Donaudampfschifffahrt"), 5, false, &[]).len(), 1);
     }
 }

@@ -67,8 +67,9 @@ Making a PDF from a book uses Microsoft Edge.
 | Right-click | What you can do |
 |---|---|
 | Pictures | Remove the background\*, upscale\*, erase objects\*, crop to 1:1, 4:5, 9:16, 16:9, add a logo, compress to a size in KB, OCR, remove EXIF and GPS |
-| Video | Extract the sound (MP3, M4A, WAV, FLAC or the original sound untouched), subtitles as a file or burned into the picture\*, transcripts\*, separate vocals\*, cut silence, turn landscape into portrait, normalize loudness, extract frames, make proxies, compress to a size, remove noise |
-| Audio | Transcripts\*, subtitles\*, separate vocals\*, remove noise, cut silence, normalize loudness, trim |
+| Video | Extract the sound (MP3, M4A, WAV, FLAC or the original sound untouched), subtitles as a file or burned into the picture\*, transcripts\*, translated subtitles\*, dubbing with several voices\*, separate vocals\*, cut silence, turn landscape into portrait, normalize loudness, extract frames, make proxies, compress to a size, remove noise |
+| Audio | Transcripts\*, subtitles\*, translation\*, dubbing\*, separate vocals\*, remove noise, cut silence, normalize loudness, trim |
+| Subtitles (SRT, VTT) | Translate into another language\* |
 | PDF, Word | Merge, split, compress, make scans searchable, check spelling, read aloud, make an audiobook\* |
 | E-books | Make an audiobook with chapters and a cover\*, check spelling, read aloud |
 | Excel, CSV | Merge, remove duplicate rows, split by a column, quick charts |
@@ -89,6 +90,20 @@ Tools marked \* use AI models that run locally. They are not part of the install
 | Vietnamese text recognition | 17 MB | Tesseract |
 | Vietnamese AI voices | 227 MB | [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) v3 Turbo, 25 voices |
 | Multilingual AI voices | 115 MB | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), 32 voices: English, Spanish, French, Hindi, Italian, Portuguese, Chinese |
+| Translation, small | 1.3 GB | [Hy-MT3 1.8B](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF), run by llama.cpp |
+| Translation, large | 4.8 GB | [Hy-MT3 7B](https://huggingface.co/tencent/Hy-MT3-7B-GGUF), for a graphics card with 8 GB |
+| Speaker recognition | 79 MB | [Nemotron 3 Diarization](https://huggingface.co/onnx-community/Nemotron-3-Diarization-ONNX), up to 8 speakers |
+| Voice likeness | 70 MB | VieNeu-TTS v3 Turbo, Vietnamese only |
+
+### Translate and dub
+
+*Translate the subtitles* and *Dub into another language* listen to the file, translate it, then show every line for you to check: text, speaker, voice and, in
+Vietnamese, how each person says "I" and "you". AI translation makes mistakes, mostly with names, jokes and forms of address, so read it before you publish. Lines that
+are too long for their place are marked; shorten them yourself for a natural pace. Check whether each speaker was taken for a man or a woman, since a
+high or low voice can be misjudged. Unfinished work stays in the `Dubbing` folder next to the settings for 7 days.
+
+A dubbed file is tagged as read by an AI voice. The option to sound like the original speaker is off by default: use it only with that person's
+permission.
 
 ### Recipes and pinned tools
 
@@ -128,6 +143,7 @@ CtrlAltKit.exe --conversion-preset "To Mp3" --no-window a.wav b.flac
 CtrlAltKit.exe --conversion-preset "To Mp4" --output-folder D:\out --no-window film.mkv
 CtrlAltKit.exe --recipe "Vertical video" --no-window talk.mp4
 CtrlAltKit.exe --tool crop-ratio --option ratio=9:16 --option mode=blur --no-window photo.jpg
+CtrlAltKit.exe --tool dub --option to=vi --no-window talk.mp4
 CtrlAltKit.exe --help
 ```
 

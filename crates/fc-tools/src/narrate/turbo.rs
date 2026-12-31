@@ -1,7 +1,7 @@
 //! VieNeu-TTS v3 Turbo: đoán từng khung tiếng một, 48 kHz, đọc được cả tiếng Việt lẫn tiếng Anh.
 
 use std::collections::{HashMap, VecDeque};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail, ensure};
 use ort::session::SessionInputValue;
@@ -10,7 +10,7 @@ use serde_json::Value;
 
 use super::random::Random;
 use super::vietnamese::Phonemes;
-use super::{Piece, Reader, npz};
+use super::{Piece, Reader, Timbre, npz};
 use crate::neural::{Net, numbers, tensor};
 
 const RATE: u32 = 48_000;
@@ -47,15 +47,32 @@ fn flatten(value: &Value) -> Vec<f32> {
     }
 }
 
-fn preset(folder: &Path, name: &str) -> Result<Value> {
+fn preset(folder: &Path, name: &str) -> Result<Timbre> {
     let mut voices: Value = serde_json::from_slice(&std::fs::read(folder.join("voices.json"))?)?;
-    match voices["presets"][name].take() {
+    let voice = match voices["presets"][name].take() {
         Value::Null => bail!("unknown voice {name}"),
-        voice => Ok(voice),
+        voice => voice,
+    };
+    let mut codes: Vec<usize> = flatten(&voice["codes"]).iter().map(|c| *c as usize).collect();
+    // Khung cuối mang mã 455 là phần đệm của bộ mã hoá, nghe thành một tiếng lạ.
+    if codes.len() > BOOKS && codes[codes.len() - BOOKS] == 455 {
+        codes.truncate(codes.len() - BOOKS);
     }
+    Ok(Timbre { speaker: flatten(&voice["speaker_emb"]), codes })
+}
+
+/// Đổi dấu ấn giọng thành một dòng của mô hình.
+struct Projection {
+    weights: Vec<f32>,
+    bias: Vec<f32>,
+    scale: Vec<f32>,
+    shift: Vec<f32>,
+    epsilon: f32,
 }
 
 pub struct Turbo {
+    folder: PathBuf,
+    projection: Projection,
     phonemes: Phonemes,
     tokenizer: Tokenizer,
     prefill: Net,
@@ -74,18 +91,13 @@ impl Turbo {
     pub fn open(folder: &Path, dictionary: &Path, voice: &str) -> Result<Turbo> {
         let mut heads = npz::read(&folder.join("vieneu_v3_heads.npz"))?;
         let mut head = |name: &str| heads.remove(name).with_context(|| format!("no {name}"));
-        let preset = preset(folder, voice)?;
-        let (weights, bias, scale, shift, epsilon) = (head("xvec_w")?, head("xvec_b")?, head("xvec_ln_w")?, head("xvec_ln_b")?, head("xvec_ln_eps")?);
-        let anchor = anchor(&flatten(&preset["speaker_emb"]), &weights, &bias, &scale, &shift, epsilon.first().copied().unwrap_or(1e-5));
-        let mut sample: Vec<usize> = flatten(&preset["codes"]).iter().map(|c| *c as usize).collect();
-        // Khung cuối mang mã 455 là phần đệm của bộ mã hoá, nghe thành một tiếng lạ.
-        if sample.len() > BOOKS && sample[sample.len() - BOOKS] == 455 {
-            sample.truncate(sample.len() - BOOKS);
-        }
+        let projection = Projection { weights: head("xvec_w")?, bias: head("xvec_b")?, scale: head("xvec_ln_w")?, shift: head("xvec_ln_b")?, epsilon: head("xvec_ln_eps")?.first().copied().unwrap_or(1e-5) };
         let (text, audio) = (head("text_emb")?, head("audio_emb")?);
-        ensure!(audio.len() == BOOKS * CODES * HIDDEN && text.len() % HIDDEN == 0 && sample.len() % BOOKS == 0, "unexpected model size");
+        ensure!(audio.len() == BOOKS * CODES * HIDDEN && text.len() % HIDDEN == 0, "unexpected model size");
         let open = |name: &str| Net::open(&folder.join(name), THREADS);
-        Ok(Turbo {
+        let mut turbo = Turbo {
+            folder: folder.to_owned(),
+            projection,
             phonemes: Phonemes::open(dictionary)?,
             tokenizer: Tokenizer::open(&folder.join("tokenizer.json"))?,
             prefill: open("vieneu_prefill.onnx")?,
@@ -94,9 +106,11 @@ impl Turbo {
             decoder: open("moss_audio_tokenizer_decode_step.onnx")?,
             text,
             audio,
-            voice: anchor,
-            sample,
-        })
+            voice: Vec::new(),
+            sample: Vec::new(),
+        };
+        turbo.change(voice, None)?;
+        Ok(turbo)
     }
 
     fn code(&self, book: usize, code: usize) -> &[f32] {
@@ -255,6 +269,18 @@ impl Reader for Turbo {
         }
         Ok(best.map(|b| b.2).unwrap_or_default())
     }
+
+    fn change(&mut self, voice: &str, timbre: Option<&Timbre>) -> Result<()> {
+        let timbre = match timbre {
+            Some(timbre) => timbre.clone(),
+            None => preset(&self.folder, voice)?,
+        };
+        ensure!(!timbre.speaker.is_empty() && timbre.speaker.len() * self.projection.bias.len() == self.projection.weights.len(), "unexpected voice size");
+        ensure!(timbre.codes.len() % BOOKS == 0 && timbre.codes.iter().all(|c| *c < CODES), "unexpected voice sample");
+        self.voice = anchor(&timbre.speaker, &self.projection);
+        self.sample = timbre.codes;
+        Ok(())
+    }
 }
 
 fn dot(a: &[f32], b: &[f32]) -> f32 {
@@ -275,7 +301,7 @@ fn add(to: &mut [f32], from: &[f32]) {
 }
 
 /// Đổi 192 số đặc trưng của giọng thành một dòng của mô hình.
-fn anchor(speaker: &[f32], weights: &[f32], bias: &[f32], scale: &[f32], shift: &[f32], epsilon: f32) -> Vec<f32> {
+fn anchor(speaker: &[f32], Projection { weights, bias, scale, shift, epsilon }: &Projection) -> Vec<f32> {
     let row: Vec<f32> = weights.chunks_exact(speaker.len()).zip(bias).map(|(w, b)| w.iter().zip(speaker).map(|(a, b)| a * b).sum::<f32>() + b).collect();
     let mean = row.iter().sum::<f32>() / row.len() as f32;
     let variance = row.iter().map(|v| (v - mean).powi(2)).sum::<f32>() / row.len() as f32;

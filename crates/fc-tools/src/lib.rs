@@ -5,6 +5,7 @@ pub mod audiobook;
 pub mod captions;
 pub mod components;
 pub mod document;
+pub mod dub;
 mod download;
 pub mod folder;
 pub mod form;
@@ -96,6 +97,7 @@ pub fn fields(id: &str, files: &[PathBuf]) -> Result<Vec<Field>> {
         "remove-background" | "upscale" | "erase-object" => retouch::fields(id),
         "subtitles" | "transcribe" => listen::fields(id),
         "burn-subtitles" => captions::fields(files),
+        "translate" | "dub" => dub::fields(id, files),
         "vocals" => vocals::fields(),
         "audiobook" => audiobook::fields(files),
         _ => bail!("{} \"{id}\"", tr("Unknown tool", "Không có công cụ")),
@@ -124,6 +126,7 @@ pub fn run(id: &str, files: &[PathBuf], values: &Values, control: &Control) -> R
         "remove-background" | "upscale" | "erase-object" => retouch::run(id, &files, values, control),
         "subtitles" | "transcribe" => listen::run(id, &files, values, control),
         "burn-subtitles" => captions::run(&files, values, control),
+        "translate" | "dub" => dub::run(id, &files, values, control),
         "vocals" => vocals::run(&files, values, control),
         "audiobook" => audiobook::run(&files, values, control),
         _ => bail!("{} \"{id}\"", tr("Unknown tool", "Không có công cụ")),
