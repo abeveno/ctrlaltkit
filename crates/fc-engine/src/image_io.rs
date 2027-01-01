@@ -29,7 +29,8 @@ impl Picture {
     }
 }
 
-const RAW: &[&str] = &["arw", "cr2", "dng", "nef", "raf"];
+/// Ảnh RAW của máy ảnh.
+pub const RAW: &[&str] = &["3fr", "arw", "cr2", "cr3", "crw", "dcr", "dng", "erf", "iiq", "k25", "kdc", "mef", "mos", "mrw", "nef", "nrw", "orf", "pef", "raf", "rw2", "rwl", "sr2", "srf", "srw", "x3f"];
 
 /// `scale` chỉ là gợi ý để ảnh vector được vẽ đúng kích thước cuối; trả về tỉ lệ còn phải áp dụng.
 pub fn decode(path: &Path, scale: f32, ffmpeg: Option<&Path>) -> Result<(Picture, f32)> {
@@ -41,8 +42,8 @@ pub fn decode(path: &Path, scale: f32, ffmpeg: Option<&Path>) -> Result<(Picture
 
     if RAW.contains(&extension.as_str()) {
         // File RAW trông giống TIFF nên phải tránh bộ đọc TIFF (chỉ thấy ảnh thu nhỏ).
-        let picture = system::decode(path, true)
-            .or_else(|error| embedded_preview(path).ok_or(error))
+        let picture = system::decode(path, true, 0)
+            .or_else(|error| embedded_preview(path, 640 * 480).ok_or(error))
             .context("cannot read the RAW image")?;
         return Ok((picture, scale));
     }
@@ -59,7 +60,7 @@ pub fn decode(path: &Path, scale: f32, ffmpeg: Option<&Path>) -> Result<(Picture
         Err(error) => error,
     };
     let layout = if matches!(extension.as_str(), "heic" | "heif") { crate::heif::read_file(path).ok() } else { None };
-    if let Ok(mut picture) = system::decode(path, false) {
+    if let Ok(mut picture) = system::decode(path, false, 0) {
         // Hệ điều hành đã xoay ảnh cho đúng chiều, chỉ thiếu ngày chụp và thông tin máy ảnh.
         picture.exif = layout.and_then(|l| upright_exif(l.exif));
         return Ok((picture, scale));
@@ -76,6 +77,11 @@ pub fn decode(path: &Path, scale: f32, ffmpeg: Option<&Path>) -> Result<(Picture
         }
     }
     Err(native_error)
+}
+
+/// Một khung của ảnh nhiều trang (TIFF...), nhờ bộ đọc của hệ điều hành.
+pub fn decode_page(path: &Path, index: usize) -> Result<Picture> {
+    system::decode(path, true, index)
 }
 
 /// EXIF của ảnh đã được xoay thẳng: bỏ thẻ hướng để không bị xoay hai lần.
@@ -113,7 +119,7 @@ fn jpeg_sampling(path: &Path) -> Option<(u8, u8)> {
     crate::jpeg::parse_header(&header)?.sampling
 }
 
-fn decode_bytes(bytes: Vec<u8>) -> Result<Picture> {
+pub fn decode_bytes(bytes: Vec<u8>) -> Result<Picture> {
     read_picture(ImageReader::new(Cursor::new(bytes)).with_guessed_format()?)
 }
 
@@ -135,7 +141,7 @@ fn read_picture<R: std::io::BufRead + std::io::Seek>(mut reader: ImageReader<R>)
 }
 
 fn decode_svg(path: &Path, scale: f32) -> Result<Picture> {
-    use resvg::{tiny_skia, usvg};
+    use resvg::usvg;
 
     let data = std::fs::read(path)?;
     let mut options = usvg::Options {
@@ -146,7 +152,14 @@ fn decode_svg(path: &Path, scale: f32) -> Result<Picture> {
     if data.starts_with(&[0x1f, 0x8b]) || data.windows(5).any(|w| w == b"<text") {
         options.fontdb_mut().load_system_fonts();
     }
-    let tree = usvg::Tree::from_data(&data, &options)?;
+    draw_svg(&data, &options, scale)
+}
+
+/// Vẽ ảnh SVG đã nằm trong bộ nhớ.
+pub fn draw_svg(data: &[u8], options: &resvg::usvg::Options, scale: f32) -> Result<Picture> {
+    use resvg::{tiny_skia, usvg};
+
+    let tree = usvg::Tree::from_data(data, options)?;
     let scale = if scale > 0.0 { scale } else { 1.0 };
     let width = (tree.size().width() * scale).round().max(1.0);
     let height = (tree.size().height() * scale).round().max(1.0);
@@ -167,8 +180,8 @@ fn decode_svg(path: &Path, scale: f32) -> Result<Picture> {
     Ok(Picture::new(image.into()))
 }
 
-/// Phương án dự phòng cho RAW: ảnh JPEG lớn nhất mà máy ảnh nhúng sẵn trong file.
-fn embedded_preview(path: &Path) -> Option<Picture> {
+/// Ảnh JPEG lớn nhất nhúng sẵn trong file, như máy ảnh vẫn kèm theo ảnh RAW; `minimum` là số điểm ảnh ít nhất.
+pub fn embedded_preview(path: &Path, minimum: u64) -> Option<Picture> {
     let data = std::fs::read(path).ok()?;
     let mut best: Option<(u64, usize)> = None;
     let mut position = 0;
@@ -183,7 +196,7 @@ fn embedded_preview(path: &Path) -> Option<Picture> {
         }
     }
     let (size, start) = best?;
-    if size < 640 * 480 {
+    if size < minimum {
         return None;
     }
     decode_bytes(data[start..].to_vec()).ok()

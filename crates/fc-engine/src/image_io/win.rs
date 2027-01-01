@@ -7,7 +7,7 @@ use windows::Win32::System::Com::StructuredStorage::{PROPVARIANT, PropVariantCle
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
 use windows::core::{HSTRING, w};
 
-pub fn decode(path: &Path, apply_orientation: bool) -> Result<Picture> {
+pub fn decode(path: &Path, apply_orientation: bool, index: usize) -> Result<Picture> {
     unsafe {
         let factory: IWICImagingFactory =
             CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER)?;
@@ -17,7 +17,7 @@ pub fn decode(path: &Path, apply_orientation: bool) -> Result<Picture> {
             GENERIC_READ,
             WICDecodeMetadataCacheOnDemand,
         )?;
-        let frame = decoder.GetFrame(0)?;
+        let frame = decoder.GetFrame(index as u32)?;
         let converter = factory.CreateFormatConverter()?;
         converter.Initialize(
             &frame,

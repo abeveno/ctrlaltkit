@@ -4511,3 +4511,777 @@ msgstr "人物を追加"
 # Đang dịch...
 msgid "Translating..."
 msgstr "翻訳しています..."
+
+msgid " days"
+msgstr " 日"
+
+msgid " digits"
+msgstr " 桁"
+
+msgid " s per picture"
+msgstr " 秒/枚"
+
+msgid "*.jpg;*.png or part of a name"
+msgstr "*.jpg;*.png または名前の一部"
+
+msgid "0 = no limit"
+msgstr "0 = 制限なし"
+
+msgid "<folder>"
+msgstr "<フォルダー>"
+
+msgid "A folder cannot be put inside itself."
+msgstr "フォルダーをそれ自身の中に入れることはできません。"
+
+msgid "A whole drive cannot be copied this way."
+msgstr "ドライブ全体をこの方法でコピーすることはできません。"
+
+msgid "A whole drive is never deleted."
+msgstr "ドライブ全体を削除することはありません。"
+
+msgid "Add this folder"
+msgstr "このフォルダーを追加"
+
+msgid "Aperture"
+msgstr "絞り"
+
+msgid "Artist"
+msgstr "作者"
+
+msgid "Auto adjust colors"
+msgstr "色を自動調整"
+
+msgid "Back, forward"
+msgstr "戻る、進む"
+
+msgid "By file type"
+msgstr "ファイルの種類に合わせる"
+
+msgid "Bytes (hex)"
+msgstr "バイト (16 進)"
+
+msgid "Camera"
+msgstr "カメラ"
+
+msgid "Cannot open this MIDI file."
+msgstr "この MIDI ファイルを開けません。"
+
+msgid "Capital First Letters"
+msgstr "単語の先頭を大文字"
+
+msgid "Changed in the last"
+msgstr "更新日が次の期間内"
+
+msgid "Choose an archive first."
+msgstr "先に圧縮ファイルを選んでください。"
+
+msgid "Click to change"
+msgstr "クリックで変更"
+
+msgid "Click to type a path"
+msgstr "クリックしてパスを入力"
+
+msgid "Close this tab"
+msgstr "このタブを閉じる"
+
+msgid "Commands"
+msgstr "コマンド"
+
+msgid "Compare"
+msgstr "比較"
+
+msgid "Compare and synchronize folders"
+msgstr "フォルダーの比較と同期"
+
+msgid "Compare the contents (slow)"
+msgstr "内容も比較 (時間がかかります)"
+
+msgid "Containing text"
+msgstr "含まれる文字列"
+
+msgid "Content"
+msgstr "内容"
+
+msgid "Convert to another format..."
+msgstr "別の形式に変換..."
+
+msgid "Copied"
+msgstr "コピーしました"
+
+msgid "Copied to"
+msgstr "コピー先:"
+
+msgid "Copy as path"
+msgstr "パスとしてコピー"
+
+msgid "Copy the file"
+msgstr "ファイルをコピー"
+
+msgid "Copy to"
+msgstr "コピー先"
+
+msgid "Copy to the other side"
+msgstr "反対側へコピー"
+
+msgid "Copy to..."
+msgstr "コピー先を選択..."
+
+msgid "Copy, move to the other side"
+msgstr "反対側へコピー、移動"
+
+msgid "Copying to"
+msgstr "コピー中:"
+
+msgid "Copyright"
+msgstr "著作権"
+
+msgid "Count folder sizes"
+msgstr "フォルダーのサイズを計算"
+
+msgid "Counter"
+msgstr "連番"
+
+msgid "Create"
+msgstr "作成"
+
+msgid "Crop to the selection"
+msgstr "選択範囲で切り抜き"
+
+msgid "Cut"
+msgstr "切り取り"
+
+msgid "Cut. Press Ctrl+V in the target folder."
+msgstr "切り取りました。移動先のフォルダーで Ctrl+V を押してください。"
+
+msgid "Date"
+msgstr "日付"
+
+msgid "Delete for good"
+msgstr "完全に削除"
+
+msgid "Deleting"
+msgstr "削除中"
+
+msgid "Description"
+msgstr "説明"
+
+msgid "Discard"
+msgstr "保存しない"
+
+msgid "Do the same for the rest"
+msgstr "残りも同じようにする"
+
+msgid "Done:"
+msgstr "完了:"
+
+msgid "Drop any file here to view it"
+msgstr "ここにファイルをドロップすると表示します"
+
+msgid "Existing"
+msgstr "既存のファイル"
+
+msgid "Exposure"
+msgstr "露出時間"
+
+msgid "Exposure bias"
+msgstr "露出補正"
+
+msgid "Favorites"
+msgstr "お気に入り"
+
+msgid "File manager"
+msgstr "ファイルマネージャー"
+
+msgid "Files - Ctrl-Alt-Kit"
+msgstr "ファイル - Ctrl-Alt-Kit"
+
+msgid "Files already copied stay, the unfinished one is removed."
+msgstr "コピー済みのファイルは残り、途中のファイルは削除されます。"
+
+msgid "Files cannot be put into an archive here. Use Pack instead."
+msgstr "ここでは圧縮ファイルに追加できません。代わりに「圧縮」を使ってください。"
+
+msgid "Files inside an archive cannot be changed here. Copy them out first (F5)."
+msgstr "圧縮ファイルの中のファイルはここでは変更できません。先に外へコピーしてください (F5)。"
+
+msgid "Filter"
+msgstr "絞り込み"
+
+msgid "Filter by name"
+msgstr "名前で絞り込み"
+
+msgid "Find files"
+msgstr "ファイルを検索"
+
+msgid "Find files..."
+msgstr "ファイルを検索..."
+
+msgid "Find in text or bytes"
+msgstr "テキストやバイトを検索"
+
+msgid "Find..."
+msgstr "検索..."
+
+msgid "Fit large pictures only"
+msgstr "大きい画像だけウィンドウに合わせる"
+
+msgid "Fit to the width"
+msgstr "幅に合わせる"
+
+msgid "Fit to the window"
+msgstr "ウィンドウに合わせる"
+
+msgid "Focal length"
+msgstr "焦点距離"
+
+msgid "Go through every kind of file"
+msgstr "すべての種類のファイルを順に表示"
+
+msgid "Go to page"
+msgstr "ページへ移動"
+
+msgid "Go to the file"
+msgstr "ファイルの場所へ"
+
+msgid "Hidden files"
+msgstr "隠しファイル"
+
+msgid "Hidden files too"
+msgstr "隠しファイルも含める"
+
+msgid "Hidden files, refresh"
+msgstr "隠しファイル、最新の情報に更新"
+
+msgid "Hide identical files"
+msgstr "同じファイルを隠す"
+
+msgid "Information and EXIF"
+msgstr "情報と EXIF"
+
+msgid "Install Ghostscript to see PostScript files; this one has no preview inside."
+msgstr "PostScript ファイルの表示には Ghostscript が必要です。このファイルにはプレビューが含まれていません。"
+
+msgid "Invert the marks"
+msgstr "選択を反転"
+
+msgid "It already exists:"
+msgstr "既に存在します:"
+
+msgid "Jump to a name"
+msgstr "名前へジャンプ"
+
+msgid "Keep both"
+msgstr "両方残す"
+
+msgid "Keep proportions"
+msgstr "縦横比を維持"
+
+msgid "Keys"
+msgstr "キー操作"
+
+msgid "Leave full screen, close"
+msgstr "全画面を終了、閉じる"
+
+msgid "Left:"
+msgstr "左:"
+
+msgid "Lens"
+msgstr "レンズ"
+
+msgid "Letters"
+msgstr "文字の種類"
+
+msgid "Loop"
+msgstr "繰り返し"
+
+msgid "MIDI files can only be played on Windows."
+msgstr "MIDI ファイルは Windows でのみ再生できます。"
+
+msgid "Make the right side the same as the left"
+msgstr "右側を左側と同じにする"
+
+msgid "Mark"
+msgstr "選択"
+
+msgid "Mark (Space also counts a folder's size)"
+msgstr "選択 (スペースでフォルダーのサイズも計算)"
+
+msgid "Mark by name, unmark, invert"
+msgstr "名前で選択、選択解除、反転"
+
+msgid "Mark by name..."
+msgstr "名前で選択..."
+
+msgid "Mark everything"
+msgstr "すべて選択"
+
+msgid "Mark newer and missing files"
+msgstr "新しいファイルと反対側にないファイルを選択"
+
+msgid "Match case"
+msgstr "大文字と小文字を区別"
+
+msgid "Microsoft Office is needed to show the layout; only the text is shown."
+msgstr "レイアウトの表示には Microsoft Office が必要です。文字だけを表示しています。"
+
+msgid "Move"
+msgstr "移動"
+
+msgid "Move these to the Recycle Bin?"
+msgstr "これらをごみ箱に移動しますか?"
+
+msgid "Move this file to the Recycle Bin?"
+msgstr "このファイルをごみ箱に移動しますか?"
+
+msgid "Move to"
+msgstr "移動先"
+
+msgid "Move to the other side"
+msgstr "反対側へ移動"
+
+msgid "Move to..."
+msgstr "移動先を選択..."
+
+msgid "Moved to"
+msgstr "移動しました:"
+
+msgid "Moved to the Recycle Bin:"
+msgstr "ごみ箱に移動しました:"
+
+msgid "Moving to"
+msgstr "移動中:"
+
+msgid "New folder"
+msgstr "新しいフォルダー"
+
+msgid "New name"
+msgstr "新しい名前"
+
+msgid "New tab"
+msgstr "新しいタブ"
+
+msgid "New tab, close the tab"
+msgstr "新しいタブ、タブを閉じる"
+
+msgid "Newest first"
+msgstr "新しい順"
+
+msgid "Next and previous files"
+msgstr "前後のファイルの順番"
+
+msgid "Next chapter"
+msgstr "次の章"
+
+msgid "Next file"
+msgstr "次のファイル"
+
+msgid "Next page"
+msgstr "次のページ"
+
+msgid "Not enough room on the target drive: needs"
+msgstr "コピー先の空き容量が足りません。必要:"
+
+msgid "Not found"
+msgstr "見つかりません"
+
+msgid "Nothing was renamed"
+msgstr "名前は変更されていません"
+
+msgid "Older copies will be replaced. Continue?"
+msgstr "古いファイルは置き換えられます。続けますか?"
+
+msgid "Only the preview picture inside the file is shown."
+msgstr "ファイルに含まれるプレビュー画像だけを表示しています。"
+
+msgid "Open a different folder on each side first."
+msgstr "先に左右で別々のフォルダーを開いてください。"
+
+msgid "Open a terminal here"
+msgstr "ここでターミナルを開く"
+
+msgid "Open in the file manager"
+msgstr "ファイルマネージャーで開く"
+
+msgid "Open in the image editor"
+msgstr "画像エディターで開く"
+
+msgid "Open with the default program"
+msgstr "既定のプログラムで開く"
+
+msgid "Open, go up"
+msgstr "開く、上の階層へ"
+
+msgid "Pack, unpack"
+msgstr "圧縮、展開"
+
+msgid "Pack..."
+msgstr "圧縮..."
+
+msgid "Paste"
+msgstr "貼り付け"
+
+msgid "Pasted picture"
+msgstr "貼り付けた画像"
+
+msgid "Pause"
+msgstr "一時停止"
+
+msgid "Pause, one frame back or forward"
+msgstr "一時停止、1 コマ戻る・進む"
+
+msgid "Pictures, RAW, PDF, Office, books, video, music, drawings, archives, text..."
+msgstr "画像、RAW、PDF、Office、電子書籍、動画、音楽、図面、圧縮ファイル、テキスト..."
+
+msgid "Place"
+msgstr "場所"
+
+msgid "Play video and sound right away"
+msgstr "動画と音声をすぐに再生"
+
+msgid "Previous and next file"
+msgstr "前のファイル、次のファイル"
+
+msgid "Previous and next page"
+msgstr "前のページ、次のページ"
+
+msgid "Previous chapter"
+msgstr "前の章"
+
+msgid "Previous file"
+msgstr "前のファイル"
+
+msgid "Previous page"
+msgstr "前のページ"
+
+msgid "Properties"
+msgstr "プロパティ"
+
+msgid "Quick view"
+msgstr "クイック表示"
+
+msgid "Quick view in the other pane"
+msgstr "反対側でクイック表示"
+
+msgid "Refresh"
+msgstr "最新の情報に更新"
+
+msgid "Rename"
+msgstr "名前の変更"
+
+msgid "Rename many files"
+msgstr "ファイル名の一括変更"
+
+msgid "Rename, move, copy, delete"
+msgstr "名前の変更、移動、コピー、削除"
+
+msgid "Rename, rename many"
+msgstr "名前の変更、一括変更"
+
+msgid "Rename..."
+msgstr "名前の変更..."
+
+msgid "Renamed:"
+msgstr "名前を変更しました:"
+
+msgid "Replace"
+msgstr "置き換える"
+
+msgid "Replace if older"
+msgstr "古い場合だけ置き換える"
+
+msgid "Right:"
+msgstr "右:"
+
+msgid "Rotate right, left, flip"
+msgstr "右・左に回転、反転"
+
+msgid "Same folder on the other side"
+msgstr "反対側で同じフォルダーを開く"
+
+msgid "Save as, edit, print"
+msgstr "名前を付けて保存、編集、印刷"
+
+msgid "Saved"
+msgstr "保存しました"
+
+msgid "Select an area (or Shift + drag)"
+msgstr "範囲を選択 (または Shift + ドラッグ)"
+
+msgid "Select an area, crop"
+msgstr "範囲を選択、切り抜き"
+
+msgid "Set as wallpaper"
+msgstr "壁紙に設定"
+
+msgid "Show as"
+msgstr "表示方法"
+
+msgid "Show in Explorer"
+msgstr "エクスプローラーで表示"
+
+msgid "Show in the file manager"
+msgstr "ファイルマネージャーで表示"
+
+msgid "Show on a map (opens the browser)"
+msgstr "地図で表示 (ブラウザーが開きます)"
+
+msgid "Shuffle"
+msgstr "シャッフル"
+
+msgid "Size (MB)"
+msgstr "サイズ (MB)"
+
+msgid "Skip"
+msgstr "スキップ"
+
+msgid "Slideshow"
+msgstr "スライドショー"
+
+msgid "Some items were not done"
+msgstr "処理できなかった項目があります"
+
+msgid "Sort by date"
+msgstr "日付で並べ替え"
+
+msgid "Sort by size"
+msgstr "サイズで並べ替え"
+
+msgid "Sort by type"
+msgstr "種類で並べ替え"
+
+msgid "Stop and close"
+msgstr "中止して閉じる"
+
+msgid "Stopped."
+msgstr "中止しました。"
+
+msgid "Subfolders too"
+msgstr "サブフォルダーも含める"
+
+msgid "Swap the panes"
+msgstr "左右を入れ替える"
+
+msgid "Swap the panes, same folder on both"
+msgstr "左右を入れ替える、両側で同じフォルダー"
+
+msgid "Synchronize"
+msgstr "同期"
+
+msgid "Synchronizing"
+msgstr "同期中"
+
+msgid "Taken"
+msgstr "撮影日時"
+
+msgid "The changes are not saved"
+msgstr "変更が保存されていません"
+
+msgid "The copy is incomplete, so the original was kept."
+msgstr "コピーが不完全なため、元のファイルを残しました。"
+
+msgid "The file is damaged."
+msgstr "ファイルが壊れています。"
+
+msgid "The file itself has not been changed. Save a copy first?"
+msgstr "元のファイルは変更されていません。先にコピーを保存しますか?"
+
+msgid "The other pane"
+msgstr "反対側へ"
+
+msgid "The two folders have the same files."
+msgstr "2 つのフォルダーのファイルは同じです。"
+
+msgid "The wallpaper was changed."
+msgstr "壁紙を変更しました。"
+
+msgid "There is already a file with this name."
+msgstr "同じ名前のファイルが既にあります。"
+
+msgid "There is already a folder with this name."
+msgstr "同じ名前のフォルダーが既にあります。"
+
+msgid "There is nothing to view in this folder."
+msgstr "このフォルダーには表示できるものがありません。"
+
+msgid "These will be deleted for good and cannot be brought back:"
+msgstr "次の項目は完全に削除され、元に戻せません:"
+
+msgid "This archive is locked. Open it with F3 to type the password."
+msgstr "この圧縮ファイルはロックされています。F3 で開いてパスワードを入力してください。"
+
+msgid "This file is very long; only the first part is shown."
+msgstr "このファイルは非常に長いため、最初の部分だけを表示しています。"
+
+msgid "This is a folder."
+msgstr "これはフォルダーです。"
+
+msgid "This is a link to another place and was not copied."
+msgstr "これは別の場所へのリンクのため、コピーしませんでした。"
+
+msgid "This name cannot be used:"
+msgstr "この名前は使えません:"
+
+msgid "Thumbnails"
+msgstr "サムネイル"
+
+msgid "To"
+msgstr "コピー先・移動先"
+
+msgid "To the Recycle Bin"
+msgstr "ごみ箱へ"
+
+msgid "To the Recycle Bin:"
+msgstr "ごみ箱へ:"
+
+msgid "Two items would get the same name."
+msgstr "2 つの項目が同じ名前になります。"
+
+msgid "Type"
+msgstr "種類"
+
+msgid "Type a name first."
+msgstr "先に名前を入力してください。"
+
+msgid "Type a path"
+msgstr "パスを入力"
+
+msgid "Type the target folder."
+msgstr "コピー先のフォルダーを入力してください。"
+
+msgid "UPPER CASE"
+msgstr "大文字"
+
+msgid "Unchanged"
+msgstr "そのまま"
+
+msgid "Undo the changes"
+msgstr "変更を元に戻す"
+
+msgid "Unmark by name..."
+msgstr "名前で選択解除..."
+
+msgid "Unmark everything"
+msgstr "すべて選択解除"
+
+msgid "Unpack"
+msgstr "展開"
+
+msgid "Unpack..."
+msgstr "展開..."
+
+msgid "View and manage files"
+msgstr "ファイルの表示と管理"
+
+msgid "View, quick view in the other pane"
+msgstr "表示、反対側でクイック表示"
+
+msgid "Viewer"
+msgstr "ビューアー"
+
+msgid "Viewer - Ctrl-Alt-Kit"
+msgstr "ビューアー - Ctrl-Alt-Kit"
+
+msgid "Windows metafiles can only be shown on Windows."
+msgstr "Windows メタファイルは Windows でのみ表示できます。"
+
+msgid "Without Vietnamese marks"
+msgstr "ベトナム語の記号を外す"
+
+msgid "Work is still running"
+msgstr "まだ処理中です"
+
+msgid "Wrap long lines"
+msgstr "長い行を折り返す"
+
+msgid "Yes, start"
+msgstr "はい、開始"
+
+msgid "You can still look at it as text or as bytes, in the View menu."
+msgstr "「表示」メニューから、テキストまたはバイトとして見ることもできます。"
+
+msgid "Zoom at the pointer"
+msgstr "ポインターの位置で拡大・縮小"
+
+msgid "Zoom in"
+msgstr "拡大"
+
+msgid "Zoom in, out, 100%, fit"
+msgstr "拡大、縮小、100%、ウィンドウに合わせる"
+
+msgid "Zoom out"
+msgstr "縮小"
+
+msgid "a\\b\\c makes folders inside folders, a|b makes several"
+msgstr "a\\b\\c で入れ子のフォルダー、a|b で複数のフォルダーを作成"
+
+msgid "counter"
+msgstr "連番"
+
+msgid "date"
+msgstr "日付"
+
+msgid "drag"
+msgstr "ドラッグ"
+
+msgid "extension"
+msgstr "拡張子"
+
+msgid "fired"
+msgstr "発光"
+
+msgid "folder name"
+msgstr "フォルダー名"
+
+msgid "found"
+msgstr "件見つかりました"
+
+msgid "frame"
+msgstr "コマ"
+
+msgid "free"
+msgstr "空き"
+
+msgid "from"
+msgstr "から"
+
+msgid "from "
+msgstr "開始 "
+
+msgid "has"
+msgstr "空き:"
+
+msgid "letters 1 to 5 of the old name"
+msgstr "元の名前の 1～5 文字目"
+
+msgid "lower case"
+msgstr "小文字"
+
+msgid "marked"
+msgstr "選択中"
+
+msgid "off"
+msgstr "オフ"
+
+msgid "old name"
+msgstr "元の名前"
+
+msgid "page"
+msgstr "ページ"
+
+msgid "selected"
+msgstr "選択範囲"
+
+msgid "skipped"
+msgstr "スキップ"
+
+msgid "step "
+msgstr "増分 "
+
+msgid "to"
+msgstr "まで"
+
+msgid "wheel"
+msgstr "ホイール"
+
+msgid "with"
+msgstr "置換後"

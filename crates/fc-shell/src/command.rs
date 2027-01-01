@@ -27,6 +27,8 @@ enum Kind {
     Configure { title: &'static str },
     /// Mở cửa sổ cắt hoặc ghép với các file đang chọn.
     Cut { title: &'static str, option: &'static str, at_least: usize },
+    /// Xem file, hoặc mở thư mục trong trình quản lý file.
+    Show { title: &'static str, option: &'static str, folders: bool },
     /// Nhóm công cụ theo loại file.
     Tools { title: &'static str, tools: Vec<&'static Tool> },
     Tool { tool: &'static Tool },
@@ -59,6 +61,11 @@ fn from_menu(item: MenuItem) -> IExplorerCommand {
     })
 }
 
+/// Xem thì cần toàn file; trình quản lý file có hai khung nên nhận một hoặc hai thư mục.
+fn can_show(selection: &Selection, folders: bool) -> bool {
+    if folders { selection.files == 0 && (1..=2).contains(&selection.folders) } else { selection.folders == 0 && selection.files > 0 }
+}
+
 fn duplicate(text: &str) -> Result<PWSTR> {
     unsafe { SHStrDupW(&HSTRING::from(text)) }
 }
@@ -73,7 +80,7 @@ impl IExplorerCommand_Impl for Command_Impl {
             Kind::Root { .. } => duplicate("Ctrl-Alt-Kit"),
             Kind::Folder { name, .. } | Kind::Preset { name, .. } => duplicate(name),
             Kind::Separator => Err(E_NOTIMPL.into()),
-            Kind::Configure { title } | Kind::Cut { title, .. } | Kind::Tools { title, .. } => duplicate(title),
+            Kind::Configure { title } | Kind::Show { title, .. } | Kind::Cut { title, .. } | Kind::Tools { title, .. } => duplicate(title),
             Kind::Tool { tool } => duplicate(tool.name()),
             Kind::Recipes { .. } => duplicate(tr("Recipes", "Quy trình")),
             Kind::Recipe { recipe } => duplicate(recipe.title()),
@@ -105,6 +112,10 @@ impl IExplorerCommand_Impl for Command_Impl {
             }
             if let (Kind::Recipe { recipe }, Some(items)) = (&self.kind, items.as_ref()) {
                 let usable = recipe.accepts(&Selection::of(&selection::paths(items)?));
+                return Ok(if usable { enabled } else { hidden });
+            }
+            if let (Kind::Show { folders, .. }, Some(items)) = (&self.kind, items.as_ref()) {
+                let usable = can_show(&Selection::of(&selection::paths(items)?), *folders);
                 return Ok(if usable { enabled } else { hidden });
             }
             if let (Kind::Cut { at_least, .. }, Some(items)) = (&self.kind, items.as_ref()) {
@@ -154,7 +165,7 @@ impl IExplorerCommand_Impl for Command_Impl {
                 let files = selection::paths(items.ok()?)?;
                 selection::launch(&selection::file_arguments(&["--recipe", &recipe.name], &files).map_err(failure)?)
             }
-            Kind::Cut { option, .. } => {
+            Kind::Cut { option, .. } | Kind::Show { option, .. } => {
                 let files = selection::paths(items.ok()?)?;
                 selection::launch(&selection::file_arguments(&[option], &files).map_err(failure)?)
             }
@@ -190,7 +201,10 @@ impl IExplorerCommand_Impl for Command_Impl {
                     let only_files = selection.as_ref().is_none_or(|s| s.folders == 0);
                     let presets = if only_files { menu::build(&settings.presets, &extensions) } else { Vec::new() };
                     lang::set(&settings.language);
-                    // Thứ người dùng tự chọn đứng trên cùng: công cụ đã ghim, rồi quy trình.
+                    let show = [(tr("View", "Xem"), "--view", false), (tr("Open in the file manager", "Mở trong trình quản lý file"), "--files", true)];
+                    let show = show.into_iter().filter(|(.., folders)| selection.as_ref().is_none_or(|s| can_show(s, *folders)));
+                    let show: Vec<_> = show.map(|(title, option, folders)| command(Kind::Show { title, option, folders })).collect();
+                    // Rồi tới thứ người dùng tự chọn: công cụ đã ghim, quy trình.
                     let fits = |tool: &Tool| selection.as_ref().is_none_or(|s| tool.accepts(s));
                     let mut commands: Vec<_> = settings.pinned_tools().filter(|t| fits(t)).map(|tool| command(Kind::Tool { tool })).collect();
                     let recipes: Vec<Recipe> = settings.recipes.iter().filter(|r| selection.as_ref().is_none_or(|s| r.accepts(s))).cloned().collect();
@@ -199,6 +213,7 @@ impl IExplorerCommand_Impl for Command_Impl {
                     } else {
                         commands.extend(recipes.into_iter().map(|recipe| command(Kind::Recipe { recipe })));
                     }
+                    commands.splice(0..0, show);
                     if !commands.is_empty() && !presets.is_empty() {
                         commands.push(command(Kind::Separator));
                     }

@@ -6,7 +6,8 @@
 
 Bộ công cụ trong menu chuột phải của Windows Explorer: bấm phải vào file hoặc thư mục, chọn việc cần làm. Gồm chuyển đổi và
 nén file (viết lại bằng Rust từ [Tichau/FileConverter](https://github.com/Tichau/FileConverter)), công cụ theo từng loại
-file, chụp và quay màn hình kiểu FastStone Capture, cắt ghép video không mã hoá lại kiểu LosslessCut.
+file, chụp và quay màn hình kiểu FastStone Capture, cắt ghép video không mã hoá lại kiểu LosslessCut, trình xem cho hầu hết mọi loại file và trình
+quản lý file hai khung.
 
 Trước bản 0.4.0 ứng dụng tên là File Converter (Rust). Bản mới cài đè lên bản cũ và giữ nguyên thiết lập. Vài tên bên trong
 vẫn như cũ để cài đè được: `FileConverterShell.dll`, `FileConverterMenu.msix`, thư mục `%LOCALAPPDATA%\FileConverterRust`.
@@ -49,6 +50,38 @@ Giao diện, menu chuột phải và bộ cài có 8 ngôn ngữ: Tiếng Anh, T
 
 Tiếng Anh và tiếng Việt nằm trong mã nguồn, các ngôn ngữ khác nằm ở `crates/fc-model/lang/*.po` (sửa được bằng Poedit) và
 `installer/languages.nsh`. `cargo test -p fc-model` báo câu nào còn thiếu bản dịch.
+
+## Xem file
+
+Bấm phải vào file, chọn *Xem*. Phím mũi tên để qua file khác trong thư mục, `F11` xem toàn màn hình, `F1` liệt kê các phím.
+
+| Loại | Mở được |
+|---|---|
+| Ảnh | JPG, PNG, WebP, AVIF, HEIC, JPEG XL, JPEG 2000, JPEG XR, TIFF, GIF, BMP, TGA, PCX, PSD, XCF, KRA, ORA, PSP, DDS, EXR, HDR, DICOM, FITS, WSQ, DjVu, biểu tượng, ảnh đời cũ của Amiga, Atari, C64, Mac và nhiều loại khác |
+| Ảnh RAW | CR2, CR3, NEF, ARW, DNG, RAF, ORF, RW2 và các máy khác |
+| Bản vẽ | SVG, DXF, DWG, HP-GL, WMF, EMF; EPS và PostScript khi máy có Ghostscript |
+| Tài liệu | PDF, EPUB, MOBI, AZW3, FB2, CBZ, CBR, Markdown, HTML, Word, Excel, CSV, PowerPoint |
+| Phim, nhạc | Mọi thứ ffmpeg đọc được, và MIDI |
+| Khác | Phông chữ, danh sách trong file nén, chữ ở mọi bảng mã, byte của file bất kỳ |
+
+Phần đọc định dạng là của dự án này hoặc mã nguồn mở; plugin của IrfanView là mã đóng nên không dùng. Chưa mở được: MrSID, ECW, CGM,
+JPM, FPX. Ảnh RAW thường hiện ảnh mà máy ảnh lưu sẵn bên trong. Word và PowerPoint hiện đúng cách trình bày khi máy có Microsoft
+Office, không có thì chỉ hiện chữ.
+
+## Quản lý file
+
+Bấm *Quản lý file* ở cửa sổ chính, hoặc bấm phải vào thư mục. Hai khung trái phải, mỗi khung có nhiều thẻ.
+
+| Phím | Việc |
+|---|---|
+| F3, F4 | Xem, sửa |
+| F5, F6 | Chép, chuyển sang bên kia |
+| F7, F8 | Tạo thư mục, bỏ vào Thùng rác |
+| Alt + F5, Alt + F9 | Nén, giải nén |
+| Ctrl + M, Ctrl + Q, Alt + F7 | Đổi tên hàng loạt, xem nhanh, tìm file |
+
+File nén mở ra như thư mục; muốn sửa file bên trong thì chép ra trước. Chưa có FTP, và chưa kéo file ra Explorer được (dùng Ctrl + C,
+Ctrl + V).
 
 ## Sách điện tử
 
@@ -238,6 +271,8 @@ CtrlAltKit.exe --tool crop-ratio --option ratio=9:16 --option mode=blur --no-win
 CtrlAltKit.exe --list-components
 CtrlAltKit.exe --install-component tinyasr-vi
 CtrlAltKit.exe --remove-component tinyasr-vi
+CtrlAltKit.exe --view anh.psd
+CtrlAltKit.exe --files C:\trai D:\phai
 CtrlAltKit.exe --help
 ```
 
@@ -252,6 +287,8 @@ CtrlAltKit.exe --help
 | `sea-g2p` | Đổi chữ tiếng Việt thành âm vị cho VieNeu-TTS (Apache-2.0, bản rút gọn) |
 | `tinyasr` | Bộ chép lời nhẹ (Apache-2.0, bản chép bỏ phần AVX-512) |
 | `fc-cut` | Cắt, ghép, sửa track không mã hoá lại; đọc file bằng ffmpeg |
+| `fc-view` | Mở mọi loại file cho trình xem: ảnh, trang, chữ, bảng |
+| `fc-files` | Chép, chuyển, so sánh, đổi tên và tìm file cho trình quản lý file |
 | `fc-tools` | Công cụ theo loại file: ảnh, video, tài liệu, bảng tính, thư mục, file nén, gửi và khoá; thành phần AI tải thêm |
 | `fc-app` | `CtrlAltKit.exe`: giao diện egui và dòng lệnh |
 | `fc-shell` | `FileConverterShell.dll`: menu chuột phải (`IExplorerCommand`) |
@@ -265,7 +302,7 @@ CtrlAltKit.exe --help
 | Word, Excel, PowerPoint | Microsoft Office đã cài trên máy; DOCX thành sách thì không cần |
 | Sách điện tử | Rust; dàn trang PDF bằng Microsoft Edge |
 
-Trừ bản portable, thiết lập nằm ở `%LOCALAPPDATA%\FileConverterRust\Settings.user.xml` (phần chụp và quay ở `Capture.json`, phần công cụ ở `Tools.json` cùng thư mục). Lần đầu chạy, thiết lập của bản .NET được đọc
+Trừ bản portable, thiết lập nằm ở `%LOCALAPPDATA%\FileConverterRust\Settings.user.xml` (phần chụp và quay ở `Capture.json`, phần công cụ ở `Tools.json`, trình xem ở `View.json`, quản lý file ở `Files.json` cùng thư mục). Lần đầu chạy, thiết lập của bản .NET được đọc
 sang nếu có; file của bản .NET không bao giờ bị sửa.
 
 Ứng dụng từng tên là File Converter (Rust) rồi RightKit. Vài mã bên trong (`FileConverterShell.dll`, thư mục `FileConverterRust`) giữ tên

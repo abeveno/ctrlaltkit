@@ -27,7 +27,7 @@ pub mod share;
 pub mod spelling;
 #[cfg_attr(not(windows), path = "speech/mac.rs")]
 pub mod speech;
-mod system;
+pub mod system;
 pub mod table;
 pub mod text;
 pub mod update;

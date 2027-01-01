@@ -25,6 +25,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
+name = "adler32"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "aae1277d39aeec15cb388266ecc24b11c80469deae6067e17a1a7aa9e5c1f234"
+
+[[package]]
 name = "aes"
 version = "0.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -411,6 +417,105 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f3a53fac24f34a81bc9954b5d6cfce0c21e18ec6959f44f56e8e90e4bb7c346c"
 dependencies = [
  "libbz2-rs-sys",
+]
+
+[[package]]
+name = "cadrender"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1035ecb07fbc9de92d45bcba1a80d69440d66dd6db249fafd9ba7286dbda6411"
+dependencies = [
+ "cadrender-core",
+ "cadrender-dwg-scene",
+ "cadrender-dxf",
+ "cadrender-image",
+ "cadrender-raster",
+ "cadrender-svg",
+ "rayon",
+]
+
+[[package]]
+name = "cadrender-acis"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "08e013a65b3d9174a341db7ebd176cd2c452d596a4448f7dd4c0c0dd762b0627"
+dependencies = [
+ "cadrender-core",
+]
+
+[[package]]
+name = "cadrender-core"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3236634417f8b9c64e8c12174d5abc171e2598c48df81863d81506751bef5316"
+dependencies = [
+ "rayon",
+ "ttf-parser",
+]
+
+[[package]]
+name = "cadrender-dwg"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3d046962d079c388254d33e8a801a22b8da95037b7f96f6b7f56922c033d4738"
+dependencies = [
+ "memmap2",
+ "rayon",
+]
+
+[[package]]
+name = "cadrender-dwg-scene"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "33a0ad7d23f276e27e22ef6fda7206eb709889243e8230fe7f84b41263e99d7e"
+dependencies = [
+ "cadrender-acis",
+ "cadrender-core",
+ "cadrender-dwg",
+]
+
+[[package]]
+name = "cadrender-dxf"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4a2c3bc88eec4ed06adbb25aba70e2d566388ec95007ec24d96374b1ba27f9f8"
+dependencies = [
+ "cadrender-acis",
+ "cadrender-core",
+ "memchr",
+ "memmap2",
+]
+
+[[package]]
+name = "cadrender-image"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "79f9151484c8c5b23b820b426cf21fa5d43bcddb57b5991800a8644799567334"
+dependencies = [
+ "cadrender-core",
+ "jpeg-decoder",
+ "png 0.17.16",
+]
+
+[[package]]
+name = "cadrender-raster"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7813da43869c5072fb7e8f56db20e9b523beb5c23ea0a30a723a2067a023a68e"
+dependencies = [
+ "cadrender-core",
+ "crc32fast",
+ "fdeflate",
+ "tiny-skia",
+]
+
+[[package]]
+name = "cadrender-svg"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9e72698463a578474b67956663f97bb35bf920f7660e65f54c242a007aa8e0fc"
+dependencies = [
+ "cadrender-core",
 ]
 
 [[package]]
@@ -808,6 +913,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "djvu"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4b61586a33f85858095c659ce3a5c810adca1f14f023939df847a765b4d07bc8"
+dependencies = [
+ "self_cell",
+]
+
+[[package]]
 name = "dlib"
 version = "0.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1102,15 +1216,18 @@ checksum = "caf1079563223d5d59d83c85886a56e586cfd5c1a26292e971a0fa266531ac5a"
 
 [[package]]
 name = "fc-app"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "eframe",
+ "fc-book",
  "fc-capture",
  "fc-cut",
  "fc-engine",
+ "fc-files",
  "fc-model",
  "fc-tools",
+ "fc-view",
  "image",
  "rfd",
  "serde",
@@ -1123,7 +1240,7 @@ dependencies = [
 
 [[package]]
 name = "fc-book"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "encoding_rs",
@@ -1140,7 +1257,7 @@ dependencies = [
 
 [[package]]
 name = "fc-capture"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "fast_image_resize",
@@ -1157,7 +1274,7 @@ dependencies = [
 
 [[package]]
 name = "fc-cut"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "fc-capture",
@@ -1171,7 +1288,7 @@ dependencies = [
 
 [[package]]
 name = "fc-engine"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "fast_image_resize",
@@ -1189,8 +1306,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "fc-files"
+version = "0.14.0"
+dependencies = [
+ "anyhow",
+ "fc-engine",
+ "fc-model",
+ "fc-tools",
+ "tempfile",
+ "windows",
+]
+
+[[package]]
 name = "fc-model"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "roxmltree 0.20.0",
@@ -1199,7 +1328,7 @@ dependencies = [
 
 [[package]]
 name = "fc-shell"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "fc-model",
  "tempfile",
@@ -1210,7 +1339,7 @@ dependencies = [
 
 [[package]]
 name = "fc-tools"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "blake3",
@@ -1250,6 +1379,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "fc-view"
+version = "0.14.0"
+dependencies = [
+ "anyhow",
+ "cadrender",
+ "cadrender-core",
+ "djvu",
+ "fax",
+ "fc-book",
+ "fc-engine",
+ "fc-model",
+ "fc-tools",
+ "flate2",
+ "flif",
+ "image",
+ "moxcms",
+ "resvg",
+ "tempfile",
+ "ttf-parser",
+ "windows",
+ "wsq-codec",
+ "zip",
+]
+
+[[package]]
 name = "fdeflate"
 version = "0.3.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1283,6 +1437,16 @@ dependencies = [
  "crc32fast",
  "miniz_oxide 0.9.1",
  "zlib-rs",
+]
+
+[[package]]
+name = "flif"
+version = "0.4.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3b31f4ecb023f49addf409c2a0699a85ca40f60ed40cf22ba57d4e5a95fb940c"
+dependencies = [
+ "inflate",
+ "num-traits",
 ]
 
 [[package]]
@@ -1683,6 +1847,7 @@ dependencies = [
  "moxcms",
  "num-traits",
  "png 0.18.1",
+ "qoi",
  "ravif",
  "rayon",
  "tiff",
@@ -1720,6 +1885,15 @@ checksum = "79f7d9f3c5adb32b20c91a75e49ba642d67cf8a0c3df7432e685f2bfefa14b78"
 dependencies = [
  "equivalent",
  "hashbrown",
+]
+
+[[package]]
+name = "inflate"
+version = "0.4.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1cdb29978cc5797bd8dcc8e5bf7de604891df2a8dc576973d71a281e916db2ff"
+dependencies = [
+ "adler32",
 ]
 
 [[package]]
@@ -1824,6 +1998,12 @@ dependencies = [
  "getrandom 0.4.4",
  "libc",
 ]
+
+[[package]]
+name = "jpeg-decoder"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "00810f1d8b74be64b13dbf3db89ac67740615d6c891f0e7b6179326533011a07"
 
 [[package]]
 name = "jpeg-encoder"
@@ -2850,6 +3030,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d55d956fa96f5ec02be2e13af0e20391a5aa83d6a074e3ad368959d0fab299ea"
 
 [[package]]
+name = "qoi"
+version = "0.4.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7f6d64c71eb498fe9eae14ce4ec935c555749aef511cca85b5568910d6e48001"
+dependencies = [
+ "bytemuck",
+]
+
+[[package]]
 name = "qrcode"
 version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3291,6 +3480,12 @@ dependencies = [
  "regex",
  "unicode-normalization",
 ]
+
+[[package]]
+name = "self_cell"
+version = "1.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2ab42ca02749e120097e328d91d415325bdf43b1c72c4c8badf37375fe40a813"
 
 [[package]]
 name = "semver"
@@ -4555,6 +4750,12 @@ name = "writeable"
 version = "0.6.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
+
+[[package]]
+name = "wsq-codec"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b24da52b6a30fe680c1b90739f89229127ea6b8d11b3116d99cf5c21d709cc16"
 
 [[package]]
 name = "x11rb"

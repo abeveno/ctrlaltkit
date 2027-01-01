@@ -4535,3 +4535,777 @@ msgstr "인물 추가"
 # Đang dịch...
 msgid "Translating..."
 msgstr "번역하는 중..."
+
+msgid " days"
+msgstr " 일"
+
+msgid " digits"
+msgstr " 자리"
+
+msgid " s per picture"
+msgstr " 초(사진당)"
+
+msgid "*.jpg;*.png or part of a name"
+msgstr "*.jpg;*.png 또는 이름 일부"
+
+msgid "0 = no limit"
+msgstr "0 = 제한 없음"
+
+msgid "<folder>"
+msgstr "<폴더>"
+
+msgid "A folder cannot be put inside itself."
+msgstr "폴더를 자기 자신 안에 넣을 수 없습니다."
+
+msgid "A whole drive cannot be copied this way."
+msgstr "드라이브 전체는 이 방법으로 복사할 수 없습니다."
+
+msgid "A whole drive is never deleted."
+msgstr "드라이브 전체는 절대 삭제하지 않습니다."
+
+msgid "Add this folder"
+msgstr "이 폴더 추가"
+
+msgid "Aperture"
+msgstr "조리개"
+
+msgid "Artist"
+msgstr "작가"
+
+msgid "Auto adjust colors"
+msgstr "색 자동 조정"
+
+msgid "Back, forward"
+msgstr "뒤로, 앞으로"
+
+msgid "By file type"
+msgstr "파일 형식에 따라"
+
+msgid "Bytes (hex)"
+msgstr "바이트(16진수)"
+
+msgid "Camera"
+msgstr "카메라"
+
+msgid "Cannot open this MIDI file."
+msgstr "이 MIDI 파일을 열 수 없습니다."
+
+msgid "Capital First Letters"
+msgstr "단어 첫 글자 대문자"
+
+msgid "Changed in the last"
+msgstr "최근 수정 기간"
+
+msgid "Choose an archive first."
+msgstr "먼저 압축 파일을 선택하세요."
+
+msgid "Click to change"
+msgstr "클릭하여 변경"
+
+msgid "Click to type a path"
+msgstr "클릭하여 경로 입력"
+
+msgid "Close this tab"
+msgstr "이 탭 닫기"
+
+msgid "Commands"
+msgstr "명령"
+
+msgid "Compare"
+msgstr "비교"
+
+msgid "Compare and synchronize folders"
+msgstr "폴더 비교 및 동기화"
+
+msgid "Compare the contents (slow)"
+msgstr "내용까지 비교(느림)"
+
+msgid "Containing text"
+msgstr "포함된 텍스트"
+
+msgid "Content"
+msgstr "내용"
+
+msgid "Convert to another format..."
+msgstr "다른 형식으로 변환..."
+
+msgid "Copied"
+msgstr "복사됨"
+
+msgid "Copied to"
+msgstr "복사한 위치:"
+
+msgid "Copy as path"
+msgstr "경로로 복사"
+
+msgid "Copy the file"
+msgstr "파일 복사"
+
+msgid "Copy to"
+msgstr "복사할 위치"
+
+msgid "Copy to the other side"
+msgstr "반대쪽으로 복사"
+
+msgid "Copy to..."
+msgstr "복사 위치..."
+
+msgid "Copy, move to the other side"
+msgstr "반대쪽으로 복사, 이동"
+
+msgid "Copying to"
+msgstr "복사 중:"
+
+msgid "Copyright"
+msgstr "저작권"
+
+msgid "Count folder sizes"
+msgstr "폴더 크기 계산"
+
+msgid "Counter"
+msgstr "일련번호"
+
+msgid "Create"
+msgstr "만들기"
+
+msgid "Crop to the selection"
+msgstr "선택 영역으로 자르기"
+
+msgid "Cut"
+msgstr "잘라내기"
+
+msgid "Cut. Press Ctrl+V in the target folder."
+msgstr "잘라냈습니다. 대상 폴더에서 Ctrl+V를 누르세요."
+
+msgid "Date"
+msgstr "날짜"
+
+msgid "Delete for good"
+msgstr "영구 삭제"
+
+msgid "Deleting"
+msgstr "삭제 중"
+
+msgid "Description"
+msgstr "설명"
+
+msgid "Discard"
+msgstr "저장 안 함"
+
+msgid "Do the same for the rest"
+msgstr "나머지도 똑같이 처리"
+
+msgid "Done:"
+msgstr "완료:"
+
+msgid "Drop any file here to view it"
+msgstr "아무 파일이나 여기에 끌어다 놓으면 볼 수 있습니다"
+
+msgid "Existing"
+msgstr "기존 파일"
+
+msgid "Exposure"
+msgstr "노출 시간"
+
+msgid "Exposure bias"
+msgstr "노출 보정"
+
+msgid "Favorites"
+msgstr "즐겨찾기"
+
+msgid "File manager"
+msgstr "파일 관리자"
+
+msgid "Files - Ctrl-Alt-Kit"
+msgstr "파일 - Ctrl-Alt-Kit"
+
+msgid "Files already copied stay, the unfinished one is removed."
+msgstr "이미 복사된 파일은 남고, 끝나지 않은 파일은 지워집니다."
+
+msgid "Files cannot be put into an archive here. Use Pack instead."
+msgstr "여기서는 압축 파일에 파일을 넣을 수 없습니다. 압축 기능을 사용하세요."
+
+msgid "Files inside an archive cannot be changed here. Copy them out first (F5)."
+msgstr "압축 파일 안의 파일은 여기서 바꿀 수 없습니다. 먼저 밖으로 복사하세요(F5)."
+
+msgid "Filter"
+msgstr "필터"
+
+msgid "Filter by name"
+msgstr "이름으로 필터"
+
+msgid "Find files"
+msgstr "파일 찾기"
+
+msgid "Find files..."
+msgstr "파일 찾기..."
+
+msgid "Find in text or bytes"
+msgstr "텍스트나 바이트에서 찾기"
+
+msgid "Find..."
+msgstr "찾기..."
+
+msgid "Fit large pictures only"
+msgstr "큰 사진만 창에 맞춤"
+
+msgid "Fit to the width"
+msgstr "너비에 맞춤"
+
+msgid "Fit to the window"
+msgstr "창에 맞춤"
+
+msgid "Focal length"
+msgstr "초점 거리"
+
+msgid "Go through every kind of file"
+msgstr "모든 종류의 파일 넘겨 보기"
+
+msgid "Go to page"
+msgstr "페이지로 이동"
+
+msgid "Go to the file"
+msgstr "파일 위치로 이동"
+
+msgid "Hidden files"
+msgstr "숨김 파일"
+
+msgid "Hidden files too"
+msgstr "숨김 파일 포함"
+
+msgid "Hidden files, refresh"
+msgstr "숨김 파일, 새로 고침"
+
+msgid "Hide identical files"
+msgstr "같은 파일 숨기기"
+
+msgid "Information and EXIF"
+msgstr "정보와 EXIF"
+
+msgid "Install Ghostscript to see PostScript files; this one has no preview inside."
+msgstr "PostScript 파일을 보려면 Ghostscript를 설치하세요. 이 파일에는 미리 보기가 없습니다."
+
+msgid "Invert the marks"
+msgstr "선택 반전"
+
+msgid "It already exists:"
+msgstr "이미 있습니다:"
+
+msgid "Jump to a name"
+msgstr "이름으로 이동"
+
+msgid "Keep both"
+msgstr "둘 다 유지"
+
+msgid "Keep proportions"
+msgstr "비율 유지"
+
+msgid "Keys"
+msgstr "단축키"
+
+msgid "Leave full screen, close"
+msgstr "전체 화면 종료, 닫기"
+
+msgid "Left:"
+msgstr "왼쪽:"
+
+msgid "Lens"
+msgstr "렌즈"
+
+msgid "Letters"
+msgstr "대소문자"
+
+msgid "Loop"
+msgstr "반복"
+
+msgid "MIDI files can only be played on Windows."
+msgstr "MIDI 파일은 Windows에서만 재생할 수 있습니다."
+
+msgid "Make the right side the same as the left"
+msgstr "오른쪽을 왼쪽과 똑같이 만들기"
+
+msgid "Mark"
+msgstr "선택"
+
+msgid "Mark (Space also counts a folder's size)"
+msgstr "선택(스페이스는 폴더 크기도 계산)"
+
+msgid "Mark by name, unmark, invert"
+msgstr "이름으로 선택, 선택 해제, 반전"
+
+msgid "Mark by name..."
+msgstr "이름으로 선택..."
+
+msgid "Mark everything"
+msgstr "모두 선택"
+
+msgid "Mark newer and missing files"
+msgstr "더 새롭거나 반대쪽에 없는 파일 선택"
+
+msgid "Match case"
+msgstr "대소문자 구분"
+
+msgid "Microsoft Office is needed to show the layout; only the text is shown."
+msgstr "레이아웃을 보려면 Microsoft Office가 필요합니다. 텍스트만 표시합니다."
+
+msgid "Move"
+msgstr "이동"
+
+msgid "Move these to the Recycle Bin?"
+msgstr "이 항목들을 휴지통으로 옮길까요?"
+
+msgid "Move this file to the Recycle Bin?"
+msgstr "이 파일을 휴지통으로 옮길까요?"
+
+msgid "Move to"
+msgstr "이동할 위치"
+
+msgid "Move to the other side"
+msgstr "반대쪽으로 이동"
+
+msgid "Move to..."
+msgstr "이동 위치..."
+
+msgid "Moved to"
+msgstr "이동한 위치:"
+
+msgid "Moved to the Recycle Bin:"
+msgstr "휴지통으로 옮김:"
+
+msgid "Moving to"
+msgstr "이동 중:"
+
+msgid "New folder"
+msgstr "새 폴더"
+
+msgid "New name"
+msgstr "새 이름"
+
+msgid "New tab"
+msgstr "새 탭"
+
+msgid "New tab, close the tab"
+msgstr "새 탭, 탭 닫기"
+
+msgid "Newest first"
+msgstr "최신순"
+
+msgid "Next and previous files"
+msgstr "파일 넘기는 순서"
+
+msgid "Next chapter"
+msgstr "다음 장"
+
+msgid "Next file"
+msgstr "다음 파일"
+
+msgid "Next page"
+msgstr "다음 페이지"
+
+msgid "Not enough room on the target drive: needs"
+msgstr "대상 드라이브 공간이 부족합니다. 필요:"
+
+msgid "Not found"
+msgstr "찾을 수 없음"
+
+msgid "Nothing was renamed"
+msgstr "아무 이름도 바뀌지 않았습니다"
+
+msgid "Older copies will be replaced. Continue?"
+msgstr "오래된 파일은 바뀝니다. 계속할까요?"
+
+msgid "Only the preview picture inside the file is shown."
+msgstr "파일 안의 미리 보기 그림만 표시합니다."
+
+msgid "Open a different folder on each side first."
+msgstr "먼저 양쪽에 서로 다른 폴더를 여세요."
+
+msgid "Open a terminal here"
+msgstr "여기서 터미널 열기"
+
+msgid "Open in the file manager"
+msgstr "파일 관리자에서 열기"
+
+msgid "Open in the image editor"
+msgstr "이미지 편집기에서 열기"
+
+msgid "Open with the default program"
+msgstr "기본 프로그램으로 열기"
+
+msgid "Open, go up"
+msgstr "열기, 상위로"
+
+msgid "Pack, unpack"
+msgstr "압축, 압축 풀기"
+
+msgid "Pack..."
+msgstr "압축..."
+
+msgid "Paste"
+msgstr "붙여넣기"
+
+msgid "Pasted picture"
+msgstr "붙여넣은 그림"
+
+msgid "Pause"
+msgstr "일시 정지"
+
+msgid "Pause, one frame back or forward"
+msgstr "일시 정지, 한 프레임 뒤로/앞으로"
+
+msgid "Pictures, RAW, PDF, Office, books, video, music, drawings, archives, text..."
+msgstr "사진, RAW, PDF, Office, 책, 동영상, 음악, 도면, 압축 파일, 텍스트..."
+
+msgid "Place"
+msgstr "장소"
+
+msgid "Play video and sound right away"
+msgstr "동영상과 소리 바로 재생"
+
+msgid "Previous and next file"
+msgstr "이전, 다음 파일"
+
+msgid "Previous and next page"
+msgstr "이전, 다음 페이지"
+
+msgid "Previous chapter"
+msgstr "이전 장"
+
+msgid "Previous file"
+msgstr "이전 파일"
+
+msgid "Previous page"
+msgstr "이전 페이지"
+
+msgid "Properties"
+msgstr "속성"
+
+msgid "Quick view"
+msgstr "빠른 보기"
+
+msgid "Quick view in the other pane"
+msgstr "반대쪽 창에서 빠른 보기"
+
+msgid "Refresh"
+msgstr "새로 고침"
+
+msgid "Rename"
+msgstr "이름 바꾸기"
+
+msgid "Rename many files"
+msgstr "파일 이름 일괄 변경"
+
+msgid "Rename, move, copy, delete"
+msgstr "이름 바꾸기, 이동, 복사, 삭제"
+
+msgid "Rename, rename many"
+msgstr "이름 바꾸기, 일괄 변경"
+
+msgid "Rename..."
+msgstr "이름 바꾸기..."
+
+msgid "Renamed:"
+msgstr "이름 변경됨:"
+
+msgid "Replace"
+msgstr "바꾸기"
+
+msgid "Replace if older"
+msgstr "더 오래된 경우만 바꾸기"
+
+msgid "Right:"
+msgstr "오른쪽:"
+
+msgid "Rotate right, left, flip"
+msgstr "오른쪽·왼쪽 회전, 뒤집기"
+
+msgid "Same folder on the other side"
+msgstr "반대쪽에 같은 폴더 열기"
+
+msgid "Save as, edit, print"
+msgstr "다른 이름으로 저장, 편집, 인쇄"
+
+msgid "Saved"
+msgstr "저장됨"
+
+msgid "Select an area (or Shift + drag)"
+msgstr "영역 선택(또는 Shift + 드래그)"
+
+msgid "Select an area, crop"
+msgstr "영역 선택, 자르기"
+
+msgid "Set as wallpaper"
+msgstr "배경 화면으로 설정"
+
+msgid "Show as"
+msgstr "표시 방식"
+
+msgid "Show in Explorer"
+msgstr "탐색기에서 보기"
+
+msgid "Show in the file manager"
+msgstr "파일 관리자에서 보기"
+
+msgid "Show on a map (opens the browser)"
+msgstr "지도에서 보기(브라우저가 열림)"
+
+msgid "Shuffle"
+msgstr "무작위"
+
+msgid "Size (MB)"
+msgstr "크기(MB)"
+
+msgid "Skip"
+msgstr "건너뛰기"
+
+msgid "Slideshow"
+msgstr "슬라이드 쇼"
+
+msgid "Some items were not done"
+msgstr "처리하지 못한 항목이 있습니다"
+
+msgid "Sort by date"
+msgstr "날짜순 정렬"
+
+msgid "Sort by size"
+msgstr "크기순 정렬"
+
+msgid "Sort by type"
+msgstr "형식순 정렬"
+
+msgid "Stop and close"
+msgstr "중지하고 닫기"
+
+msgid "Stopped."
+msgstr "중지되었습니다."
+
+msgid "Subfolders too"
+msgstr "하위 폴더 포함"
+
+msgid "Swap the panes"
+msgstr "양쪽 창 바꾸기"
+
+msgid "Swap the panes, same folder on both"
+msgstr "양쪽 창 바꾸기, 양쪽에 같은 폴더"
+
+msgid "Synchronize"
+msgstr "동기화"
+
+msgid "Synchronizing"
+msgstr "동기화 중"
+
+msgid "Taken"
+msgstr "촬영 날짜"
+
+msgid "The changes are not saved"
+msgstr "변경 내용이 저장되지 않았습니다"
+
+msgid "The copy is incomplete, so the original was kept."
+msgstr "복사본이 완전하지 않아 원본을 남겨 두었습니다."
+
+msgid "The file is damaged."
+msgstr "파일이 손상되었습니다."
+
+msgid "The file itself has not been changed. Save a copy first?"
+msgstr "원본 파일은 바뀌지 않았습니다. 먼저 복사본을 저장할까요?"
+
+msgid "The other pane"
+msgstr "반대쪽 창"
+
+msgid "The two folders have the same files."
+msgstr "두 폴더의 파일이 같습니다."
+
+msgid "The wallpaper was changed."
+msgstr "배경 화면을 바꿨습니다."
+
+msgid "There is already a file with this name."
+msgstr "같은 이름의 파일이 이미 있습니다."
+
+msgid "There is already a folder with this name."
+msgstr "같은 이름의 폴더가 이미 있습니다."
+
+msgid "There is nothing to view in this folder."
+msgstr "이 폴더에는 볼 것이 없습니다."
+
+msgid "These will be deleted for good and cannot be brought back:"
+msgstr "다음 항목은 영구 삭제되며 되돌릴 수 없습니다:"
+
+msgid "This archive is locked. Open it with F3 to type the password."
+msgstr "이 압축 파일은 잠겨 있습니다. F3으로 열어 암호를 입력하세요."
+
+msgid "This file is very long; only the first part is shown."
+msgstr "파일이 매우 길어 앞부분만 표시합니다."
+
+msgid "This is a folder."
+msgstr "폴더입니다."
+
+msgid "This is a link to another place and was not copied."
+msgstr "다른 위치로 연결된 링크라서 복사하지 않았습니다."
+
+msgid "This name cannot be used:"
+msgstr "사용할 수 없는 이름입니다:"
+
+msgid "Thumbnails"
+msgstr "미리 보기 그림"
+
+msgid "To"
+msgstr "대상"
+
+msgid "To the Recycle Bin"
+msgstr "휴지통으로"
+
+msgid "To the Recycle Bin:"
+msgstr "휴지통으로:"
+
+msgid "Two items would get the same name."
+msgstr "두 항목의 이름이 같아집니다."
+
+msgid "Type"
+msgstr "형식"
+
+msgid "Type a name first."
+msgstr "먼저 이름을 입력하세요."
+
+msgid "Type a path"
+msgstr "경로 입력"
+
+msgid "Type the target folder."
+msgstr "대상 폴더를 입력하세요."
+
+msgid "UPPER CASE"
+msgstr "대문자"
+
+msgid "Unchanged"
+msgstr "그대로"
+
+msgid "Undo the changes"
+msgstr "변경 취소"
+
+msgid "Unmark by name..."
+msgstr "이름으로 선택 해제..."
+
+msgid "Unmark everything"
+msgstr "모두 선택 해제"
+
+msgid "Unpack"
+msgstr "압축 풀기"
+
+msgid "Unpack..."
+msgstr "압축 풀기..."
+
+msgid "View and manage files"
+msgstr "파일 보기 및 관리"
+
+msgid "View, quick view in the other pane"
+msgstr "보기, 반대쪽 창에서 빠른 보기"
+
+msgid "Viewer"
+msgstr "뷰어"
+
+msgid "Viewer - Ctrl-Alt-Kit"
+msgstr "뷰어 - Ctrl-Alt-Kit"
+
+msgid "Windows metafiles can only be shown on Windows."
+msgstr "Windows 메타파일은 Windows에서만 볼 수 있습니다."
+
+msgid "Without Vietnamese marks"
+msgstr "베트남어 부호 제거"
+
+msgid "Work is still running"
+msgstr "아직 작업이 진행 중입니다"
+
+msgid "Wrap long lines"
+msgstr "긴 줄 바꿈"
+
+msgid "Yes, start"
+msgstr "예, 시작"
+
+msgid "You can still look at it as text or as bytes, in the View menu."
+msgstr "보기 메뉴에서 텍스트나 바이트로는 볼 수 있습니다."
+
+msgid "Zoom at the pointer"
+msgstr "포인터 위치에서 확대/축소"
+
+msgid "Zoom in"
+msgstr "확대"
+
+msgid "Zoom in, out, 100%, fit"
+msgstr "확대, 축소, 100%, 창에 맞춤"
+
+msgid "Zoom out"
+msgstr "축소"
+
+msgid "a\\b\\c makes folders inside folders, a|b makes several"
+msgstr "a\\b\\c는 폴더 안에 폴더를, a|b는 여러 폴더를 만듭니다"
+
+msgid "counter"
+msgstr "일련번호"
+
+msgid "date"
+msgstr "날짜"
+
+msgid "drag"
+msgstr "드래그"
+
+msgid "extension"
+msgstr "확장자"
+
+msgid "fired"
+msgstr "터짐"
+
+msgid "folder name"
+msgstr "폴더 이름"
+
+msgid "found"
+msgstr "개 찾음"
+
+msgid "frame"
+msgstr "프레임"
+
+msgid "free"
+msgstr "남음"
+
+msgid "from"
+msgstr "최소"
+
+msgid "from "
+msgstr "시작 "
+
+msgid "has"
+msgstr "남은 공간:"
+
+msgid "letters 1 to 5 of the old name"
+msgstr "이전 이름의 1~5번째 글자"
+
+msgid "lower case"
+msgstr "소문자"
+
+msgid "marked"
+msgstr "선택"
+
+msgid "off"
+msgstr "꺼짐"
+
+msgid "old name"
+msgstr "이전 이름"
+
+msgid "page"
+msgstr "페이지"
+
+msgid "selected"
+msgstr "선택 영역"
+
+msgid "skipped"
+msgstr "건너뜀"
+
+msgid "step "
+msgstr "간격 "
+
+msgid "to"
+msgstr "최대"
+
+msgid "wheel"
+msgstr "휠"
+
+msgid "with"
+msgstr "바꿀 내용"

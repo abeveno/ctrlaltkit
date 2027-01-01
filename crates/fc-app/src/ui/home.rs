@@ -21,7 +21,7 @@ use crate::{capture, top_menu};
 use crate::shell_menu;
 
 /// Danh sách file đi qua một file tạm, vì dòng lệnh của Windows có giới hạn độ dài.
-fn launch_with(arguments: &[&str], files: &[PathBuf]) -> anyhow::Result<()> {
+pub fn launch_with(arguments: &[&str], files: &[PathBuf]) -> anyhow::Result<()> {
     let mut arguments: Vec<PathBuf> = arguments.iter().map(PathBuf::from).collect();
     if files.is_empty() {
         return launch(arguments);
@@ -347,6 +347,25 @@ impl Home {
         }
     }
 
+    /// Mở trình xem với các file đang có, hoặc trình quản lý file.
+    fn browse_tools(&mut self, ui: &mut egui::Ui) {
+        let mut result = None;
+        ui.horizontal(|ui| {
+            ui.strong(tr("View and manage files", "Xem và quản lý file"));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.button(tr("File manager", "Quản lý file")).clicked() {
+                    result = Some(launch(["--files"]));
+                }
+                if ui.button(tr("Viewer", "Trình xem")).clicked() {
+                    result = Some(launch_with(&["--view"], &self.files));
+                }
+            });
+        });
+        if let Some(result) = result {
+            self.error = result.err().map(|e| format!("{e:#}"));
+        }
+    }
+
     /// Mở cửa sổ cắt hoặc ghép, kèm các file đang có nếu chúng là video, âm thanh.
     fn cut_tools(&mut self, ui: &mut egui::Ui) {
         let extensions: Vec<String> = self.files.iter().map(|f| paths::extension_of(f)).collect();
@@ -422,6 +441,8 @@ impl Home {
     fn context_menu(&mut self, ui: &mut egui::Ui) {
         let registered = *self.registered.get_or_insert_with(shell_menu::is_registered);
         ui.add_space(6.0);
+        self.browse_tools(ui);
+        ui.separator();
         self.cut_tools(ui);
         ui.separator();
         self.capture_tools(ui);
@@ -453,6 +474,8 @@ impl Home {
         let registered = *self.registered.get_or_insert_with(shell_menu::is_registered);
         let hidden = registered && *self.hidden.get_or_insert_with(|| top_menu::is_supported() && !top_menu::has_folders());
         ui.add_space(6.0);
+        self.browse_tools(ui);
+        ui.separator();
         self.cut_tools(ui);
         ui.separator();
         self.capture_tools(ui);

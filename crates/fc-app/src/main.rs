@@ -86,6 +86,8 @@ fn main() -> ExitCode {
         Action::Edit { files, captured, title } => {
             ui::editor::run(files.into_iter().map(|f| ipc::Item { path: absolute(f), captured, title: title.clone() }).collect())
         }
+        Action::View(files) => ui::viewer::run(files.into_iter().map(absolute).collect()),
+        Action::Files(places) => ui::files::run(places.into_iter().map(absolute).collect()),
         Action::EditVideo(file) => ui::video::run(absolute(file)),
         Action::Cut { files, segments, mode, merge } if options.no_window => report_files(cut_without_window(&files[0], segments, mode, merge)),
         Action::Cut { files, segments, .. } => ui::cutter::run(files.into_iter().chain(segments).map(absolute).collect()),

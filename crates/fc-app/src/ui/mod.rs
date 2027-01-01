@@ -18,6 +18,8 @@ mod studio;
 pub mod tools;
 mod update;
 pub mod video;
+pub mod files;
+pub mod viewer;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;

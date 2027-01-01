@@ -1,0 +1,19 @@
+[package]
+name = "fc-files"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+fc-model.workspace = true
+fc-engine.workspace = true
+fc-tools.workspace = true
+anyhow.workspace = true
+
+[target.'cfg(windows)'.dependencies.windows]
+workspace = true
+features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_Threading", "Win32_Security"]
+
+[dev-dependencies]
+tempfile = "3"

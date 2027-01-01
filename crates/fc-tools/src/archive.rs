@@ -255,6 +255,92 @@ fn first_volume(path: &Path) -> Option<PathBuf> {
     (extension == "rar").then(|| path.with_file_name(format!("{base}.{}{:0width$}.{}", &part[..4], 1, output::name(path).rsplit('.').next().unwrap_or("rar"), width = number.len())))
 }
 
+// ---------------------------------------------------------------- xem bên trong
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Member {
+    /// Các phần của đường dẫn bên trong file nén.
+    pub path: Vec<String>,
+    pub folder: bool,
+    /// `None`: danh mục của file nén không ghi.
+    pub size: Option<u64>,
+    pub modified: Option<SystemTime>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Listing {
+    pub items: Vec<Member>,
+    /// Cần mật khẩu mới lấy được nội dung; `items` trống khi cả danh mục cũng bị khoá.
+    pub locked: bool,
+}
+
+/// Mọi mục bên trong file nén. TAR phải đọc từ đầu tới cuối nên file lớn sẽ lâu.
+pub fn list(path: &Path, password: &str) -> Result<Listing> {
+    let volume = first_volume(path).filter(|f| f.is_file());
+    let path = volume.as_deref().unwrap_or(path);
+    let mut listing = Listing::default();
+    match kind_of(path)? {
+        Kind::Packed { zip } => {
+            let archive = match rarchive::Archive::open_with_password(path, Some(password).filter(|p| !p.is_empty())) {
+                Ok(archive) => archive,
+                Err(rarchive::Error::NeedPassword) => return Ok(Listing { items: Vec::new(), locked: true }),
+                Err(error) => return Err(explain(error)),
+            };
+            listing.locked = archive.needs_password();
+            listing.items.extend(archive.entries().iter().filter(|e| !e.is_link).map(|e| Member { path: clean_path(&entry_name(e, zip)), folder: e.is_dir, size: Some(e.size), modified: e.mtime.or_else(|| dos_time(e.dos_time?)) }));
+        }
+        Kind::Tar(codec) => {
+            for entry in tar::Archive::new(decoder(codec, stream(path)?)?).entries()? {
+                let entry = entry?;
+                let header = entry.header();
+                let kind = header.entry_type();
+                if kind.is_file() || kind.is_dir() {
+                    let modified = header.mtime().ok().map(|s| SystemTime::UNIX_EPOCH + Duration::from_secs(s.min(1 << 40)));
+                    listing.items.push(Member { path: clean_path(&String::from_utf8_lossy(&entry.path_bytes())), folder: kind.is_dir(), size: Some(entry.size()), modified });
+                }
+            }
+        }
+        Kind::Single(_) => listing.items.push(Member { path: vec![base_name(path)], folder: false, size: None, modified: None }),
+        Kind::Iso | Kind::System => {
+            let output = platform::hide_window(&mut Command::new(system_tar())).args(["-t", "-f", "-"]).stdin(File::open(path).with_context(|| cannot_open(path))?).output().context("tar")?;
+            if !output.status.success() {
+                bail!("{}", system_failure(&String::from_utf8_lossy(&output.stderr)));
+            }
+            let names = String::from_utf8_lossy(&output.stdout).into_owned();
+            listing.items.extend(names.lines().map(|n| Member { path: clean_path(n), folder: n.ends_with('/'), size: None, modified: None }));
+        }
+    }
+    listing.items.retain(|i| !i.path.is_empty());
+    Ok(listing)
+}
+
+/// Giải nén vào một thư mục đang trống; `only` trống là lấy hết. Có loại file nén không chọn lẻ được nên trong thư mục
+/// có thể nhiều hơn phần đã chọn. Trả về các mục bị hỏng.
+pub fn unpack(path: &Path, only: &[Vec<String>], password: &str, folder: &Path, control: &Control) -> Result<Vec<String>> {
+    let volume = first_volume(path).filter(|f| f.is_file());
+    let path = volume.as_deref().unwrap_or(path);
+    let mut target = Target::new(Some(folder.to_owned()), path, &Values::default(), (0.0, 1.0), control);
+    if !matches!(kind_of(path)?, Kind::Iso | Kind::System | Kind::Single(_)) {
+        target.only = only.to_vec();
+    }
+    read(path, password, &target)?;
+    Ok(target.errors.into_inner().unwrap_or_else(PoisonError::into_inner))
+}
+
+fn system_tar() -> PathBuf {
+    if cfg!(windows) {
+        std::env::var_os("SystemRoot").map_or_else(|| PathBuf::from(r"C:\Windows"), PathBuf::from).join(r"System32\tar.exe")
+    } else {
+        PathBuf::from("/usr/bin/tar")
+    }
+}
+
+fn system_failure(log: &str) -> String {
+    let line = log.lines().find(|l| !l.trim().is_empty()).unwrap_or_default().trim_start_matches("tar.exe: ").trim_start_matches("tar: ");
+    let reason = tr("Windows cannot read this archive.", "Windows không đọc được file nén này.");
+    format!("{} ({line})", if cfg!(windows) { reason.to_owned() } else { reason.replace("Windows", "macOS") })
+}
+
 // ---------------------------------------------------------------- xem trước
 
 #[derive(Default)]
@@ -831,12 +917,7 @@ fn read_with_system(path: &Path, target: &Target) -> Result<()> {
     if !target.only.is_empty() {
         bail!(tr("Choosing files is not possible with this format.", "Định dạng này không chọn lẻ từng file được."));
     }
-    let program = if cfg!(windows) {
-        std::env::var_os("SystemRoot").map_or_else(|| PathBuf::from(r"C:\Windows"), PathBuf::from).join(r"System32\tar.exe")
-    } else {
-        PathBuf::from("/usr/bin/tar")
-    };
-    let mut command = Command::new(program);
+    let mut command = Command::new(system_tar());
     // `tar.exe` không mở được đường dẫn ngoài bảng mã của máy (cả tiếng Việt), nên đưa file qua đầu vào và đặt thư mục làm việc.
     match &target.folder {
         Some(folder) => command.args(["-x", "-f", "-"]).current_dir(folder),
@@ -863,9 +944,7 @@ fn read_with_system(path: &Path, target: &Target) -> Result<()> {
     let log = reader.join().unwrap_or_default();
     target.control.check()?;
     if !status.success() {
-        let line = log.lines().find(|l| !l.trim().is_empty()).unwrap_or_default().trim_start_matches("tar.exe: ").trim_start_matches("tar: ");
-        let reason = tr("Windows cannot read this archive.", "Windows không đọc được file nén này.");
-        bail!("{} ({line})", if cfg!(windows) { reason.to_owned() } else { reason.replace("Windows", "macOS") });
+        bail!("{}", system_failure(&log));
     }
     if let Some(folder) = &target.folder {
         let (found, _) = crate::folder::walk(folder, true, target.control)?;
@@ -1213,6 +1292,23 @@ mod tests {
             fs::remove_file(&archive).unwrap();
         }
         assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn members_are_listed_and_taken_out_one_by_one() {
+        let folder = tempfile::tempdir().unwrap();
+        let root = sample(folder.path());
+        for (format, password) in [("zip", ""), ("7z", "bí mật"), ("tar.gz", "")] {
+            let archive = call("compress", &[root.clone()], &[("format", format), ("password", password)][..if password.is_empty() { 1 } else { 2 }]).unwrap().files.remove(0);
+            let listing = list(&archive, password).unwrap();
+            let file = listing.items.iter().find(|i| i.path.last().unwrap() == "a.bin").unwrap();
+            assert_eq!((file.path.join("/").as_str(), file.size, file.folder), ("Dự án/ảnh/a.bin", Some(800_000), false), "{format}");
+            assert!(file.modified.is_some_and(|m| m.elapsed().unwrap().as_secs() < 3600 * 24), "{format}");
+            let out = tempfile::tempdir().unwrap();
+            assert_eq!(unpack(&archive, &[file.path.clone()], password, out.path(), &Control::default()).unwrap(), [] as [String; 0]);
+            assert_eq!(tree(out.path()).len(), 1);
+            assert_eq!(fs::read(out.path().join("Dự án/ảnh/a.bin")).unwrap(), fs::read(root.join("ảnh/a.bin")).unwrap());
+        }
     }
 
     #[test]

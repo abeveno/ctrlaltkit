@@ -2,7 +2,7 @@
 //!
 //! Sách có khoá bản quyền (DRM) bị từ chối ngay khi mở; ở đây không có cách nào mở khoá.
 
-mod blocks;
+pub mod blocks;
 mod comic;
 mod css;
 mod docx;
@@ -24,7 +24,7 @@ use std::path::Path;
 use anyhow::{Context, Result};
 
 pub use encoding::{composed, decode};
-pub use model::{Book, Chapter, Entry, Meta, Resource};
+pub use model::{Book, Chapter, Entry, Meta, Resource, parse_internal};
 pub use spoken::{Paragraph, Section};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

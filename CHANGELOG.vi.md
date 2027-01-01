@@ -2,6 +2,21 @@
 
 [English](CHANGELOG.md) · **Tiếng Việt**
 
+## 0.14.0
+
+Trình xem cho hầu hết mọi loại file, và trình quản lý file hai khung.
+
+- **Trình xem** kiểu IrfanView: bấm phải vào file, chọn *Xem*. Mở được khoảng 340 đuôi file: ảnh và ảnh RAW của máy ảnh, PDF, sách điện tử, Word, Excel, video, nhạc, bản vẽ (SVG, DXF, DWG, HP-GL), phông chữ, file nén và chữ. File lạ thì xem dưới dạng chữ hoặc byte.
+- Trong trình xem: qua lại giữa các file cùng thư mục, phóng to, xoay, lật, cắt, đổi cỡ, tự chỉnh màu, ảnh thu nhỏ, trình chiếu, toàn màn hình, EXIF kèm vị trí trên bản đồ, tìm trong chữ, lưu thành, in, đặt làm hình nền. File gốc không đổi, trừ khi bạn tự lưu đè.
+- PDF, TIFF nhiều trang và DjVu xem từng trang; GIF, PNG, WebP và MNG động thì chạy.
+- **Quản lý file** hai khung kiểu Total Commander: F3 xem, F4 sửa, F5 chép, F6 chuyển, F7 tạo thư mục, F8 xoá, có thẻ, mục yêu thích, ảnh thu nhỏ và xem nhanh ở khung bên kia.
+- Việc chép chạy nền. Trùng tên thì bạn thấy cả hai file rồi chọn: thay, thay nếu cũ hơn, giữ cả hai hoặc bỏ qua.
+- Trong trình quản lý file còn có: đổi tên hàng loạt theo mẫu, có xem trước; so sánh và đồng bộ hai thư mục; tìm theo tên, nội dung, cỡ và ngày; vào trong file nén như một thư mục.
+- Xoá là bỏ vào Thùng rác. Shift + Delete xoá hẳn và luôn hỏi lại trước.
+- Bấm phải vào một hoặc hai thư mục để mở trong trình quản lý file.
+- Ctrl-Alt-Kit có mặt trong *Mở bằng* của Windows. Chương trình mặc định của bạn không bị đổi.
+- Dòng lệnh: `--view` và `--files`.
+
 ## 0.13.0
 
 Dịch phụ đề và lồng tiếng. Mọi thứ chạy ngay trên máy bạn.

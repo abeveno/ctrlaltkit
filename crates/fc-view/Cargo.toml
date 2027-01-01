@@ -1,0 +1,32 @@
+[package]
+name = "fc-view"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+fc-model.workspace = true
+fc-book.workspace = true
+fc-engine.workspace = true
+fc-tools.workspace = true
+anyhow.workspace = true
+cadrender = "0.2"
+cadrender-core = "0.2"
+djvu = "0.1"
+fax = "0.2.7"
+flate2 = "1"
+flif = "0.4.1"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "bmp", "ico", "webp", "tiff"] }
+moxcms = "0.7"
+resvg = "0.45"
+ttf-parser = "0.25"
+wsq-codec = "0.2"
+zip = { version = "7", default-features = false, features = ["deflate"] }
+
+[target.'cfg(windows)'.dependencies.windows]
+workspace = true
+features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Graphics_GdiPlus"]
+
+[dev-dependencies]
+tempfile = "3"

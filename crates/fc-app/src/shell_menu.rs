@@ -23,6 +23,9 @@ use crate::top_menu;
 const FILE_VERB: &str = r"Software\Classes\*\shell\FileConverterRust";
 const FOLDER_VERB: &str = r"Software\Classes\Directory\shell\FileConverterRust";
 
+/// Để ứng dụng có mặt trong "Mở bằng" của Windows, với trình xem.
+const OPEN_WITH: &str = r"Software\Classes\Applications\CtrlAltKit.exe";
+
 fn class_key() -> String {
     format!(r"Software\Classes\CLSID\{CLSID_TEXT}")
 }
@@ -91,7 +94,20 @@ pub fn register() -> Result<()> {
             set(verb, Some("ExplorerCommandHandler"), CLSID_TEXT)?;
         }
     }
+    register_open_with()?;
     notify_explorer();
+    Ok(())
+}
+
+/// Không đổi chương trình mặc định của loại file nào; đó là việc của người dùng.
+fn register_open_with() -> Result<()> {
+    let program = std::env::current_exe()?;
+    set(OPEN_WITH, Some("FriendlyAppName"), "Ctrl-Alt-Kit")?;
+    set(&format!(r"{OPEN_WITH}\shell\open\command"), None, &format!("\"{}\" --view \"%1\"", program.display()))?;
+    // Có file .exe và .dll trong danh sách vì trình xem lấy được biểu tượng của chúng, nhưng không ai muốn mở chúng bằng trình xem.
+    for extension in fc_view::kind::PICTURES.iter().filter(|e| !["exe", "dll", "ocx", "scr"].contains(e)).chain(fc_view::kind::MEDIA).chain(&["pdf", "epub", "md", "cbz", "cbr"]) {
+        set(&format!(r"{OPEN_WITH}\SupportedTypes"), Some(&format!(".{extension}")), "")?;
+    }
     Ok(())
 }
 
@@ -117,6 +133,7 @@ pub fn unregister() -> Result<()> {
         delete(FILE_VERB)?;
         delete(FOLDER_VERB)?;
         delete(&class_key())?;
+        delete(OPEN_WITH)?;
     }
     notify_explorer();
     package

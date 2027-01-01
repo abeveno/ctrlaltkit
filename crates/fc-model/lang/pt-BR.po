@@ -4475,3 +4475,777 @@ msgstr "Adicionar uma pessoa"
 # Đang dịch...
 msgid "Translating..."
 msgstr "Traduzindo..."
+
+msgid " days"
+msgstr " dias"
+
+msgid " digits"
+msgstr " dígitos"
+
+msgid " s per picture"
+msgstr " s por imagem"
+
+msgid "*.jpg;*.png or part of a name"
+msgstr "*.jpg;*.png ou parte do nome"
+
+msgid "0 = no limit"
+msgstr "0 = sem limite"
+
+msgid "<folder>"
+msgstr "<pasta>"
+
+msgid "A folder cannot be put inside itself."
+msgstr "Uma pasta não pode ser colocada dentro dela mesma."
+
+msgid "A whole drive cannot be copied this way."
+msgstr "Uma unidade inteira não pode ser copiada assim."
+
+msgid "A whole drive is never deleted."
+msgstr "Uma unidade inteira nunca é excluída."
+
+msgid "Add this folder"
+msgstr "Adicionar esta pasta"
+
+msgid "Aperture"
+msgstr "Abertura"
+
+msgid "Artist"
+msgstr "Artista"
+
+msgid "Auto adjust colors"
+msgstr "Ajustar cores automaticamente"
+
+msgid "Back, forward"
+msgstr "Voltar, avançar"
+
+msgid "By file type"
+msgstr "Pelo tipo de arquivo"
+
+msgid "Bytes (hex)"
+msgstr "Bytes (hex)"
+
+msgid "Camera"
+msgstr "Câmera"
+
+msgid "Cannot open this MIDI file."
+msgstr "Não foi possível abrir este arquivo MIDI."
+
+msgid "Capital First Letters"
+msgstr "Iniciais Maiúsculas"
+
+msgid "Changed in the last"
+msgstr "Alterado nos últimos"
+
+msgid "Choose an archive first."
+msgstr "Escolha primeiro um arquivo compactado."
+
+msgid "Click to change"
+msgstr "Clique para mudar"
+
+msgid "Click to type a path"
+msgstr "Clique para digitar um caminho"
+
+msgid "Close this tab"
+msgstr "Fechar esta aba"
+
+msgid "Commands"
+msgstr "Comandos"
+
+msgid "Compare"
+msgstr "Comparar"
+
+msgid "Compare and synchronize folders"
+msgstr "Comparar e sincronizar pastas"
+
+msgid "Compare the contents (slow)"
+msgstr "Comparar o conteúdo (lento)"
+
+msgid "Containing text"
+msgstr "Contendo o texto"
+
+msgid "Content"
+msgstr "Conteúdo"
+
+msgid "Convert to another format..."
+msgstr "Converter para outro formato..."
+
+msgid "Copied"
+msgstr "Copiado"
+
+msgid "Copied to"
+msgstr "Copiado para"
+
+msgid "Copy as path"
+msgstr "Copiar como caminho"
+
+msgid "Copy the file"
+msgstr "Copiar o arquivo"
+
+msgid "Copy to"
+msgstr "Copiar para"
+
+msgid "Copy to the other side"
+msgstr "Copiar para o outro lado"
+
+msgid "Copy to..."
+msgstr "Copiar para..."
+
+msgid "Copy, move to the other side"
+msgstr "Copiar, mover para o outro lado"
+
+msgid "Copying to"
+msgstr "Copiando para"
+
+msgid "Copyright"
+msgstr "Direitos autorais"
+
+msgid "Count folder sizes"
+msgstr "Calcular o tamanho das pastas"
+
+msgid "Counter"
+msgstr "Contador"
+
+msgid "Create"
+msgstr "Criar"
+
+msgid "Crop to the selection"
+msgstr "Recortar pela seleção"
+
+msgid "Cut"
+msgstr "Recortar"
+
+msgid "Cut. Press Ctrl+V in the target folder."
+msgstr "Recortado. Pressione Ctrl+V na pasta de destino."
+
+msgid "Date"
+msgstr "Data"
+
+msgid "Delete for good"
+msgstr "Excluir definitivamente"
+
+msgid "Deleting"
+msgstr "Excluindo"
+
+msgid "Description"
+msgstr "Descrição"
+
+msgid "Discard"
+msgstr "Descartar"
+
+msgid "Do the same for the rest"
+msgstr "Fazer o mesmo com os demais"
+
+msgid "Done:"
+msgstr "Concluído:"
+
+msgid "Drop any file here to view it"
+msgstr "Solte qualquer arquivo aqui para vê-lo"
+
+msgid "Existing"
+msgstr "Existente"
+
+msgid "Exposure"
+msgstr "Exposição"
+
+msgid "Exposure bias"
+msgstr "Compensação de exposição"
+
+msgid "Favorites"
+msgstr "Favoritos"
+
+msgid "File manager"
+msgstr "Gerenciador de arquivos"
+
+msgid "Files - Ctrl-Alt-Kit"
+msgstr "Arquivos - Ctrl-Alt-Kit"
+
+msgid "Files already copied stay, the unfinished one is removed."
+msgstr "Os arquivos já copiados ficam; o incompleto é removido."
+
+msgid "Files cannot be put into an archive here. Use Pack instead."
+msgstr "Não é possível colocar arquivos em um compactado aqui. Use Compactar."
+
+msgid "Files inside an archive cannot be changed here. Copy them out first (F5)."
+msgstr "Arquivos dentro de um compactado não podem ser alterados aqui. Copie-os para fora primeiro (F5)."
+
+msgid "Filter"
+msgstr "Filtro"
+
+msgid "Filter by name"
+msgstr "Filtrar por nome"
+
+msgid "Find files"
+msgstr "Localizar arquivos"
+
+msgid "Find files..."
+msgstr "Localizar arquivos..."
+
+msgid "Find in text or bytes"
+msgstr "Localizar no texto ou nos bytes"
+
+msgid "Find..."
+msgstr "Localizar..."
+
+msgid "Fit large pictures only"
+msgstr "Ajustar só imagens grandes"
+
+msgid "Fit to the width"
+msgstr "Ajustar à largura"
+
+msgid "Fit to the window"
+msgstr "Ajustar à janela"
+
+msgid "Focal length"
+msgstr "Distância focal"
+
+msgid "Go through every kind of file"
+msgstr "Percorrer todos os tipos de arquivo"
+
+msgid "Go to page"
+msgstr "Ir para a página"
+
+msgid "Go to the file"
+msgstr "Ir até o arquivo"
+
+msgid "Hidden files"
+msgstr "Arquivos ocultos"
+
+msgid "Hidden files too"
+msgstr "Arquivos ocultos também"
+
+msgid "Hidden files, refresh"
+msgstr "Arquivos ocultos, atualizar"
+
+msgid "Hide identical files"
+msgstr "Ocultar arquivos idênticos"
+
+msgid "Information and EXIF"
+msgstr "Informações e EXIF"
+
+msgid "Install Ghostscript to see PostScript files; this one has no preview inside."
+msgstr "Instale o Ghostscript para ver arquivos PostScript; este não tem prévia embutida."
+
+msgid "Invert the marks"
+msgstr "Inverter a marcação"
+
+msgid "It already exists:"
+msgstr "Já existe:"
+
+msgid "Jump to a name"
+msgstr "Ir até um nome"
+
+msgid "Keep both"
+msgstr "Manter os dois"
+
+msgid "Keep proportions"
+msgstr "Manter as proporções"
+
+msgid "Keys"
+msgstr "Teclas"
+
+msgid "Leave full screen, close"
+msgstr "Sair da tela cheia, fechar"
+
+msgid "Left:"
+msgstr "Esquerda:"
+
+msgid "Lens"
+msgstr "Lente"
+
+msgid "Letters"
+msgstr "Letras"
+
+msgid "Loop"
+msgstr "Repetir"
+
+msgid "MIDI files can only be played on Windows."
+msgstr "Arquivos MIDI só podem ser tocados no Windows."
+
+msgid "Make the right side the same as the left"
+msgstr "Deixar o lado direito igual ao esquerdo"
+
+msgid "Mark"
+msgstr "Marcar"
+
+msgid "Mark (Space also counts a folder's size)"
+msgstr "Marcar (Espaço também calcula o tamanho da pasta)"
+
+msgid "Mark by name, unmark, invert"
+msgstr "Marcar por nome, desmarcar, inverter"
+
+msgid "Mark by name..."
+msgstr "Marcar por nome..."
+
+msgid "Mark everything"
+msgstr "Marcar tudo"
+
+msgid "Mark newer and missing files"
+msgstr "Marcar arquivos mais novos ou ausentes"
+
+msgid "Match case"
+msgstr "Diferenciar maiúsculas"
+
+msgid "Microsoft Office is needed to show the layout; only the text is shown."
+msgstr "É preciso ter o Microsoft Office para mostrar o layout; só o texto é exibido."
+
+msgid "Move"
+msgstr "Mover"
+
+msgid "Move these to the Recycle Bin?"
+msgstr "Mover estes itens para a Lixeira?"
+
+msgid "Move this file to the Recycle Bin?"
+msgstr "Mover este arquivo para a Lixeira?"
+
+msgid "Move to"
+msgstr "Mover para"
+
+msgid "Move to the other side"
+msgstr "Mover para o outro lado"
+
+msgid "Move to..."
+msgstr "Mover para..."
+
+msgid "Moved to"
+msgstr "Movido para"
+
+msgid "Moved to the Recycle Bin:"
+msgstr "Movido para a Lixeira:"
+
+msgid "Moving to"
+msgstr "Movendo para"
+
+msgid "New folder"
+msgstr "Nova pasta"
+
+msgid "New name"
+msgstr "Novo nome"
+
+msgid "New tab"
+msgstr "Nova aba"
+
+msgid "New tab, close the tab"
+msgstr "Nova aba, fechar a aba"
+
+msgid "Newest first"
+msgstr "Mais recentes primeiro"
+
+msgid "Next and previous files"
+msgstr "Arquivos seguinte e anterior"
+
+msgid "Next chapter"
+msgstr "Próximo capítulo"
+
+msgid "Next file"
+msgstr "Próximo arquivo"
+
+msgid "Next page"
+msgstr "Próxima página"
+
+msgid "Not enough room on the target drive: needs"
+msgstr "Não há espaço na unidade de destino: precisa de"
+
+msgid "Not found"
+msgstr "Não encontrado"
+
+msgid "Nothing was renamed"
+msgstr "Nada foi renomeado"
+
+msgid "Older copies will be replaced. Continue?"
+msgstr "As cópias mais antigas serão substituídas. Continuar?"
+
+msgid "Only the preview picture inside the file is shown."
+msgstr "Só a imagem de prévia embutida no arquivo é mostrada."
+
+msgid "Open a different folder on each side first."
+msgstr "Abra primeiro uma pasta diferente de cada lado."
+
+msgid "Open a terminal here"
+msgstr "Abrir um terminal aqui"
+
+msgid "Open in the file manager"
+msgstr "Abrir no gerenciador de arquivos"
+
+msgid "Open in the image editor"
+msgstr "Abrir no editor de imagens"
+
+msgid "Open with the default program"
+msgstr "Abrir com o programa padrão"
+
+msgid "Open, go up"
+msgstr "Abrir, subir um nível"
+
+msgid "Pack, unpack"
+msgstr "Compactar, extrair"
+
+msgid "Pack..."
+msgstr "Compactar..."
+
+msgid "Paste"
+msgstr "Colar"
+
+msgid "Pasted picture"
+msgstr "Imagem colada"
+
+msgid "Pause"
+msgstr "Pausar"
+
+msgid "Pause, one frame back or forward"
+msgstr "Pausar, um quadro para trás ou para a frente"
+
+msgid "Pictures, RAW, PDF, Office, books, video, music, drawings, archives, text..."
+msgstr "Imagens, RAW, PDF, Office, livros, vídeo, música, desenhos, compactados, texto..."
+
+msgid "Place"
+msgstr "Local"
+
+msgid "Play video and sound right away"
+msgstr "Reproduzir vídeo e som logo ao abrir"
+
+msgid "Previous and next file"
+msgstr "Arquivo anterior e seguinte"
+
+msgid "Previous and next page"
+msgstr "Página anterior e seguinte"
+
+msgid "Previous chapter"
+msgstr "Capítulo anterior"
+
+msgid "Previous file"
+msgstr "Arquivo anterior"
+
+msgid "Previous page"
+msgstr "Página anterior"
+
+msgid "Properties"
+msgstr "Propriedades"
+
+msgid "Quick view"
+msgstr "Visualização rápida"
+
+msgid "Quick view in the other pane"
+msgstr "Visualização rápida no outro painel"
+
+msgid "Refresh"
+msgstr "Atualizar"
+
+msgid "Rename"
+msgstr "Renomear"
+
+msgid "Rename many files"
+msgstr "Renomear vários arquivos"
+
+msgid "Rename, move, copy, delete"
+msgstr "Renomear, mover, copiar, excluir"
+
+msgid "Rename, rename many"
+msgstr "Renomear, renomear vários"
+
+msgid "Rename..."
+msgstr "Renomear..."
+
+msgid "Renamed:"
+msgstr "Renomeados:"
+
+msgid "Replace"
+msgstr "Substituir"
+
+msgid "Replace if older"
+msgstr "Substituir se for mais antigo"
+
+msgid "Right:"
+msgstr "Direita:"
+
+msgid "Rotate right, left, flip"
+msgstr "Girar à direita, à esquerda, espelhar"
+
+msgid "Same folder on the other side"
+msgstr "Mesma pasta do outro lado"
+
+msgid "Save as, edit, print"
+msgstr "Salvar como, editar, imprimir"
+
+msgid "Saved"
+msgstr "Salvo"
+
+msgid "Select an area (or Shift + drag)"
+msgstr "Selecionar uma área (ou Shift + arrastar)"
+
+msgid "Select an area, crop"
+msgstr "Selecionar uma área, recortar"
+
+msgid "Set as wallpaper"
+msgstr "Definir como papel de parede"
+
+msgid "Show as"
+msgstr "Mostrar como"
+
+msgid "Show in Explorer"
+msgstr "Mostrar no Explorador"
+
+msgid "Show in the file manager"
+msgstr "Mostrar no gerenciador de arquivos"
+
+msgid "Show on a map (opens the browser)"
+msgstr "Mostrar no mapa (abre o navegador)"
+
+msgid "Shuffle"
+msgstr "Aleatório"
+
+msgid "Size (MB)"
+msgstr "Tamanho (MB)"
+
+msgid "Skip"
+msgstr "Pular"
+
+msgid "Slideshow"
+msgstr "Apresentação de slides"
+
+msgid "Some items were not done"
+msgstr "Alguns itens não foram concluídos"
+
+msgid "Sort by date"
+msgstr "Ordenar por data"
+
+msgid "Sort by size"
+msgstr "Ordenar por tamanho"
+
+msgid "Sort by type"
+msgstr "Ordenar por tipo"
+
+msgid "Stop and close"
+msgstr "Parar e fechar"
+
+msgid "Stopped."
+msgstr "Parado."
+
+msgid "Subfolders too"
+msgstr "Subpastas também"
+
+msgid "Swap the panes"
+msgstr "Trocar os painéis"
+
+msgid "Swap the panes, same folder on both"
+msgstr "Trocar os painéis, mesma pasta nos dois"
+
+msgid "Synchronize"
+msgstr "Sincronizar"
+
+msgid "Synchronizing"
+msgstr "Sincronizando"
+
+msgid "Taken"
+msgstr "Tirada em"
+
+msgid "The changes are not saved"
+msgstr "As alterações não foram salvas"
+
+msgid "The copy is incomplete, so the original was kept."
+msgstr "A cópia está incompleta, então o original foi mantido."
+
+msgid "The file is damaged."
+msgstr "O arquivo está danificado."
+
+msgid "The file itself has not been changed. Save a copy first?"
+msgstr "O arquivo em si não foi alterado. Salvar uma cópia antes?"
+
+msgid "The other pane"
+msgstr "O outro painel"
+
+msgid "The two folders have the same files."
+msgstr "As duas pastas têm os mesmos arquivos."
+
+msgid "The wallpaper was changed."
+msgstr "O papel de parede foi alterado."
+
+msgid "There is already a file with this name."
+msgstr "Já existe um arquivo com este nome."
+
+msgid "There is already a folder with this name."
+msgstr "Já existe uma pasta com este nome."
+
+msgid "There is nothing to view in this folder."
+msgstr "Não há nada para ver nesta pasta."
+
+msgid "These will be deleted for good and cannot be brought back:"
+msgstr "Estes itens serão excluídos definitivamente e não poderão ser recuperados:"
+
+msgid "This archive is locked. Open it with F3 to type the password."
+msgstr "Este compactado está protegido. Abra com F3 para digitar a senha."
+
+msgid "This file is very long; only the first part is shown."
+msgstr "Este arquivo é muito longo; só a primeira parte é mostrada."
+
+msgid "This is a folder."
+msgstr "Isto é uma pasta."
+
+msgid "This is a link to another place and was not copied."
+msgstr "Este é um link para outro lugar e não foi copiado."
+
+msgid "This name cannot be used:"
+msgstr "Este nome não pode ser usado:"
+
+msgid "Thumbnails"
+msgstr "Miniaturas"
+
+msgid "To"
+msgstr "Para"
+
+msgid "To the Recycle Bin"
+msgstr "Para a Lixeira"
+
+msgid "To the Recycle Bin:"
+msgstr "Para a Lixeira:"
+
+msgid "Two items would get the same name."
+msgstr "Dois itens ficariam com o mesmo nome."
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Type a name first."
+msgstr "Digite um nome primeiro."
+
+msgid "Type a path"
+msgstr "Digitar um caminho"
+
+msgid "Type the target folder."
+msgstr "Digite a pasta de destino."
+
+msgid "UPPER CASE"
+msgstr "MAIÚSCULAS"
+
+msgid "Unchanged"
+msgstr "Sem mudança"
+
+msgid "Undo the changes"
+msgstr "Desfazer as alterações"
+
+msgid "Unmark by name..."
+msgstr "Desmarcar por nome..."
+
+msgid "Unmark everything"
+msgstr "Desmarcar tudo"
+
+msgid "Unpack"
+msgstr "Extrair"
+
+msgid "Unpack..."
+msgstr "Extrair..."
+
+msgid "View and manage files"
+msgstr "Ver e gerenciar arquivos"
+
+msgid "View, quick view in the other pane"
+msgstr "Ver, visualização rápida no outro painel"
+
+msgid "Viewer"
+msgstr "Visualizador"
+
+msgid "Viewer - Ctrl-Alt-Kit"
+msgstr "Visualizador - Ctrl-Alt-Kit"
+
+msgid "Windows metafiles can only be shown on Windows."
+msgstr "Metarquivos do Windows só podem ser vistos no Windows."
+
+msgid "Without Vietnamese marks"
+msgstr "Sem acentos vietnamitas"
+
+msgid "Work is still running"
+msgstr "Ainda há trabalho em andamento"
+
+msgid "Wrap long lines"
+msgstr "Quebrar linhas longas"
+
+msgid "Yes, start"
+msgstr "Sim, começar"
+
+msgid "You can still look at it as text or as bytes, in the View menu."
+msgstr "Você ainda pode vê-lo como texto ou como bytes, no menu Exibir."
+
+msgid "Zoom at the pointer"
+msgstr "Zoom no ponteiro"
+
+msgid "Zoom in"
+msgstr "Ampliar"
+
+msgid "Zoom in, out, 100%, fit"
+msgstr "Ampliar, reduzir, 100%, ajustar"
+
+msgid "Zoom out"
+msgstr "Reduzir"
+
+msgid "a\\b\\c makes folders inside folders, a|b makes several"
+msgstr "a\\b\\c cria pastas dentro de pastas, a|b cria várias"
+
+msgid "counter"
+msgstr "contador"
+
+msgid "date"
+msgstr "data"
+
+msgid "drag"
+msgstr "arrastar"
+
+msgid "extension"
+msgstr "extensão"
+
+msgid "fired"
+msgstr "disparado"
+
+msgid "folder name"
+msgstr "nome da pasta"
+
+msgid "found"
+msgstr "encontrados"
+
+msgid "frame"
+msgstr "quadro"
+
+msgid "free"
+msgstr "livre"
+
+msgid "from"
+msgstr "de"
+
+msgid "from "
+msgstr "de "
+
+msgid "has"
+msgstr "tem"
+
+msgid "letters 1 to 5 of the old name"
+msgstr "letras 1 a 5 do nome antigo"
+
+msgid "lower case"
+msgstr "minúsculas"
+
+msgid "marked"
+msgstr "marcados"
+
+msgid "off"
+msgstr "desligado"
+
+msgid "old name"
+msgstr "nome antigo"
+
+msgid "page"
+msgstr "página"
+
+msgid "selected"
+msgstr "seleção"
+
+msgid "skipped"
+msgstr "pulados"
+
+msgid "step "
+msgstr "passo "
+
+msgid "to"
+msgstr "até"
+
+msgid "wheel"
+msgstr "roda"
+
+msgid "with"
+msgstr "por"

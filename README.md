@@ -6,7 +6,8 @@
 
 Convert, capture and record from the Windows Explorer right-click menu. Ctrl-Alt-Kit is a native toolbox written in Rust: a
 rewrite of [Tichau/FileConverter](https://github.com/Tichau/FileConverter), plus tools for each file type, screen capture and
-recording in the style of FastStone Capture, and lossless video cutting in the style of LosslessCut.
+recording in the style of FastStone Capture, lossless video cutting in the style of LosslessCut, a viewer for almost any file, and
+a two-pane file manager.
 
 Everything runs on your computer. Files are sent nowhere, except by the "Google Drive" tool. The app asks
 github.com at most once a day whether there is a new version; turn it off in *Settings > Application*.
@@ -45,6 +46,38 @@ right-click menu and the installer. The app follows Windows; change it in *Setti
 
 English and Vietnamese live in the source code; the others are in `crates/fc-model/lang/*.po` (Poedit opens them) and
 `installer/languages.nsh`. Corrections are welcome. `cargo test -p fc-model` lists missing translations.
+
+## View
+
+Right-click a file and pick *View*. The arrow keys move through the folder, `F11` is full screen, `F1` lists the keys.
+
+| Kind | Opens |
+|---|---|
+| Pictures | JPG, PNG, WebP, AVIF, HEIC, JPEG XL, JPEG 2000, JPEG XR, TIFF, GIF, BMP, TGA, PCX, PSD, XCF, KRA, ORA, PSP, DDS, EXR, HDR, DICOM, FITS, WSQ, DjVu, icons, old Amiga, Atari, C64 and Mac pictures, and more |
+| Camera RAW | CR2, CR3, NEF, ARW, DNG, RAF, ORF, RW2 and others |
+| Drawings | SVG, DXF, DWG, HP-GL, WMF, EMF; EPS and PostScript with Ghostscript installed |
+| Documents | PDF, EPUB, MOBI, AZW3, FB2, CBZ, CBR, Markdown, HTML, Word, Excel, CSV, PowerPoint |
+| Video and sound | Everything ffmpeg reads, and MIDI |
+| Other | Fonts, the contents of archives, text in any encoding, bytes of any file |
+
+The decoders are this project's own or open source; IrfanView's plugins are closed and are not used. Not supported: MrSID, ECW, CGM,
+JPM, FPX. Camera RAW files usually show the picture the camera stored inside. Word and PowerPoint show their layout when Microsoft
+Office is installed, and only the text otherwise.
+
+## Manage files
+
+*File manager* in the main window, or right-click a folder. Two panes side by side, each with tabs.
+
+| Key | Action |
+|---|---|
+| F3, F4 | View, edit |
+| F5, F6 | Copy, move to the other side |
+| F7, F8 | New folder, delete to the Recycle Bin |
+| Alt + F5, Alt + F9 | Pack, unpack |
+| Ctrl + M, Ctrl + Q, Alt + F7 | Rename many files, quick view, find |
+
+Archives open like folders; to change a file inside one, copy it out first. There is no FTP, and files cannot be dragged out to Explorer
+yet (use Ctrl + C and Ctrl + V).
 
 ## Convert
 
@@ -144,6 +177,8 @@ CtrlAltKit.exe --conversion-preset "To Mp4" --output-folder D:\out --no-window f
 CtrlAltKit.exe --recipe "Vertical video" --no-window talk.mp4
 CtrlAltKit.exe --tool crop-ratio --option ratio=9:16 --option mode=blur --no-window photo.jpg
 CtrlAltKit.exe --tool dub --option to=vi --no-window talk.mp4
+CtrlAltKit.exe --view photo.psd
+CtrlAltKit.exe --files C:\left D:\right
 CtrlAltKit.exe --help
 ```
 
@@ -169,6 +204,8 @@ setup program and the portable zip to `release\`.
 | `sea-g2p` | Vietnamese text to phonemes for VieNeu-TTS (Apache-2.0, trimmed copy) |
 | `tinyasr` | Small speech-to-text engine (Apache-2.0, copy without the AVX-512 code) |
 | `fc-cut` | Lossless cutting and merging |
+| `fc-view` | Opens any file for the viewer: picture decoders, pages, text, tables |
+| `fc-files` | Copying, moving, comparing, renaming and searching for the file manager |
 | `fc-tools` | Tools by file type and the AI components |
 | `fc-app` | `CtrlAltKit.exe`: egui interface and command line |
 | `fc-shell` | `FileConverterShell.dll`: right-click menu (`IExplorerCommand`) |

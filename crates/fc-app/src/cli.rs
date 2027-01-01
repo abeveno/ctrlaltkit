@@ -13,6 +13,8 @@ Usage:
   CtrlAltKit.exe --open <files>                        open the main window with these files
   CtrlAltKit.exe --conversion-preset <name> <files>    convert files
   CtrlAltKit.exe --settings                            edit presets
+  CtrlAltKit.exe --view <files or folder>              open the viewer
+  CtrlAltKit.exe --files [left] [right]                open the two-pane file manager
   CtrlAltKit.exe --capture                             show the capture toolbar
   CtrlAltKit.exe --capture-now <mode>                  capture once (region, object, active-window,
                                                      full-screen, scrolling, freehand, fixed, text...)
@@ -58,6 +60,9 @@ pub enum Action {
     /// Cửa sổ chính, có sẵn các file này.
     Home(Vec<PathBuf>),
     Settings,
+    View(Vec<PathBuf>),
+    /// Thư mục (hoặc file cần chỉ vào) của khung trái và khung phải.
+    Files(Vec<PathBuf>),
     Convert { preset: String, files: Vec<PathBuf>, folder: Option<PathBuf> },
     ListPresets,
     Capture { background: bool },
@@ -142,6 +147,8 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
             }
             "capture-settings" => action = Some(Action::CaptureSettings),
             "open" => action = Some(Action::Home(Vec::new())),
+            "view" => action = Some(Action::View(Vec::new())),
+            "files" => action = Some(Action::Files(Vec::new())),
             "edit" | "edit-captured" => action = Some(Action::Edit { files: Vec::new(), captured: option == "edit-captured", title: String::new() }),
             "cut" => action = Some(Action::Cut { files: Vec::new(), segments: None, mode: cut_mode, merge: false }),
             "merge" => action = Some(Action::Merge { files: Vec::new(), output: None }),
@@ -193,6 +200,8 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
         (Some(Action::RegisterShell { .. }), _) => Action::RegisterShell { top_level },
         (Some(Action::Capture { .. }), _) => Action::Capture { background },
         (Some(Action::Home(_)), _) => Action::Home(files),
+        (Some(Action::View(_)), _) => Action::View(files),
+        (Some(Action::Files(_)), _) => Action::Files(files),
         (Some(Action::Edit { captured, .. }), _) => Action::Edit { files, captured, title },
         (Some(Action::Cut { .. }), _) if no_window && files.len() != 1 => bail!("--cut --no-window needs exactly one file"),
         (Some(Action::Cut { .. }), _) => Action::Cut { files, segments, mode: cut_mode, merge: merge_segments },
@@ -255,6 +264,8 @@ mod tests {
         assert_eq!(run(&["--conversion-preset", "x", "a.wav", "--output-folder", "D:\\ra"]).unwrap().action, expected);
         assert_eq!(run(&[]).unwrap().action, Action::Home(vec![]));
         assert_eq!(run(&["--open", "a.wav", "b"]).unwrap().action, Action::Home(vec!["a.wav".into(), "b".into()]));
+        assert_eq!(run(&["--view", "a.wav", "b"]).unwrap().action, Action::View(vec!["a.wav".into(), "b".into()]));
+        assert_eq!(run(&["--files"]).unwrap().action, Action::Files(vec![]));
         assert!(run(&["--conversion-preset"]).is_err());
         assert!(run(&["--conversion-preset", "To Mp3"]).is_err());
         assert!(run(&["a.wav"]).is_err());

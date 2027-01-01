@@ -26,7 +26,7 @@ use windows::Win32::System::Power::{ES_CONTINUOUS, ES_DISPLAY_REQUIRED, ES_SYSTE
 use windows::Win32::System::SystemInformation::GetLocalTime;
 use windows::Win32::System::Threading::{BELOW_NORMAL_PRIORITY_CLASS, CREATE_NO_WINDOW};
 use windows::Win32::UI::Shell::{
-    DROPFILES, FO_DELETE, FOF_ALLOWUNDO, FOF_NO_UI, FOLDERID_Documents, FOLDERID_Music, FOLDERID_Pictures,
+    DROPFILES, FO_DELETE, FOF_ALLOWUNDO, FOF_NO_UI, FOF_WANTNUKEWARNING, FOLDERID_Documents, FOLDERID_Music, FOLDERID_Pictures,
     FOLDERID_Videos, KF_FLAG_DEFAULT, SHFILEOPSTRUCTW, SHFileOperationW, SHGetKnownFolderPath,
 };
 use windows::core::{GUID, PCWSTR};
@@ -186,7 +186,8 @@ pub fn recycle(path: &Path) -> Result<()> {
     let mut operation = SHFILEOPSTRUCTW {
         wFunc: FO_DELETE,
         pFrom: PCWSTR(from.as_ptr()),
-        fFlags: (FOF_ALLOWUNDO | FOF_NO_UI).0 as u16,
+        // Thứ lớn hơn sức chứa của Thùng rác thì Windows xoá hẳn; cờ cuối bắt nó hỏi người dùng trước.
+        fFlags: (FOF_ALLOWUNDO | FOF_NO_UI | FOF_WANTNUKEWARNING).0 as u16,
         ..Default::default()
     };
     let code = unsafe { SHFileOperationW(&mut operation) };

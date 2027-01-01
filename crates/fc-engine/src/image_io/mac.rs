@@ -26,11 +26,11 @@ unsafe extern "C" {
 }
 
 /// Khác Windows, ImageIO không xoay HEIC mà chỉ cho biết hướng, nên lúc nào cũng phải tự xoay.
-pub fn decode(path: &Path, _apply_orientation: bool) -> Result<Picture> {
+pub fn decode(path: &Path, _apply_orientation: bool, page: usize) -> Result<Picture> {
     let url = mac::file_url(&std::path::absolute(path)?).context("invalid path")?;
     unsafe {
         let source = Cf::new(CGImageSourceCreateWithURL(url.as_ptr(), std::ptr::null())).context("cannot open the image")?;
-        let index = CGImageSourceGetPrimaryImageIndex(source.as_ptr());
+        let index = if page > 0 { page } else { CGImageSourceGetPrimaryImageIndex(source.as_ptr()) };
         let image = Cf::new(CGImageSourceCreateImageAtIndex(source.as_ptr(), index, std::ptr::null())).context("macOS cannot read this image")?;
         let (width, height) = (CGImageGetWidth(image.as_ptr()), CGImageGetHeight(image.as_ptr()));
         let rect = graphics::Rect { x: 0.0, y: 0.0, width: width as f64, height: height as f64 };
@@ -80,13 +80,13 @@ mod tests {
             assert!(std::process::Command::new("/usr/bin/sips").args(arguments).arg(from).arg("--out").arg(to).output().unwrap().status.success());
         };
         sips(&["-s", "format", "heic"], &png, &heic);
-        let image = decode(&heic, false).unwrap().image.into_rgb8();
+        let image = decode(&heic, false, 0).unwrap().image.into_rgb8();
         assert_eq!(image.dimensions(), (320, 200));
         assert!(image.get_pixel(40, 100).0[0] > 200 && image.get_pixel(280, 100).0[2] > 200, "{:?}", image.get_pixel(40, 100));
 
         let turned = folder.path().join("b.heic");
         sips(&["-r", "90"], &heic, &turned);
-        let image = decode(&turned, false).unwrap().image.into_rgb8();
+        let image = decode(&turned, false, 0).unwrap().image.into_rgb8();
         assert_eq!(image.dimensions(), (200, 320));
         assert!(image.get_pixel(100, 40).0[0] > 200 && image.get_pixel(100, 280).0[2] > 200, "{:?}", image.get_pixel(100, 40));
     }
@@ -96,7 +96,7 @@ mod tests {
         let folder = tempfile::tempdir().unwrap();
         let path = folder.path().join("a.png");
         image::RgbaImage::from_pixel(8, 8, image::Rgba([200, 100, 50, 128])).save(&path).unwrap();
-        let image = decode(&path, false).unwrap().image.into_rgba8();
+        let image = decode(&path, false, 0).unwrap().image.into_rgba8();
         let pixel = image.get_pixel(4, 4).0;
         assert!(pixel.iter().zip([200u8, 100, 50, 128]).all(|(a, b)| a.abs_diff(b) <= 2), "{pixel:?}");
     }

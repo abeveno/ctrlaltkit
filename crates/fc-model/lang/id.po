@@ -4503,3 +4503,777 @@ msgstr "Tambah orang"
 # Đang dịch...
 msgid "Translating..."
 msgstr "Menerjemahkan..."
+
+msgid " days"
+msgstr " hari"
+
+msgid " digits"
+msgstr " digit"
+
+msgid " s per picture"
+msgstr " dtk per gambar"
+
+msgid "*.jpg;*.png or part of a name"
+msgstr "*.jpg;*.png atau sebagian nama"
+
+msgid "0 = no limit"
+msgstr "0 = tanpa batas"
+
+msgid "<folder>"
+msgstr "<folder>"
+
+msgid "A folder cannot be put inside itself."
+msgstr "Folder tidak bisa dimasukkan ke dalam dirinya sendiri."
+
+msgid "A whole drive cannot be copied this way."
+msgstr "Seluruh drive tidak bisa disalin dengan cara ini."
+
+msgid "A whole drive is never deleted."
+msgstr "Seluruh drive tidak pernah dihapus."
+
+msgid "Add this folder"
+msgstr "Tambahkan folder ini"
+
+msgid "Aperture"
+msgstr "Diafragma"
+
+msgid "Artist"
+msgstr "Pembuat"
+
+msgid "Auto adjust colors"
+msgstr "Sesuaikan warna otomatis"
+
+msgid "Back, forward"
+msgstr "Mundur, maju"
+
+msgid "By file type"
+msgstr "Menurut jenis file"
+
+msgid "Bytes (hex)"
+msgstr "Byte (hex)"
+
+msgid "Camera"
+msgstr "Kamera"
+
+msgid "Cannot open this MIDI file."
+msgstr "File MIDI ini tidak bisa dibuka."
+
+msgid "Capital First Letters"
+msgstr "Huruf Awal Kapital"
+
+msgid "Changed in the last"
+msgstr "Diubah dalam"
+
+msgid "Choose an archive first."
+msgstr "Pilih arsip dulu."
+
+msgid "Click to change"
+msgstr "Klik untuk mengubah"
+
+msgid "Click to type a path"
+msgstr "Klik untuk mengetik jalur"
+
+msgid "Close this tab"
+msgstr "Tutup tab ini"
+
+msgid "Commands"
+msgstr "Perintah"
+
+msgid "Compare"
+msgstr "Bandingkan"
+
+msgid "Compare and synchronize folders"
+msgstr "Bandingkan dan sinkronkan folder"
+
+msgid "Compare the contents (slow)"
+msgstr "Bandingkan isinya (lambat)"
+
+msgid "Containing text"
+msgstr "Berisi teks"
+
+msgid "Content"
+msgstr "Isi"
+
+msgid "Convert to another format..."
+msgstr "Ubah ke format lain..."
+
+msgid "Copied"
+msgstr "Disalin"
+
+msgid "Copied to"
+msgstr "Disalin ke"
+
+msgid "Copy as path"
+msgstr "Salin sebagai jalur"
+
+msgid "Copy the file"
+msgstr "Salin file"
+
+msgid "Copy to"
+msgstr "Salin ke"
+
+msgid "Copy to the other side"
+msgstr "Salin ke sisi lain"
+
+msgid "Copy to..."
+msgstr "Salin ke..."
+
+msgid "Copy, move to the other side"
+msgstr "Salin, pindahkan ke sisi lain"
+
+msgid "Copying to"
+msgstr "Menyalin ke"
+
+msgid "Copyright"
+msgstr "Hak cipta"
+
+msgid "Count folder sizes"
+msgstr "Hitung ukuran folder"
+
+msgid "Counter"
+msgstr "Penghitung"
+
+msgid "Create"
+msgstr "Buat"
+
+msgid "Crop to the selection"
+msgstr "Pangkas sesuai pilihan"
+
+msgid "Cut"
+msgstr "Potong"
+
+msgid "Cut. Press Ctrl+V in the target folder."
+msgstr "Dipotong. Tekan Ctrl+V di folder tujuan."
+
+msgid "Date"
+msgstr "Tanggal"
+
+msgid "Delete for good"
+msgstr "Hapus permanen"
+
+msgid "Deleting"
+msgstr "Menghapus"
+
+msgid "Description"
+msgstr "Deskripsi"
+
+msgid "Discard"
+msgstr "Buang"
+
+msgid "Do the same for the rest"
+msgstr "Lakukan hal yang sama untuk sisanya"
+
+msgid "Done:"
+msgstr "Selesai:"
+
+msgid "Drop any file here to view it"
+msgstr "Jatuhkan file apa saja di sini untuk melihatnya"
+
+msgid "Existing"
+msgstr "Yang sudah ada"
+
+msgid "Exposure"
+msgstr "Waktu pencahayaan"
+
+msgid "Exposure bias"
+msgstr "Kompensasi pencahayaan"
+
+msgid "Favorites"
+msgstr "Favorit"
+
+msgid "File manager"
+msgstr "Pengelola file"
+
+msgid "Files - Ctrl-Alt-Kit"
+msgstr "File - Ctrl-Alt-Kit"
+
+msgid "Files already copied stay, the unfinished one is removed."
+msgstr "File yang sudah disalin tetap ada, yang belum selesai dihapus."
+
+msgid "Files cannot be put into an archive here. Use Pack instead."
+msgstr "File tidak bisa dimasukkan ke arsip di sini. Gunakan Kemas."
+
+msgid "Files inside an archive cannot be changed here. Copy them out first (F5)."
+msgstr "File di dalam arsip tidak bisa diubah di sini. Salin keluar dulu (F5)."
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid "Filter by name"
+msgstr "Filter menurut nama"
+
+msgid "Find files"
+msgstr "Cari file"
+
+msgid "Find files..."
+msgstr "Cari file..."
+
+msgid "Find in text or bytes"
+msgstr "Cari dalam teks atau byte"
+
+msgid "Find..."
+msgstr "Cari..."
+
+msgid "Fit large pictures only"
+msgstr "Sesuaikan hanya gambar besar"
+
+msgid "Fit to the width"
+msgstr "Sesuaikan lebar"
+
+msgid "Fit to the window"
+msgstr "Sesuaikan jendela"
+
+msgid "Focal length"
+msgstr "Panjang fokus"
+
+msgid "Go through every kind of file"
+msgstr "Telusuri semua jenis file"
+
+msgid "Go to page"
+msgstr "Ke halaman"
+
+msgid "Go to the file"
+msgstr "Buka lokasi file"
+
+msgid "Hidden files"
+msgstr "File tersembunyi"
+
+msgid "Hidden files too"
+msgstr "File tersembunyi juga"
+
+msgid "Hidden files, refresh"
+msgstr "File tersembunyi, segarkan"
+
+msgid "Hide identical files"
+msgstr "Sembunyikan file yang sama"
+
+msgid "Information and EXIF"
+msgstr "Informasi dan EXIF"
+
+msgid "Install Ghostscript to see PostScript files; this one has no preview inside."
+msgstr "Pasang Ghostscript untuk melihat file PostScript; file ini tidak berisi pratinjau."
+
+msgid "Invert the marks"
+msgstr "Balikkan tanda"
+
+msgid "It already exists:"
+msgstr "Sudah ada:"
+
+msgid "Jump to a name"
+msgstr "Lompat ke nama"
+
+msgid "Keep both"
+msgstr "Simpan keduanya"
+
+msgid "Keep proportions"
+msgstr "Pertahankan proporsi"
+
+msgid "Keys"
+msgstr "Tombol"
+
+msgid "Leave full screen, close"
+msgstr "Keluar layar penuh, tutup"
+
+msgid "Left:"
+msgstr "Kiri:"
+
+msgid "Lens"
+msgstr "Lensa"
+
+msgid "Letters"
+msgstr "Huruf"
+
+msgid "Loop"
+msgstr "Ulangi"
+
+msgid "MIDI files can only be played on Windows."
+msgstr "File MIDI hanya bisa diputar di Windows."
+
+msgid "Make the right side the same as the left"
+msgstr "Samakan sisi kanan dengan sisi kiri"
+
+msgid "Mark"
+msgstr "Tandai"
+
+msgid "Mark (Space also counts a folder's size)"
+msgstr "Tandai (Spasi juga menghitung ukuran folder)"
+
+msgid "Mark by name, unmark, invert"
+msgstr "Tandai menurut nama, hapus tanda, balikkan"
+
+msgid "Mark by name..."
+msgstr "Tandai menurut nama..."
+
+msgid "Mark everything"
+msgstr "Tandai semua"
+
+msgid "Mark newer and missing files"
+msgstr "Tandai file yang lebih baru atau tidak ada"
+
+msgid "Match case"
+msgstr "Cocokkan huruf besar/kecil"
+
+msgid "Microsoft Office is needed to show the layout; only the text is shown."
+msgstr "Microsoft Office diperlukan untuk menampilkan tata letak; hanya teks yang ditampilkan."
+
+msgid "Move"
+msgstr "Pindahkan"
+
+msgid "Move these to the Recycle Bin?"
+msgstr "Pindahkan ini ke Keranjang Sampah?"
+
+msgid "Move this file to the Recycle Bin?"
+msgstr "Pindahkan file ini ke Keranjang Sampah?"
+
+msgid "Move to"
+msgstr "Pindahkan ke"
+
+msgid "Move to the other side"
+msgstr "Pindahkan ke sisi lain"
+
+msgid "Move to..."
+msgstr "Pindahkan ke..."
+
+msgid "Moved to"
+msgstr "Dipindahkan ke"
+
+msgid "Moved to the Recycle Bin:"
+msgstr "Dipindahkan ke Keranjang Sampah:"
+
+msgid "Moving to"
+msgstr "Memindahkan ke"
+
+msgid "New folder"
+msgstr "Folder baru"
+
+msgid "New name"
+msgstr "Nama baru"
+
+msgid "New tab"
+msgstr "Tab baru"
+
+msgid "New tab, close the tab"
+msgstr "Tab baru, tutup tab"
+
+msgid "Newest first"
+msgstr "Terbaru dulu"
+
+msgid "Next and previous files"
+msgstr "File berikutnya dan sebelumnya"
+
+msgid "Next chapter"
+msgstr "Bab berikutnya"
+
+msgid "Next file"
+msgstr "File berikutnya"
+
+msgid "Next page"
+msgstr "Halaman berikutnya"
+
+msgid "Not enough room on the target drive: needs"
+msgstr "Ruang di drive tujuan tidak cukup: perlu"
+
+msgid "Not found"
+msgstr "Tidak ditemukan"
+
+msgid "Nothing was renamed"
+msgstr "Tidak ada yang diganti namanya"
+
+msgid "Older copies will be replaced. Continue?"
+msgstr "Salinan yang lebih lama akan diganti. Lanjutkan?"
+
+msgid "Only the preview picture inside the file is shown."
+msgstr "Hanya gambar pratinjau di dalam file yang ditampilkan."
+
+msgid "Open a different folder on each side first."
+msgstr "Buka folder berbeda di tiap sisi dulu."
+
+msgid "Open a terminal here"
+msgstr "Buka terminal di sini"
+
+msgid "Open in the file manager"
+msgstr "Buka di pengelola file"
+
+msgid "Open in the image editor"
+msgstr "Buka di editor gambar"
+
+msgid "Open with the default program"
+msgstr "Buka dengan program bawaan"
+
+msgid "Open, go up"
+msgstr "Buka, naik ke atas"
+
+msgid "Pack, unpack"
+msgstr "Kemas, ekstrak"
+
+msgid "Pack..."
+msgstr "Kemas..."
+
+msgid "Paste"
+msgstr "Tempel"
+
+msgid "Pasted picture"
+msgstr "Gambar tempelan"
+
+msgid "Pause"
+msgstr "Jeda"
+
+msgid "Pause, one frame back or forward"
+msgstr "Jeda, mundur atau maju satu bingkai"
+
+msgid "Pictures, RAW, PDF, Office, books, video, music, drawings, archives, text..."
+msgstr "Gambar, RAW, PDF, Office, buku, video, musik, gambar teknik, arsip, teks..."
+
+msgid "Place"
+msgstr "Tempat"
+
+msgid "Play video and sound right away"
+msgstr "Langsung putar video dan suara"
+
+msgid "Previous and next file"
+msgstr "File sebelumnya dan berikutnya"
+
+msgid "Previous and next page"
+msgstr "Halaman sebelumnya dan berikutnya"
+
+msgid "Previous chapter"
+msgstr "Bab sebelumnya"
+
+msgid "Previous file"
+msgstr "File sebelumnya"
+
+msgid "Previous page"
+msgstr "Halaman sebelumnya"
+
+msgid "Properties"
+msgstr "Properti"
+
+msgid "Quick view"
+msgstr "Lihat cepat"
+
+msgid "Quick view in the other pane"
+msgstr "Lihat cepat di panel lain"
+
+msgid "Refresh"
+msgstr "Segarkan"
+
+msgid "Rename"
+msgstr "Ganti nama"
+
+msgid "Rename many files"
+msgstr "Ganti nama banyak file"
+
+msgid "Rename, move, copy, delete"
+msgstr "Ganti nama, pindahkan, salin, hapus"
+
+msgid "Rename, rename many"
+msgstr "Ganti nama, ganti nama banyak"
+
+msgid "Rename..."
+msgstr "Ganti nama..."
+
+msgid "Renamed:"
+msgstr "Diganti namanya:"
+
+msgid "Replace"
+msgstr "Ganti"
+
+msgid "Replace if older"
+msgstr "Ganti jika lebih lama"
+
+msgid "Right:"
+msgstr "Kanan:"
+
+msgid "Rotate right, left, flip"
+msgstr "Putar kanan, kiri, balik"
+
+msgid "Same folder on the other side"
+msgstr "Folder yang sama di sisi lain"
+
+msgid "Save as, edit, print"
+msgstr "Simpan sebagai, edit, cetak"
+
+msgid "Saved"
+msgstr "Disimpan"
+
+msgid "Select an area (or Shift + drag)"
+msgstr "Pilih area (atau Shift + seret)"
+
+msgid "Select an area, crop"
+msgstr "Pilih area, pangkas"
+
+msgid "Set as wallpaper"
+msgstr "Jadikan wallpaper"
+
+msgid "Show as"
+msgstr "Tampilkan sebagai"
+
+msgid "Show in Explorer"
+msgstr "Tampilkan di Explorer"
+
+msgid "Show in the file manager"
+msgstr "Tampilkan di pengelola file"
+
+msgid "Show on a map (opens the browser)"
+msgstr "Tampilkan di peta (membuka browser)"
+
+msgid "Shuffle"
+msgstr "Acak"
+
+msgid "Size (MB)"
+msgstr "Ukuran (MB)"
+
+msgid "Skip"
+msgstr "Lewati"
+
+msgid "Slideshow"
+msgstr "Tayangan slide"
+
+msgid "Some items were not done"
+msgstr "Beberapa item tidak berhasil"
+
+msgid "Sort by date"
+msgstr "Urutkan menurut tanggal"
+
+msgid "Sort by size"
+msgstr "Urutkan menurut ukuran"
+
+msgid "Sort by type"
+msgstr "Urutkan menurut jenis"
+
+msgid "Stop and close"
+msgstr "Hentikan dan tutup"
+
+msgid "Stopped."
+msgstr "Dihentikan."
+
+msgid "Subfolders too"
+msgstr "Subfolder juga"
+
+msgid "Swap the panes"
+msgstr "Tukar kedua panel"
+
+msgid "Swap the panes, same folder on both"
+msgstr "Tukar panel, folder yang sama di keduanya"
+
+msgid "Synchronize"
+msgstr "Sinkronkan"
+
+msgid "Synchronizing"
+msgstr "Menyinkronkan"
+
+msgid "Taken"
+msgstr "Diambil pada"
+
+msgid "The changes are not saved"
+msgstr "Perubahan belum disimpan"
+
+msgid "The copy is incomplete, so the original was kept."
+msgstr "Salinannya tidak lengkap, jadi file asli tetap disimpan."
+
+msgid "The file is damaged."
+msgstr "File rusak."
+
+msgid "The file itself has not been changed. Save a copy first?"
+msgstr "File aslinya belum diubah. Simpan salinan dulu?"
+
+msgid "The other pane"
+msgstr "Panel lain"
+
+msgid "The two folders have the same files."
+msgstr "Kedua folder berisi file yang sama."
+
+msgid "The wallpaper was changed."
+msgstr "Wallpaper sudah diganti."
+
+msgid "There is already a file with this name."
+msgstr "Sudah ada file dengan nama ini."
+
+msgid "There is already a folder with this name."
+msgstr "Sudah ada folder dengan nama ini."
+
+msgid "There is nothing to view in this folder."
+msgstr "Tidak ada yang bisa dilihat di folder ini."
+
+msgid "These will be deleted for good and cannot be brought back:"
+msgstr "Ini akan dihapus permanen dan tidak bisa dikembalikan:"
+
+msgid "This archive is locked. Open it with F3 to type the password."
+msgstr "Arsip ini terkunci. Buka dengan F3 untuk mengetik kata sandi."
+
+msgid "This file is very long; only the first part is shown."
+msgstr "File ini sangat panjang; hanya bagian pertama yang ditampilkan."
+
+msgid "This is a folder."
+msgstr "Ini adalah folder."
+
+msgid "This is a link to another place and was not copied."
+msgstr "Ini tautan ke tempat lain dan tidak disalin."
+
+msgid "This name cannot be used:"
+msgstr "Nama ini tidak bisa dipakai:"
+
+msgid "Thumbnails"
+msgstr "Gambar mini"
+
+msgid "To"
+msgstr "Ke"
+
+msgid "To the Recycle Bin"
+msgstr "Ke Keranjang Sampah"
+
+msgid "To the Recycle Bin:"
+msgstr "Ke Keranjang Sampah:"
+
+msgid "Two items would get the same name."
+msgstr "Dua item akan bernama sama."
+
+msgid "Type"
+msgstr "Jenis"
+
+msgid "Type a name first."
+msgstr "Ketik nama dulu."
+
+msgid "Type a path"
+msgstr "Ketik jalur"
+
+msgid "Type the target folder."
+msgstr "Ketik folder tujuan."
+
+msgid "UPPER CASE"
+msgstr "HURUF BESAR"
+
+msgid "Unchanged"
+msgstr "Tidak diubah"
+
+msgid "Undo the changes"
+msgstr "Urungkan perubahan"
+
+msgid "Unmark by name..."
+msgstr "Hapus tanda menurut nama..."
+
+msgid "Unmark everything"
+msgstr "Hapus semua tanda"
+
+msgid "Unpack"
+msgstr "Ekstrak"
+
+msgid "Unpack..."
+msgstr "Ekstrak..."
+
+msgid "View and manage files"
+msgstr "Lihat dan kelola file"
+
+msgid "View, quick view in the other pane"
+msgstr "Lihat, lihat cepat di panel lain"
+
+msgid "Viewer"
+msgstr "Penampil"
+
+msgid "Viewer - Ctrl-Alt-Kit"
+msgstr "Penampil - Ctrl-Alt-Kit"
+
+msgid "Windows metafiles can only be shown on Windows."
+msgstr "Metafile Windows hanya bisa ditampilkan di Windows."
+
+msgid "Without Vietnamese marks"
+msgstr "Tanpa tanda baca Vietnam"
+
+msgid "Work is still running"
+msgstr "Masih ada pekerjaan berjalan"
+
+msgid "Wrap long lines"
+msgstr "Lipat baris panjang"
+
+msgid "Yes, start"
+msgstr "Ya, mulai"
+
+msgid "You can still look at it as text or as bytes, in the View menu."
+msgstr "Anda masih bisa melihatnya sebagai teks atau byte, lewat menu Tampilan."
+
+msgid "Zoom at the pointer"
+msgstr "Perbesar di penunjuk"
+
+msgid "Zoom in"
+msgstr "Perbesar"
+
+msgid "Zoom in, out, 100%, fit"
+msgstr "Perbesar, perkecil, 100%, sesuaikan"
+
+msgid "Zoom out"
+msgstr "Perkecil"
+
+msgid "a\\b\\c makes folders inside folders, a|b makes several"
+msgstr "a\\b\\c membuat folder di dalam folder, a|b membuat beberapa"
+
+msgid "counter"
+msgstr "penghitung"
+
+msgid "date"
+msgstr "tanggal"
+
+msgid "drag"
+msgstr "seret"
+
+msgid "extension"
+msgstr "ekstensi"
+
+msgid "fired"
+msgstr "menyala"
+
+msgid "folder name"
+msgstr "nama folder"
+
+msgid "found"
+msgstr "ditemukan"
+
+msgid "frame"
+msgstr "bingkai"
+
+msgid "free"
+msgstr "bebas"
+
+msgid "from"
+msgstr "dari"
+
+msgid "from "
+msgstr "dari "
+
+msgid "has"
+msgstr "tersedia"
+
+msgid "letters 1 to 5 of the old name"
+msgstr "huruf ke-1 sampai 5 dari nama lama"
+
+msgid "lower case"
+msgstr "huruf kecil"
+
+msgid "marked"
+msgstr "ditandai"
+
+msgid "off"
+msgstr "mati"
+
+msgid "old name"
+msgstr "nama lama"
+
+msgid "page"
+msgstr "halaman"
+
+msgid "selected"
+msgstr "dipilih"
+
+msgid "skipped"
+msgstr "dilewati"
+
+msgid "step "
+msgstr "langkah "
+
+msgid "to"
+msgstr "sampai"
+
+msgid "wheel"
+msgstr "roda"
+
+msgid "with"
+msgstr "dengan"

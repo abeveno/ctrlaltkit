@@ -2,6 +2,21 @@
 
 **English** · [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.14.0
+
+A viewer for almost any file, and a two-pane file manager.
+
+- **Viewer**, in the manner of IrfanView: right-click a file and pick *View*. It opens about 340 file extensions: pictures and camera RAW, PDF, e-books, Word, Excel, video, music, drawings (SVG, DXF, DWG, HP-GL), fonts, archives and text. Anything else can be read as text or as bytes.
+- In the viewer: next and previous file in the folder, zoom, rotate, flip, crop, resize, automatic colours, thumbnails, slideshow, full screen, EXIF with the place on a map, search in text, save as, print, set as wallpaper. The original file is never changed unless you save over it.
+- PDF, multi-page TIFF and DjVu show page by page; animated GIF, PNG, WebP and MNG play.
+- **File manager** with two panes, in the manner of Total Commander: F3 view, F4 edit, F5 copy, F6 move, F7 new folder, F8 delete, with tabs, favourites, thumbnails and quick view in the other pane.
+- Copying runs in the background. When a name is already taken you see both files and choose: replace, replace if older, keep both or skip.
+- Also in the file manager: rename many files with a pattern and a preview, compare and synchronize two folders, search by name, text, size and date, and go into an archive as if it were a folder.
+- Deleting uses the Recycle Bin. Shift + Delete removes for good and always asks first.
+- Right-click a folder, or two, to open them in the file manager.
+- Ctrl-Alt-Kit is listed under *Open with*. It does not change your default programs.
+- Command line: `--view` and `--files`.
+
 ## 0.13.0
 
 Translated subtitles and dubbing. Everything runs on your computer.

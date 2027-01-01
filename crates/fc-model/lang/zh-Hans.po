@@ -4519,3 +4519,777 @@ msgstr "添加人物"
 # Đang dịch...
 msgid "Translating..."
 msgstr "正在翻译..."
+
+msgid " days"
+msgstr " 天"
+
+msgid " digits"
+msgstr " 位"
+
+msgid " s per picture"
+msgstr " 秒/张"
+
+msgid "*.jpg;*.png or part of a name"
+msgstr "*.jpg;*.png 或名称的一部分"
+
+msgid "0 = no limit"
+msgstr "0 = 不限"
+
+msgid "<folder>"
+msgstr "<文件夹>"
+
+msgid "A folder cannot be put inside itself."
+msgstr "不能把文件夹放进它自己里面。"
+
+msgid "A whole drive cannot be copied this way."
+msgstr "不能用这种方式复制整个驱动器。"
+
+msgid "A whole drive is never deleted."
+msgstr "绝不会删除整个驱动器。"
+
+msgid "Add this folder"
+msgstr "添加此文件夹"
+
+msgid "Aperture"
+msgstr "光圈"
+
+msgid "Artist"
+msgstr "作者"
+
+msgid "Auto adjust colors"
+msgstr "自动调整颜色"
+
+msgid "Back, forward"
+msgstr "后退、前进"
+
+msgid "By file type"
+msgstr "按文件类型"
+
+msgid "Bytes (hex)"
+msgstr "字节（十六进制）"
+
+msgid "Camera"
+msgstr "相机"
+
+msgid "Cannot open this MIDI file."
+msgstr "无法打开此 MIDI 文件。"
+
+msgid "Capital First Letters"
+msgstr "单词首字母大写"
+
+msgid "Changed in the last"
+msgstr "最近修改于"
+
+msgid "Choose an archive first."
+msgstr "请先选择一个压缩包。"
+
+msgid "Click to change"
+msgstr "点击更改"
+
+msgid "Click to type a path"
+msgstr "点击输入路径"
+
+msgid "Close this tab"
+msgstr "关闭此标签页"
+
+msgid "Commands"
+msgstr "命令"
+
+msgid "Compare"
+msgstr "比较"
+
+msgid "Compare and synchronize folders"
+msgstr "比较并同步文件夹"
+
+msgid "Compare the contents (slow)"
+msgstr "比较内容（较慢）"
+
+msgid "Containing text"
+msgstr "包含文字"
+
+msgid "Content"
+msgstr "内容"
+
+msgid "Convert to another format..."
+msgstr "转换为其他格式..."
+
+msgid "Copied"
+msgstr "已复制"
+
+msgid "Copied to"
+msgstr "已复制到"
+
+msgid "Copy as path"
+msgstr "复制路径"
+
+msgid "Copy the file"
+msgstr "复制文件"
+
+msgid "Copy to"
+msgstr "复制到"
+
+msgid "Copy to the other side"
+msgstr "复制到另一侧"
+
+msgid "Copy to..."
+msgstr "复制到..."
+
+msgid "Copy, move to the other side"
+msgstr "复制、移动到另一侧"
+
+msgid "Copying to"
+msgstr "正在复制到"
+
+msgid "Copyright"
+msgstr "版权"
+
+msgid "Count folder sizes"
+msgstr "计算文件夹大小"
+
+msgid "Counter"
+msgstr "序号"
+
+msgid "Create"
+msgstr "创建"
+
+msgid "Crop to the selection"
+msgstr "按选区裁剪"
+
+msgid "Cut"
+msgstr "剪切"
+
+msgid "Cut. Press Ctrl+V in the target folder."
+msgstr "已剪切。请在目标文件夹中按 Ctrl+V。"
+
+msgid "Date"
+msgstr "日期"
+
+msgid "Delete for good"
+msgstr "永久删除"
+
+msgid "Deleting"
+msgstr "正在删除"
+
+msgid "Description"
+msgstr "描述"
+
+msgid "Discard"
+msgstr "不保存"
+
+msgid "Do the same for the rest"
+msgstr "其余文件也这样处理"
+
+msgid "Done:"
+msgstr "完成："
+
+msgid "Drop any file here to view it"
+msgstr "将任意文件拖到这里即可查看"
+
+msgid "Existing"
+msgstr "已有文件"
+
+msgid "Exposure"
+msgstr "曝光时间"
+
+msgid "Exposure bias"
+msgstr "曝光补偿"
+
+msgid "Favorites"
+msgstr "收藏夹"
+
+msgid "File manager"
+msgstr "文件管理器"
+
+msgid "Files - Ctrl-Alt-Kit"
+msgstr "文件 - Ctrl-Alt-Kit"
+
+msgid "Files already copied stay, the unfinished one is removed."
+msgstr "已复制完的文件会保留，未完成的会被移除。"
+
+msgid "Files cannot be put into an archive here. Use Pack instead."
+msgstr "此处无法将文件放入压缩包。请改用“压缩”。"
+
+msgid "Files inside an archive cannot be changed here. Copy them out first (F5)."
+msgstr "此处无法修改压缩包内的文件。请先复制出来 (F5)。"
+
+msgid "Filter"
+msgstr "筛选"
+
+msgid "Filter by name"
+msgstr "按名称筛选"
+
+msgid "Find files"
+msgstr "查找文件"
+
+msgid "Find files..."
+msgstr "查找文件..."
+
+msgid "Find in text or bytes"
+msgstr "在文字或字节中查找"
+
+msgid "Find..."
+msgstr "查找..."
+
+msgid "Fit large pictures only"
+msgstr "仅缩小大图以适应窗口"
+
+msgid "Fit to the width"
+msgstr "适应宽度"
+
+msgid "Fit to the window"
+msgstr "适应窗口"
+
+msgid "Focal length"
+msgstr "焦距"
+
+msgid "Go through every kind of file"
+msgstr "浏览所有类型的文件"
+
+msgid "Go to page"
+msgstr "转到页面"
+
+msgid "Go to the file"
+msgstr "转到文件"
+
+msgid "Hidden files"
+msgstr "隐藏文件"
+
+msgid "Hidden files too"
+msgstr "包括隐藏文件"
+
+msgid "Hidden files, refresh"
+msgstr "隐藏文件、刷新"
+
+msgid "Hide identical files"
+msgstr "隐藏相同的文件"
+
+msgid "Information and EXIF"
+msgstr "信息和 EXIF"
+
+msgid "Install Ghostscript to see PostScript files; this one has no preview inside."
+msgstr "查看 PostScript 文件需要安装 Ghostscript；此文件内没有预览图。"
+
+msgid "Invert the marks"
+msgstr "反选"
+
+msgid "It already exists:"
+msgstr "已存在："
+
+msgid "Jump to a name"
+msgstr "跳转到名称"
+
+msgid "Keep both"
+msgstr "两个都保留"
+
+msgid "Keep proportions"
+msgstr "保持比例"
+
+msgid "Keys"
+msgstr "快捷键"
+
+msgid "Leave full screen, close"
+msgstr "退出全屏、关闭"
+
+msgid "Left:"
+msgstr "左侧："
+
+msgid "Lens"
+msgstr "镜头"
+
+msgid "Letters"
+msgstr "字母"
+
+msgid "Loop"
+msgstr "循环"
+
+msgid "MIDI files can only be played on Windows."
+msgstr "MIDI 文件只能在 Windows 上播放。"
+
+msgid "Make the right side the same as the left"
+msgstr "使右侧与左侧完全相同"
+
+msgid "Mark"
+msgstr "选择"
+
+msgid "Mark (Space also counts a folder's size)"
+msgstr "选择（空格键还会计算文件夹大小）"
+
+msgid "Mark by name, unmark, invert"
+msgstr "按名称选择、取消选择、反选"
+
+msgid "Mark by name..."
+msgstr "按名称选择..."
+
+msgid "Mark everything"
+msgstr "全选"
+
+msgid "Mark newer and missing files"
+msgstr "选择较新或对侧缺少的文件"
+
+msgid "Match case"
+msgstr "区分大小写"
+
+msgid "Microsoft Office is needed to show the layout; only the text is shown."
+msgstr "显示版式需要 Microsoft Office；当前仅显示文字。"
+
+msgid "Move"
+msgstr "移动"
+
+msgid "Move these to the Recycle Bin?"
+msgstr "将这些移到回收站？"
+
+msgid "Move this file to the Recycle Bin?"
+msgstr "将此文件移到回收站？"
+
+msgid "Move to"
+msgstr "移动到"
+
+msgid "Move to the other side"
+msgstr "移动到另一侧"
+
+msgid "Move to..."
+msgstr "移动到..."
+
+msgid "Moved to"
+msgstr "已移动到"
+
+msgid "Moved to the Recycle Bin:"
+msgstr "已移到回收站："
+
+msgid "Moving to"
+msgstr "正在移动到"
+
+msgid "New folder"
+msgstr "新建文件夹"
+
+msgid "New name"
+msgstr "新名称"
+
+msgid "New tab"
+msgstr "新标签页"
+
+msgid "New tab, close the tab"
+msgstr "新标签页、关闭标签页"
+
+msgid "Newest first"
+msgstr "最新的在前"
+
+msgid "Next and previous files"
+msgstr "前后文件的顺序"
+
+msgid "Next chapter"
+msgstr "下一章"
+
+msgid "Next file"
+msgstr "下一个文件"
+
+msgid "Next page"
+msgstr "下一页"
+
+msgid "Not enough room on the target drive: needs"
+msgstr "目标驱动器空间不足：需要"
+
+msgid "Not found"
+msgstr "未找到"
+
+msgid "Nothing was renamed"
+msgstr "没有重命名任何项目"
+
+msgid "Older copies will be replaced. Continue?"
+msgstr "较旧的副本将被替换。继续吗？"
+
+msgid "Only the preview picture inside the file is shown."
+msgstr "仅显示文件内的预览图。"
+
+msgid "Open a different folder on each side first."
+msgstr "请先在两侧打开不同的文件夹。"
+
+msgid "Open a terminal here"
+msgstr "在此处打开终端"
+
+msgid "Open in the file manager"
+msgstr "在文件管理器中打开"
+
+msgid "Open in the image editor"
+msgstr "在图片编辑器中打开"
+
+msgid "Open with the default program"
+msgstr "用默认程序打开"
+
+msgid "Open, go up"
+msgstr "打开、返回上级"
+
+msgid "Pack, unpack"
+msgstr "压缩、解压"
+
+msgid "Pack..."
+msgstr "压缩..."
+
+msgid "Paste"
+msgstr "粘贴"
+
+msgid "Pasted picture"
+msgstr "粘贴的图片"
+
+msgid "Pause"
+msgstr "暂停"
+
+msgid "Pause, one frame back or forward"
+msgstr "暂停、后退或前进一帧"
+
+msgid "Pictures, RAW, PDF, Office, books, video, music, drawings, archives, text..."
+msgstr "图片、RAW、PDF、Office、电子书、视频、音乐、图纸、压缩包、文本..."
+
+msgid "Place"
+msgstr "地点"
+
+msgid "Play video and sound right away"
+msgstr "打开后立即播放视频和声音"
+
+msgid "Previous and next file"
+msgstr "上一个、下一个文件"
+
+msgid "Previous and next page"
+msgstr "上一页、下一页"
+
+msgid "Previous chapter"
+msgstr "上一章"
+
+msgid "Previous file"
+msgstr "上一个文件"
+
+msgid "Previous page"
+msgstr "上一页"
+
+msgid "Properties"
+msgstr "属性"
+
+msgid "Quick view"
+msgstr "快速查看"
+
+msgid "Quick view in the other pane"
+msgstr "在另一侧快速查看"
+
+msgid "Refresh"
+msgstr "刷新"
+
+msgid "Rename"
+msgstr "重命名"
+
+msgid "Rename many files"
+msgstr "批量重命名文件"
+
+msgid "Rename, move, copy, delete"
+msgstr "重命名、移动、复制、删除"
+
+msgid "Rename, rename many"
+msgstr "重命名、批量重命名"
+
+msgid "Rename..."
+msgstr "重命名..."
+
+msgid "Renamed:"
+msgstr "已重命名："
+
+msgid "Replace"
+msgstr "替换"
+
+msgid "Replace if older"
+msgstr "仅替换较旧的"
+
+msgid "Right:"
+msgstr "右侧："
+
+msgid "Rotate right, left, flip"
+msgstr "向右、向左旋转，翻转"
+
+msgid "Same folder on the other side"
+msgstr "在另一侧打开相同文件夹"
+
+msgid "Save as, edit, print"
+msgstr "另存为、编辑、打印"
+
+msgid "Saved"
+msgstr "已保存"
+
+msgid "Select an area (or Shift + drag)"
+msgstr "选择区域（或 Shift + 拖动）"
+
+msgid "Select an area, crop"
+msgstr "选择区域、裁剪"
+
+msgid "Set as wallpaper"
+msgstr "设为壁纸"
+
+msgid "Show as"
+msgstr "显示方式"
+
+msgid "Show in Explorer"
+msgstr "在资源管理器中显示"
+
+msgid "Show in the file manager"
+msgstr "在文件管理器中显示"
+
+msgid "Show on a map (opens the browser)"
+msgstr "在地图上显示（打开浏览器）"
+
+msgid "Shuffle"
+msgstr "随机"
+
+msgid "Size (MB)"
+msgstr "大小 (MB)"
+
+msgid "Skip"
+msgstr "跳过"
+
+msgid "Slideshow"
+msgstr "幻灯片放映"
+
+msgid "Some items were not done"
+msgstr "有些项目未完成"
+
+msgid "Sort by date"
+msgstr "按日期排序"
+
+msgid "Sort by size"
+msgstr "按大小排序"
+
+msgid "Sort by type"
+msgstr "按类型排序"
+
+msgid "Stop and close"
+msgstr "停止并关闭"
+
+msgid "Stopped."
+msgstr "已停止。"
+
+msgid "Subfolders too"
+msgstr "包括子文件夹"
+
+msgid "Swap the panes"
+msgstr "交换两侧"
+
+msgid "Swap the panes, same folder on both"
+msgstr "交换两侧、两侧打开相同文件夹"
+
+msgid "Synchronize"
+msgstr "同步"
+
+msgid "Synchronizing"
+msgstr "正在同步"
+
+msgid "Taken"
+msgstr "拍摄时间"
+
+msgid "The changes are not saved"
+msgstr "更改尚未保存"
+
+msgid "The copy is incomplete, so the original was kept."
+msgstr "副本不完整，因此保留了原文件。"
+
+msgid "The file is damaged."
+msgstr "文件已损坏。"
+
+msgid "The file itself has not been changed. Save a copy first?"
+msgstr "原文件并未更改。要先保存一份副本吗？"
+
+msgid "The other pane"
+msgstr "另一侧"
+
+msgid "The two folders have the same files."
+msgstr "两个文件夹中的文件相同。"
+
+msgid "The wallpaper was changed."
+msgstr "壁纸已更换。"
+
+msgid "There is already a file with this name."
+msgstr "已有同名文件。"
+
+msgid "There is already a folder with this name."
+msgstr "已有同名文件夹。"
+
+msgid "There is nothing to view in this folder."
+msgstr "此文件夹中没有可查看的内容。"
+
+msgid "These will be deleted for good and cannot be brought back:"
+msgstr "以下项目将被永久删除，无法恢复："
+
+msgid "This archive is locked. Open it with F3 to type the password."
+msgstr "此压缩包已加密。按 F3 打开并输入密码。"
+
+msgid "This file is very long; only the first part is shown."
+msgstr "此文件很长，仅显示开头部分。"
+
+msgid "This is a folder."
+msgstr "这是一个文件夹。"
+
+msgid "This is a link to another place and was not copied."
+msgstr "这是指向其他位置的链接，未复制。"
+
+msgid "This name cannot be used:"
+msgstr "不能使用此名称："
+
+msgid "Thumbnails"
+msgstr "缩略图"
+
+msgid "To"
+msgstr "到"
+
+msgid "To the Recycle Bin"
+msgstr "移到回收站"
+
+msgid "To the Recycle Bin:"
+msgstr "移到回收站："
+
+msgid "Two items would get the same name."
+msgstr "两个项目会重名。"
+
+msgid "Type"
+msgstr "类型"
+
+msgid "Type a name first."
+msgstr "请先输入名称。"
+
+msgid "Type a path"
+msgstr "输入路径"
+
+msgid "Type the target folder."
+msgstr "请输入目标文件夹。"
+
+msgid "UPPER CASE"
+msgstr "大写"
+
+msgid "Unchanged"
+msgstr "不变"
+
+msgid "Undo the changes"
+msgstr "撤消更改"
+
+msgid "Unmark by name..."
+msgstr "按名称取消选择..."
+
+msgid "Unmark everything"
+msgstr "全部取消选择"
+
+msgid "Unpack"
+msgstr "解压"
+
+msgid "Unpack..."
+msgstr "解压..."
+
+msgid "View and manage files"
+msgstr "查看和管理文件"
+
+msgid "View, quick view in the other pane"
+msgstr "查看、在另一侧快速查看"
+
+msgid "Viewer"
+msgstr "查看器"
+
+msgid "Viewer - Ctrl-Alt-Kit"
+msgstr "查看器 - Ctrl-Alt-Kit"
+
+msgid "Windows metafiles can only be shown on Windows."
+msgstr "Windows 图元文件只能在 Windows 上显示。"
+
+msgid "Without Vietnamese marks"
+msgstr "去掉越南语声调符号"
+
+msgid "Work is still running"
+msgstr "仍有任务在运行"
+
+msgid "Wrap long lines"
+msgstr "长行自动换行"
+
+msgid "Yes, start"
+msgstr "是，开始"
+
+msgid "You can still look at it as text or as bytes, in the View menu."
+msgstr "仍可通过“查看”菜单以文本或字节形式查看。"
+
+msgid "Zoom at the pointer"
+msgstr "以指针位置缩放"
+
+msgid "Zoom in"
+msgstr "放大"
+
+msgid "Zoom in, out, 100%, fit"
+msgstr "放大、缩小、100%、适应窗口"
+
+msgid "Zoom out"
+msgstr "缩小"
+
+msgid "a\\b\\c makes folders inside folders, a|b makes several"
+msgstr "a\\b\\c 创建嵌套文件夹，a|b 创建多个文件夹"
+
+msgid "counter"
+msgstr "序号"
+
+msgid "date"
+msgstr "日期"
+
+msgid "drag"
+msgstr "拖动"
+
+msgid "extension"
+msgstr "扩展名"
+
+msgid "fired"
+msgstr "已闪光"
+
+msgid "folder name"
+msgstr "文件夹名称"
+
+msgid "found"
+msgstr "个结果"
+
+msgid "frame"
+msgstr "帧"
+
+msgid "free"
+msgstr "可用"
+
+msgid "from"
+msgstr "从"
+
+msgid "from "
+msgstr "起始 "
+
+msgid "has"
+msgstr "剩余"
+
+msgid "letters 1 to 5 of the old name"
+msgstr "原名称的第 1 到 5 个字符"
+
+msgid "lower case"
+msgstr "小写"
+
+msgid "marked"
+msgstr "已选"
+
+msgid "off"
+msgstr "关闭"
+
+msgid "old name"
+msgstr "原名称"
+
+msgid "page"
+msgstr "页"
+
+msgid "selected"
+msgstr "选区"
+
+msgid "skipped"
+msgstr "已跳过"
+
+msgid "step "
+msgstr "步长 "
+
+msgid "to"
+msgstr "到"
+
+msgid "wheel"
+msgstr "滚轮"
+
+msgid "with"
+msgstr "替换为"

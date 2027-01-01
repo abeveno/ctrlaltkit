@@ -10,6 +10,7 @@ use fc_model::lang::{self, Language};
 #[cfg(windows)]
 mod names {
     pub const MAIN: &str = "segoeui.ttf";
+    pub const BOLD: &str = "segoeuib.ttf";
     pub const JAPANESE: &str = "YuGothM.ttc";
     pub const KOREAN: &str = "malgun.ttf";
     pub const SIMPLIFIED: &str = "msyh.ttc";
@@ -26,6 +27,8 @@ mod names {
 #[cfg(not(windows))]
 mod names {
     pub const MAIN: &str = "SFNS.ttf";
+    /// Font hệ thống của macOS đổi độ đậm bằng trục biến thiên mà egui không dùng được.
+    pub const BOLD: &str = "Supplemental/Arial Bold.ttf";
     pub const JAPANESE: &str = "ヒラギノ角ゴシック W3.ttc";
     pub const KOREAN: &str = "AppleSDGothicNeo.ttc";
     pub const SIMPLIFIED: &str = "Hiragino Sans GB.ttc";
@@ -37,11 +40,17 @@ mod names {
 
 use names::*;
 
+/// Họ font đậm cho phần xem tài liệu; chỉ có trong cửa sổ dùng `install_with_bold`.
+pub fn bold() -> FontFamily {
+    FontFamily::Name("bold".into())
+}
+
 pub struct Fonts {
     definitions: FontDefinitions,
     /// Theo thứ tự đã nạp; font không có trên máy cũng nằm đây để khỏi tìm lại.
     loaded: Vec<&'static str>,
     language: Option<&'static str>,
+    bold: bool,
 }
 
 #[cfg(windows)]
@@ -89,10 +98,22 @@ fn language_font(language: Language) -> Option<&'static str> {
 
 impl Fonts {
     pub fn install(context: &egui::Context) -> Self {
-        let mut fonts = Fonts { definitions: FontDefinitions::default(), loaded: Vec::new(), language: language_font(lang::current()) };
+        let mut fonts = Fonts { definitions: FontDefinitions::default(), loaded: Vec::new(), language: language_font(lang::current()), bold: false };
         fonts.load(MAIN);
         if let Some(name) = fonts.language {
             fonts.load(name);
+        }
+        fonts.apply(context);
+        fonts
+    }
+
+    /// Phải gọi khi mở cửa sổ: font chỉ có hiệu lực từ khung hình sau, mà dùng họ chữ chưa có thì egui dừng chương trình.
+    pub fn install_with_bold(context: &egui::Context) -> Self {
+        let mut fonts = Fonts::install(context);
+        fonts.bold = true;
+        // Không đi qua `load`: font đậm chỉ dùng cho họ riêng của nó.
+        if let Some(data) = read(BOLD) {
+            fonts.definitions.font_data.insert(BOLD.to_owned(), Arc::new(FontData::from_owned(data)));
         }
         fonts.apply(context);
         fonts
@@ -121,6 +142,13 @@ impl Fonts {
             let at = if *family == FontFamily::Monospace { list.len() } else { 0 };
             list.splice(at..at, first.iter().map(|n| (*n).to_owned()));
             list.extend(others);
+        }
+        if self.bold {
+            let mut list = families[&FontFamily::Proportional].clone();
+            if self.definitions.font_data.contains_key(BOLD) {
+                list.insert(0, BOLD.to_owned());
+            }
+            families.insert(bold(), list);
         }
         self.definitions.families = families;
         context.set_fonts(self.definitions.clone());

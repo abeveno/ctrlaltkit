@@ -1,6 +1,7 @@
 //! Cây HTML quy về danh sách đoạn văn phẳng, cho những định dạng không hiểu CSS: MOBI đời cũ, FB2, Word và văn bản thuần.
 
-use crate::css::{Align, Sheet, Style, Tag};
+pub use crate::css::Align;
+use crate::css::{Sheet, Style, Tag};
 use crate::markup::{Element, Node};
 use crate::model::{Book, Chapter, parse_resource, unwrap_picture};
 
