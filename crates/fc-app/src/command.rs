@@ -66,6 +66,7 @@ impl App {
             ["--components"] => tr("AI models to download or remove", "Tải, xoá mô hình AI"),
             ["--default-apps"] => tr("Default apps", "Mở mặc định"),
             ["--rename"] => tr("Rename many files", "Đổi tên hàng loạt"),
+            ["--typing"] => tr("Typing tool", "Bộ gõ"),
             ["--keyboard"] => tr("Change keys and shortcuts", "Đổi phím, phím tắt riêng"),
             ["--awake"] => tr("Keep the computer awake", "Giữ máy không ngủ"),
             ["--keep-awake", "toggle"] => tr("Keep awake: on / off", "Giữ máy thức: bật / tắt"),
@@ -100,6 +101,7 @@ const APPS: &[App] = &[
     app(&["--default-apps"], Takes::Nothing, "bam dup mac dinh"),
     app(&["--capture-settings"], Takes::Nothing, "phim tat thanh cong cu chup hotkey"),
     app(&["--rename"], Takes::Anything, "doi ten hang loat batch rename powerrename regex"),
+    app(&["--typing"], Takes::Nothing, "bo go tieng viet telex vni unikey evkey ime input method typing"),
     app(&["--keyboard"], Takes::Nothing, "doi phim ban phim map remap keyboard phim tat keyboard manager"),
     app(&["--keep-awake", "toggle"], Takes::Nothing, "khong ngu sleep caffeine thuc awake"),
     app(&["--awake"], Takes::Nothing, "khong ngu sleep caffeine thuc awake hen gio"),
@@ -230,6 +232,7 @@ const LOCAL: &[(&str, [&str; 5])] = &[
     ("--components", ["unduh model ai komponen", "baixar modelo ia componentes", "ai モデル ダウンロード", "ai 모델 다운로드", "ai 模型 下载 下載"]),
     ("--default-apps", ["aplikasi bawaan klik ganda", "aplicativo padrao duplo clique", "既定 アプリ ダブルクリック", "기본 앱 더블클릭", "默认 双击 預設 雙擊"]),
     ("--rename", ["ganti nama banyak berkas", "renomear varios arquivos lote", "名前 変更 一括 リネーム", "이름 바꾸기 일괄", "重命名 批量 改名 重新命名 批次"]),
+    ("--typing", ["metode ketik aksen", "digitar acentos metodo de entrada", "入力 ローマ字 日本語 変換 ime", "입력기 한글 두벌식 한영", "输入法 拼音 打字 輸入法 注音"]),
     ("--keyboard", ["ubah tombol papan ketik pintasan", "mudar teclas teclado atalho remapear", "キー 変更 割り当て キーボード", "키 변경 키보드 단축키", "键盘 改键 映射 快捷键 鍵盤 按鍵 對應"]),
     ("--awake", ["jangan tidur tetap menyala", "nao dormir manter ligado acordado", "スリープ 防止 起動", "절전 방지 켜짐", "防止 休眠 睡眠 唤醒 喚醒"]),
     ("--keep-awake toggle", ["jangan tidur tetap menyala", "nao dormir manter ligado acordado", "スリープ 防止 起動", "절전 방지 켜짐", "防止 休眠 睡眠 唤醒 喚醒"]),
@@ -510,7 +513,7 @@ fn entries_in(selection: &Selection, settings: &Settings, language: Language) ->
         Takes::Pictures => selection.folders == 0 && tools::find("crop-ratio").is_some_and(|t| t.accepts(selection)),
         Takes::Media => selection.folders == 0 && fc_model::menu::can_cut(&selection.extensions),
     };
-    let here = |a: &App| cfg!(windows) || !matches!(a.arguments[0], "--capture-now" | "--recorder" | "--capture-settings" | "--default-apps" | "--watch-folders");
+    let here = |a: &App| cfg!(windows) || !matches!(a.arguments[0], "--capture-now" | "--recorder" | "--capture-settings" | "--default-apps" | "--watch-folders" | "--typing" | "--keyboard" | "--awake" | "--keep-awake");
     list.extend(APPS.iter().filter(|a| here(a) && fits(a.takes)).map(|a| Entry::new(Target::App(a), a.title().to_owned(), &[], &format!("{} {}", a.words, local_words(&a.arguments.join(" "), language)))));
     list
 }

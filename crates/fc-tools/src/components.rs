@@ -112,6 +112,14 @@ use Language::*;
 const EVERYONE: &[Language] = &[];
 const CHINESE: &[Language] = &[SimplifiedChinese, TraditionalChinese];
 
+/// Một file từ điển của bộ gõ; lần dùng đầu tiên fc-typing gộp cả nhóm thành một file nhỏ hơn.
+#[cfg(windows)]
+macro_rules! typing {
+    ($base:literal, $name:literal, $size:literal, $sha256:literal) => {
+        Download { url: concat!($base, $name), size: $size, sha256: $sha256, name: $name, unpack: &[] }
+    };
+}
+
 /// Một file của Supertonic 3, lấy từ kho lưu trữ của hãng vì dự án đã dừng.
 macro_rules! supertonic {
     ($folder:literal, $name:literal, $size:literal, $sha256:literal) => {
@@ -426,6 +434,67 @@ pub static COMPONENTS: &[Component] = &[
     reading! { "reading-zh-hans", english: "Simplified Chinese text recognition", vietnamese: "Đọc chữ tiếng Trung giản thể (OCR)", languages: &[SimplifiedChinese], "chi_sim.traineddata", 13_077_423, "4fef2d1306c8e87616d4d3e4c6c67faf5d44be3342290cf8f2f0f6e3aa7e735b" },
     #[cfg(windows)]
     reading! { "reading-zh-hant", english: "Traditional Chinese text recognition", vietnamese: "Đọc chữ tiếng Trung phồn thể (OCR)", languages: &[TraditionalChinese], "chi_tra.traineddata", 12_985_735, "1aa60488574cafa69486d919284f079ca9b68fcc7f6ad8dc1ff1b318dfd97028" },
+    #[cfg(windows)]
+    Component {
+        id: "typing-japanese",
+        english: "Japanese typing",
+        vietnamese: "Gõ tiếng Nhật",
+        use_english: "Words for the typing tool: type the sound, pick the characters.",
+        use_vietnamese: "Từ điển cho bộ gõ: gõ cách đọc rồi chọn chữ.",
+        languages: &[Japanese],
+        page: "https://github.com/google/mozc",
+        licence: "BSD-3-Clause, IPAdic",
+        shared: false,
+        needs: &[],
+        files: &[
+            typing!("https://raw.githubusercontent.com/google/mozc/35102abb61974c3688ba8db6aea47c0798918fa4/src/data/dictionary_oss/", "dictionary00.txt", 7_116_989, "5b81c3daccdb4cd61606d61f136ed1f553df64ffde3f3ebcb586e389fb298f83"),
+            typing!("https://raw.githubusercontent.com/google/mozc/35102abb61974c3688ba8db6aea47c0798918fa4/src/data/dictionary_oss/", "dictionary01.txt", 6_379_446, "1cc98c17fb138adacfa380074519923b3509fa6b153eb2bb71ca0889e090c80a"),
+            typing!("https://raw.githubusercontent.com/google/mozc/35102abb61974c3688ba8db6aea47c0798918fa4/src/data/dictionary_oss/", "dictionary02.txt", 6_494_587, "5541d559213a80dfd63c81b1e6976f20d5321342103cdb1e3b8aeb727fb4f99f"),
+            typing!("https://raw.githubusercontent.com/google/mozc/35102abb61974c3688ba8db6aea47c0798918fa4/src/data/dictionary_oss/", "dictionary03.txt", 7_372_198, "2f40116c3fc09edea0989f2856f556a34d25f1cc239b56e7243e175c30290a8f"),
+            typing!("https://raw.githubusercontent.com/google/mozc/35102abb61974c3688ba8db6aea47c0798918fa4/src/data/dictionary_oss/", "dictionary04.txt", 5_353_550, "1b08889c527afc3dad403f89452d1fc60187fed8131eb1101ffadb0ecb82bc9a"),
+            typing!("https://raw.githubusercontent.com/google/mozc/35102abb61974c3688ba8db6aea47c0798918fa4/src/data/dictionary_oss/", "dictionary05.txt", 5_285_824, "614b4b8246173e68d80bfaae897dfb4990eac3ee9c8bb2eedc3c1f2a3d681d00"),
+            typing!("https://raw.githubusercontent.com/google/mozc/35102abb61974c3688ba8db6aea47c0798918fa4/src/data/dictionary_oss/", "dictionary06.txt", 5_342_760, "f22dd6184e46e49ec302b42746626af3d4e0ecd269b3b96316e57343af777c34"),
+            typing!("https://raw.githubusercontent.com/google/mozc/35102abb61974c3688ba8db6aea47c0798918fa4/src/data/dictionary_oss/", "dictionary07.txt", 5_296_651, "d05ecfb3d4e4ae721637dba56ff63057255ebb8e350b0e2996796df9323a5755"),
+            typing!("https://raw.githubusercontent.com/google/mozc/35102abb61974c3688ba8db6aea47c0798918fa4/src/data/dictionary_oss/", "dictionary08.txt", 4_859_395, "b5446c22b68efed2f8b070abd8b127d352a74c21398e59ab40dbf5b4f8ae8906"),
+            typing!("https://raw.githubusercontent.com/google/mozc/35102abb61974c3688ba8db6aea47c0798918fa4/src/data/dictionary_oss/", "dictionary09.txt", 6_656_826, "1258bf824c44186917a6501884f336b7c04aad1983e7d7e60573800ef39aa886"),
+            typing!("https://raw.githubusercontent.com/google/mozc/35102abb61974c3688ba8db6aea47c0798918fa4/src/data/dictionary_oss/", "id.def", 151_747, "07a05a268c3783b7e02b36e4aa591555a2dd19a1f3c93891576740761c154f2d"),
+            typing!("https://raw.githubusercontent.com/google/mozc/35102abb61974c3688ba8db6aea47c0798918fa4/src/data/dictionary_oss/", "connection_single_column.txt", 36_432_016, "07aa59453223ecbff74739b5219da7bfdc6a3691a6f8a13a56fc2d4d509432c5"),
+        ],
+    },
+    #[cfg(windows)]
+    Component {
+        id: "typing-pinyin",
+        english: "Simplified Chinese typing",
+        vietnamese: "Gõ tiếng Trung giản thể",
+        use_english: "Words for the typing tool: type the sound, pick the characters.",
+        use_vietnamese: "Từ điển cho bộ gõ: gõ cách đọc rồi chọn chữ.",
+        languages: &[SimplifiedChinese],
+        page: "https://github.com/iDvel/rime-ice",
+        licence: "GPL-3.0",
+        shared: false,
+        needs: &[],
+        files: &[
+            typing!("https://raw.githubusercontent.com/iDvel/rime-ice/1b6b7d8f02889df9a7fb17e6597bcb4b3835c8f9/cn_dicts/", "8105.dict.yaml", 115_728, "1f9a42b91dea6982baee2551981780271aeffd78876662b9c9f324e56b37b120"),
+            typing!("https://raw.githubusercontent.com/iDvel/rime-ice/1b6b7d8f02889df9a7fb17e6597bcb4b3835c8f9/cn_dicts/", "base.dict.yaml", 16_614_269, "1de30492140ebe050d221f29af612f8ec3c1e8045487c8777c89c131c8e715cb"),
+        ],
+    },
+    #[cfg(windows)]
+    Component {
+        id: "typing-zhuyin",
+        english: "Traditional Chinese typing",
+        vietnamese: "Gõ tiếng Trung phồn thể",
+        use_english: "Words for the typing tool: type the sound, pick the characters.",
+        use_vietnamese: "Từ điển cho bộ gõ: gõ cách đọc rồi chọn chữ.",
+        languages: &[TraditionalChinese],
+        page: "https://codeberg.org/chewing/libchewing-data",
+        licence: "LGPL-2.1-or-later",
+        shared: false,
+        needs: &[],
+        files: &[
+            typing!("https://codeberg.org/chewing/libchewing-data/raw/commit/280c6f1964d7548d7e0d24f1535f091ced636fcd/dict/chewing/", "tsi.csv", 5_244_487, "c889a1ac3ae1901b3f8f62748bc41b958f010bf995f7f88dbaf9e3494f341428"),
+            typing!("https://codeberg.org/chewing/libchewing-data/raw/commit/280c6f1964d7548d7e0d24f1535f091ced636fcd/dict/chewing/", "word.csv", 399_905, "da55b8e599c1389bc486453554f3410cf9c621d0ffff0ce38855698d26b3892a"),
+        ],
+    },
     Component {
         id: "supertonic",
         english: "AI voices: Indonesian, Portuguese, Korean, Japanese, English",

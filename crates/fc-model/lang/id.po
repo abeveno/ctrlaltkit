@@ -5758,10 +5758,6 @@ msgstr "Keyboard"
 msgid "Keyboard Manager in PowerToys is running too. Turn it off there so only one program changes your keys."
 msgstr "Keyboard Manager di PowerToys juga berjalan. Matikan di sana agar hanya satu program yang mengubah tombol."
 
-# Bàn phím và chế độ ngủ
-msgid "Keyboard and sleep"
-msgstr "Keyboard dan mode tidur"
-
 # Bàn phím...
 msgid "Keyboard..."
 msgstr "Keyboard..."
@@ -6121,3 +6117,175 @@ msgstr "Batalkan semua"
 msgctxt "Xoá"
 msgid "Remove"
 msgstr "Hapus"
+
+# Gõ tắt
+msgid "Abbreviations"
+msgstr "Singkatan"
+
+# Đã thêm {} mục.
+msgid "Added {}."
+msgstr "{} ditambahkan."
+
+# Cho phép f, j, w, z ở đầu từ
+msgid "Allow f, j, w, z at the start of a word"
+msgstr "Izinkan f, j, w, z di awal kata"
+
+# Dùng cả khi đang tắt bộ gõ
+msgid "Also when the typing tool is turned off"
+msgstr "Juga saat alat ketik dimatikan"
+
+# Kiểm tra chính tả: từ tiếng Anh giữ nguyên như đã gõ
+msgid "Check spelling: leave English words as they were typed"
+msgstr "Periksa ejaan: kata bahasa Inggris dibiarkan seperti diketik"
+
+# Sửa lỗi mất chữ ở thanh địa chỉ trình duyệt và trong Excel
+msgid "Fix lost letters in the address bar of browsers and in Excel"
+msgstr "Perbaiki huruf yang hilang di bilah alamat browser dan Excel"
+
+# Nhập từ UniKey, EVKey...
+msgid "Import from UniKey or EVKey..."
+msgstr "Impor dari UniKey atau EVKey..."
+
+# Gõ tiếng Nhật
+msgid "Japanese typing"
+msgstr "Mengetik bahasa Jepang"
+
+# Tiếng Nhật, gõ romaji
+msgid "Japanese, romaji"
+msgstr "Jepang, romaji"
+
+# Tiếng Hàn, bàn phím 2 bộ
+msgid "Korean, 2-set keyboard"
+msgstr "Korea, keyboard 2-set"
+
+# Định dạng và preset khác...
+msgid "More formats and presets..."
+msgstr "Format dan preset lainnya..."
+
+# Không gõ trong
+msgid "Never type in"
+msgstr "Jangan pernah dipakai di"
+
+# Không dùng phím
+msgid "No key"
+msgstr "Tanpa tombol"
+
+# Ngôn ngữ khác
+msgid "Other languages"
+msgstr "Bahasa lain"
+
+# Dấu tiếng Bồ Đào Nha
+msgid "Portuguese accents"
+msgstr "Aksen bahasa Portugis"
+
+# Đặt dấu oà, uý (thay vì òa, úy)
+msgid "Put the mark as in oà, uý (instead of òa, úy)"
+msgstr "Letakkan tanda seperti oà, uý (bukan òa, úy)"
+
+# Quy trình và công cụ đã ghim...
+msgid "Recipes and pinned tools..."
+msgstr "Resep dan alat yang disematkan..."
+
+# Nhớ bật hay tắt cho từng chương trình
+msgid "Remember on or off for each program"
+msgstr "Ingat nyala atau mati untuk setiap program"
+
+# Telex giản lược
+msgid "Simple Telex"
+msgstr "Telex sederhana"
+
+# Gõ tiếng Trung giản thể
+msgid "Simplified Chinese typing"
+msgstr "Mengetik Tionghoa Sederhana"
+
+# Tiếng Trung giản thể, bính âm
+msgid "Simplified Chinese, pinyin"
+msgstr "Tionghoa Sederhana, pinyin"
+
+# Kiểu gõ này cần
+msgid "This way of typing needs"
+msgstr "Cara mengetik ini memerlukan"
+
+# Gõ tiếng Trung phồn thể
+msgid "Traditional Chinese typing"
+msgstr "Mengetik Tionghoa Tradisional"
+
+# Tiếng Trung phồn thể, chú âm
+msgid "Traditional Chinese, zhuyin"
+msgstr "Tionghoa Tradisional, zhuyin"
+
+# Gõ thử ở đây
+msgid "Try it here"
+msgstr "Coba di sini"
+
+# Phím bật tắt
+msgid "Turn on and off with"
+msgstr "Nyalakan dan matikan dengan"
+
+# Gõ chữ tắt rồi phím cách để ra cả đoạn chữ.
+msgid "Type the short form and a space to get the whole text."
+msgstr "Ketik singkatannya lalu spasi untuk mendapatkan teks lengkap."
+
+# Gõ bằng {}
+msgid "Type with {}"
+msgstr "Ketik dengan {}"
+
+# Gõ tiếng của bạn trong mọi chương trình, bằng chính bàn phím đang dùng. Những gì bạn gõ chỉ nằm trên máy này.
+msgid "Type your language in every program, with the keyboard you already have. What you type stays on this computer."
+msgstr "Ketik dalam bahasa Anda di semua program, dengan keyboard yang sudah ada. Yang Anda ketik tetap di komputer ini."
+
+# Bộ gõ
+msgid "Typing"
+msgstr "Pengetikan"
+
+# Cài đặt bộ gõ...
+msgid "Typing settings..."
+msgstr "Pengaturan pengetikan..."
+
+# Bộ gõ
+msgid "Typing tool"
+msgstr "Alat ketik"
+
+# Gõ chữ, bàn phím, chế độ ngủ
+msgid "Typing, keyboard and sleep"
+msgstr "Pengetikan, keyboard, dan mode tidur"
+
+# Bộ gõ...
+msgid "Typing..."
+msgstr "Pengetikan..."
+
+# Unicode tổ hợp
+msgid "Unicode, separate marks"
+msgstr "Unicode, tanda terpisah"
+
+# Dùng bộ gõ
+msgid "Use the typing tool"
+msgstr "Gunakan alat ketik"
+
+# Kiểu gõ
+msgid "Way of typing"
+msgstr "Cara mengetik"
+
+# Từ điển cho bộ gõ: gõ cách đọc rồi chọn chữ.
+msgid "Words for the typing tool: type the sound, pick the characters."
+msgstr "Kamus untuk alat ketik: ketik bunyinya, pilih aksaranya."
+
+# Ngôn ngữ của bạn không cần bộ gõ. Đây là các thứ tiếng khác:
+msgid "Your language needs no typing tool. Here are the others:"
+msgstr "Bahasa Anda tidak memerlukan alat ketik. Ini bahasa lainnya:"
+
+# chữ tắt
+msgid "short"
+msgstr "singkatan"
+
+# đang tắt bộ gõ
+msgid "typing tool off"
+msgstr "alat ketik mati"
+
+# chữ đầy đủ
+msgid "whole text"
+msgstr "teks lengkap"
+
+# {} cũng đang chạy nên mỗi chữ sẽ bị sửa hai lần. Hãy thoát nó, hoặc tắt bộ gõ này.
+msgid "{} is running too, so every letter would be changed twice. Close it, or turn this one off."
+msgstr "{} juga berjalan, jadi setiap huruf akan diubah dua kali. Tutup program itu, atau matikan yang ini."

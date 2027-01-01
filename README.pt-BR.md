@@ -61,6 +61,7 @@ Selecione arquivos no Explorer, pressione `Ctrl + Alt + K` e digite o que você 
 
 ## Teclado, computador acordado e renomear
 
+- **Digitação** (*Configurações > Digitação*): digite acentos em um teclado americano (`n~ao` vira não, `voc^e` vira você) e use abreviações. Também há vietnamita, coreano, japonês e chinês; os dois últimos precisam baixar um dicionário.
 - **Teclado** (*Configurações > Teclado*): mude o que uma tecla faz ou dê uma tarefa a um atalho: digitar um texto, abrir um programa ou site, executar um recurso do Ctrl-Alt-Kit. Dá para trazer o que você já tem no PowerToys.
 - **Computador acordado** (*Configurações > Manter acordado*): o computador não entra em suspensão pelo tempo que você escolher.
 - **Renomear vários arquivos**: clique com o botão direito, veja todos os nomes novos antes de mudar e desfaça se precisar.

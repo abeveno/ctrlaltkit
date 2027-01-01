@@ -1,11 +1,14 @@
 //! Bắt phím thật bằng `WH_KEYBOARD_LL`, hỏi `engine` rồi gửi phím mới.
 
 use std::cell::RefCell;
+use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread::JoinHandle;
 use std::time::Duration;
 
 use anyhow::{Context, Result};
+use fc_typing::dictionary::Dictionary;
+use fc_typing::sentence::Learned;
 use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::Security::{GetTokenInformation, TOKEN_ELEVATION, TOKEN_QUERY, TokenElevation};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
@@ -18,21 +21,22 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
     INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, KEYEVENTF_UNICODE, MAPVK_VK_TO_VSC, MapVirtualKeyW, SendInput, VIRTUAL_KEY,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    CallNextHookEx, DispatchMessageW, EnumWindows, EVENT_SYSTEM_DESKTOPSWITCH, EVENT_SYSTEM_FOREGROUND, GetForegroundWindow, GetMessageW, GetWindowTextLengthW, GetWindowThreadProcessId, IsWindowVisible, HHOOK, KBDLLHOOKSTRUCT, KBDLLHOOKSTRUCT_FLAGS, LLKHF_INJECTED, LLKHF_UP,
-    MSG, PM_NOREMOVE, PeekMessageW, PostThreadMessageW, SetWindowsHookExW, UnhookWindowsHookEx, WH_KEYBOARD_LL, WINEVENT_OUTOFCONTEXT, WM_APP, WM_QUIT,
+    CallNextHookEx, DispatchMessageW, GetClassNameW, EnumWindows, EVENT_SYSTEM_DESKTOPSWITCH, EVENT_SYSTEM_FOREGROUND, GetForegroundWindow, GetMessageW, GetWindowTextLengthW, GetWindowThreadProcessId, IsWindowVisible, HHOOK, KBDLLHOOKSTRUCT, KBDLLHOOKSTRUCT_FLAGS, LLKHF_INJECTED, LLKHF_UP,
+    MSG, PM_NOREMOVE, PeekMessageW, PostThreadMessageW, SetWindowsHookExW, UnhookWindowsHookEx, WH_KEYBOARD_LL, WINEVENT_OUTOFCONTEXT, WM_APP, WM_INPUT, WM_QUIT,
 };
 use windows::core::{BOOL, PWSTR};
 
 use crate::config::Config;
 use crate::engine::{Act, DUMMY, Engine, Event};
 use crate::keys;
+use crate::typing::{self, Typing};
 
 /// Dấu trên mọi phím chương trình này gửi. Bit 0 bật là để Keyboard Manager của PowerToys, nếu đang chạy, không đổi thêm lần nữa.
 const SIGNATURE: usize = 0x4341_4b01;
 /// Dấu của phím do chương trình thử gửi.
 pub const TRIAL: usize = 0x5452_4901;
 
-const MESSAGE_CONFIG: u32 = WM_APP + 1;
+const MESSAGE_ORDER: u32 = WM_APP + 1;
 const ENTER: u32 = 0x0d;
 /// Ứng dụng nhận chữ chậm vẫn theo kịp, mà đoạn dài vẫn xong trong nháy mắt.
 const CHUNK: usize = 160;
@@ -44,6 +48,7 @@ struct State {
     engine: Engine,
     worker: Sender<Act>,
     hook: HHOOK,
+    typing: Typing,
     /// Cửa sổ đang ở trước chạy bằng quyền quản trị: phím ở đó không đi qua đây.
     elevated: bool,
 }
@@ -52,13 +57,13 @@ thread_local! {
     static STATE: RefCell<Option<State>> = const { RefCell::new(None) };
 }
 
-fn input(key: u32, unicode: u16, flags: KEYBD_EVENT_FLAGS) -> INPUT {
+pub(crate) fn input(key: u32, unicode: u16, flags: KEYBD_EVENT_FLAGS) -> INPUT {
     let scan = if unicode != 0 { unicode } else { (unsafe { MapVirtualKeyW(key, MAPVK_VK_TO_VSC) }) as u16 };
     let keyboard = KEYBDINPUT { wVk: VIRTUAL_KEY(key as u16), wScan: scan, dwFlags: flags, time: 0, dwExtraInfo: SIGNATURE };
     INPUT { r#type: INPUT_KEYBOARD, Anonymous: INPUT_0 { ki: keyboard } }
 }
 
-fn key_input(key: u32, down: bool) -> INPUT {
+pub(crate) fn key_input(key: u32, down: bool) -> INPUT {
     let mut flags = KEYBD_EVENT_FLAGS(0);
     if keys::is_extended(key) {
         flags |= KEYEVENTF_EXTENDEDKEY;
@@ -69,7 +74,7 @@ fn key_input(key: u32, down: bool) -> INPUT {
     input(key, 0, flags)
 }
 
-fn send(inputs: &[INPUT]) {
+pub(crate) fn send(inputs: &[INPUT]) {
     if !inputs.is_empty() {
         unsafe { SendInput(inputs, size_of::<INPUT>() as i32) };
     }
@@ -141,7 +146,7 @@ pub fn open_apps() -> Vec<String> {
     names
 }
 
-fn app_of(window: HWND) -> String {
+pub(crate) fn app_of(window: HWND) -> String {
     let mut buffer = [0u16; 1024];
     let mut length = buffer.len() as u32;
     unsafe {
@@ -209,27 +214,46 @@ unsafe extern "system" fn keyboard(code: i32, wide: WPARAM, long: LPARAM) -> LRE
 
 fn handle(data: &KBDLLHOOKSTRUCT) -> bool {
     let event = Event { key: data.vkCode, down: data.flags & LLKHF_UP == KBDLLHOOKSTRUCT_FLAGS(0), fake_ctrl: data.vkCode == keys::CTRL[0] && data.scanCode == 0x21d };
-    let Some((answer, worker)) = STATE.with(|state| {
+    let Some((mut answer, typed, worker)) = STATE.with(|state| {
         let mut state = state.try_borrow_mut().ok()?;
         let state = state.as_mut()?;
+        if let Some(typed) = state.typing.own_key(&event, data.time) {
+            return Some((Default::default(), typed, state.worker.clone()));
+        }
         if event.down && !keys::is_modifier(event.key) {
             state.engine.forget_released(&is_down);
         }
-        Some((state.engine.handle(event, &foreground_app), state.worker.clone()))
+        let before = state.engine.modifiers();
+        let mut answer = state.engine.handle(event, &foreground_app);
+        let typed = state.typing.key(&event, data, before, state.engine.modifiers(), &mut answer);
+        Some((answer, typed, state.worker.clone()))
     }) else {
         return false;
     };
     send_keys(&answer.acts);
+    send(&typed.inputs);
+    answer.acts.extend(typed.acts);
     for act in answer.acts {
         if !matches!(act, Act::Key { .. }) {
             let _ = worker.send(act);
         }
     }
-    answer.swallow
+    answer.swallow || typed.swallow
 }
 
 fn install() -> Result<HHOOK> {
     unsafe { SetWindowsHookExW(WH_KEYBOARD_LL, Some(keyboard), Some(GetModuleHandleW(None)?.into()), 0) }.context("cannot watch the keyboard")
+}
+
+/// Thanh tác vụ, khay hệ thống, và chính chương trình nền này.
+fn is_taskbar(window: HWND) -> bool {
+    let (mut process, mut name) = (0, [0u16; 64]);
+    let length = unsafe {
+        GetWindowThreadProcessId(window, Some(&mut process));
+        GetClassNameW(window, &mut name)
+    };
+    let name = String::from_utf16_lossy(&name[..length as usize]);
+    process == std::process::id() || ["Shell_TrayWnd", "NotifyIconOverflowWindow", "TopLevelWindowForOverflowXamlIsland", "XamlExplorerHostIslandWindow"].contains(&name.as_str())
 }
 
 fn reset() {
@@ -252,6 +276,15 @@ unsafe extern "system" fn changed(_: HWINEVENTHOOK, event: u32, window: HWND, _:
         if elevated || before {
             reset();
         }
+        STATE.with(|state| {
+            if let Some(state) = state.borrow_mut().as_mut() {
+                if is_taskbar(window) {
+                    // Bấm vào khay hệ thống để đổi trạng thái của chương trình vừa dùng, không phải của thanh tác vụ.
+                    return state.typing.clicked();
+                }
+                state.typing.enter(app_of(window)).into_iter().for_each(|act| _ = state.worker.send(act));
+            }
+        });
     }
 }
 
@@ -259,22 +292,48 @@ unsafe extern "system" fn changed(_: HWINEVENTHOOK, event: u32, window: HWND, _:
 pub struct Hook {
     thread: Option<JoinHandle<()>>,
     id: u32,
-    configs: Sender<Config>,
+    orders: Sender<Order>,
+}
+
+enum Order {
+    Set(Box<Config>),
+    Dictionary(Option<Arc<Dictionary>>, Learned),
+    Choose(char),
+    Turn,
 }
 
 impl Hook {
     pub fn start(config: &Config, worker: Worker) -> Result<Hook> {
-        let (configs, waiting) = channel::<Config>();
+        let (orders, waiting) = channel::<Order>();
         let (ready, started) = channel();
         let config = config.clone();
         let thread = std::thread::spawn(move || watch(config, waiting, worker, ready));
         let id = started.recv().context("the keyboard thread stopped")??;
-        Ok(Hook { thread: Some(thread), id, configs })
+        Ok(Hook { thread: Some(thread), id, orders })
     }
 
     pub fn set(&self, config: &Config) {
-        let _ = self.configs.send(config.clone());
-        let _ = unsafe { PostThreadMessageW(self.id, MESSAGE_CONFIG, WPARAM(0), LPARAM(0)) };
+        self.order(Order::Set(Box::new(config.clone())));
+    }
+
+    /// Từ điển cho kiểu gõ cần chọn chữ, cùng những gì đã nhớ.
+    pub fn set_dictionary(&self, dictionary: Option<Arc<Dictionary>>, learned: Learned) {
+        self.order(Order::Dictionary(dictionary, learned));
+    }
+
+    /// Chọn một dòng trong bảng bằng chuột; `number` như phím số.
+    pub fn choose(&self, number: char) {
+        self.order(Order::Choose(number));
+    }
+
+    /// Bật hoặc tắt bộ gõ, như bấm phím tắt.
+    pub fn turn(&self) {
+        self.order(Order::Turn);
+    }
+
+    fn order(&self, order: Order) {
+        let _ = self.orders.send(order);
+        let _ = unsafe { PostThreadMessageW(self.id, MESSAGE_ORDER, WPARAM(0), LPARAM(0)) };
     }
 }
 
@@ -287,7 +346,28 @@ impl Drop for Hook {
     }
 }
 
-fn watch(config: Config, configs: Receiver<Config>, worker: Worker, ready: Sender<Result<u32>>) {
+fn obey(order: Order) {
+    let typed = STATE.with(|state| {
+        let mut state = state.borrow_mut();
+        let state = state.as_mut()?;
+        let typed = match order {
+            Order::Set(config) => {
+                state.engine.set(&config);
+                state.typing.set(&config.typing)
+            }
+            Order::Dictionary(dictionary, learned) => state.typing.set_dictionary(dictionary, learned),
+            Order::Choose(number) => state.typing.choose(number),
+            Order::Turn => state.typing.turn(),
+        };
+        Some((typed, state.worker.clone()))
+    });
+    if let Some((typed, worker)) = typed {
+        send(&typed.inputs);
+        typed.acts.into_iter().for_each(|act| _ = worker.send(act));
+    }
+}
+
+fn watch(config: Config, orders: Receiver<Order>, worker: Worker, ready: Sender<Result<u32>>) {
     let mut message = MSG::default();
     let hook = unsafe {
         // Tạo hàng đợi thông điệp trước khi cho ai biết mã luồng.
@@ -313,19 +393,22 @@ fn watch(config: Config, configs: Receiver<Config>, worker: Worker, ready: Sende
     });
     let mut engine = Engine::default();
     engine.set(&config);
-    STATE.with(|state| *state.borrow_mut() = Some(State { engine, worker: acts, hook, elevated: false }));
+    let mut typing = Typing::default();
+    let first = typing.set(&config.typing);
+    first.acts.into_iter().chain(typing.enter(foreground_app())).for_each(|act| _ = acts.send(act));
+    STATE.with(|state| *state.borrow_mut() = Some(State { engine, worker: acts, hook, typing, elevated: false }));
     let events = [EVENT_SYSTEM_DESKTOPSWITCH, EVENT_SYSTEM_FOREGROUND].map(|event| unsafe { SetWinEventHook(event, event, None, Some(changed), 0, 0, WINEVENT_OUTOFCONTEXT) });
     let _ = ready.send(Ok(unsafe { GetCurrentThreadId() }));
     unsafe {
         while GetMessageW(&mut message, None, 0, 0).0 > 0 {
-            if message.message == MESSAGE_CONFIG {
-                for config in configs.try_iter() {
-                    STATE.with(|state| {
-                        if let Some(state) = state.borrow_mut().as_mut() {
-                            state.engine.set(&config);
-                        }
-                    });
-                }
+            if message.message == MESSAGE_ORDER {
+                orders.try_iter().for_each(obey);
+            } else if message.message == WM_INPUT && typing::is_click(message.lParam) {
+                STATE.with(|state| {
+                    if let Some(state) = state.borrow_mut().as_mut() {
+                        state.typing.clicked();
+                    }
+                });
             }
             DispatchMessageW(&message);
         }

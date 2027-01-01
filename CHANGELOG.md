@@ -2,6 +2,21 @@
 
 **English** · [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.19.0
+
+A typing tool for Vietnamese, Korean, Japanese, Chinese and Portuguese, and a right-click menu that shows everything again.
+
+- **Typing tool** (*Settings > Typing*): type your language in every program. The app offers the ways of typing that fit its language first; the others are one click away.
+  - **Vietnamese**: Telex, VNI, VIQR and Simple Telex, working the way UniKey and EVKey do: marks typed anywhere in the word, spell check that leaves English words alone, old or new mark placement, and the Unicode, TCVN3 (ABC) and VNI Windows encodings.
+  - **Korean**: the 2-set keyboard. **Portuguese**: accents such as `n~ao` on a US keyboard.
+  - **Japanese** (romaji), **Simplified Chinese** (pinyin) and **Traditional Chinese** (zhuyin): pick the characters from a small list next to the cursor. Each needs a dictionary, which you download once from the same page.
+- **On and off** with Ctrl + Shift (or another key you choose), or a click on the icon next to the clock, which shows what you are typing. It remembers the choice for each program.
+- **Abbreviations**: `vn` and a space gives `Việt Nam`. Lists from UniKey and EVKey can be imported.
+- **Fixed: empty submenus in the right-click menu.** Windows 11 shows only one level inside an app's menu, so *Video tools* and *More formats* opened to nothing. Those entries now open their own menu at the mouse pointer, in the first Windows 11 menu and in *Show more options*.
+- Command line: `--typing`.
+
+The typing tool is for Windows only. It does not work on the lock screen or in programs run as administrator. Close UniKey, EVKey or another typing tool first, or every letter is changed twice.
+
 ## 0.18.0
 
 Change your keys, make your own shortcuts, keep the computer awake and rename many files at once.

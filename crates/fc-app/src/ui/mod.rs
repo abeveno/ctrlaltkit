@@ -18,6 +18,8 @@ mod fonts;
 mod home;
 #[cfg(windows)]
 mod keyboard;
+#[cfg(windows)]
+mod typing;
 mod mask;
 mod paste;
 mod recipes;
@@ -62,6 +64,8 @@ pub enum Start {
     #[cfg(windows)]
     Keyboard,
     #[cfg(windows)]
+    Typing,
+    #[cfg(windows)]
     Awake,
     /// Phiên bản và cập nhật.
     About,
@@ -83,6 +87,8 @@ enum Next {
     Recipes,
     #[cfg(windows)]
     Keyboard,
+    #[cfg(windows)]
+    Typing,
     #[cfg(windows)]
     Awake,
     About,
@@ -107,7 +113,7 @@ pub fn run(settings: Settings, settings_error: Option<String>, start: Start) -> 
     let size = match &start {
         Start::Settings | Start::Recipes | Start::Components | Start::About => [980.0, 660.0],
         #[cfg(windows)]
-        Start::DefaultApps | Start::Automation | Start::Keyboard | Start::Awake => [980.0, 660.0],
+        Start::DefaultApps | Start::Automation | Start::Keyboard | Start::Typing | Start::Awake => [980.0, 660.0],
         _ => [640.0, 640.0],
     };
     // File của bản trước mà lần cập nhật chưa xoá được vì còn đang chạy.
@@ -138,6 +144,8 @@ pub fn run(settings: Settings, settings_error: Option<String>, start: Start) -> 
             Start::Components => app.open_settings(context, settings::Editor::show_components),
             #[cfg(windows)]
             Start::Keyboard => app.go(context, Next::Keyboard),
+            #[cfg(windows)]
+            Start::Typing => app.go(context, Next::Typing),
             #[cfg(windows)]
             Start::Awake => app.go(context, Next::Awake),
             Start::About => app.go(context, Next::About),
@@ -268,6 +276,8 @@ impl App {
             Next::Recipes => self.open_settings(context, settings::Editor::show_recipes),
             #[cfg(windows)]
             Next::Keyboard => self.open_settings(context, settings::Editor::show_keyboard),
+            #[cfg(windows)]
+            Next::Typing => self.open_settings(context, settings::Editor::show_typing),
             #[cfg(windows)]
             Next::Awake => self.open_settings(context, settings::Editor::show_awake),
             Next::About => self.open_settings(context, settings::Editor::show_about),

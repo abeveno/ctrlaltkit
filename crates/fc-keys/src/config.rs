@@ -5,6 +5,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, Result};
 use fc_model::lang::tr;
+use fc_typing::{Method, Typing};
 use serde::{Deserialize, Serialize};
 
 use crate::keys;
@@ -125,16 +126,28 @@ pub struct Config {
     pub keys: Vec<Remap>,
     pub shortcuts: Vec<Shortcut>,
     pub awake: Awake,
+    pub typing: Typing,
 }
 
 impl Default for Config {
     fn default() -> Config {
-        Config { enabled: true, keys: Vec::new(), shortcuts: Vec::new(), awake: Awake::default() }
+        Config { enabled: true, keys: Vec::new(), shortcuts: Vec::new(), awake: Awake::default(), typing: Typing::default() }
     }
 }
 
 fn path() -> Option<PathBuf> {
     Some(fc_model::settings::user_settings_path()?.with_file_name("Keys.json"))
+}
+
+/// Nơi ghi những chữ bộ gõ đã học của một ngôn ngữ. Chỉ nằm trên máy này.
+pub fn learned_path(method: Method) -> Option<PathBuf> {
+    let name = match method {
+        Method::Romaji => "Typing-japanese.txt",
+        Method::Pinyin => "Typing-pinyin.txt",
+        Method::Zhuyin => "Typing-zhuyin.txt",
+        _ => return None,
+    };
+    Some(path()?.with_file_name(name))
 }
 
 impl Config {
@@ -170,9 +183,14 @@ impl Config {
         self.enabled && (self.keys.iter().any(|k| k.enabled) || self.shortcuts.iter().any(|s| s.enabled))
     }
 
+    /// Có việc gì cần nghe bàn phím không.
+    pub fn watches_keys(&self) -> bool {
+        self.changes_keys() || self.typing.enabled
+    }
+
     /// Chương trình nền có việc để làm.
     pub fn is_needed(&self) -> bool {
-        self.changes_keys() || self.awake.is_on()
+        self.watches_keys() || self.awake.is_on()
     }
 
     /// Các phím không còn cách nào gõ ra, vì đã thành phím khác mà không phím nào thành nó.

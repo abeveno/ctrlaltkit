@@ -61,6 +61,7 @@ Pilih file di Explorer, tekan `Ctrl + Alt + K`, lalu ketik apa yang Anda inginka
 
 ## Papan ketik, tetap menyala, dan ganti nama
 
+- **Pengetikan** (*Pengaturan > Pengetikan*): ketik bahasa Vietnam, Korea, Jepang, Tionghoa, dan aksen Portugis di semua program. Singkatan bisa dijadikan teks lengkap. Kamus bahasa Jepang dan Tionghoa diunduh terpisah.
 - **Papan ketik** (*Pengaturan > Keyboard*): ubah fungsi tombol, atau beri tugas pada pintasan: mengetik teks, membuka program atau situs, menjalankan fitur Ctrl-Alt-Kit. Pengaturan dari PowerToys bisa dibawa ke sini.
 - **Tetap menyala** (*Pengaturan > Tetap menyala*): komputer tidak tidur selama waktu yang Anda pilih.
 - **Ganti nama banyak file**: klik kanan file, lihat semua nama baru sebelum diubah, dan urungkan bila perlu.

@@ -1,0 +1,15 @@
+[package]
+name = "fc-typing"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+fc-model.workspace = true
+anyhow.workspace = true
+memmap2 = "0.9"
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+tempfile = "3"

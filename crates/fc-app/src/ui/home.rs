@@ -452,13 +452,16 @@ impl Home {
         }
         ui.separator();
         ui.horizontal(|ui| {
-            ui.strong(tr("Keyboard and sleep", "Bàn phím và chế độ ngủ"));
+            ui.strong(tr("Typing, keyboard and sleep", "Gõ chữ, bàn phím, chế độ ngủ"));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui.button(tr("Keep awake", "Giữ máy thức")).clicked() {
                     self.go = Some(Next::Awake);
                 }
                 if ui.button(tr("Change keys and shortcuts", "Đổi phím, phím tắt riêng")).clicked() {
                     self.go = Some(Next::Keyboard);
+                }
+                if ui.button(tr("Typing", "Bộ gõ")).clicked() {
+                    self.go = Some(Next::Typing);
                 }
             });
         });

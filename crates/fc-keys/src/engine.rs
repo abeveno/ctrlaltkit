@@ -18,6 +18,12 @@ pub enum Act {
     Text(String),
     Open { path: String, arguments: String },
     App(String),
+    /// Bảng chọn chữ của bộ gõ vừa đổi, hoặc đóng lại.
+    Panel(Option<fc_typing::convert::Panel>),
+    /// Bộ gõ vừa được bật, tắt bằng phím, trong chương trình này.
+    Turned { on: bool, app: String },
+    /// Những lựa chọn bộ gõ đã nhớ, để lưu.
+    Learned(String),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -90,6 +96,11 @@ impl Engine {
         let on = config.enabled;
         self.keys = config.keys.iter().filter(|k| on && k.enabled).cloned().collect();
         self.shortcuts = config.shortcuts.iter().filter(|s| on && s.enabled).cloned().collect();
+    }
+
+    /// Phím bổ trợ người dùng đang giữ.
+    pub fn modifiers(&self) -> u32 {
+        mask(&self.held) | if self.alt_gr { 1 | 2 } else { 0 }
     }
 
     /// Có phím tắt nào chỉ dùng trong một chương trình không; không thì khỏi hỏi chương trình nào đang ở trước.
@@ -385,6 +396,7 @@ mod tests {
                     Act::Text(text) => output.push(format!("\"{text}\"")),
                     Act::Open { path, .. } => output.push(format!("<{path}>")),
                     Act::App(action) => output.push(format!("[{action}]")),
+                    Act::Panel(_) | Act::Turned { .. } | Act::Learned(_) => unreachable!("đổi phím không dính tới bộ gõ"),
                 }
             }
             if !answer.swallow {

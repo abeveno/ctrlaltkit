@@ -18,7 +18,8 @@ use windows::Win32::UI::WindowsAndMessaging::{
     TPM_RETURNCMD, TPM_RIGHTBUTTON, TrackPopupMenu, WM_KEYDOWN, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL,
     WM_NCLBUTTONDOWN, WM_RBUTTONUP, WM_TIMER, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_TRANSPARENT, WS_POPUP, GetWindowRect,
 };
-use windows::core::{HSTRING, PCWSTR};
+use windows::Win32::System::LibraryLoader::{GetProcAddress, LOAD_LIBRARY_SEARCH_SYSTEM32, LoadLibraryExW};
+use windows::core::{HSTRING, PCSTR, PCWSTR, w};
 
 use crate::annotate::{measure, render_svg, Style};
 use crate::capture::Notice;
@@ -43,6 +44,7 @@ impl Default for Menu {
 
 impl Menu {
     pub fn new() -> Menu {
+        follow_dark_mode();
         Menu(unsafe { CreatePopupMenu() }.unwrap_or_default())
     }
 
@@ -81,6 +83,20 @@ impl Menu {
             TrackPopupMenu(self.0, TPM_RETURNCMD | TPM_RIGHTBUTTON, point.x, point.y, None, owner, None).0 as usize
         }
     }
+}
+
+/// Menu của Windows mặc định luôn sáng. Hai hàm không tên này của uxtheme là cách Explorer và nhiều ứng dụng khác dùng để theo
+/// chế độ tối; không có thì menu vẫn chạy, chỉ là màu sáng.
+fn follow_dark_mode() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| unsafe {
+        let Ok(library) = LoadLibraryExW(w!("uxtheme.dll"), None, LOAD_LIBRARY_SEARCH_SYSTEM32) else { return };
+        let (Some(set_mode), Some(flush)) = (GetProcAddress(library, PCSTR(135 as _)), GetProcAddress(library, PCSTR(136 as _))) else { return };
+        let set_mode: unsafe extern "system" fn(i32) -> i32 = std::mem::transmute(set_mode);
+        let flush: unsafe extern "system" fn() = std::mem::transmute(flush);
+        set_mode(1);
+        flush();
+    });
 }
 
 impl Drop for Menu {

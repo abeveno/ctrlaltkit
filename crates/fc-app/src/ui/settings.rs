@@ -38,6 +38,8 @@ enum Tab {
     #[cfg(windows)]
     Automation,
     #[cfg(windows)]
+    Typing,
+    #[cfg(windows)]
     Keyboard,
     #[cfg(windows)]
     Awake,
@@ -64,6 +66,8 @@ pub struct Editor {
     #[cfg(windows)]
     default_apps: super::default_apps::Panel,
     #[cfg(windows)]
+    typing: super::typing::Panel,
+    #[cfg(windows)]
     keyboard: super::keyboard::Panel,
     #[cfg(windows)]
     awake: super::awake::Panel,
@@ -87,6 +91,8 @@ impl Editor {
             #[cfg(windows)]
             default_apps: Default::default(),
             #[cfg(windows)]
+            typing: Default::default(),
+            #[cfg(windows)]
             keyboard: Default::default(),
             #[cfg(windows)]
             awake: Default::default(),
@@ -100,9 +106,13 @@ impl Editor {
         }
     }
 
-    /// Đang mở trang có danh sách ngôn ngữ, nơi mỗi tên viết bằng chữ của nó.
+    /// Đang mở trang có chữ của nhiều thứ tiếng: danh sách ngôn ngữ, ví dụ của từng kiểu gõ.
     pub fn lists_languages(&self) -> bool {
-        matches!(self.tab, Tab::Application)
+        #[cfg(windows)]
+        if self.tab == Tab::Typing {
+            return true;
+        }
+        self.tab == Tab::Application
     }
 
     pub fn take_saved(&mut self) -> Option<Settings> {
@@ -125,6 +135,11 @@ impl Editor {
 
     pub fn show_components(&mut self) {
         self.tab = Tab::Components;
+    }
+
+    #[cfg(windows)]
+    pub fn show_typing(&mut self) {
+        self.tab = Tab::Typing;
     }
 
     #[cfg(windows)]
@@ -161,6 +176,8 @@ impl Editor {
                 ui.selectable_value(&mut self.tab, Tab::Recipes, tr("Recipes", "Quy trình"));
                 #[cfg(windows)]
                 ui.selectable_value(&mut self.tab, Tab::Automation, tr("Watched folders", "Thư mục tự làm việc"));
+                #[cfg(windows)]
+                ui.selectable_value(&mut self.tab, Tab::Typing, tr("Typing", "Bộ gõ"));
                 #[cfg(windows)]
                 ui.selectable_value(&mut self.tab, Tab::Keyboard, tr("Keyboard", "Bàn phím"));
                 #[cfg(windows)]
@@ -231,11 +248,15 @@ impl Editor {
                 });
             }
             #[cfg(windows)]
-            Tab::Keyboard | Tab::Awake => {
+            Tab::Typing | Tab::Keyboard | Tab::Awake => {
                 egui::CentralPanel::default().show(context, |ui| {
                     egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
                         ui.set_max_width(ui.available_width() - 10.0);
-                        if self.tab == Tab::Keyboard { self.keyboard.show(ui) } else { self.awake.show(ui) }
+                        match self.tab {
+                            Tab::Typing => self.typing.show(ui),
+                            Tab::Keyboard => self.keyboard.show(ui),
+                            _ => self.awake.show(ui),
+                        }
                     });
                 });
             }

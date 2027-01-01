@@ -32,14 +32,6 @@ pub fn paths(items: &IShellItemArray) -> Result<Vec<PathBuf>> {
     }
 }
 
-/// Các phần mở rộng khác nhau trong vùng chọn; file không có phần mở rộng cho ra chuỗi rỗng.
-pub fn extensions(paths: &[PathBuf]) -> Vec<String> {
-    let mut extensions: Vec<String> = paths.iter().map(|p| fc_model::paths::extension_of(p)).collect();
-    extensions.sort();
-    extensions.dedup();
-    extensions
-}
-
 type Key = Option<(PathBuf, SystemTime)>;
 
 /// Chỉ đọc lại XML khi file thay đổi, nên mở menu lần sau gần như tức thì.

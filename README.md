@@ -7,7 +7,7 @@
 Convert, capture and record from the Windows Explorer right-click menu. Ctrl-Alt-Kit is a native toolbox written in Rust: a
 rewrite of [Tichau/FileConverter](https://github.com/Tichau/FileConverter), plus tools for each file type, screen capture and
 recording in the style of FastStone Capture, lossless video cutting in the style of LosslessCut, a viewer for almost any file,
-a two-pane file manager, and key remapping, shortcuts, keep-awake and batch renaming in the style of PowerToys.
+a two-pane file manager, and a typing tool for several languages, key remapping, shortcuts, keep-awake and batch renaming in the style of PowerToys.
 
 Everything runs on your computer. Files are sent nowhere, except by the "Google Drive" tool. The app asks
 github.com at most once a day whether there is a new version; turn it off in *Settings > About*. The [privacy page](PRIVACY.md) lists every
@@ -113,6 +113,25 @@ the old names back.
 - Find and replace, with regular expressions if you want, in the name, the extension or both.
 - Build names from codes: `[N]` old name, `[C]` counter, `[P]` folder, `[YMD]` date. PowerRename's `$YYYY` and `${start=1,padding=3}` work too.
 - Dates come from the file or from when the photo was taken. Change upper and lower case, and include what is inside folders.
+
+## Typing
+
+*Settings > Typing* (Windows only). The ways of typing that fit the language of the app come first; the others are folded below.
+
+| Language | Way of typing | Example | Download |
+|---|---|---|---|
+| Vietnamese | Telex, VNI, VIQR, Simple Telex | `tieengs Vieetj` → tiếng Việt | None |
+| Korean | 2-set keyboard | `dkssud` → 안녕 | None |
+| Portuguese | Accent after the letter | `n~ao` → não | None |
+| Japanese | Romaji | `nihongo` → 日本語 | 92 MB |
+| Simplified Chinese | Pinyin | `nihao` → 你好 | 16 MB |
+| Traditional Chinese | Zhuyin | `su3cl3` → 你好 | 5 MB |
+
+- Press `Ctrl + Shift` or click the icon next to the clock to turn it on or off. You can choose another key; Korean starts with the right Alt, Chinese with Shift, Japanese with Ctrl + Space.
+- Vietnamese works the way UniKey and EVKey do. The code is this project's own.
+- Japanese: Space converts, arrows or digits choose, Enter accepts, F7 gives katakana.
+- *Abbreviations* can be imported from UniKey and EVKey.
+- Close other typing tools first. It does not work in programs run as administrator.
 
 ## Keyboard and sleep
 
@@ -272,7 +291,8 @@ setup program and the portable zip to `release\`.
 | `fc-cut` | Lossless cutting and merging |
 | `fc-view` | Opens any file for the viewer: picture decoders, pages, text, tables |
 | `fc-files` | Copying, moving, comparing, renaming and searching for the file manager |
-| `fc-keys` | Changed keys, shortcuts and keep-awake (Win32) |
+| `fc-keys` | The keyboard hook: typing, changed keys, shortcuts; keep-awake (Win32) |
+| `fc-typing` | The core of the typing tool: Telex, VNI, Hangul, romaji, pinyin, zhuyin, dictionaries |
 | `fc-tools` | Tools by file type and the AI components |
 | `fc-app` | `CtrlAltKit.exe`: egui interface and command line |
 | `fc-shell` | `FileConverterShell.dll`: right-click menu (`IExplorerCommand`) |
@@ -283,3 +303,7 @@ Some internal names still say `FileConverter`, so that new versions install over
 
 GPL v3, like the original project by Adrien Allard. The default presets come from the original project. `crates/sea-g2p` and
 `crates/tinyasr` are Apache-2.0 and keep their own licences. The AI components are downloaded from their authors under the licence shown in *Settings > Components*.
+
+The typing dictionaries come from their original publishers: Japanese from [Mozc](https://github.com/google/mozc) (BSD-3-Clause, with data from IPAdic and ICOT, see
+[its notice](https://github.com/google/mozc/blob/35102abb61974c3688ba8db6aea47c0798918fa4/src/data/dictionary_oss/README.txt)), Simplified Chinese from [rime-ice](https://github.com/iDvel/rime-ice) (GPL-3.0), Traditional Chinese from
+[libchewing-data](https://codeberg.org/chewing/libchewing-data) (LGPL-2.1 or later).

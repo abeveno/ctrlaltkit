@@ -133,16 +133,28 @@ pub fn find() -> Option<Found> {
 /// Keyboard Manager của PowerToys đang chạy: hai chương trình cùng đổi phím thì không biết cái nào thắng.
 #[cfg(windows)]
 pub fn is_changing_keys() -> bool {
+    running(&["PowerToys.KeyboardManagerEngine.exe"]).is_some()
+}
+
+/// Bộ gõ khác đang chạy cùng lúc: mỗi chữ sẽ bị sửa hai lần.
+#[cfg(windows)]
+pub fn other_typing_tool() -> Option<String> {
+    running(&["UniKeyNT.exe", "UniKey.exe", "EVKey64.exe", "EVKey32.exe", "EVKey.exe", "OpenKey64.exe", "OpenKey32.exe", "OpenKey.exe", "GoTiengViet.exe", "VietKey.exe", "WinVNKey.exe"])
+}
+
+/// Chương trình đầu tiên trong danh sách đang chạy.
+#[cfg(windows)]
+fn running(names: &[&str]) -> Option<String> {
     use windows::Win32::Foundation::CloseHandle;
     use windows::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS};
     unsafe {
-        let Ok(snapshot) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else { return false };
+        let Ok(snapshot) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else { return None };
         let mut entry = PROCESSENTRY32W { dwSize: size_of::<PROCESSENTRY32W>() as u32, ..Default::default() };
         let mut more = Process32FirstW(snapshot, &mut entry).is_ok();
-        let mut found = false;
-        while more && !found {
+        let mut found = None;
+        while more && found.is_none() {
             let length = entry.szExeFile.iter().position(|c| *c == 0).unwrap_or(entry.szExeFile.len());
-            found = String::from_utf16_lossy(&entry.szExeFile[..length]).eq_ignore_ascii_case("PowerToys.KeyboardManagerEngine.exe");
+            found = Some(String::from_utf16_lossy(&entry.szExeFile[..length])).filter(|name| names.iter().any(|n| n.eq_ignore_ascii_case(name)));
             more = Process32NextW(snapshot, &mut entry).is_ok();
         }
         let _ = CloseHandle(snapshot);

@@ -14,6 +14,16 @@ use fc_tools::output::readable_size;
 
 use super::{ACCENT, FAILURE, SUCCESS, primary_button};
 
+/// Từ điển bộ gõ đang mở trong chương trình nền thì Windows không cho xoá hay thay.
+fn release(component: &Component) {
+    #[cfg(windows)]
+    if component.id.starts_with("typing-") {
+        crate::service::release_dictionary();
+    }
+    #[cfg(not(windows))]
+    let _ = component;
+}
+
 /// Một lượt tải chạy nền.
 pub struct Job {
     pub component: &'static Component,
@@ -26,7 +36,10 @@ impl Job {
     pub fn start(context: &egui::Context, component: &'static Component) -> Job {
         let control = Arc::new(Control::default());
         let shared = Arc::clone(&control);
-        let thread = super::tools::work(context, move || components::install(component, &shared));
+        let thread = super::tools::work(context, move || {
+            release(component);
+            components::install(component, &shared)
+        });
         Job { component, size: components::missing_size(component), control, thread: Some(thread) }
     }
 
@@ -179,6 +192,10 @@ impl Panel {
             let Some(result) = job.poll(context) else { return };
             let id = job.component.id;
             self.job = None;
+            #[cfg(windows)]
+            if id.starts_with("typing-") {
+                let _ = crate::service::reload();
+            }
             if let Err(error) = result {
                 self.errors.insert(id, error);
             }
@@ -236,6 +253,7 @@ impl Panel {
             Some(Press::Remove(component)) => {
                 self.confirming = None;
                 self.errors.remove(component.id);
+                release(component);
                 if let Err(error) = components::remove(component) {
                     self.errors.insert(component.id, format!("{error:#}"));
                 }

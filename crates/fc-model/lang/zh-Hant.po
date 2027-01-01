@@ -5774,10 +5774,6 @@ msgstr "鍵盤"
 msgid "Keyboard Manager in PowerToys is running too. Turn it off there so only one program changes your keys."
 msgstr "PowerToys 的 Keyboard Manager 也在執行。請在那邊將其關閉，只讓一個程式變更按鍵。"
 
-# Bàn phím và chế độ ngủ
-msgid "Keyboard and sleep"
-msgstr "鍵盤與睡眠"
-
 # Bàn phím...
 msgid "Keyboard..."
 msgstr "鍵盤..."
@@ -6137,3 +6133,175 @@ msgstr "全不選"
 msgctxt "Xoá"
 msgid "Remove"
 msgstr "移除"
+
+# Gõ tắt
+msgid "Abbreviations"
+msgstr "縮寫"
+
+# Đã thêm {} mục.
+msgid "Added {}."
+msgstr "已新增 {} 項。"
+
+# Cho phép f, j, w, z ở đầu từ
+msgid "Allow f, j, w, z at the start of a word"
+msgstr "允許單字以 f、j、w、z 開頭"
+
+# Dùng cả khi đang tắt bộ gõ
+msgid "Also when the typing tool is turned off"
+msgstr "輸入法關閉時也可用"
+
+# Kiểm tra chính tả: từ tiếng Anh giữ nguyên như đã gõ
+msgid "Check spelling: leave English words as they were typed"
+msgstr "檢查拼字：英文單字保持原樣"
+
+# Sửa lỗi mất chữ ở thanh địa chỉ trình duyệt và trong Excel
+msgid "Fix lost letters in the address bar of browsers and in Excel"
+msgstr "修正瀏覽器網址列與 Excel 掉字的問題"
+
+# Nhập từ UniKey, EVKey...
+msgid "Import from UniKey or EVKey..."
+msgstr "從 UniKey 或 EVKey 匯入..."
+
+# Gõ tiếng Nhật
+msgid "Japanese typing"
+msgstr "日文輸入"
+
+# Tiếng Nhật, gõ romaji
+msgid "Japanese, romaji"
+msgstr "日文，羅馬字輸入"
+
+# Tiếng Hàn, bàn phím 2 bộ
+msgid "Korean, 2-set keyboard"
+msgstr "韓文，雙排式鍵盤"
+
+# Định dạng và preset khác...
+msgid "More formats and presets..."
+msgstr "更多格式與預設..."
+
+# Không gõ trong
+msgid "Never type in"
+msgstr "不在這些程式中使用"
+
+# Không dùng phím
+msgid "No key"
+msgstr "不使用按鍵"
+
+# Ngôn ngữ khác
+msgid "Other languages"
+msgstr "其他語言"
+
+# Dấu tiếng Bồ Đào Nha
+msgid "Portuguese accents"
+msgstr "葡萄牙文重音符號"
+
+# Đặt dấu oà, uý (thay vì òa, úy)
+msgid "Put the mark as in oà, uý (instead of òa, úy)"
+msgstr "聲調標在 oà、uý 的位置（而非 òa、úy）"
+
+# Quy trình và công cụ đã ghim...
+msgid "Recipes and pinned tools..."
+msgstr "流程與已釘選的工具..."
+
+# Nhớ bật hay tắt cho từng chương trình
+msgid "Remember on or off for each program"
+msgstr "為每個程式記住開關狀態"
+
+# Telex giản lược
+msgid "Simple Telex"
+msgstr "簡易 Telex"
+
+# Gõ tiếng Trung giản thể
+msgid "Simplified Chinese typing"
+msgstr "簡體中文輸入"
+
+# Tiếng Trung giản thể, bính âm
+msgid "Simplified Chinese, pinyin"
+msgstr "簡體中文，拼音"
+
+# Kiểu gõ này cần
+msgid "This way of typing needs"
+msgstr "這種輸入方式需要"
+
+# Gõ tiếng Trung phồn thể
+msgid "Traditional Chinese typing"
+msgstr "繁體中文輸入"
+
+# Tiếng Trung phồn thể, chú âm
+msgid "Traditional Chinese, zhuyin"
+msgstr "繁體中文，注音"
+
+# Gõ thử ở đây
+msgid "Try it here"
+msgstr "在這裡試試"
+
+# Phím bật tắt
+msgid "Turn on and off with"
+msgstr "開關按鍵"
+
+# Gõ chữ tắt rồi phím cách để ra cả đoạn chữ.
+msgid "Type the short form and a space to get the whole text."
+msgstr "輸入縮寫再按空白鍵，即可得到完整文字。"
+
+# Gõ bằng {}
+msgid "Type with {}"
+msgstr "使用 {} 輸入"
+
+# Gõ tiếng của bạn trong mọi chương trình, bằng chính bàn phím đang dùng. Những gì bạn gõ chỉ nằm trên máy này.
+msgid "Type your language in every program, with the keyboard you already have. What you type stays on this computer."
+msgstr "用現有的鍵盤，在所有程式中輸入您的語言。輸入的內容只留在這台電腦上。"
+
+# Bộ gõ
+msgid "Typing"
+msgstr "輸入法"
+
+# Cài đặt bộ gõ...
+msgid "Typing settings..."
+msgstr "輸入法設定..."
+
+# Bộ gõ
+msgid "Typing tool"
+msgstr "輸入法工具"
+
+# Gõ chữ, bàn phím, chế độ ngủ
+msgid "Typing, keyboard and sleep"
+msgstr "輸入法、鍵盤與睡眠"
+
+# Bộ gõ...
+msgid "Typing..."
+msgstr "輸入法..."
+
+# Unicode tổ hợp
+msgid "Unicode, separate marks"
+msgstr "Unicode（組合字元）"
+
+# Dùng bộ gõ
+msgid "Use the typing tool"
+msgstr "使用輸入法"
+
+# Kiểu gõ
+msgid "Way of typing"
+msgstr "輸入方式"
+
+# Từ điển cho bộ gõ: gõ cách đọc rồi chọn chữ.
+msgid "Words for the typing tool: type the sound, pick the characters."
+msgstr "輸入法詞庫：輸入讀音，選擇漢字。"
+
+# Ngôn ngữ của bạn không cần bộ gõ. Đây là các thứ tiếng khác:
+msgid "Your language needs no typing tool. Here are the others:"
+msgstr "您的語言不需要輸入法。以下是其他語言："
+
+# chữ tắt
+msgid "short"
+msgstr "縮寫"
+
+# đang tắt bộ gõ
+msgid "typing tool off"
+msgstr "輸入法已關閉"
+
+# chữ đầy đủ
+msgid "whole text"
+msgstr "完整文字"
+
+# {} cũng đang chạy nên mỗi chữ sẽ bị sửa hai lần. Hãy thoát nó, hoặc tắt bộ gõ này.
+msgid "{} is running too, so every letter would be changed twice. Close it, or turn this one off."
+msgstr "{} 也在執行，每個字會被轉換兩次。請關閉它，或關閉本輸入法。"

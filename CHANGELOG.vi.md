@@ -2,6 +2,21 @@
 
 [English](CHANGELOG.md) · **Tiếng Việt**
 
+## 0.19.0
+
+Bộ gõ cho tiếng Việt, Hàn, Nhật, Trung, Bồ Đào Nha, và menu chuột phải hiện đủ mục trở lại.
+
+- **Bộ gõ** (*Cài đặt > Bộ gõ*): gõ tiếng của bạn trong mọi chương trình. Ứng dụng đưa kiểu gõ hợp với ngôn ngữ đang dùng lên trước, các thứ tiếng khác bấm một cái là thấy.
+  - **Tiếng Việt**: Telex, VNI, VIQR và Telex giản lược, cách gõ theo UniKey và EVKey: bỏ dấu ở đâu trong từ cũng được, kiểm tra chính tả để không phá từ tiếng Anh, đặt dấu kiểu cũ hoặc kiểu mới, bảng mã Unicode, TCVN3 (ABC) và VNI Windows.
+  - **Tiếng Hàn**: bàn phím 2 bộ. **Tiếng Bồ Đào Nha**: gõ dấu như `n~ao` trên bàn phím kiểu Mỹ.
+  - **Tiếng Nhật** (romaji), **Trung giản thể** (bính âm) và **Trung phồn thể** (chú âm): chọn chữ trong bảng nhỏ cạnh con trỏ. Mỗi thứ cần một từ điển, tải một lần ngay trong trang đó.
+- **Bật tắt** bằng Ctrl + Shift (hoặc phím khác bạn chọn), hay bấm vào biểu tượng cạnh đồng hồ; biểu tượng cho biết đang gõ tiếng gì. Ứng dụng nhớ lựa chọn cho từng chương trình.
+- **Gõ tắt**: gõ `vn` rồi phím cách ra `Việt Nam`. Nhập được danh sách gõ tắt của UniKey và EVKey.
+- **Sửa lỗi menu con trống trong menu chuột phải.** Windows 11 chỉ hiện một cấp bên trong menu của ứng dụng, nên *Công cụ video* hay *Định dạng khác* mở ra không có gì. Các mục đó nay mở menu riêng ngay tại con trỏ chuột, ở cả menu đầu tiên của Windows 11 lẫn *Show more options*.
+- Dòng lệnh: `--typing`.
+
+Bộ gõ chỉ có trên Windows, không có tác dụng ở màn hình khoá và trong chương trình chạy bằng quyền quản trị. Hãy thoát UniKey, EVKey hoặc bộ gõ khác trước, không thì mỗi chữ bị sửa hai lần.
+
 ## 0.18.0
 
 Đổi phím, tự đặt phím tắt, giữ máy thức và đổi tên nhiều file cùng lúc.

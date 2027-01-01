@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, bail};
 use fc_capture::config::Mode;
 use fc_cut::export::CutMode;
+use fc_model::menu::Group;
 
 pub const USAGE: &str = "\
 Usage:
@@ -13,6 +14,8 @@ Usage:
   CtrlAltKit.exe --open <files>                        open the main window with these files
   CtrlAltKit.exe --conversion-preset <name> <files>    convert files
   CtrlAltKit.exe --command [files]                     open the command box: type what to do
+  CtrlAltKit.exe --menu <chosen|formats|tools|general> <files>
+                                                       open that part of the right-click menu at the mouse pointer
   CtrlAltKit.exe --settings                            edit presets
   CtrlAltKit.exe --view <files or folder>              open the viewer
   CtrlAltKit.exe --files [left] [right]                open the two-pane file manager
@@ -43,10 +46,11 @@ Options:
   --recipes                     open Settings > Recipes
   --list-tools                  print the tools and their options
   --rename <files or folders>   rename many files at once, with a preview
+  --typing                      typing tool: Vietnamese, Korean, Japanese, Chinese, accents
   --keyboard                    change keys and make your own shortcuts
   --awake                       keep the computer awake
   --keep-awake <how>            on, off, toggle or a number of minutes
-  --service                     run the background program for keys and keep-awake
+  --service                     run the background program for typing, keys and keep-awake
   --about                       version, updates, project page
   --watch-folders               choose the folders that work by themselves
   --watch                       watch those folders without the capture toolbar
@@ -75,9 +79,13 @@ pub enum Action {
     Updated,
     /// Ô gõ điều muốn làm. `ask`: lấy file đang chọn ở cửa sổ phía trước.
     Command { files: Vec<PathBuf>, ask: bool },
+    /// Mở một nhóm của menu chuột phải ngay ở con trỏ.
+    Menu { group: Group, files: Vec<PathBuf> },
     Settings,
     /// Thư mục tự làm việc, trong cài đặt.
     WatchFolders,
+    /// Trang bộ gõ.
+    Typing,
     /// Trang đổi phím và phím tắt.
     Keyboard,
     /// Trang giữ máy thức.
@@ -190,10 +198,16 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
             "updated" => action = Some(Action::Updated),
             "open" => action = Some(Action::Home(Vec::new())),
             "command" => action = Some(Action::Command { files: Vec::new(), ask: true }),
+            "menu" => {
+                let key = value()?;
+                let group = key.to_str().and_then(Group::from_key).with_context(|| format!("unknown menu {}", key.to_string_lossy()))?;
+                action = Some(Action::Menu { group, files: Vec::new() });
+            }
             // Chỉ dùng thứ đang có trong clipboard.
             "clipboard" => ask = false,
             "watch-folders" => action = Some(Action::WatchFolders),
             "watch" => action = Some(Action::Watch),
+            "typing" => action = Some(Action::Typing),
             "keyboard" => action = Some(Action::Keyboard),
             "awake" => action = Some(Action::Awake),
             "keep-awake" => action = Some(Action::KeepAwake(value()?.to_string_lossy().to_ascii_lowercase())),
@@ -259,6 +273,8 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
         (Some(Action::Capture { .. }), _) => Action::Capture { background },
         (Some(Action::Home(_)), _) => Action::Home(files),
         (Some(Action::Command { .. }), _) => Action::Command { files, ask },
+        (Some(Action::Menu { .. }), _) if files.is_empty() => bail!("no input file"),
+        (Some(Action::Menu { group, .. }), _) => Action::Menu { group, files },
         (Some(Action::View(_)), _) => Action::View(files),
         (Some(Action::Files(_)), _) => Action::Files(files),
         (Some(Action::Rename(_)), _) => Action::Rename(files),
@@ -326,6 +342,8 @@ mod tests {
         assert_eq!(run(&["--open", "a.wav", "b"]).unwrap().action, Action::Home(vec!["a.wav".into(), "b".into()]));
         assert_eq!(run(&["--view", "a.wav", "b"]).unwrap().action, Action::View(vec!["a.wav".into(), "b".into()]));
         assert_eq!(run(&["--command", "a.wav"]).unwrap().action, Action::Command { files: vec!["a.wav".into()], ask: true });
+        assert_eq!(run(&["--menu", "tools", "a.wav"]).unwrap().action, Action::Menu { group: Group::Tools, files: vec!["a.wav".into()] });
+        assert!(run(&["--menu", "tools"]).is_err() && run(&["--menu", "x", "a.wav"]).is_err());
         assert_eq!(run(&["--files"]).unwrap().action, Action::Files(vec![]));
         assert_eq!(run(&["--default-apps"]).unwrap().action, Action::DefaultApps);
         assert_eq!(run(&["--rename", "a.wav"]).unwrap().action, Action::Rename(vec!["a.wav".into()]));

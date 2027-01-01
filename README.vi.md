@@ -7,7 +7,7 @@
 Bộ công cụ trong menu chuột phải của Windows Explorer: bấm phải vào file hoặc thư mục, chọn việc cần làm. Gồm chuyển đổi và
 nén file (viết lại bằng Rust từ [Tichau/FileConverter](https://github.com/Tichau/FileConverter)), công cụ theo từng loại
 file, chụp và quay màn hình kiểu FastStone Capture, cắt ghép video không mã hoá lại kiểu LosslessCut, trình xem cho hầu hết mọi loại file, trình
-quản lý file hai khung, cùng đổi phím, phím tắt, giữ máy thức và đổi tên hàng loạt kiểu PowerToys.
+quản lý file hai khung, cùng bộ gõ cho nhiều thứ tiếng, đổi phím, phím tắt, giữ máy thức và đổi tên hàng loạt kiểu PowerToys.
 
 Trước bản 0.4.0 ứng dụng tên là File Converter (Rust). Bản mới cài đè lên bản cũ và giữ nguyên thiết lập. Vài tên bên trong
 vẫn như cũ để cài đè được: `FileConverterShell.dll`, `FileConverterMenu.msix`, thư mục `%LOCALAPPDATA%\FileConverterRust`.
@@ -116,6 +116,25 @@ Bấm phải vào file hoặc thư mục rồi chọn *Đổi tên hàng loạt.
 - Tìm và thay, dùng biểu thức chính quy được, trong tên, trong đuôi hoặc cả hai.
 - Ghép tên từ các mã: `[N]` tên cũ, `[C]` số thứ tự, `[P]` tên thư mục, `[YMD]` ngày. Mã của PowerRename như `$YYYY` và `${start=1,padding=3}` cũng dùng được.
 - Ngày lấy từ file hoặc từ lúc chụp ảnh. Đổi được chữ hoa, chữ thường, và làm cả với những gì nằm trong thư mục.
+
+## Bộ gõ
+
+*Cài đặt > Bộ gõ* (chỉ có trên Windows). Kiểu gõ của ngôn ngữ đang dùng hiện trước, các thứ tiếng khác gấp lại bên dưới.
+
+| Ngôn ngữ | Kiểu gõ | Ví dụ | Cần tải |
+|---|---|---|---|
+| Tiếng Việt | Telex, VNI, VIQR, Telex giản lược | `tieengs Vieetj` → tiếng Việt | Không |
+| Tiếng Hàn | Bàn phím 2 bộ | `dkssud` → 안녕 | Không |
+| Tiếng Bồ Đào Nha | Dấu đi sau chữ | `n~ao` → não | Không |
+| Tiếng Nhật | Romaji | `nihongo` → 日本語 | 92 MB |
+| Trung giản thể | Bính âm | `nihao` → 你好 | 16 MB |
+| Trung phồn thể | Chú âm | `su3cl3` → 你好 | 5 MB |
+
+- Bấm `Ctrl + Shift` hoặc bấm biểu tượng cạnh đồng hồ để bật tắt. Đổi phím khác được; tiếng Hàn mặc định là Alt phải, tiếng Trung là Shift, tiếng Nhật là Ctrl + Phím cách.
+- Cách gõ tiếng Việt theo UniKey và EVKey. Mã nguồn là của dự án này.
+- Tiếng Nhật: phím cách để đổi sang chữ Hán, mũi tên hoặc số để chọn, Enter để nhận, F7 thành katakana.
+- *Gõ tắt* nhập được file của UniKey và EVKey.
+- Hãy thoát bộ gõ khác trước khi bật. Bộ gõ không có tác dụng trong chương trình chạy bằng quyền quản trị.
 
 ## Bàn phím và giữ máy thức
 
@@ -354,7 +373,8 @@ CtrlAltKit.exe --help
 | `fc-cut` | Cắt, ghép, sửa track không mã hoá lại; đọc file bằng ffmpeg |
 | `fc-view` | Mở mọi loại file cho trình xem: ảnh, trang, chữ, bảng |
 | `fc-files` | Chép, chuyển, so sánh, đổi tên và tìm file cho trình quản lý file |
-| `fc-keys` | Đổi phím, phím tắt và giữ máy thức (Win32) |
+| `fc-keys` | Bắt phím: bộ gõ, đổi phím, phím tắt; giữ máy thức (Win32) |
+| `fc-typing` | Phần lõi của bộ gõ: Telex, VNI, Hangul, romaji, bính âm, chú âm, đọc từ điển |
 | `fc-tools` | Công cụ theo loại file: ảnh, video, tài liệu, bảng tính, thư mục, file nén, gửi và khoá; thành phần AI tải thêm |
 | `fc-app` | `CtrlAltKit.exe`: giao diện egui và dòng lệnh |
 | `fc-shell` | `FileConverterShell.dll`: menu chuột phải (`IExplorerCommand`) |
@@ -398,3 +418,7 @@ cargo build --features fc-app/screenshots          # cửa sổ tự lưu khung 
 
 GPL v3, theo dự án gốc của Adrien Allard. Preset mặc định lấy từ dự án gốc. `crates/sea-g2p` và `crates/tinyasr` theo Apache-2.0 và giữ giấy phép riêng. Các
 thành phần AI tải từ tác giả của chúng, giấy phép ghi trong *Cài đặt > Thành phần*.
+
+Từ điển của bộ gõ tải từ nơi phát hành gốc: tiếng Nhật từ [Mozc](https://github.com/google/mozc) (BSD-3-Clause; có dữ liệu của IPAdic và ICOT, xem
+[thông báo của Mozc](https://github.com/google/mozc/blob/35102abb61974c3688ba8db6aea47c0798918fa4/src/data/dictionary_oss/README.txt)), Trung giản thể từ [rime-ice](https://github.com/iDvel/rime-ice) (GPL-3.0), Trung phồn thể từ
+[libchewing-data](https://codeberg.org/chewing/libchewing-data) (LGPL-2.1 trở lên).

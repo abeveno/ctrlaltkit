@@ -6,6 +6,8 @@ mod cli;
 mod command;
 #[cfg(windows)]
 mod default_apps;
+#[cfg(windows)]
+mod group_menu;
 mod i18n;
 mod ipc;
 mod launch;
@@ -14,6 +16,8 @@ mod registry;
 mod selection;
 #[cfg(windows)]
 mod service;
+#[cfg(windows)]
+mod typing_view;
 #[cfg_attr(not(windows), path = "finder_menu.rs")]
 mod shell_menu;
 #[cfg(windows)]
@@ -89,6 +93,16 @@ fn main() -> ExitCode {
     };
     fc_model::lang::set(&settings.language);
     fc_tools::reading::serve_capture();
+
+    #[cfg(windows)]
+    let options = match options.action {
+        // Chọn xong thì làm tiếp ngay trong tiến trình này như khi gọi thẳng việc đó.
+        Action::Menu { group, files } => match group_menu::choose(&settings, group, files) {
+            Some(action) => cli::Options { action, ..options },
+            None => return ExitCode::SUCCESS,
+        },
+        action => cli::Options { action, ..options },
+    };
 
     match options.action {
         #[cfg(windows)]
@@ -194,6 +208,8 @@ fn main() -> ExitCode {
         Action::WatchFolders => ui::run(settings, settings_error, ui::Start::Automation),
         #[cfg(windows)]
         Action::Watch => watch::run_alone(),
+        #[cfg(windows)]
+        Action::Typing => ui::run(settings, settings_error, ui::Start::Typing),
         #[cfg(windows)]
         Action::Keyboard => ui::run(settings, settings_error, ui::Start::Keyboard),
         #[cfg(windows)]

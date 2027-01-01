@@ -1,4 +1,4 @@
-//! Đổi phím, phím tắt riêng và giữ máy thức: những việc cần một chương trình chạy nền suốt.
+//! Đổi phím, phím tắt riêng, bộ gõ và giữ máy thức: những việc cần một chương trình chạy nền suốt.
 //!
 //! `engine` quyết định một phím thành gì mà không đụng tới Windows; `hook` bắt phím thật và gửi kết quả.
 
@@ -12,5 +12,7 @@ pub mod keys;
 pub mod powertoys;
 #[cfg(windows)]
 pub mod recorder;
+#[cfg(windows)]
+mod typing;
 
 pub use config::{Awake, Combo, Config, Mode, Remap, Shortcut, Target};

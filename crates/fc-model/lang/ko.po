@@ -5790,10 +5790,6 @@ msgstr "키보드"
 msgid "Keyboard Manager in PowerToys is running too. Turn it off there so only one program changes your keys."
 msgstr "PowerToys의 Keyboard Manager도 실행 중입니다. 한 프로그램만 키를 바꾸도록 그쪽을 꺼 주세요."
 
-# Bàn phím và chế độ ngủ
-msgid "Keyboard and sleep"
-msgstr "키보드와 절전"
-
 # Bàn phím...
 msgid "Keyboard..."
 msgstr "키보드..."
@@ -6153,3 +6149,175 @@ msgstr "모두 해제"
 msgctxt "Xoá"
 msgid "Remove"
 msgstr "제거"
+
+# Gõ tắt
+msgid "Abbreviations"
+msgstr "줄임말"
+
+# Đã thêm {} mục.
+msgid "Added {}."
+msgstr "{}개 추가했습니다."
+
+# Cho phép f, j, w, z ở đầu từ
+msgid "Allow f, j, w, z at the start of a word"
+msgstr "단어 첫머리에 f, j, w, z 허용"
+
+# Dùng cả khi đang tắt bộ gõ
+msgid "Also when the typing tool is turned off"
+msgstr "입력기가 꺼져 있을 때도 사용"
+
+# Kiểm tra chính tả: từ tiếng Anh giữ nguyên như đã gõ
+msgid "Check spelling: leave English words as they were typed"
+msgstr "맞춤법 확인: 영어 단어는 입력한 그대로 두기"
+
+# Sửa lỗi mất chữ ở thanh địa chỉ trình duyệt và trong Excel
+msgid "Fix lost letters in the address bar of browsers and in Excel"
+msgstr "브라우저 주소창과 Excel에서 글자가 사라지는 문제 해결"
+
+# Nhập từ UniKey, EVKey...
+msgid "Import from UniKey or EVKey..."
+msgstr "UniKey 또는 EVKey에서 가져오기..."
+
+# Gõ tiếng Nhật
+msgid "Japanese typing"
+msgstr "일본어 입력"
+
+# Tiếng Nhật, gõ romaji
+msgid "Japanese, romaji"
+msgstr "일본어, 로마자 입력"
+
+# Tiếng Hàn, bàn phím 2 bộ
+msgid "Korean, 2-set keyboard"
+msgstr "한국어, 두벌식"
+
+# Định dạng và preset khác...
+msgid "More formats and presets..."
+msgstr "다른 형식과 프리셋..."
+
+# Không gõ trong
+msgid "Never type in"
+msgstr "사용하지 않을 프로그램"
+
+# Không dùng phím
+msgid "No key"
+msgstr "키 사용 안 함"
+
+# Ngôn ngữ khác
+msgid "Other languages"
+msgstr "다른 언어"
+
+# Dấu tiếng Bồ Đào Nha
+msgid "Portuguese accents"
+msgstr "포르투갈어 악센트"
+
+# Đặt dấu oà, uý (thay vì òa, úy)
+msgid "Put the mark as in oà, uý (instead of òa, úy)"
+msgstr "성조를 oà, uý처럼 표시(òa, úy 대신)"
+
+# Quy trình và công cụ đã ghim...
+msgid "Recipes and pinned tools..."
+msgstr "레시피와 고정한 도구..."
+
+# Nhớ bật hay tắt cho từng chương trình
+msgid "Remember on or off for each program"
+msgstr "프로그램마다 켜짐·꺼짐 기억"
+
+# Telex giản lược
+msgid "Simple Telex"
+msgstr "간단한 Telex"
+
+# Gõ tiếng Trung giản thể
+msgid "Simplified Chinese typing"
+msgstr "중국어 간체 입력"
+
+# Tiếng Trung giản thể, bính âm
+msgid "Simplified Chinese, pinyin"
+msgstr "중국어 간체, 병음"
+
+# Kiểu gõ này cần
+msgid "This way of typing needs"
+msgstr "이 입력 방식에 필요한 항목"
+
+# Gõ tiếng Trung phồn thể
+msgid "Traditional Chinese typing"
+msgstr "중국어 번체 입력"
+
+# Tiếng Trung phồn thể, chú âm
+msgid "Traditional Chinese, zhuyin"
+msgstr "중국어 번체, 주음"
+
+# Gõ thử ở đây
+msgid "Try it here"
+msgstr "여기에서 시험해 보기"
+
+# Phím bật tắt
+msgid "Turn on and off with"
+msgstr "켜고 끄는 키"
+
+# Gõ chữ tắt rồi phím cách để ra cả đoạn chữ.
+msgid "Type the short form and a space to get the whole text."
+msgstr "줄임말과 스페이스를 입력하면 전체 문구로 바뀝니다."
+
+# Gõ bằng {}
+msgid "Type with {}"
+msgstr "{}(으)로 입력"
+
+# Gõ tiếng của bạn trong mọi chương trình, bằng chính bàn phím đang dùng. Những gì bạn gõ chỉ nằm trên máy này.
+msgid "Type your language in every program, with the keyboard you already have. What you type stays on this computer."
+msgstr "지금 쓰는 키보드로 모든 프로그램에서 내 언어를 입력하세요. 입력한 내용은 이 컴퓨터에만 남습니다."
+
+# Bộ gõ
+msgid "Typing"
+msgstr "입력기"
+
+# Cài đặt bộ gõ...
+msgid "Typing settings..."
+msgstr "입력기 설정..."
+
+# Bộ gõ
+msgid "Typing tool"
+msgstr "입력기"
+
+# Gõ chữ, bàn phím, chế độ ngủ
+msgid "Typing, keyboard and sleep"
+msgstr "입력기, 키보드, 절전"
+
+# Bộ gõ...
+msgid "Typing..."
+msgstr "입력기..."
+
+# Unicode tổ hợp
+msgid "Unicode, separate marks"
+msgstr "Unicode, 분리된 부호"
+
+# Dùng bộ gõ
+msgid "Use the typing tool"
+msgstr "입력기 사용"
+
+# Kiểu gõ
+msgid "Way of typing"
+msgstr "입력 방식"
+
+# Từ điển cho bộ gõ: gõ cách đọc rồi chọn chữ.
+msgid "Words for the typing tool: type the sound, pick the characters."
+msgstr "입력기용 사전입니다. 소리를 입력하고 글자를 고릅니다."
+
+# Ngôn ngữ của bạn không cần bộ gõ. Đây là các thứ tiếng khác:
+msgid "Your language needs no typing tool. Here are the others:"
+msgstr "사용 중인 언어에는 입력기가 필요 없습니다. 다른 언어:"
+
+# chữ tắt
+msgid "short"
+msgstr "줄임말"
+
+# đang tắt bộ gõ
+msgid "typing tool off"
+msgstr "입력기 꺼짐"
+
+# chữ đầy đủ
+msgid "whole text"
+msgstr "전체 문구"
+
+# {} cũng đang chạy nên mỗi chữ sẽ bị sửa hai lần. Hãy thoát nó, hoặc tắt bộ gõ này.
+msgid "{} is running too, so every letter would be changed twice. Close it, or turn this one off."
+msgstr "{}도 실행 중이라 글자가 두 번 바뀝니다. 그 프로그램을 닫거나 이 입력기를 끄세요."

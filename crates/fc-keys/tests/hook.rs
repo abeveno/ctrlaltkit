@@ -12,6 +12,7 @@ use fc_keys::engine::Act;
 use fc_keys::hook::{Hook, TRIAL};
 use fc_keys::recorder::{Recorder, Want};
 use fc_keys::{Combo, Config, Remap, Shortcut, Target};
+use fc_typing::{Macro, Method, Toggle, Typing};
 use windows::Win32::Foundation::{LPARAM, LRESULT, WPARAM};
 use windows::Win32::UI::Input::KeyboardAndMouse::{INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, SendInput, VIRTUAL_KEY};
 use windows::Win32::UI::WindowsAndMessaging::{CallNextHookEx, GetMessageW, KBDLLHOOKSTRUCT, LLKHF_UP, MSG, SetWindowsHookExW, WH_KEYBOARD_LL};
@@ -51,6 +52,72 @@ fn take() -> Vec<(u32, u32, bool, usize)> {
 
 fn keys(seen: &[(u32, u32, bool, usize)]) -> Vec<(u32, bool)> {
     seen.iter().filter(|s| s.0 != 0xff).map(|s| (s.0, s.2)).collect()
+}
+
+/// Chữ mà một ô nhập sẽ có sau những sự kiện đã thấy.
+fn screen(seen: &[(u32, u32, bool, usize)]) -> String {
+    let mut text = Vec::new();
+    for (key, scan, down, _) in seen {
+        match key {
+            _ if !down => {}
+            0xe7 => text.push(char::from_u32(*scan).unwrap()),
+            0x08 => _ = text.pop(),
+            0x0d => text.push('\n'),
+            0x20 => text.push(' '),
+            0xbc => text.push(','),
+            0x41..=0x5a => text.push(char::from(*key as u8).to_ascii_lowercase()),
+            _ => {}
+        }
+    }
+    text.into_iter().collect()
+}
+
+fn write(keys: &str) {
+    for c in keys.chars() {
+        let key = match c {
+            '\n' => 0x0d,
+            '<' => 0x08,
+            ',' => 0xbc,
+            c => c.to_ascii_uppercase() as u32,
+        };
+        press(&[(key, true), (key, false)]);
+    }
+}
+
+/// Bộ gõ qua bàn phím thật: sửa chữ, gõ tắt, và phím bật tắt.
+fn typing() {
+    let settings = Typing { enabled: true, method: Some(Method::Telex), toggle: Some(Toggle::CtrlShift), macros: vec![Macro { from: "vn".into(), to: "Việt Nam".into() }], ..Typing::default() };
+    let (acts, work) = channel();
+    let hook = Hook::start(&Config { typing: settings.clone(), ..Config::default() }, Box::new(move |act| acts.send(act).unwrap())).unwrap();
+    take();
+    write("tieengs vieetj, window vn\ntoans<");
+    assert_eq!(screen(&take()), "tiếng việt, window Việt Nam\ntóa");
+
+    let turn = || {
+        press(&[(0xa2, true), (0xa0, true), (0xa0, false), (0xa2, false)]);
+        std::thread::sleep(Duration::from_millis(60));
+        work.try_iter().last()
+    };
+    assert!(matches!(turn(), Some(Act::Turned { on: false, .. })));
+    write("tieengs");
+    assert_eq!(screen(&take()), "tieengs");
+    // Ctrl+Shift cùng một phím khác là phím tắt của ứng dụng, không phải bật tắt.
+    press(&[(0xa2, true), (0xa0, true), (0x54, true), (0x54, false), (0xa0, false), (0xa2, false)]);
+    take();
+    assert_eq!(work.try_recv().ok(), None);
+    assert!(matches!(turn(), Some(Act::Turned { on: true, .. })));
+
+    hook.set(&Config { typing: Typing { method: Some(Method::Hangul), ..settings }, ..Config::default() });
+    std::thread::sleep(Duration::from_millis(100));
+    take();
+    write("dkssudgktpdy\n");
+    assert_eq!(screen(&take()), "안녕하세요\n");
+    let started = Instant::now();
+    write(&"dkssudgktpdy ".repeat(40));
+    println!("520 phím tiếng Hàn: {:?}", started.elapsed());
+    assert_eq!(screen(&take()), "안녕하세요 ".repeat(40));
+    drop(hook);
+    take();
 }
 
 #[test]
@@ -122,6 +189,8 @@ fn real_windows_hook() {
     assert_eq!(keys(&take()), [(0x5b, false)]);
     press(&[(0xa4, false)]);
     assert_eq!(keys(&take()), [(0xa4, false)]);
+
+    typing();
 
     // Ô "Bấm phím" nghe đủ cả tổ hợp, nuốt hết phím, và nghe lại được nhiều lần.
     for (modifiers, held) in [(2, vec![0xa2]), (6, vec![0xa2, 0xa0]), (4, vec![0xa0]), (3, vec![0xa4, 0xa2])] {
