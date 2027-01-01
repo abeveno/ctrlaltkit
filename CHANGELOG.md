@@ -2,6 +2,17 @@
 
 **English** · [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.15.0
+
+Double-click a file to open it in the viewer.
+
+- **Settings > Default apps**: choose the files that open in the Ctrl-Alt-Kit viewer when you double-click them, by group (pictures, camera RAW, video, music, design, PDF, e-books, text, archives) or one extension at a time.
+- Types no program holds yet open in the viewer as soon as you press *Apply*. For types that already have a default program, such as JPG with IrfanView, Windows requires you to confirm: the page lists them with the program that holds them, and a button opens the right page of Windows Settings.
+- *Stop using it for all files* gives the types back to the program they had before. Uninstalling does the same.
+- The setup program has a new option that opens this page after installing. It is off unless you tick it.
+- In the viewer's File menu: *Open files with this viewer...*, and *Open in another program*.
+- Command line: `--default-apps`.
+
 ## 0.14.0
 
 A viewer for almost any file, and a two-pane file manager.

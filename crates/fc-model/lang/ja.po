@@ -4905,9 +4905,6 @@ msgstr "ファイルマネージャーで開く"
 msgid "Open in the image editor"
 msgstr "画像エディターで開く"
 
-msgid "Open with the default program"
-msgstr "既定のプログラムで開く"
-
 msgid "Open, go up"
 msgstr "開く、上の階層へ"
 
@@ -5285,3 +5282,63 @@ msgstr "ホイール"
 
 msgid "with"
 msgstr "置換後"
+
+msgid "Camera RAW photos"
+msgstr "カメラの RAW 写真"
+
+msgid "Design and drawings"
+msgstr "デザインと図面"
+
+msgid "Less common pictures"
+msgstr "あまり使われない画像"
+
+msgid "Music and sound"
+msgstr "音楽と音声"
+
+msgid "PDF and DjVu"
+msgstr "PDF と DjVu"
+
+msgid "E-books and comics"
+msgstr "電子書籍とコミック"
+
+msgid "Plain text"
+msgstr "プレーンテキスト"
+
+msgid "Viewer for pictures, video, music and documents"
+msgstr "画像、動画、音楽、文書のビューアー"
+
+msgid "Default apps"
+msgstr "既定のアプリ"
+
+msgid "Open in another program"
+msgstr "別のプログラムで開く"
+
+msgid "Open files with this viewer..."
+msgstr "このビューアーでファイルを開く..."
+
+msgid "Choose the files that open in the Ctrl-Alt-Kit viewer when you double-click them."
+msgstr "ダブルクリックしたときに Ctrl-Alt-Kit のビューアーで開くファイルを選びます。"
+
+msgid "Stop using it for all files"
+msgstr "すべてのファイルで使用をやめる"
+
+msgid "Opens here"
+msgstr "ここで開く"
+
+msgid "No program yet"
+msgstr "プログラムなし"
+
+msgid "Opens with:"
+msgstr "開くプログラム:"
+
+msgid "All the chosen files open in Ctrl-Alt-Kit."
+msgstr "選んだファイルはすべて Ctrl-Alt-Kit で開きます。"
+
+msgid "These still open in another program:"
+msgstr "次のファイルはまだ別のプログラムで開きます:"
+
+msgid "Windows only lets you change these yourself, so no program can take them over. Open Windows Settings, click a file type and pick Ctrl-Alt-Kit. Or double-click such a file: if Windows asks, pick Ctrl-Alt-Kit and press Always."
+msgstr "これらは Windows の仕様でご自身でしか変更できず、プログラムが引き継ぐことはできません。Windows の設定を開き、ファイルの種類をクリックして Ctrl-Alt-Kit を選んでください。または、そのファイルをダブルクリックし、Windows に尋ねられたら Ctrl-Alt-Kit を選んで［常に使う］を押します。"
+
+msgid "Open Windows Settings"
+msgstr "Windows の設定を開く"

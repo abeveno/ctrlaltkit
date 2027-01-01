@@ -2,6 +2,17 @@
 
 [English](CHANGELOG.md) · **Tiếng Việt**
 
+## 0.15.0
+
+Bấm đúp vào file là mở bằng trình xem.
+
+- **Cài đặt > Mở mặc định**: chọn những loại file mở bằng trình xem của Ctrl-Alt-Kit khi bấm đúp, theo nhóm (ảnh, ảnh RAW, video, nhạc, thiết kế, PDF, sách, văn bản, file nén) hoặc từng đuôi một.
+- Loại chưa chương trình nào giữ thì mở bằng trình xem ngay khi bấm *Áp dụng*. Loại đã có chương trình mặc định, ví dụ JPG với IrfanView, thì Windows bắt buộc bạn tự xác nhận: trang này liệt kê từng loại kèm chương trình đang giữ, và có nút mở đúng trang trong Cài đặt Windows.
+- *Thôi dùng cho mọi loại file* trả các loại đó về chương trình trước. Gỡ cài đặt cũng vậy.
+- Bộ cài có thêm lựa chọn mở trang này sau khi cài xong, mặc định không chọn.
+- Trong menu File của trình xem: *Mở file bằng trình xem này...* và *Mở bằng chương trình khác*.
+- Dòng lệnh: `--default-apps`.
+
 ## 0.14.0
 
 Trình xem cho hầu hết mọi loại file, và trình quản lý file hai khung.

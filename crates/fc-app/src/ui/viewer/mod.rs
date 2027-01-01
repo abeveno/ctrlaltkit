@@ -709,8 +709,8 @@ impl Viewer {
                 if item(ui, true, tr("Open...", "Mở..."), "O") {
                     self.choose(context);
                 }
-                if item(ui, has, tr("Open with the default program", "Mở bằng chương trình mặc định"), "") {
-                    self.view.path.as_deref().inspect(|p| open(p));
+                if item(ui, has, tr("Open in another program", "Mở bằng chương trình khác"), "") {
+                    self.view.path.as_deref().inspect(|p| self.open_elsewhere(p));
                 }
                 if item(ui, picture, tr("Open in the image editor", "Mở trong trình chỉnh sửa ảnh"), "E") {
                     self.edit_outside();
@@ -748,6 +748,10 @@ impl Viewer {
                     self.dialog = Some(Dialog::Delete);
                 }
                 ui.separator();
+                #[cfg(windows)]
+                if item(ui, true, tr("Open files with this viewer...", "Mở file bằng trình xem này..."), "") {
+                    self.report(launch(["--default-apps"]), "");
+                }
                 if item(ui, true, tr("Close", "Đóng"), "Esc") {
                     self.close(context);
                 }
@@ -865,6 +869,18 @@ impl Viewer {
         if before != (self.preferences.order, self.preferences.every_kind) {
             self.scan(context);
         }
+    }
+
+    /// Khi trình xem đang là chương trình mặc định thì "mở bằng chương trình mặc định" chỉ mở lại chính nó.
+    #[cfg(windows)]
+    fn open_elsewhere(&self, path: &Path) {
+        use crate::default_apps::{Holder, holder};
+        if holder(&fc_model::paths::extension_of(path)) == Holder::Us { super::tools::open_with(path) } else { open(path) }
+    }
+
+    #[cfg(not(windows))]
+    fn open_elsewhere(&self, path: &Path) {
+        open(path);
     }
 
     fn tools_menu(&mut self, ui: &mut egui::Ui) {

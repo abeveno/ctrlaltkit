@@ -4869,9 +4869,6 @@ msgstr "Abrir no gerenciador de arquivos"
 msgid "Open in the image editor"
 msgstr "Abrir no editor de imagens"
 
-msgid "Open with the default program"
-msgstr "Abrir com o programa padrão"
-
 msgid "Open, go up"
 msgstr "Abrir, subir um nível"
 
@@ -5249,3 +5246,63 @@ msgstr "roda"
 
 msgid "with"
 msgstr "por"
+
+msgid "Camera RAW photos"
+msgstr "Fotos RAW de câmera"
+
+msgid "Design and drawings"
+msgstr "Design e desenhos"
+
+msgid "Less common pictures"
+msgstr "Imagens menos comuns"
+
+msgid "Music and sound"
+msgstr "Música e som"
+
+msgid "PDF and DjVu"
+msgstr "PDF e DjVu"
+
+msgid "E-books and comics"
+msgstr "E-books e quadrinhos"
+
+msgid "Plain text"
+msgstr "Texto simples"
+
+msgid "Viewer for pictures, video, music and documents"
+msgstr "Visualizador de imagens, vídeos, músicas e documentos"
+
+msgid "Default apps"
+msgstr "Apps padrão"
+
+msgid "Open in another program"
+msgstr "Abrir em outro programa"
+
+msgid "Open files with this viewer..."
+msgstr "Abrir arquivos com este visualizador..."
+
+msgid "Choose the files that open in the Ctrl-Alt-Kit viewer when you double-click them."
+msgstr "Escolha os arquivos que abrem no visualizador do Ctrl-Alt-Kit com um clique duplo."
+
+msgid "Stop using it for all files"
+msgstr "Deixar de usar para todos os arquivos"
+
+msgid "Opens here"
+msgstr "Abre aqui"
+
+msgid "No program yet"
+msgstr "Nenhum programa ainda"
+
+msgid "Opens with:"
+msgstr "Abre com:"
+
+msgid "All the chosen files open in Ctrl-Alt-Kit."
+msgstr "Todos os arquivos escolhidos abrem no Ctrl-Alt-Kit."
+
+msgid "These still open in another program:"
+msgstr "Estes ainda abrem em outro programa:"
+
+msgid "Windows only lets you change these yourself, so no program can take them over. Open Windows Settings, click a file type and pick Ctrl-Alt-Kit. Or double-click such a file: if Windows asks, pick Ctrl-Alt-Kit and press Always."
+msgstr "O Windows só permite que você mesmo altere estes tipos, então nenhum programa pode assumi-los. Abra as Configurações do Windows, clique em um tipo de arquivo e escolha Ctrl-Alt-Kit. Ou dê um clique duplo em um desses arquivos: se o Windows perguntar, escolha Ctrl-Alt-Kit e clique em Sempre."
+
+msgid "Open Windows Settings"
+msgstr "Abrir as Configurações do Windows"

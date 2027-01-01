@@ -6,6 +6,8 @@ mod components;
 mod convert;
 pub mod cutter;
 pub mod editor;
+#[cfg(windows)]
+mod default_apps;
 mod fonts;
 mod home;
 mod mask;
@@ -35,6 +37,9 @@ pub enum Start {
     /// Màn hình chính với các file này.
     Home(Vec<PathBuf>),
     Settings,
+    /// Trang chọn loại file mở bằng trình xem.
+    #[cfg(windows)]
+    DefaultApps,
     /// Trang tạo và sửa quy trình.
     Recipes,
     /// Trang tải và xoá mô hình.
@@ -74,6 +79,8 @@ const FAILURE: egui::Color32 = egui::Color32::from_rgb(0xd1, 0x43, 0x43);
 pub fn run(settings: Settings, settings_error: Option<String>, start: Start) -> ExitCode {
     let size = match &start {
         Start::Settings | Start::Recipes | Start::Components => [900.0, 640.0],
+        #[cfg(windows)]
+        Start::DefaultApps => [900.0, 640.0],
         _ => [640.0, 580.0],
     };
     open_window("Ctrl-Alt-Kit", size, move |context| {
@@ -88,6 +95,13 @@ pub fn run(settings: Settings, settings_error: Option<String>, start: Start) -> 
         match start {
             Start::Home(files) => app.screen = Screen::Home(home::Home::with(files)),
             Start::Settings => app.go(context, Next::Settings),
+            #[cfg(windows)]
+            Start::DefaultApps => {
+                app.go(context, Next::Settings);
+                if let Screen::Settings(editor) = &mut app.screen {
+                    editor.show_default_apps();
+                }
+            }
             Start::Recipes => app.go(context, Next::Recipes),
             Start::Components => {
                 app.go(context, Next::Settings);

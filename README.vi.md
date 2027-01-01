@@ -68,6 +68,10 @@ Phần đọc định dạng là của dự án này hoặc mã nguồn mở; pl
 JPM, FPX. Ảnh RAW thường hiện ảnh mà máy ảnh lưu sẵn bên trong. Word và PowerPoint hiện đúng cách trình bày khi máy có Microsoft
 Office, không có thì chỉ hiện chữ.
 
+**Bấm đúp để mở.** Trong *Cài đặt > Mở mặc định*, tích những loại file muốn mở bằng trình xem rồi bấm *Áp dụng*. Loại nào đang có
+chương trình mặc định khác thì Windows bắt bạn tự xác nhận: bấm *Mở Cài đặt Windows*, bấm vào đuôi file rồi chọn Ctrl-Alt-Kit. (Chỉ có
+trên Windows.)
+
 ## Quản lý file
 
 Bấm *Quản lý file* ở cửa sổ chính, hoặc bấm phải vào thư mục. Hai khung trái phải, mỗi khung có nhiều thẻ.
@@ -272,6 +276,7 @@ CtrlAltKit.exe --list-components
 CtrlAltKit.exe --install-component tinyasr-vi
 CtrlAltKit.exe --remove-component tinyasr-vi
 CtrlAltKit.exe --view anh.psd
+CtrlAltKit.exe --default-apps
 CtrlAltKit.exe --files C:\trai D:\phai
 CtrlAltKit.exe --help
 ```

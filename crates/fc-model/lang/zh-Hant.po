@@ -4913,9 +4913,6 @@ msgstr "在檔案管理員中開啟"
 msgid "Open in the image editor"
 msgstr "在圖片編輯器中開啟"
 
-msgid "Open with the default program"
-msgstr "用預設程式開啟"
-
 msgid "Open, go up"
 msgstr "開啟、回上層"
 
@@ -5293,3 +5290,63 @@ msgstr "滾輪"
 
 msgid "with"
 msgstr "取代為"
+
+msgid "Camera RAW photos"
+msgstr "相機 RAW 相片"
+
+msgid "Design and drawings"
+msgstr "設計與圖面"
+
+msgid "Less common pictures"
+msgstr "較少見的圖片"
+
+msgid "Music and sound"
+msgstr "音樂與聲音"
+
+msgid "PDF and DjVu"
+msgstr "PDF 與 DjVu"
+
+msgid "E-books and comics"
+msgstr "電子書與漫畫"
+
+msgid "Plain text"
+msgstr "純文字"
+
+msgid "Viewer for pictures, video, music and documents"
+msgstr "圖片、影片、音樂與文件檢視器"
+
+msgid "Default apps"
+msgstr "預設應用程式"
+
+msgid "Open in another program"
+msgstr "以其他程式開啟"
+
+msgid "Open files with this viewer..."
+msgstr "以此檢視器開啟檔案..."
+
+msgid "Choose the files that open in the Ctrl-Alt-Kit viewer when you double-click them."
+msgstr "選擇按兩下時要以 Ctrl-Alt-Kit 檢視器開啟的檔案。"
+
+msgid "Stop using it for all files"
+msgstr "不再用於任何檔案"
+
+msgid "Opens here"
+msgstr "在此開啟"
+
+msgid "No program yet"
+msgstr "尚無程式"
+
+msgid "Opens with:"
+msgstr "開啟方式："
+
+msgid "All the chosen files open in Ctrl-Alt-Kit."
+msgstr "所選檔案都以 Ctrl-Alt-Kit 開啟。"
+
+msgid "These still open in another program:"
+msgstr "以下類型仍以其他程式開啟："
+
+msgid "Windows only lets you change these yourself, so no program can take them over. Open Windows Settings, click a file type and pick Ctrl-Alt-Kit. Or double-click such a file: if Windows asks, pick Ctrl-Alt-Kit and press Always."
+msgstr "Windows 只允許您本人變更這些類型，任何程式都無法接管。開啟 Windows 設定，按一下檔案類型並選擇 Ctrl-Alt-Kit。或按兩下這類檔案：如果 Windows 詢問，請選擇 Ctrl-Alt-Kit 並按「一律」。"
+
+msgid "Open Windows Settings"
+msgstr "開啟 Windows 設定"

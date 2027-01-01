@@ -4929,9 +4929,6 @@ msgstr "파일 관리자에서 열기"
 msgid "Open in the image editor"
 msgstr "이미지 편집기에서 열기"
 
-msgid "Open with the default program"
-msgstr "기본 프로그램으로 열기"
-
 msgid "Open, go up"
 msgstr "열기, 상위로"
 
@@ -5309,3 +5306,63 @@ msgstr "휠"
 
 msgid "with"
 msgstr "바꿀 내용"
+
+msgid "Camera RAW photos"
+msgstr "카메라 RAW 사진"
+
+msgid "Design and drawings"
+msgstr "디자인 및 도면"
+
+msgid "Less common pictures"
+msgstr "드문 그림 형식"
+
+msgid "Music and sound"
+msgstr "음악 및 소리"
+
+msgid "PDF and DjVu"
+msgstr "PDF 및 DjVu"
+
+msgid "E-books and comics"
+msgstr "전자책 및 만화"
+
+msgid "Plain text"
+msgstr "일반 텍스트"
+
+msgid "Viewer for pictures, video, music and documents"
+msgstr "사진, 동영상, 음악, 문서 뷰어"
+
+msgid "Default apps"
+msgstr "기본 앱"
+
+msgid "Open in another program"
+msgstr "다른 프로그램에서 열기"
+
+msgid "Open files with this viewer..."
+msgstr "이 뷰어로 파일 열기..."
+
+msgid "Choose the files that open in the Ctrl-Alt-Kit viewer when you double-click them."
+msgstr "두 번 클릭할 때 Ctrl-Alt-Kit 뷰어로 열 파일을 선택하세요."
+
+msgid "Stop using it for all files"
+msgstr "모든 파일에 사용 중지"
+
+msgid "Opens here"
+msgstr "여기서 열림"
+
+msgid "No program yet"
+msgstr "아직 프로그램 없음"
+
+msgid "Opens with:"
+msgstr "연결 프로그램:"
+
+msgid "All the chosen files open in Ctrl-Alt-Kit."
+msgstr "선택한 모든 파일이 Ctrl-Alt-Kit에서 열립니다."
+
+msgid "These still open in another program:"
+msgstr "다음은 아직 다른 프로그램에서 열립니다:"
+
+msgid "Windows only lets you change these yourself, so no program can take them over. Open Windows Settings, click a file type and pick Ctrl-Alt-Kit. Or double-click such a file: if Windows asks, pick Ctrl-Alt-Kit and press Always."
+msgstr "Windows에서는 사용자만 직접 바꿀 수 있어 어떤 프로그램도 대신 바꿀 수 없습니다. Windows 설정을 열고 파일 형식을 클릭한 다음 Ctrl-Alt-Kit을 선택하세요. 또는 해당 파일을 두 번 클릭하고 Windows가 물으면 Ctrl-Alt-Kit을 선택한 뒤 항상을 누르세요."
+
+msgid "Open Windows Settings"
+msgstr "Windows 설정 열기"

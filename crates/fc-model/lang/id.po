@@ -4897,9 +4897,6 @@ msgstr "Buka di pengelola file"
 msgid "Open in the image editor"
 msgstr "Buka di editor gambar"
 
-msgid "Open with the default program"
-msgstr "Buka dengan program bawaan"
-
 msgid "Open, go up"
 msgstr "Buka, naik ke atas"
 
@@ -5277,3 +5274,63 @@ msgstr "roda"
 
 msgid "with"
 msgstr "dengan"
+
+msgid "Camera RAW photos"
+msgstr "Foto RAW kamera"
+
+msgid "Design and drawings"
+msgstr "Desain dan gambar teknik"
+
+msgid "Less common pictures"
+msgstr "Gambar yang jarang dipakai"
+
+msgid "Music and sound"
+msgstr "Musik dan suara"
+
+msgid "PDF and DjVu"
+msgstr "PDF dan DjVu"
+
+msgid "E-books and comics"
+msgstr "Buku elektronik dan komik"
+
+msgid "Plain text"
+msgstr "Teks biasa"
+
+msgid "Viewer for pictures, video, music and documents"
+msgstr "Penampil gambar, video, musik, dan dokumen"
+
+msgid "Default apps"
+msgstr "Aplikasi default"
+
+msgid "Open in another program"
+msgstr "Buka di program lain"
+
+msgid "Open files with this viewer..."
+msgstr "Buka file dengan penampil ini..."
+
+msgid "Choose the files that open in the Ctrl-Alt-Kit viewer when you double-click them."
+msgstr "Pilih file yang dibuka di penampil Ctrl-Alt-Kit saat diklik dua kali."
+
+msgid "Stop using it for all files"
+msgstr "Berhenti memakainya untuk semua file"
+
+msgid "Opens here"
+msgstr "Dibuka di sini"
+
+msgid "No program yet"
+msgstr "Belum ada program"
+
+msgid "Opens with:"
+msgstr "Dibuka dengan:"
+
+msgid "All the chosen files open in Ctrl-Alt-Kit."
+msgstr "Semua file yang dipilih dibuka di Ctrl-Alt-Kit."
+
+msgid "These still open in another program:"
+msgstr "Ini masih dibuka di program lain:"
+
+msgid "Windows only lets you change these yourself, so no program can take them over. Open Windows Settings, click a file type and pick Ctrl-Alt-Kit. Or double-click such a file: if Windows asks, pick Ctrl-Alt-Kit and press Always."
+msgstr "Windows hanya mengizinkan Anda sendiri yang mengubahnya, jadi tidak ada program yang bisa mengambil alih. Buka Pengaturan Windows, klik jenis file, lalu pilih Ctrl-Alt-Kit. Atau klik dua kali file tersebut: jika Windows bertanya, pilih Ctrl-Alt-Kit lalu tekan Selalu."
+
+msgid "Open Windows Settings"
+msgstr "Buka Pengaturan Windows"

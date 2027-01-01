@@ -3,9 +3,13 @@
 #[cfg(windows)]
 mod capture;
 mod cli;
+#[cfg(windows)]
+mod default_apps;
 mod i18n;
 mod ipc;
 mod launch;
+#[cfg(windows)]
+mod registry;
 #[cfg_attr(not(windows), path = "finder_menu.rs")]
 mod shell_menu;
 #[cfg(windows)]
@@ -66,6 +70,8 @@ fn main() -> ExitCode {
         #[cfg(windows)]
         Action::ExitCapture => return if capture::exit_panel() { ExitCode::SUCCESS } else { ExitCode::FAILURE },
         Action::UnregisterShell => return report(shell_menu::unregister()),
+        #[cfg(windows)]
+        Action::ForgetFileTypes => return report(default_apps::remove()),
         _ => {}
     }
 
@@ -149,6 +155,8 @@ fn main() -> ExitCode {
             }
         }
         Action::Settings => ui::run(settings, settings_error, ui::Start::Settings),
+        #[cfg(windows)]
+        Action::DefaultApps => ui::run(settings, settings_error, ui::Start::DefaultApps),
         Action::Home(files) => ui::run(settings, settings_error, ui::Start::Home(files.into_iter().map(absolute).collect())),
         _ => {
             print_error("this option is only available on Windows");

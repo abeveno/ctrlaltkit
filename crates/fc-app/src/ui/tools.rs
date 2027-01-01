@@ -621,6 +621,15 @@ pub fn open(path: &Path) {
     unsafe { ShellExecuteW(None, w!("open"), &HSTRING::from(path), None, None, SW_SHOWNORMAL) };
 }
 
+/// Hộp "Chọn ứng dụng để mở file này" của Windows.
+#[cfg(windows)]
+pub fn open_with(path: &Path) {
+    use windows::Win32::UI::Shell::ShellExecuteW;
+    use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+    use windows::core::{HSTRING, w};
+    unsafe { ShellExecuteW(None, w!("openas"), &HSTRING::from(path), None, None, SW_SHOWNORMAL) };
+}
+
 /// Ảnh đầu tiên sau khi áp dụng các ô đang chọn, tính trên bản thu nhỏ ở luồng riêng.
 struct Preview {
     source: Option<JoinHandle<Result<RgbaImage>>>,

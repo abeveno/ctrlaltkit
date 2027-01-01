@@ -64,6 +64,10 @@ The decoders are this project's own or open source; IrfanView's plugins are clos
 JPM, FPX. Camera RAW files usually show the picture the camera stored inside. Word and PowerPoint show their layout when Microsoft
 Office is installed, and only the text otherwise.
 
+**Open files with a double-click.** In *Settings > Default apps*, tick the kinds of files the viewer should open and press *Apply*. Where
+another program is already the default, Windows asks you to confirm: press *Open Windows Settings*, click the file type and pick
+Ctrl-Alt-Kit. (Windows only.)
+
 ## Manage files
 
 *File manager* in the main window, or right-click a folder. Two panes side by side, each with tabs.
@@ -178,6 +182,7 @@ CtrlAltKit.exe --recipe "Vertical video" --no-window talk.mp4
 CtrlAltKit.exe --tool crop-ratio --option ratio=9:16 --option mode=blur --no-window photo.jpg
 CtrlAltKit.exe --tool dub --option to=vi --no-window talk.mp4
 CtrlAltKit.exe --view photo.psd
+CtrlAltKit.exe --default-apps
 CtrlAltKit.exe --files C:\left D:\right
 CtrlAltKit.exe --help
 ```

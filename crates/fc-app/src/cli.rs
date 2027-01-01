@@ -43,6 +43,8 @@ Options:
   --list-tools                  print the tools and their options
   --capture-settings            capture and recording settings
   --record [--start-at HH:MM]   record right away with the saved settings
+  --default-apps                choose the file types that open in the viewer
+  --forget-file-types           give those file types back
   --components                  open Settings > Components (AI models to download or remove)
   --list-components             print the components and whether they are installed
   --install-component <id>      download a component
@@ -60,6 +62,10 @@ pub enum Action {
     /// Cửa sổ chính, có sẵn các file này.
     Home(Vec<PathBuf>),
     Settings,
+    /// Trang chọn loại file mở bằng trình xem khi bấm đúp.
+    DefaultApps,
+    /// Trả lại mọi loại file đã nhận, khi gỡ cài đặt.
+    ForgetFileTypes,
     View(Vec<PathBuf>),
     /// Thư mục (hoặc file cần chỉ vào) của khung trái và khung phải.
     Files(Vec<PathBuf>),
@@ -183,6 +189,8 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
             "recorder" => action = Some(Action::Recorder),
             "record" => action = Some(Action::Record { start_at: None }),
             "settings" => action = Some(Action::Settings),
+            "default-apps" => action = Some(Action::DefaultApps),
+            "forget-file-types" => action = Some(Action::ForgetFileTypes),
             "list-presets" => action = Some(Action::ListPresets),
             "register-shell-extension" => action = Some(Action::RegisterShell { top_level: false }),
             "top-level" => top_level = true,
@@ -266,6 +274,8 @@ mod tests {
         assert_eq!(run(&["--open", "a.wav", "b"]).unwrap().action, Action::Home(vec!["a.wav".into(), "b".into()]));
         assert_eq!(run(&["--view", "a.wav", "b"]).unwrap().action, Action::View(vec!["a.wav".into(), "b".into()]));
         assert_eq!(run(&["--files"]).unwrap().action, Action::Files(vec![]));
+        assert_eq!(run(&["--default-apps"]).unwrap().action, Action::DefaultApps);
+        assert_eq!(run(&["--forget-file-types"]).unwrap().action, Action::ForgetFileTypes);
         assert!(run(&["--conversion-preset"]).is_err());
         assert!(run(&["--conversion-preset", "To Mp3"]).is_err());
         assert!(run(&["a.wav"]).is_err());

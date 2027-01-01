@@ -20,6 +20,8 @@ enum Tab {
     Presets,
     Recipes,
     Application,
+    #[cfg(windows)]
+    DefaultApps,
     Components,
 }
 
@@ -34,6 +36,8 @@ pub struct Editor {
     original: Settings,
     tab: Tab,
     recipes: super::recipes::Panel,
+    #[cfg(windows)]
+    default_apps: super::default_apps::Panel,
     selected: Option<usize>,
     scroll_to_selected: bool,
     message: Option<String>,
@@ -49,6 +53,8 @@ impl Editor {
             original: settings.clone(),
             tab: Tab::Presets,
             recipes: Default::default(),
+            #[cfg(windows)]
+            default_apps: Default::default(),
             selected: (!settings.presets.is_empty()).then_some(0),
             settings,
             scroll_to_selected: false,
@@ -70,6 +76,11 @@ impl Editor {
 
     pub fn show_recipes(&mut self) {
         self.tab = Tab::Recipes;
+    }
+
+    #[cfg(windows)]
+    pub fn show_default_apps(&mut self) {
+        self.tab = Tab::DefaultApps;
     }
 
     pub fn show_components(&mut self) {
@@ -95,6 +106,8 @@ impl Editor {
                 ui.selectable_value(&mut self.tab, Tab::Presets, t(T::Presets));
                 ui.selectable_value(&mut self.tab, Tab::Recipes, tr("Recipes", "Quy trình"));
                 ui.selectable_value(&mut self.tab, Tab::Application, t(T::Application));
+                #[cfg(windows)]
+                ui.selectable_value(&mut self.tab, Tab::DefaultApps, tr("Default apps", "Mở mặc định"));
                 ui.selectable_value(&mut self.tab, Tab::Components, fc_capture::tr("Components", "Thành phần"));
             });
             ui.add_space(4.0);
@@ -137,6 +150,12 @@ impl Editor {
             Tab::Application => {
                 egui::CentralPanel::default().show(context, |ui| {
                     egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| self.application(ui, update));
+                });
+            }
+            #[cfg(windows)]
+            Tab::DefaultApps => {
+                egui::CentralPanel::default().show(context, |ui| {
+                    egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| self.default_apps.show(ui));
                 });
             }
             Tab::Components => {

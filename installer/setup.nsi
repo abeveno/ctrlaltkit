@@ -202,6 +202,13 @@ Section "$(NameStartup)" SecStartup
     WriteRegStr HKCU "${RUN_KEY}" "${RUN_NAME}" '${TOOLBAR}'
 SectionEnd
 
+; Chỉ mở trang chọn: loại file nào mở bằng trình xem là do người dùng quyết định.
+Section /o "$(NameDefault)" SecDefault
+    ${IfNot} ${Silent}
+        Exec '"$INSTDIR\CtrlAltKit.exe" --default-apps'
+    ${EndIf}
+SectionEnd
+
 ; Mở lại thanh chụp màn hình đã đóng ở đầu quá trình cài. Nếu nó chưa chạy thì mở luôn để người dùng thấy nó ở đâu.
 Section "-Toolbar"
     ${If} $R8 == 0
@@ -234,6 +241,7 @@ SectionEnd
     !insertmacro MUI_DESCRIPTION_TEXT ${SecStart} "$(DescStart)"
     !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} "$(DescDesktop)"
     !insertmacro MUI_DESCRIPTION_TEXT ${SecStartup} "$(DescStartup)"
+    !insertmacro MUI_DESCRIPTION_TEXT ${SecDefault} "$(DescDefault)"
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 
 Function .onInit
@@ -289,6 +297,9 @@ Section "Uninstall"
     ${If} $0 == '${TOOLBAR}'
         DeleteRegValue HKCU "${RUN_KEY}" "${RUN_NAME}"
     ${EndIf}
+    ; Trả các loại file về chương trình trước đó, trừ khi bản portable đang giữ chúng.
+    nsExec::Exec '"$INSTDIR\CtrlAltKit.exe" --forget-file-types'
+    Pop $0
     ; Lệnh này chỉ gỡ menu của chính bản này, không đụng tới bản portable.
     nsExec::Exec '"$INSTDIR\CtrlAltKit.exe" --unregister-shell-extension'
     Pop $0
