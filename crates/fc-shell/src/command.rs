@@ -227,7 +227,7 @@ impl IExplorerCommand_Impl for Command_Impl {
                         commands.push(command(Kind::Cut { title: tools[0], option: "--cut", at_least: 1 }));
                         commands.push(command(Kind::Cut { title: tools[1], option: "--merge", at_least: 2 }));
                     }
-                    let (special, general) = selection.as_ref().map_or_else(|| tools::TOOLS.iter().partition(|t| !t.is_general()), tools::matching);
+                    let (special, general) = selection.as_ref().map_or_else(|| tools::available().partition(|t| !t.is_general()), tools::matching);
                     let has_tools = !special.is_empty() || !general.is_empty();
                     if !commands.is_empty() && has_tools {
                         commands.push(command(Kind::Separator));

@@ -7,7 +7,8 @@ use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use fc_model::tools::{self, Selection, Tool};
-use fc_model::{Settings, lang::tr};
+use fc_model::Settings;
+use fc_model::lang::{self, Language, tr};
 use serde::{Deserialize, Serialize};
 use unicode_normalization::UnicodeNormalization;
 
@@ -142,14 +143,103 @@ const WORDS: &[(&str, &str)] = &[
     ("qr", "ma qr code"),
 ];
 
+/// Từ hay gõ ở các nước khác: tiếng Indonesia, Bồ Đào Nha, Nhật, Hàn, Trung (giản thể rồi phồn thể).
+/// Chỉ dùng cột của ngôn ngữ giao diện. Công cụ theo mã, việc của ứng dụng theo tham số.
+const LOCAL: &[(&str, [&str; 5])] = &[
+    ("crop-ratio", ["potong gambar foto kotak rasio", "cortar recortar imagem foto quadrado proporcao", "切り抜き トリミング 正方形 比率 写真 画像", "자르기 정사각형 비율 사진 이미지", "裁剪 剪裁 正方形 比例 图片 照片 裁切 圖片"]),
+    ("add-logo", ["tambah logo tanda air watermark cap", "logotipo marca dagua carimbo inserir", "ロゴ 透かし ウォーターマーク 追加", "로고 워터마크 넣기 추가", "加 水印 标志 logo 浮水印 標誌"]),
+    ("compress-image", ["kompres kecilkan ukuran gambar foto perkecil", "comprimir reduzir diminuir tamanho imagem foto", "圧縮 軽く 小さく 容量 サイズ 画像 写真", "압축 줄이기 용량 크기 사진 이미지", "压缩 缩小 减小 大小 图片 照片 壓縮 縮小 圖片"]),
+    ("remove-background", ["hapus latar belakang background transparan", "remover tirar apagar fundo transparente recorte", "背景 削除 透過 切り抜き 消す 透明", "배경 제거 지우기 누끼 투명", "去背景 抠图 删除 背景 透明 去背 摳圖 刪除"]),
+    ("upscale", ["perbesar perjelas foto buram hd", "ampliar aumentar melhorar nitidez foto borrada", "拡大 高画質 鮮明 ぼやけ 写真", "확대 선명하게 화질 개선 흐린 사진", "放大 清晰 模糊 高清 照片 變清晰"]),
+    ("erase-object", ["hapus objek orang benda", "apagar remover objeto pessoa", "消しゴム 消す 人 物 削除", "지우개 사람 물체 지우기 제거", "消除 去除 路人 物体 橡皮 物體"]),
+    ("ocr", ["salin teks ambil tulisan pindai scan", "copiar texto ler digitalizar scan", "文字 認識 読み取り 抽出 テキスト コピー", "글자 텍스트 추출 인식 복사", "文字 识别 提取 复制 辨識 擷取 複製"]),
+    ("strip-metadata", ["hapus lokasi privasi metadata", "remover localizacao privacidade metadados", "位置情報 削除 プライバシー", "위치 정보 삭제 개인정보", "位置 信息 隐私 删除 資訊 隱私 刪除"]),
+    ("extract-audio", ["ambil suara musik lagu audio", "extrair som musica audio tirar", "音声 抽出 音楽 取り出し", "소리 음악 추출 오디오 음원", "提取 音频 音乐 声音 擷取 音訊 音樂 聲音"]),
+    ("subtitles", ["subtitle takarir teks terjemahan", "legenda legendas criar gerar", "字幕 作成 自動", "자막 만들기 생성 자동", "字幕 生成 制作 製作"]),
+    ("burn-subtitles", ["tempel subtitle takarir", "legenda embutir fixar legendas", "字幕 焼き付け 埋め込み", "자막 입히기 넣기 합치기", "字幕 烧录 嵌入 压制 燒錄"]),
+    ("translate", ["terjemah terjemahkan subtitle takarir", "traduzir traducao legenda legendas", "翻訳 字幕 訳す", "번역 자막", "翻译 字幕 翻譯"]),
+    ("dub", ["sulih suara alih", "dublar dublagem locucao voz", "吹き替え ナレーション 音声", "더빙 음성 내레이션", "配音 旁白 语音 語音"]),
+    ("transcribe", ["transkrip transkripsi rekaman suara ke teks", "transcrever transcricao gravacao voz texto audio", "文字起こし 録音 議事録 テキスト 音声", "받아쓰기 녹음 음성 텍스트 회의록", "转文字 录音 听写 语音 逐字稿 錄音 轉文字 語音"]),
+    ("vocals", ["karaoke pisah vokal musik", "karaoke separar voz instrumental playback", "カラオケ ボーカル 伴奏 分離", "노래방 보컬 반주 분리", "伴奏 人声 分离 卡拉ok 人聲 分離"]),
+    ("cut-silence", ["hapus potong jeda diam hening", "cortar silencio pausas remover", "無音 カット 削除", "무음 제거 자르기", "静音 去除 剪掉 空白 靜音"]),
+    ("vertical", ["tegak vertikal potret tiktok reels shorts", "vertical retrato tiktok reels shorts", "縦 縦型 ショート tiktok", "세로 쇼츠 릴스 tiktok", "竖屏 竖版 抖音 直式 直向 tiktok"]),
+    ("loudness", ["volume suara keras pelan", "volume som alto baixo normalizar", "音量 大きく 調整", "음량 볼륨 크게 조절", "音量 调整 响度 調整"]),
+    ("thumbnails", ["gambar dari video cuplikan bingkai", "imagem quadro miniatura capa", "サムネイル 静止画 画像", "썸네일 장면 캡처 이미지", "缩略图 封面 截图 縮圖 截圖"]),
+    ("compress-video", ["kompres kecilkan ukuran video perkecil whatsapp", "comprimir reduzir diminuir tamanho video whatsapp", "圧縮 軽く 小さく 容量 サイズ 動画 line", "압축 줄이기 용량 크기 동영상 카카오톡 카톡", "压缩 缩小 减小 大小 视频 微信 壓縮 縮小 影片 line"]),
+    ("denoise", ["hilangkan bising derau", "remover ruido chiado", "ノイズ 除去 雑音", "잡음 제거 소음", "降噪 去噪 噪音 雜音"]),
+    ("pdf-merge", ["gabung gabungkan satukan pdf", "juntar unir mesclar combinar pdf", "結合 まとめる 合体", "합치기 병합 묶기", "合并 拼接 合併"]),
+    ("pdf-split", ["pisah pisahkan halaman pdf", "dividir separar paginas pdf", "分割 ページ 抽出", "나누기 분할 페이지 추출", "拆分 分割 页面 提取 頁面"]),
+    ("pdf-compress", ["kompres kecilkan ukuran pdf dokumen", "comprimir reduzir diminuir tamanho pdf documento", "圧縮 軽く 小さく 容量 文書", "압축 줄이기 용량 문서", "压缩 缩小 大小 文档 壓縮 縮小 文件"]),
+    ("spelling", ["ejaan salah ketik periksa", "ortografia erros corrigir revisar", "スペル 誤字", "맞춤법 오타 검사", "拼写 拼寫"]),
+    ("read-aloud", ["baca bacakan suara", "ler voz alta leitura", "読み上げ 音読", "읽어주기 읽기 음성", "朗读 读出 朗讀"]),
+    ("audiobook", ["buku audio suara baca", "audiolivro livro falado narrar", "オーディオブック 朗読 本", "오디오북 책 낭독", "有声书 听书 有聲書 聽書"]),
+    ("table-merge", ["gabung tabel excel", "juntar unir planilhas excel", "結合 表 エクセル", "합치기 표 엑셀", "合并 表格 excel 合併"]),
+    ("table-dedupe", ["hapus baris ganda duplikat excel", "remover linhas duplicadas repetidas excel", "重複 行 削除 エクセル", "중복 행 제거 엑셀", "重复 行 删除 表格 重複 列 刪除"]),
+    ("table-split", ["pisah tabel excel kolom", "dividir separar planilha coluna", "分割 表 エクセル", "나누기 표 엑셀 분할", "拆分 表格"]),
+    ("table-chart", ["grafik diagram excel", "grafico planilha excel", "グラフ 表 エクセル", "차트 그래프 엑셀", "图表 表格 圖表"]),
+    ("unpack", ["ekstrak buka zip rar", "extrair descompactar zip rar", "解凍 展開", "압축 풀기 해제", "解压 解压缩 解壓縮"]),
+    ("extract", ["ekstrak kata sandi zip rar", "extrair descompactar senha zip rar", "解凍 展開 パスワード", "압축 풀기 해제 암호 비밀번호", "解压 解压缩 密码 解壓縮 密碼"]),
+    ("archive-test", ["uji periksa rusak", "testar verificar corrompido", "検査 破損 確認", "검사 손상 확인", "检查 损坏 測試 損壞"]),
+    ("duplicates", ["file ganda duplikat sama", "arquivos duplicados repetidos iguais", "重複 同じ ファイル", "중복 같은 파일", "重复 相同 文件 重複 檔案"]),
+    ("disk-usage", ["ruang penyimpanan penuh besar", "espaco disco cheio armazenamento", "容量 空き ディスク 大きい", "용량 디스크 공간 부족", "空间 磁盘 占用 满 空間 磁碟"]),
+    ("organize", ["rapikan urutkan file", "organizar arrumar ordenar arquivos", "整理 並べ替え 片付け", "정리 분류", "整理 分类 归类 分類"]),
+    ("drive-link", ["google drive tautan bagikan unggah", "google drive compartilhar enviar", "共有 リンク アップロード", "공유 링크 업로드", "分享 链接 上传 連結 上傳"]),
+    ("compress", ["kompres zip rar 7z arsip", "compactar comprimir zip rar 7z", "圧縮 zip", "압축 zip", "压缩 打包 zip 壓縮"]),
+    ("lock", ["kunci kata sandi enkripsi", "senha proteger bloquear criptografar", "パスワード 暗号化 ロック 保護", "비밀번호 암호 잠금 보호", "密码 加密 锁 密碼 鎖"]),
+    ("compare", ["bandingkan beda dua", "comparar diferenca", "比較 違い 差分", "비교 차이", "比较 对比 区别 比較 差異"]),
+    ("qr", ["kode qr", "codigo qr", "qrコード 二次元", "qr코드 큐알", "二维码 条码 二維碼"]),
+    ("--capture-now region", ["tangkap layar tangkapan cuplikan ss", "capturar tela print captura recorte", "スクリーンショット スクショ 画面 キャプチャ", "화면 캡처 스크린샷 영역", "截图 截屏 区域 截圖 擷取 螢幕"]),
+    ("--recorder", ["rekam layar video", "gravar tela gravacao video", "画面 録画 レコーダー", "화면 녹화", "录屏 录制 屏幕 錄影 螢幕 錄製"]),
+    ("--capture-now text", ["salin teks dari layar", "copiar texto da tela", "画面 文字 認識 コピー", "화면 글자 텍스트 추출", "屏幕 文字 识别 螢幕 辨識"]),
+    ("--capture-now full-screen", ["tangkap layar penuh", "capturar tela inteira print", "全画面 スクリーンショット スクショ", "전체 화면 캡처 스크린샷", "全屏 截图 全螢幕 截圖"]),
+    ("--capture-now scrolling", ["tangkap layar panjang gulir", "capturar pagina rolagem longa", "スクロール 長い ページ スクショ", "스크롤 긴 화면 캡처", "长截图 滚动 長截圖 捲動"]),
+    ("--capture-now color-picker", ["ambil kode warna", "cor codigo conta gotas", "色 カラー スポイト", "색상 색 스포이드", "取色 颜色 吸管 顏色"]),
+    ("--capture-now ruler", ["penggaris ukur", "regua medir", "定規 測る 長さ", "자 측정 길이", "尺子 测量 尺 測量"]),
+    ("--view", ["lihat buka gambar", "ver abrir imagem visualizar", "見る 開く 画像 ビューア", "보기 열기 이미지 뷰어", "查看 打开 图片 檢視 開啟 圖片"]),
+    ("--edit", ["edit sunting gambar tulis panah", "editar imagem escrever seta", "編集 画像 矢印 書き込み", "편집 이미지 화살표", "编辑 图片 箭头 編輯 圖片"]),
+    ("--cut", ["potong video tanpa", "cortar video aparar trecho", "カット 切り取り 動画 トリミング", "자르기 동영상 편집", "剪切 剪辑 视频 剪輯 影片"]),
+    ("--merge", ["gabung gabungkan video", "juntar unir videos", "結合 つなげる 動画", "합치기 이어붙이기 동영상", "合并 拼接 视频 合併 影片"]),
+    ("--open", ["ubah konversi", "converter conversao", "変換", "변환", "转换 轉換"]),
+    ("--files", ["pengelola berkas folder dua jendela", "gerenciador arquivos pastas duas janelas", "ファイル 管理 フォルダ 二画面", "파일 관리 탐색기 폴더", "文件管理 双窗口 檔案管理 雙窗格"]),
+    ("--recipes", ["resep otomatis alur kerja", "receita automatizar fluxo", "レシピ 自動 手順", "레시피 자동 작업", "流程 自动 自動"]),
+    ("--watch-folders", ["pantau folder otomatis", "monitorar pasta automatico", "フォルダ 監視 自動", "폴더 감시 자동", "监视 文件夹 自动 監看 資料夾 自動"]),
+    ("--components", ["unduh model ai komponen", "baixar modelo ia componentes", "ai モデル ダウンロード", "ai 모델 다운로드", "ai 模型 下载 下載"]),
+    ("--default-apps", ["aplikasi bawaan klik ganda", "aplicativo padrao duplo clique", "既定 アプリ ダブルクリック", "기본 앱 더블클릭", "默认 双击 預設 雙擊"]),
+    ("--capture-settings", ["pintasan tombol tangkap layar", "atalho teclas captura", "ショートカット キー 撮影 設定", "단축키 캡처 설정", "快捷键 截图 设置 快速鍵 截圖 設定"]),
+    ("--settings", ["pengaturan setelan", "configuracoes ajustes opcoes", "設定 オプション", "설정 옵션", "设置 选项 設定 選項"]),
+];
+
+/// Cột của `LOCAL` cho một ngôn ngữ giao diện.
+fn local_words(key: &str, language: Language) -> &'static str {
+    let column = match language {
+        Language::Indonesian => 0,
+        Language::Portuguese => 1,
+        Language::Japanese => 2,
+        Language::Korean => 3,
+        Language::SimplifiedChinese | Language::TraditionalChinese => 4,
+        Language::English | Language::Vietnamese => return "",
+    };
+    LOCAL.iter().find(|(id, _)| *id == key).map_or("", |(_, words)| words[column])
+}
+
 /// Từ nối, bỏ qua được khi không khớp với gì.
-const FILLER: &[&str] = &["sang", "thanh", "ra", "qua", "file", "cho", "vao", "to", "into", "the", "a", "in", "va", "and", "bang", "voi", "cua", "giup", "hay", "toi", "duoi", "under", "con", "ve"];
+const FILLER: &[&str] = &[
+    "sang", "thanh", "ra", "qua", "file", "cho", "vao", "to", "into", "the", "a", "in", "va", "and", "bang", "voi", "cua", "giup", "hay", "toi", "duoi", "under", "con", "ve",
+    // Indonesia, Bồ Đào Nha.
+    "ke", "jadi", "menjadi", "dan", "untuk", "dari", "dengan", "bahasa", "yang", "para", "em", "de", "do", "da", "com", "um", "uma", "o", "e",
+];
 
 const LANGUAGES: &[(&str, &str)] = &[
     ("tieng viet", "vi"), ("vietnamese", "vi"), ("tieng anh", "en"), ("english", "en"), ("tieng nhat", "ja"), ("japanese", "ja"), ("tieng han", "ko"), ("korean", "ko"),
     ("tieng trung", "zh"), ("tieng hoa", "zh"), ("chinese", "zh"), ("tieng phap", "fr"), ("french", "fr"), ("tieng duc", "de"), ("german", "de"),
     ("tieng tay ban nha", "es"), ("spanish", "es"), ("tieng indonesia", "id"), ("indonesian", "id"), ("tieng thai", "th"), ("thai", "th"), ("tieng nga", "ru"), ("russian", "ru"),
     ("tieng bo dao nha", "pt"), ("portuguese", "pt"), ("tieng y", "it"), ("italian", "it"), ("tieng an do", "hi"), ("hindi", "hi"),
+    ("inggris", "en"), ("jepang", "ja"), ("korea", "ko"), ("mandarin", "zh"), ("prancis", "fr"), ("jerman", "de"), ("spanyol", "es"), ("thailand", "th"), ("rusia", "ru"), ("portugis", "pt"), ("italia", "it"), ("vietnam", "vi"), ("indonesia", "id"),
+    ("ingles", "en"), ("japones", "ja"), ("coreano", "ko"), ("chines", "zh"), ("frances", "fr"), ("alemao", "de"), ("espanhol", "es"), ("tailandes", "th"), ("russo", "ru"), ("portugues", "pt"), ("italiano", "it"), ("vietnamita", "vi"), ("indonesio", "id"),
+    ("日本語", "ja"), ("英語", "en"), ("韓国語", "ko"), ("中国語", "zh"), ("フランス語", "fr"), ("ドイツ語", "de"), ("スペイン語", "es"), ("ポルトガル語", "pt"), ("ベトナム語", "vi"), ("インドネシア語", "id"), ("タイ語", "th"), ("ロシア語", "ru"), ("イタリア語", "it"),
+    ("한국어", "ko"), ("영어", "en"), ("일본어", "ja"), ("중국어", "zh"), ("프랑스어", "fr"), ("독일어", "de"), ("스페인어", "es"), ("포르투갈어", "pt"), ("베트남어", "vi"), ("인도네시아어", "id"), ("태국어", "th"), ("러시아어", "ru"), ("이탈리아어", "it"),
+    ("中文", "zh"), ("英文", "en"), ("英语", "en"), ("日文", "ja"), ("日语", "ja"), ("日語", "ja"), ("韩语", "ko"), ("韩文", "ko"), ("韓文", "ko"), ("韓語", "ko"), ("法语", "fr"), ("法文", "fr"), ("德语", "de"), ("德文", "de"),
+    ("西班牙语", "es"), ("西班牙文", "es"), ("葡萄牙语", "pt"), ("葡萄牙文", "pt"), ("越南语", "vi"), ("越南文", "vi"), ("印尼语", "id"), ("印尼文", "id"), ("泰语", "th"), ("泰文", "th"), ("俄语", "ru"), ("俄文", "ru"), ("意大利语", "it"), ("義大利文", "it"),
 ];
 
 /// Chữ thường, không dấu: "Xoá Nền" thành "xoa nen".
@@ -159,8 +249,44 @@ pub fn fold(text: &str) -> String {
     plain.replace('đ', "d").nfc().collect()
 }
 
+fn is_hangul(c: char) -> bool {
+    matches!(c, '\u{1100}'..='\u{11ff}' | '\u{ac00}'..='\u{d7af}')
+}
+
+/// Chữ Nhật, Trung, Hàn: các từ dính liền nhau hoặc dính với trợ từ.
+fn is_asian(c: char) -> bool {
+    is_hangul(c) || matches!(c, '\u{3005}'..='\u{3007}' | '\u{3040}'..='\u{30ff}' | '\u{3400}'..='\u{9fff}' | '\u{f900}'..='\u{faff}')
+}
+
+/// "8mbに圧縮" thành "8mb に圧縮".
+fn spaced(text: &str) -> String {
+    let mut out = String::new();
+    let mut last = ' ';
+    for c in text.chars() {
+        if !last.is_whitespace() && !c.is_whitespace() && is_asian(last) != is_asian(c) {
+            out.push(' ');
+        }
+        out.push(c);
+        last = c;
+    }
+    out
+}
+
+/// Tách một cụm chữ Á thành những đoạn dài nhất có trong các tên; chữ lẻ và trợ từ bị bỏ.
+fn pieces(word: &str, known: &[&str]) -> Vec<String> {
+    let letters: Vec<char> = word.chars().collect();
+    let mut found = Vec::new();
+    let mut at = 0;
+    while at < letters.len() {
+        let longest = (at + 2..=letters.len()).rev().map(|end| letters[at..end].iter().collect::<String>()).find(|piece| known.iter().any(|k| k.contains(piece.as_str())));
+        at += longest.as_ref().map_or(1, |piece| piece.chars().count());
+        found.extend(longest);
+    }
+    if found.is_empty() { vec![word.to_owned()] } else { found }
+}
+
 fn words(text: &str) -> Vec<String> {
-    fold(text).split(|c: char| !(c.is_alphanumeric() || c == ':')).map(|w| w.trim_matches(':')).filter(|w| !w.is_empty()).map(str::to_owned).collect()
+    spaced(&fold(text)).split(|c: char| !(c.is_alphanumeric() || c == ':')).map(|w| w.trim_matches(':')).filter(|w| !w.is_empty()).map(str::to_owned).collect()
 }
 
 /// Con số, tỉ lệ và ngôn ngữ nhận ra trong câu.
@@ -183,10 +309,11 @@ pub struct Query {
 
 impl Query {
     pub fn new(text: &str) -> Query {
-        let mut folded = format!(" {} ", fold(text).split_whitespace().collect::<Vec<_>>().join(" "));
+        let mut folded = format!(" {} ", spaced(&fold(text)).split_whitespace().collect::<Vec<_>>().join(" "));
         let mut hints = Hints::default();
         for (name, code) in LANGUAGES {
-            let name = format!(" {name} ");
+            let name = fold(name);
+            let name = if name.starts_with(is_asian) { name } else { format!(" {name} ") };
             if hints.language.is_none() && folded.contains(&name) {
                 hints.language = Some(code);
                 folded = folded.replacen(&name, " ", 1);
@@ -262,7 +389,7 @@ impl Hints {
             "proxy" => options.extend(self.height.filter(|h| *h != "480").map(|h| ("height", h.to_owned()))),
             "upscale" => options.extend(self.scale.map(|s| ("scale", s.to_owned()))),
             "translate" => options.extend(self.language.map(|l| ("to", l.to_owned()))),
-            "dub" => options.extend(self.language.and_then(|l| ["vi", "en", "es", "fr", "hi", "it", "pt", "zh"].contains(&l).then(|| ("to", if l == "en" { "en-us".to_owned() } else { l.to_owned() })))),
+            "dub" => options.extend(self.language.and_then(fc_tools::narrate::voices::Language::of_book).map(|l| ("to", l.id.to_owned()))),
             "subtitles" | "transcribe" => options.extend(self.language.filter(|l| *l != "hi").map(|l| ("language", l.to_owned()))),
             "extract-audio" => options.extend(words.iter().find(|w| ["mp3", "m4a", "wav", "flac"].contains(&w.as_str())).map(|w| ("format", w.clone()))),
             _ => {}
@@ -325,6 +452,10 @@ impl Entry {
 
 /// Mọi việc làm được với vùng chọn. Không chọn gì thì chỉ có việc của ứng dụng.
 pub fn entries(selection: &Selection, settings: &Settings) -> Vec<Entry> {
+    entries_in(selection, settings, lang::current())
+}
+
+fn entries_in(selection: &Selection, settings: &Settings, language: Language) -> Vec<Entry> {
     let mut list = Vec::new();
     if selection.files + selection.folders > 0 {
         let (special, general) = tools::matching(selection);
@@ -332,14 +463,15 @@ pub fn entries(selection: &Selection, settings: &Settings) -> Vec<Entry> {
         let rest = special.into_iter().chain(general).filter(|t| !pinned.contains(t)).collect::<Vec<_>>();
         let tool = |t: &'static Tool| {
             let more = WORDS.iter().find(|(id, _)| *id == t.id).map_or("", |(_, words)| words);
-            Entry::new(Target::Tool(t), t.title().to_owned(), &[t.english, t.vietnamese], more)
+            let more = format!("{more} {}", local_words(t.id, language));
+            Entry::new(Target::Tool(t), t.title().to_owned(), &[t.english, t.vietnamese, language.translate(t.english, t.vietnamese).unwrap_or_default()], &more)
         };
         list.extend(pinned.iter().copied().map(tool));
         list.extend(settings.recipes.iter().filter(|r| r.accepts(selection)).map(|r| Entry::new(Target::Recipe(r.name.clone()), r.title().to_owned(), &[&r.name], "quy trinh recipe")));
         list.extend(rest.into_iter().map(tool));
         if selection.folders == 0 {
             let presets = settings.presets.iter().filter(|p| selection.extensions.iter().all(|e| p.input_types.contains(e)));
-            list.extend(presets.map(|p| Entry::new(Target::Preset(p.full_name()), p.full_name(), &[], &format!("chuyen doi convert {}", p.output().name()))));
+            list.extend(presets.map(|p| Entry::new(Target::Preset(p.full_name()), p.full_name(), &[], &format!("chuyen doi convert {} {}", local_words("--open", language), p.output().name()))));
         }
     }
     let fits = |takes: Takes| match takes {
@@ -350,7 +482,7 @@ pub fn entries(selection: &Selection, settings: &Settings) -> Vec<Entry> {
         Takes::Media => selection.folders == 0 && fc_model::menu::can_cut(&selection.extensions),
     };
     let here = |a: &App| cfg!(windows) || !matches!(a.arguments[0], "--capture-now" | "--recorder" | "--capture-settings" | "--default-apps" | "--watch-folders");
-    list.extend(APPS.iter().filter(|a| here(a) && fits(a.takes)).map(|a| Entry::new(Target::App(a), a.title().to_owned(), &[], a.words)));
+    list.extend(APPS.iter().filter(|a| here(a) && fits(a.takes)).map(|a| Entry::new(Target::App(a), a.title().to_owned(), &[], &format!("{} {}", a.words, local_words(&a.arguments.join(" "), language)))));
     list
 }
 
@@ -370,7 +502,8 @@ fn closeness(typed: &str, word: &str, exact: bool) -> f32 {
     if typed == word {
         return 10.0;
     }
-    let length = typed.chars().count();
+    // Hai chữ Á đã là một từ trọn nghĩa.
+    let length = typed.chars().count() * if typed.starts_with(is_asian) { 2 } else { 1 };
     if word.starts_with(typed) {
         // Mới gõ một chữ thì chỉ là gợi ý mờ nhạt.
         return if length == 1 { 3.0 } else { 7.0 };
@@ -378,7 +511,7 @@ fn closeness(typed: &str, word: &str, exact: bool) -> f32 {
     if length >= 3 && word.contains(typed) {
         return 4.0;
     }
-    if !exact && length >= 4 && nearly(&typed.chars().collect::<Vec<_>>(), &word.chars().collect::<Vec<_>>()) {
+    if !exact && length >= 4 && !typed.starts_with(is_asian) && nearly(&typed.chars().collect::<Vec<_>>(), &word.chars().collect::<Vec<_>>()) {
         return 3.0;
     }
     0.0
@@ -414,7 +547,9 @@ fn score(entry: &Entry, query: &Query, known: &[bool]) -> (f32, usize) {
 /// Lọc và xếp các việc theo câu gõ. Chưa gõ gì thì việc hay dùng đứng đầu.
 /// `chosen`: người dùng đang chọn file, chứ không phải tình cờ có gì đó trong clipboard.
 pub fn search(entries: &[Entry], text: &str, habits: &Habits, kind: &str, chosen: bool) -> Vec<Entry> {
-    let query = Query::new(text);
+    let mut query = Query::new(text);
+    let asian: Vec<&str> = entries.iter().flat_map(|e| e.name.iter().chain(&e.words)).filter(|w| w.starts_with(is_asian)).map(String::as_str).collect();
+    query.words = query.words.iter().flat_map(|w| if w.starts_with(is_asian) { pieces(w, &asian) } else { vec![w.clone()] }).collect();
     let known: Vec<bool> = query.words.iter().map(|word| entries.iter().any(|e| e.name.contains(word) || e.words.contains(word))).collect();
     let mut found: Vec<(f32, usize, Entry)> = Vec::new();
     for (index, entry) in entries.iter().enumerate() {
@@ -527,7 +662,11 @@ mod tests {
     fn names(file: &str, text: &str) -> Vec<String> {
         let selection = if file.is_empty() { Selection::default() } else { Selection::of(&[file]) };
         let list = entries(&selection, &Settings::defaults());
-        let found = search(&list, text, &Habits::default(), &kind_of(&selection), !file.is_empty());
+        shown(&list, text, &selection)
+    }
+
+    fn shown(list: &[Entry], text: &str, selection: &Selection) -> Vec<String> {
+        let found = search(list, text, &Habits::default(), &kind_of(selection), selection.files > 0);
         let show = |e: &Entry| e.options.iter().fold(e.key(), |all, (k, v)| format!("{all} {k}={v}"));
         found.iter().map(show).collect()
     }
@@ -562,6 +701,34 @@ mod tests {
     }
 
     #[test]
+    fn local_words_are_understood() {
+        use Language::*;
+        for (language, file, text, expected) in [
+            (Indonesian, "a.jpg", "hapus latar belakang", "tool:remove-background"),
+            (Indonesian, "a.mp4", "kompres video 8mb", "tool:compress-video size=8"),
+            (Indonesian, "a.mp4", "subtitle bahasa inggris", "tool:translate to=en"),
+            (Portuguese, "a.jpg", "remover fundo", "tool:remove-background"),
+            (Portuguese, "a.pdf", "dividir páginas", "tool:pdf-split"),
+            (Portuguese, "a.srt", "traduzir para japonês", "tool:translate to=ja"),
+            (Japanese, "a.jpg", "背景を透過", "tool:remove-background"),
+            (Japanese, "a.mp4", "動画を8MBに圧縮", "tool:compress-video size=8"),
+            (Japanese, "a.mp3", "文字起こし", "tool:transcribe"),
+            (Japanese, "a.srt", "英語に翻訳", "tool:translate to=en"),
+            (Korean, "a.jpg", "배경을 제거", "tool:remove-background"),
+            (Korean, "a.zip", "압축 풀기", "tool:unpack"),
+            (Korean, "a.srt", "일본어로 번역", "tool:translate to=ja"),
+            (SimplifiedChinese, "a.jpg", "压缩图片200kb", "tool:compress-image size=200"),
+            (SimplifiedChinese, "a.jpg", "抠图", "tool:remove-background"),
+            (TraditionalChinese, "a.jpg", "去背", "tool:remove-background"),
+            (TraditionalChinese, "a.mp4", "翻譯成日文", "tool:translate to=ja"),
+        ] {
+            let selection = Selection::of(&[file]);
+            let found = shown(&entries_in(&selection, &Settings::defaults(), language), text, &selection);
+            assert_eq!(found.first().map_or("", String::as_str), expected, "{text}: {found:?}");
+        }
+    }
+
+    #[test]
     fn numbers_fill_in_the_options() {
         for (file, text, expected) in [
             ("a.jpg", "nén 200kb", "tool:compress-image size=200"),
@@ -573,7 +740,7 @@ mod tests {
             ("a.mp4", "9:16", "tool:vertical ratio=9:16"),
             ("a.jpg", "phóng to 4x", "tool:upscale scale=4"),
             ("a.mp4", "phụ đề tiếng Anh", "tool:translate to=en"),
-            ("a.mp4", "lồng tiếng Việt", "tool:dub to=vi"),
+            ("a.mp4", "lồng tiếng Pháp", "tool:dub to=fr"),
             ("a.srt", "dịch tiếng Nhật", "tool:translate to=ja"),
         ] {
             assert_eq!(first(file, text), expected, "{text}");
@@ -620,6 +787,11 @@ mod tests {
             assert!(tools::TOOLS.iter().any(|t| t.id == *id), "{id}");
             assert_eq!(fold(words), *words);
         });
+        for (key, words) in LOCAL {
+            assert!(tools::TOOLS.iter().any(|t| t.id == *key) || APPS.iter().any(|a| a.arguments.join(" ") == *key), "{key}");
+            // Cột Indonesia và Bồ Đào Nha phải viết không dấu.
+            assert!(words[..2].iter().all(|w| fold(w) == **w), "{key}");
+        }
         let defaults = Settings::defaults();
         for file in ["a.jpg", "a.mp4", "a.srt", "a.mp3"] {
             let selection = Selection::of(&[file]);

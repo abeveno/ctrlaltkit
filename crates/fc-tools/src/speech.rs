@@ -5,6 +5,7 @@ use std::path::Path;
 
 use anyhow::{Context, Result, bail};
 use fc_capture::tr;
+use fc_model::lang::{self, Language};
 use windows::Media::SpeechSynthesis::{SpeechSynthesizer, VoiceInformation};
 use windows::Storage::Streams::DataReader;
 use windows::core::HSTRING;
@@ -28,16 +29,19 @@ pub fn voices() -> Vec<Voice> {
 /// Giọng hợp với ngôn ngữ của chữ.
 pub fn voice_for(text: &str) -> Result<Voice> {
     let voices = voices();
-    let vietnamese = crate::text::is_vietnamese(text);
-    let wanted = if vietnamese { "vi" } else { "en" };
-    if let Some(voice) = voices.iter().find(|v| v.language.to_lowercase().starts_with(wanted)) {
+    let wanted = crate::text::language_of(text);
+    let speaks = |v: &&Voice| v.language.to_lowercase().split('-').next() == Some(wanted);
+    // Tiếng Trung, Bồ Đào Nha có nhiều vùng: ưu tiên vùng của người dùng.
+    let here = |v: &&Voice| Language::from_code(&v.language) == Some(lang::current());
+    if let Some(voice) = voices.iter().filter(speaks).find(here).or(voices.iter().find(speaks)) {
         return Ok(voice.clone());
     }
-    if vietnamese {
-        bail!(tr(
-            "Windows has no Vietnamese voice yet. Add it in Settings > Time & language > Speech > Add voices > Vietnamese, then try again.",
-            "Windows chưa có giọng đọc tiếng Việt. Hãy thêm trong Cài đặt > Thời gian và ngôn ngữ > Giọng nói > Thêm giọng nói > Tiếng Việt, rồi thử lại."
-        ));
+    if wanted != "en" {
+        let text = tr(
+            "Windows has no voice for this language yet ({language}). Add it in Settings > Time & language > Speech > Add voices, then try again.",
+            "Windows chưa có giọng đọc thứ tiếng này ({language}). Hãy thêm trong Cài đặt > Thời gian và ngôn ngữ > Giọng nói > Thêm giọng nói, rồi thử lại.",
+        );
+        bail!(text.replace("{language}", &crate::language_name(wanted)));
     }
     voices.into_iter().next().context(tr("Windows has no voice installed.", "Windows chưa cài giọng đọc nào."))
 }

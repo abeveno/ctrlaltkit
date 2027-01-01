@@ -741,6 +741,10 @@ msgstr "Criar"
 msgid "Shift the times of the selected segments"
 msgstr "Deslocar os tempos dos segmentos selecionados"
 
+msgctxt "Bắt đầu"
+msgid "Start"
+msgstr "Iniciar"
+
 msgid "Start"
 msgstr "Início"
 
@@ -2878,9 +2882,6 @@ msgstr "Anotar o tempo de cada linha"
 msgid "Names and terms to recognize (optional)"
 msgstr "Nomes e termos a reconhecer (opcional)"
 
-msgid "Nguyen Van A, Garmin..."
-msgstr "João da Silva, Garmin..."
-
 msgid "There is no sound in this file."
 msgstr "Não há som neste arquivo."
 
@@ -3058,9 +3059,6 @@ msgstr "Distância da borda"
 msgid "Reduce the dimensions if needed"
 msgstr "Reduzir as dimensões se necessário"
 
-msgid "Vietnamese (extra component)"
-msgstr "Vietnamita (componente extra)"
-
 msgid "Windows language"
 msgstr "Idioma do Windows"
 
@@ -3166,15 +3164,6 @@ msgstr "O link foi copiado."
 msgid "Others can open it only if you share the file or its folder in Google Drive. Sharing the folder once is enough for everything put there later."
 msgstr "Outras pessoas só conseguem abri-lo se você compartilhar o arquivo ou a pasta dele no Google Drive. Compartilhar a pasta uma vez vale para tudo o que for colocado nela depois."
 
-msgid "Zalo for Windows is not installed."
-msgstr "O Zalo para Windows não está instalado."
-
-msgid "Zalo could not be opened."
-msgstr "Não foi possível abrir o Zalo."
-
-msgid "files copied. In Zalo, open the conversation, press Ctrl+V, then send."
-msgstr "arquivos copiados. No Zalo, abra a conversa, pressione Ctrl+V e envie."
-
 msgid "Telegram Desktop is not installed."
 msgstr "O Telegram Desktop não está instalado."
 
@@ -3243,9 +3232,6 @@ msgstr "Digite o link ou o texto."
 
 msgid "The text is too long for a QR code."
 msgstr "O texto é longo demais para um código QR."
-
-msgid "Windows has no Vietnamese voice yet. Add it in Settings > Time & language > Speech > Add voices > Vietnamese, then try again."
-msgstr "O Windows ainda não tem voz em vietnamita. Adicione-a em Configurações > Hora e idioma > Fala > Adicionar vozes > Vietnamita e tente novamente."
 
 msgid "Windows has no voice installed."
 msgstr "O Windows não tem nenhuma voz instalada."
@@ -3498,9 +3484,6 @@ msgstr "Extrair quadros para thumbnail..."
 
 msgid "Make an editing proxy..."
 msgstr "Criar um proxy de edição..."
-
-msgid "Compress to send on Zalo..."
-msgstr "Compactar para enviar no Zalo..."
 
 msgid "Reduce noise..."
 msgstr "Reduzir ruído..."
@@ -4457,6 +4440,10 @@ msgid "_voice-over"
 msgstr "_voice-over"
 
 # câu
+msgctxt "dòng"
+msgid "lines"
+msgstr "linhas"
+
 msgid "lines"
 msgstr "falas"
 
@@ -5145,9 +5132,6 @@ msgstr "Visualizador - Ctrl-Alt-Kit"
 msgid "Windows metafiles can only be shown on Windows."
 msgstr "Metarquivos do Windows só podem ser vistos no Windows."
 
-msgid "Without Vietnamese marks"
-msgstr "Sem acentos vietnamitas"
-
 msgid "Work is still running"
 msgstr "Ainda há trabalho em andamento"
 
@@ -5462,3 +5446,84 @@ msgstr "arquivos concluídos"
 
 msgid "↑ ↓ choose    Enter open    Esc close"
 msgstr "↑ ↓ escolher    Enter abrir    Esc fechar"
+
+msgid "AI voices: Indonesian, Portuguese, Korean, Japanese, English"
+msgstr "Vozes de IA: português e outros"
+
+msgid "Reads books aloud and dubs videos with 10 voices (Supertonic 3)."
+msgstr "Lê livros em voz alta e dubla vídeos com 10 vozes: português, inglês, japonês, coreano e indonésio (Supertonic 3)."
+
+msgid "Reads text in pictures, scans and screenshots (Tesseract)."
+msgstr "Lê texto em imagens, digitalizações e capturas de tela (Tesseract)."
+
+msgid "Indonesian text recognition"
+msgstr "Reconhecimento de texto em indonésio (OCR)"
+
+msgid "Portuguese text recognition"
+msgstr "Reconhecimento de texto em português (OCR)"
+
+msgid "Japanese text recognition"
+msgstr "Reconhecimento de texto em japonês (OCR)"
+
+msgid "Korean text recognition"
+msgstr "Reconhecimento de texto em coreano (OCR)"
+
+msgid "Simplified Chinese text recognition"
+msgstr "Reconhecimento de texto em chinês simplificado (OCR)"
+
+msgid "Traditional Chinese text recognition"
+msgstr "Reconhecimento de texto em chinês tradicional (OCR)"
+
+msgid "English"
+msgstr "Inglês"
+
+msgid "Indonesian"
+msgstr "Indonésio"
+
+msgid "Japanese"
+msgstr "Japonês"
+
+msgid "Korean"
+msgstr "Coreano"
+
+msgid "Compress to send in a chat..."
+msgstr "Compactar para enviar no WhatsApp..."
+
+msgid "Send on WhatsApp..."
+msgstr "Enviar no WhatsApp..."
+
+msgid "Send on LINE..."
+msgstr "Enviar no LINE..."
+
+msgid "Send on KakaoTalk..."
+msgstr "Enviar no KakaoTalk..."
+
+msgid "Send on WeChat..."
+msgstr "Enviar no WeChat..."
+
+msgid "Jane Smith, Garmin..."
+msgstr "João da Silva, Garmin..."
+
+msgid "This list follows the language of the app. Speech models for other languages are offered when you choose that language in a tool."
+msgstr "Esta lista segue o idioma do aplicativo. Os modelos de fala de outros idiomas são oferecidos quando você escolhe o idioma na ferramenta."
+
+msgid "Windows has no spelling dictionary for this language yet ({language}). Add the language in Settings > Time & language > Language, then try again."
+msgstr "O Windows ainda não tem dicionário ortográfico para este idioma ({language}). Adicione o idioma em Configurações > Hora e idioma > Idioma e tente novamente."
+
+msgid "Windows has no voice for this language yet ({language}). Add it in Settings > Time & language > Speech > Add voices, then try again."
+msgstr "O Windows ainda não tem voz para este idioma ({language}). Adicione-a em Configurações > Hora e idioma > Fala > Adicionar vozes e tente novamente."
+
+msgid "Without accents"
+msgstr "Sem acentos"
+
+msgid "extra component"
+msgstr "componente extra"
+
+msgid "files copied. In {app}, open the conversation, press Ctrl+V, then send."
+msgstr "arquivos copiados. No {app}, abra a conversa, pressione Ctrl+V e envie."
+
+msgid "{app} could not be opened."
+msgstr "Não foi possível abrir o {app}."
+
+msgid "{app} is not installed on this computer."
+msgstr "O {app} não está instalado neste computador."

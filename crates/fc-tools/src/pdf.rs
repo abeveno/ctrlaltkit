@@ -396,7 +396,7 @@ pub fn recognize(path: &Path, language: &str, searchable: bool, share: (f64, f64
             text.push_str(&format!("{}--- {} {} ---\n", if index > 0 { "\n" } else { "" }, tr("Page", "Trang"), index + 1));
         }
         for line in &lines {
-            text.push_str(&line.iter().map(|w| w.text.as_str()).collect::<Vec<_>>().join(" "));
+            text.push_str(&fc_capture::ocr::join(line));
             text.push('\n');
         }
         if let (Some(document), Some(font), Some(page)) = (&mut document, font, pages.get(index)) {

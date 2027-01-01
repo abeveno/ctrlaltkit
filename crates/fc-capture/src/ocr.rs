@@ -33,5 +33,49 @@ pub fn set_reader(reader: Reader) {
 pub fn recognize(image: &RgbaImage, language: &str) -> Result<String> {
     let other = READER.get().filter(|_| language.is_empty()).and_then(|read| read(image));
     let lines = other.unwrap_or_else(|| lines(image, language))?;
-    Ok(lines.iter().map(|line| line.iter().map(|w| w.text.as_str()).collect::<Vec<_>>().join(" ")).collect::<Vec<_>>().join("\r\n"))
+    Ok(lines.iter().map(|line| join(line)).collect::<Vec<_>>().join("\r\n"))
+}
+
+/// Chữ Hán, chữ Nhật và dấu câu của chúng viết liền, không có khoảng trắng ở giữa.
+fn is_dense(c: char) -> bool {
+    matches!(c, '\u{2e80}'..='\u{30ff}' | '\u{3400}'..='\u{9fff}' | '\u{f900}'..='\u{faff}' | '\u{ff00}'..='\u{ffef}' | '\u{20000}'..='\u{3ffff}')
+}
+
+/// Chữ Nhật, Trung, Hàn.
+pub fn is_asian(c: char) -> bool {
+    is_dense(c) || matches!(c, '\u{1100}'..='\u{11ff}' | '\u{3130}'..='\u{318f}' | '\u{ac00}'..='\u{d7af}')
+}
+
+/// Nối các từ của một dòng. Bộ đọc trả chữ Hán, chữ Nhật thành từng chữ rời.
+pub fn join(line: &[Word]) -> String {
+    let mut text = String::new();
+    for word in line {
+        let close = text.chars().next_back().is_some_and(is_dense) && word.text.chars().next().is_some_and(is_dense);
+        if !text.is_empty() && !close {
+            text.push(' ');
+        }
+        text.push_str(&word.text);
+    }
+    text
+}
+
+/// Tên một ngôn ngữ của bộ đọc, như "日本語"; không biết thì giữ mã.
+pub fn language_name(code: &str) -> String {
+    match fc_model::lang::Language::from_code(code) {
+        Some(language) => format!("{} (Windows, {code})", language.name()),
+        None => format!("Windows, {code}"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn words_are_joined_as_they_are_written() {
+        let line = |words: &[&str]| join(&words.iter().map(|w| Word { text: (*w).to_owned(), x: 0.0, y: 0.0, width: 1.0, height: 1.0 }).collect::<Vec<_>>());
+        assert_eq!(line(&["Xin", "chào"]), "Xin chào");
+        assert_eq!(line(&["東", "京", "は", "35", "度", "。"]), "東京は 35 度。");
+        assert_eq!(line(&["회의는", "오후", "3시"]), "회의는 오후 3시");
+    }
 }

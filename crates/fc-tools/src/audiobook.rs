@@ -20,7 +20,7 @@ use sha2::{Digest, Sha256};
 use unicode_normalization::UnicodeNormalization;
 
 use crate::media::clock;
-use crate::narrate::voices::{LANGUAGES, Language, Voice};
+use crate::narrate::voices::{Language, Voice};
 use crate::narrate::{Gap, Reader};
 use crate::neural::cores;
 use crate::output::{Draft, beside, clean_name, name, stem, unused};
@@ -41,14 +41,15 @@ const KEPT_DAYS: u64 = 14;
 pub fn fields(files: &[PathBuf]) -> Vec<Field> {
     let guess = match files.first() {
         Some(file) => language_of(file),
-        None => LANGUAGES.first(),
+        None => Language::offered().first().copied(),
     };
-    let mut options: Vec<(&str, &str)> = LANGUAGES.iter().map(|l| (l.id, l.name())).collect();
+    let choices = Language::choices();
+    let mut options: Vec<(&str, &str)> = choices.iter().map(|(id, name)| (*id, name.as_str())).collect();
     if guess.is_none() {
         options.insert(0, ("", tr("Choose the language...", "Hãy chọn ngôn ngữ...")));
     }
     let mut fields = vec![Field::choice("language", tr("Language of the book", "Ngôn ngữ của sách"), &options, guess.map_or("", |l| l.id)).transient()];
-    for language in LANGUAGES {
+    for language in Language::offered() {
         let voices: Vec<(&str, String)> = language.voices.iter().map(|v| (v.id, v.label())).collect();
         let voices: Vec<(&str, &str)> = voices.iter().map(|(id, label)| (*id, label.as_str())).collect();
         fields.push(Field::choice(language.field, tr("Voice", "Giọng đọc"), &voices, voices[0].0).when("language", std::slice::from_ref(&language.id)));
@@ -76,12 +77,18 @@ pub fn component(values: &Values) -> Option<&'static str> {
 /// Tài liệu phải nhờ Office mới mở được thì không mở chỉ để đoán: đoán theo ngôn ngữ của ứng dụng.
 fn language_of(file: &Path) -> Option<&'static Language> {
     if !fc_book::can_read(&fc_model::paths::extension_of(file)) {
-        return Language::find(if fc_model::lang::current() == fc_model::lang::Language::Vietnamese { "vi" } else { "en-us" });
+        return Language::find(Language::offered().first()?.id);
     }
     match fc_book::read(file, &fc_book::Control { progress: &|_| {}, canceled: &|| false }) {
+        // Sách không ghi ngôn ngữ thì đoán theo chữ.
+        Ok(book) if book.meta.language.trim().is_empty() => {
+            let sections = book.sections();
+            let text: Vec<&str> = sections.iter().flat_map(|s| &s.paragraphs).map(|p| p.text.as_str()).take(200).collect();
+            Language::of_book(crate::text::language_of(&text.join("\n")))
+        }
         Ok(book) => Language::of_book(&book.meta.language),
         // Lỗi của file sẽ hiện ra khi chạy.
-        Err(_) => LANGUAGES.first(),
+        Err(_) => Language::offered().first().copied(),
     }
 }
 
@@ -449,7 +456,7 @@ struct Tags<'a> {
 impl Tags<'_> {
     /// Ghi rõ là giọng AI, để người nghe biết.
     fn list(&self) -> Vec<(&'static str, String)> {
-        let engine = if self.language.component() == "vieneu" { "VieNeu-TTS" } else { "Kokoro" };
+        let engine = self.language.engine();
         let author = self.book.meta.authors.join(", ");
         let mut tags = vec![
             ("album", self.title.to_owned()),
@@ -562,6 +569,7 @@ fn write_chapters(file: &Path, sections: &[Section], sounds: &[Sound], tags: &Ta
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::narrate::voices::LANGUAGES;
     use crate::narrate::Piece;
     use fc_book::Paragraph;
 

@@ -94,6 +94,11 @@ pub fn legacy_name(raw: &[u8]) -> Option<String> {
     Some(crate::text::decode(raw))
 }
 
+/// macOS chưa có phần đổi chữ phồn thể: bảng phiên âm vẫn đọc được từng chữ.
+pub fn simplified(text: &str) -> String {
+    text.to_owned()
+}
+
 /// File chỉ có trên iCloud, mở ra là phải tải về.
 pub fn is_online(metadata: &Metadata) -> bool {
     const SF_DATALESS: u32 = 0x4000_0000;

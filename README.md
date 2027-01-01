@@ -2,7 +2,7 @@
 
 # Ctrl-Alt-Kit
 
-**English** · [Tiếng Việt](README.vi.md)
+**English** · [Tiếng Việt](README.vi.md) · [Bahasa Indonesia](README.id.md) · [Português](README.pt-BR.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 Convert, capture and record from the Windows Explorer right-click menu. Ctrl-Alt-Kit is a native toolbox written in Rust: a
 rewrite of [Tichau/FileConverter](https://github.com/Tichau/FileConverter), plus tools for each file type, screen capture and
@@ -55,13 +55,16 @@ A version for Macs with an Apple chip (M1 or later, macOS 12 or later) is being 
 English, Vietnamese, Traditional Chinese, Simplified Chinese, Indonesian, Portuguese (Brazil), Korean and Japanese, in the app, the
 right-click menu and the installer. The app follows Windows; change it in *Settings > Application > Language*.
 
+The language also decides what the app offers: AI models, voices, text recognition, chat apps and the words the command box understands.
+In Indonesian, for example, you see Indonesian voices and WhatsApp, and no Vietnamese models.
+
 English and Vietnamese live in the source code; the others are in `crates/fc-model/lang/*.po` (Poedit opens them) and
 `installer/languages.nsh`. Corrections are welcome. `cargo test -p fc-model` lists missing translations.
 
 ## Command box
 
 Select files in Explorer, press `Ctrl + Alt + K` and type what you want: *compress*, *mp3*, *remove background*, *subtitles*. Only what fits those files is
-listed, with what you use most first. Vietnamese works with or without accents. With no file selected, it offers what it can do with the picture or text
+listed, with what you use most first. It understands all eight languages of the app; Vietnamese works with or without accents. With no file selected, it offers what it can do with the picture or text
 you copied.
 
 The shortcut works while the hidden toolbar is on. Change it in the toolbar's settings, or use the *Command box* button in the main window.
@@ -131,9 +134,10 @@ Making a PDF from a book uses Microsoft Edge.
 | Excel, CSV | Merge, remove duplicate rows, split by a column, quick charts |
 | Archives | Extract ZIP, RAR, 7Z, TAR, GZ, BZ2, XZ, ZST, ISO, CAB and more, with passwords and split parts; test for damage |
 | Folders | Find duplicates, see what takes up space, sort files by date or type, create a project folder tree, list files |
-| Any file | Compress to ZIP, 7Z or TAR.GZ, copy a Google Drive link, QR code, lock with a password, compare two files, send to Zalo or Telegram |
+| Any file | Compress to ZIP, 7Z or TAR.GZ, copy a Google Drive link, QR code, lock with a password, compare two files, send to the chat app of your country (WhatsApp, LINE, KakaoTalk, WeChat, Zalo) or Telegram |
 
 Tools marked \* use AI models that run locally. They are not part of the installer: download and delete them in *Settings > Components*.
+That page lists the ones that fit the language of the app, and any you already downloaded.
 
 | Component | Download | Model |
 |---|---|---|
@@ -143,9 +147,10 @@ Tools marked \* use AI models that run locally. They are not part of the install
 | Speech to text, one per language group | 36 to 43 MB | [tinyasr](https://github.com/dkaraush/tinyasr): Vietnamese; English, Spanish, Italian, Portuguese; Chinese; Japanese; Korean; Indonesian, Malay; French, German; Russian, Ukrainian; Thai |
 | Speech to text, every language | 557 MB | Whisper large-v3-turbo |
 | Vocal separation | 64 MB | UVR MDX-Net Voc FT (its author states no licence) |
-| Vietnamese text recognition | 17 MB | Tesseract |
+| Text recognition, one per language | 13 to 25 MB | Tesseract: Vietnamese, Indonesian, Portuguese, Japanese, Korean, Chinese. Not needed when Windows already reads your language |
 | Vietnamese AI voices | 227 MB | [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) v3 Turbo, 25 voices |
 | Multilingual AI voices | 115 MB | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), 32 voices: English, Spanish, French, Hindi, Italian, Portuguese, Chinese |
+| AI voices for Indonesian, Portuguese, Korean, Japanese, English | 383 MB | [Supertonic 3](https://huggingface.co/supertone-oss-archive/supertonic-3), 10 voices. Its OpenRAIL-M licence forbids, among other things, imitating someone without permission |
 | Translation, small | 1.3 GB | [Hy-MT3 1.8B](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF), run by llama.cpp |
 | Translation, large | 4.8 GB | [Hy-MT3 7B](https://huggingface.co/tencent/Hy-MT3-7B-GGUF), for a graphics card with 8 GB |
 | Speaker recognition | 79 MB | [Nemotron 3 Diarization](https://huggingface.co/onnx-community/Nemotron-3-Diarization-ONNX), up to 8 speakers |
@@ -205,7 +210,7 @@ CtrlAltKit.exe --conversion-preset "To Mp3" --no-window a.wav b.flac
 CtrlAltKit.exe --conversion-preset "To Mp4" --output-folder D:\out --no-window film.mkv
 CtrlAltKit.exe --recipe "Vertical video" --no-window talk.mp4
 CtrlAltKit.exe --tool crop-ratio --option ratio=9:16 --option mode=blur --no-window photo.jpg
-CtrlAltKit.exe --tool dub --option to=vi --no-window talk.mp4
+CtrlAltKit.exe --tool dub --option to=es --no-window talk.mp4
 CtrlAltKit.exe --view photo.psd
 CtrlAltKit.exe --command photo.jpg
 CtrlAltKit.exe --default-apps

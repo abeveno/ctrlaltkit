@@ -769,6 +769,10 @@ msgstr "作成"
 msgid "Shift the times of the selected segments"
 msgstr "選択したセグメントの時刻をずらす"
 
+msgctxt "Bắt đầu"
+msgid "Start"
+msgstr "開始"
+
 msgid "Start"
 msgstr "開始点"
 
@@ -2129,7 +2133,7 @@ msgid "Sound and speed"
 msgstr "音量と速度"
 
 msgid "Save as"
-msgstr "名前を付けて保存"
+msgstr "保存形式"
 
 msgid "Small"
 msgstr "小"
@@ -2653,7 +2657,7 @@ msgid "Match the language of the text"
 msgstr "テキストの言語に合わせる"
 
 msgid "Voice"
-msgstr "音声の種類"
+msgstr "声"
 
 msgid "pages"
 msgstr "ページ"
@@ -2914,9 +2918,6 @@ msgstr "各行に時刻を付ける"
 msgid "Names and terms to recognize (optional)"
 msgstr "認識させたい固有名詞や用語（省略可）"
 
-msgid "Nguyen Van A, Garmin..."
-msgstr "山田太郎、Garmin..."
-
 msgid "There is no sound in this file."
 msgstr "このファイルには音声がありません。"
 
@@ -3094,9 +3095,6 @@ msgstr "端からの距離"
 msgid "Reduce the dimensions if needed"
 msgstr "必要に応じて画像の寸法を縮小"
 
-msgid "Vietnamese (extra component)"
-msgstr "ベトナム語（追加コンポーネント）"
-
 msgid "Windows language"
 msgstr "Windows の言語"
 
@@ -3202,15 +3200,6 @@ msgstr "リンクをコピーしました。"
 msgid "Others can open it only if you share the file or its folder in Google Drive. Sharing the folder once is enough for everything put there later."
 msgstr "ほかの人が開けるのは、Google Drive でファイルまたはそのフォルダーを共有した場合のみです。フォルダーを一度共有すれば、後から入れるファイルもすべて共有されます。"
 
-msgid "Zalo for Windows is not installed."
-msgstr "Windows 版 Zalo がインストールされていません。"
-
-msgid "Zalo could not be opened."
-msgstr "Zalo を開けませんでした。"
-
-msgid "files copied. In Zalo, open the conversation, press Ctrl+V, then send."
-msgstr "個のファイルをコピーしました。Zalo でトークを開き、Ctrl+V を押して送信してください。"
-
 msgid "Telegram Desktop is not installed."
 msgstr "Telegram Desktop がインストールされていません。"
 
@@ -3279,9 +3268,6 @@ msgstr "リンクまたはテキストを入力してください。"
 
 msgid "The text is too long for a QR code."
 msgstr "テキストが長すぎて QR コードにできません。"
-
-msgid "Windows has no Vietnamese voice yet. Add it in Settings > Time & language > Speech > Add voices > Vietnamese, then try again."
-msgstr "Windows にベトナム語の音声がありません。[設定] > [時刻と言語] > [音声認識] > [音声の追加] > [ベトナム語] で追加してから、もう一度お試しください。"
 
 msgid "Windows has no voice installed."
 msgstr "Windows に音声がインストールされていません。"
@@ -3534,9 +3520,6 @@ msgstr "サムネイル用のフレームを抽出..."
 
 msgid "Make an editing proxy..."
 msgstr "編集用プロキシを作成..."
-
-msgid "Compress to send on Zalo..."
-msgstr "Zalo 送信用に圧縮..."
 
 msgid "Reduce noise..."
 msgstr "ノイズを低減..."
@@ -4493,6 +4476,10 @@ msgid "_voice-over"
 msgstr "_ボイスオーバー"
 
 # câu
+msgctxt "dòng"
+msgid "lines"
+msgstr "行"
+
 msgid "lines"
 msgstr "セリフ"
 
@@ -5181,9 +5168,6 @@ msgstr "ビューアー - Ctrl-Alt-Kit"
 msgid "Windows metafiles can only be shown on Windows."
 msgstr "Windows メタファイルは Windows でのみ表示できます。"
 
-msgid "Without Vietnamese marks"
-msgstr "ベトナム語の記号を外す"
-
 msgid "Work is still running"
 msgstr "まだ処理中です"
 
@@ -5498,3 +5482,84 @@ msgstr "件のファイルが完了"
 
 msgid "↑ ↓ choose    Enter open    Esc close"
 msgstr "↑ ↓ 選択    Enter 開く    Esc 閉じる"
+
+msgid "AI voices: Indonesian, Portuguese, Korean, Japanese, English"
+msgstr "AI 音声：日本語ほか"
+
+msgid "Reads books aloud and dubs videos with 10 voices (Supertonic 3)."
+msgstr "10 種類の声で本を読み上げ、動画を吹き替えます。日本語、英語、韓国語、インドネシア語、ポルトガル語に対応 (Supertonic 3)。"
+
+msgid "Reads text in pictures, scans and screenshots (Tesseract)."
+msgstr "画像、スキャン、スクリーンショットの文字を読み取ります (Tesseract)。"
+
+msgid "Indonesian text recognition"
+msgstr "インドネシア語の文字認識 (OCR)"
+
+msgid "Portuguese text recognition"
+msgstr "ポルトガル語の文字認識 (OCR)"
+
+msgid "Japanese text recognition"
+msgstr "日本語の文字認識 (OCR)"
+
+msgid "Korean text recognition"
+msgstr "韓国語の文字認識 (OCR)"
+
+msgid "Simplified Chinese text recognition"
+msgstr "中国語（簡体字）の文字認識 (OCR)"
+
+msgid "Traditional Chinese text recognition"
+msgstr "中国語（繁体字）の文字認識 (OCR)"
+
+msgid "English"
+msgstr "英語"
+
+msgid "Indonesian"
+msgstr "インドネシア語"
+
+msgid "Japanese"
+msgstr "日本語"
+
+msgid "Korean"
+msgstr "韓国語"
+
+msgid "Compress to send in a chat..."
+msgstr "LINE 送信用に圧縮..."
+
+msgid "Send on WhatsApp..."
+msgstr "WhatsApp で送る..."
+
+msgid "Send on LINE..."
+msgstr "LINE で送る..."
+
+msgid "Send on KakaoTalk..."
+msgstr "KakaoTalk で送る..."
+
+msgid "Send on WeChat..."
+msgstr "WeChat で送る..."
+
+msgid "Jane Smith, Garmin..."
+msgstr "山田太郎、Garmin..."
+
+msgid "This list follows the language of the app. Speech models for other languages are offered when you choose that language in a tool."
+msgstr "この一覧はアプリの言語に合わせています。ほかの言語の音声認識モデルは、ツールでその言語を選ぶとダウンロードできます。"
+
+msgid "Windows has no spelling dictionary for this language yet ({language}). Add the language in Settings > Time & language > Language, then try again."
+msgstr "Windows にこの言語のスペルチェック辞書がありません（{language}）。[設定] > [時刻と言語] > [言語] で言語を追加してから、もう一度お試しください。"
+
+msgid "Windows has no voice for this language yet ({language}). Add it in Settings > Time & language > Speech > Add voices, then try again."
+msgstr "Windows にこの言語の音声がありません（{language}）。[設定] > [時刻と言語] > [音声認識] > [音声の追加] で追加してから、もう一度お試しください。"
+
+msgid "Without accents"
+msgstr "アクセント記号を外す"
+
+msgid "extra component"
+msgstr "追加コンポーネント"
+
+msgid "files copied. In {app}, open the conversation, press Ctrl+V, then send."
+msgstr "個のファイルをコピーしました。{app} でトークを開き、Ctrl+V を押して送信してください。"
+
+msgid "{app} could not be opened."
+msgstr "{app} を開けませんでした。"
+
+msgid "{app} is not installed on this computer."
+msgstr "このパソコンには {app} がインストールされていません。"

@@ -2,6 +2,24 @@
 
 [English](CHANGELOG.md) · **Tiếng Việt**
 
+## 0.17.0
+
+Ứng dụng hợp với từng nước, không chỉ dịch menu.
+
+- **Chỉ hiện mô hình AI bạn dùng được**: *Cài đặt > Thành phần*, danh sách giọng đọc và danh sách ngôn ngữ đều theo ngôn ngữ của ứng dụng. Dùng tiếng Indonesia thì chỉ thấy mô hình tiếng Indonesia, không bao giờ thấy mô hình tiếng Việt. Mô hình đã tải từ trước vẫn hiện để bạn xoá được.
+- **Giọng đọc AI mới cho tiếng Indonesia, Bồ Đào Nha, Hàn và Nhật** (Supertonic 3, 10 giọng), dùng cho audiobook và lồng tiếng. Số tiền, phần trăm, số lẻ được đọc thành lời.
+- **Đọc chữ trong ảnh (OCR) cho tiếng Indonesia, Bồ Đào Nha, Nhật, Hàn, Trung giản thể và phồn thể**, cho những máy mà Windows không có sẵn. Chữ Nhật, chữ Trung không còn bị chèn khoảng trắng giữa các chữ.
+- **Gửi vào ứng dụng chat người nước đó hay dùng**: Zalo (tiếng Việt), WhatsApp (Anh, Indonesia, Bồ Đào Nha, Trung phồn thể), LINE (Nhật, Trung phồn thể), KakaoTalk (Hàn), WeChat (Trung giản thể). Telegram thì nước nào cũng có. File được chép sẵn và ứng dụng chat tự mở: chọn người nhận rồi bấm Ctrl + V.
+- **Ô lệnh hiểu thêm tiếng Indonesia, Bồ Đào Nha, Nhật, Hàn và Trung**, ví dụ *hapus latar belakang*, *動画を8MBに圧縮* hay *일본어로 번역*.
+- Soi chính tả theo đúng ngôn ngữ của văn bản, khi Windows có từ điển của tiếng đó. Trước đây chỉ có tiếng Việt và tiếng Anh.
+- *Đọc thành giọng nói* tự nhận ra ngôn ngữ của văn bản và chọn giọng Windows đọc được tiếng đó. Sách không ghi ngôn ngữ cũng được tự nhận ra khi làm audiobook.
+- File văn bản cũ và file ZIP cũ được đọc theo bảng mã của nước bạn, kể cả trên Windows tiếng Anh.
+- Sách chữ Trung phồn thể được đọc đúng âm với những chữ có nhiều cách đọc.
+- Trang mục lục của sách đã chuyển đổi mang tiêu đề bằng tiếng của sách.
+- Chép lời không còn bỏ mất cả câu khi hai câu nói sát nhau, lỗi hay gặp nhất ở tiếng Hàn và tiếng Nhật. Trong phép thử tiếng Hàn của chúng tôi (10 cặp câu), tỉ lệ sai giảm từ 8,2% xuống 0,9%.
+- Sửa lỗi: nút *Bắt đầu* của cửa sổ lồng tiếng bị dịch thành "điểm đầu" ở sáu ngôn ngữ, và vài nhãn khác dịch sai nghĩa. Câu mô tả dài không còn đẩy nút *Tải về* ra khỏi trang *Thành phần*.
+- README bằng cả tám ngôn ngữ.
+
 ## 0.16.0
 
 Gõ điều bạn muốn làm, và để thư mục tự làm việc.

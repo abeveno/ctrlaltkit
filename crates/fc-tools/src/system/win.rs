@@ -9,12 +9,12 @@ use std::time::{Duration, SystemTime};
 use anyhow::{Result, anyhow};
 use fc_capture::tr;
 use windows::Win32::Foundation::{ERROR_MOD_NOT_FOUND, FILETIME, FreeLibrary, HMODULE, SYSTEMTIME};
-use windows::Win32::Globalization::{CP_OEMCP, MULTI_BYTE_TO_WIDE_CHAR_FLAGS, MultiByteToWideChar};
+use windows::Win32::Globalization::{CP_OEMCP, LCMAP_SIMPLIFIED_CHINESE, LCMapStringEx, MULTI_BYTE_TO_WIDE_CHAR_FLAGS, MultiByteToWideChar};
 use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
 use windows::Win32::System::LibraryLoader::{GetProcAddress, LOAD_WITH_ALTERED_SEARCH_PATH, LoadLibraryExW};
 use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
 use windows::Win32::System::Time::{FileTimeToSystemTime, SystemTimeToFileTime, SystemTimeToTzSpecificLocalTime, TzSpecificLocalTimeToSystemTime};
-use windows::core::{HSTRING, PCSTR};
+use windows::core::{HSTRING, PCSTR, w};
 
 /// Chỗ trống trên ổ đĩa chứa thư mục này.
 pub fn free_space(folder: &Path) -> Option<u64> {
@@ -64,6 +64,17 @@ pub fn legacy_name(raw: &[u8]) -> Option<String> {
     let mut wide = vec![0u16; count.max(0) as usize];
     let count = unsafe { MultiByteToWideChar(CP_OEMCP, flags, raw, Some(&mut wide)) };
     (count > 0).then(|| String::from_utf16_lossy(&wide[..count as usize]))
+}
+
+/// Chữ Hán phồn thể thành giản thể, từng chữ một; chữ khác giữ nguyên.
+pub fn simplified(text: &str) -> String {
+    let wide: Vec<u16> = text.encode_utf16().collect();
+    if wide.is_empty() {
+        return String::new();
+    }
+    let mut output = vec![0u16; wide.len()];
+    let count = unsafe { LCMapStringEx(w!("zh-CN"), LCMAP_SIMPLIFIED_CHINESE, &wide, Some(&mut output), None, None, windows::Win32::Foundation::LPARAM(0)) };
+    if count as usize == wide.len() { String::from_utf16_lossy(&output) } else { text.to_owned() }
 }
 
 /// File chỉ có trên mây, mở ra là phải tải về.

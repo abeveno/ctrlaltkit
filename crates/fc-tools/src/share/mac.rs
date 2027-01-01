@@ -1,4 +1,4 @@
-//! Tìm Google Drive, Zalo và Telegram trên macOS.
+//! Tìm Google Drive và các ứng dụng chat trên macOS.
 
 use std::ffi::CString;
 use std::os::unix::ffi::OsStrExt;
@@ -9,6 +9,7 @@ use anyhow::{Result, bail};
 use fc_capture::tr;
 use fc_engine::platform;
 
+use super::Chat;
 use crate::Report;
 
 /// Mỗi tài khoản Drive là một thư mục "GoogleDrive-<email>".
@@ -31,13 +32,12 @@ fn open(programs: &[&str]) -> bool {
     programs.iter().any(|name| Command::new("/usr/bin/open").args(["-a", name]).output().is_ok_and(|r| r.status.success()))
 }
 
-pub fn send_zalo(files: &[PathBuf]) -> Result<Report> {
+pub fn send_chat(chat: &Chat, files: &[PathBuf]) -> Result<Report> {
     platform::copy_files_to_clipboard(files)?;
-    if !open(&["Zalo"]) {
-        bail!(tr("Zalo could not be opened.", "Không mở được Zalo."));
+    if !open(&[chat.name]) {
+        bail!(chat.missing());
     }
-    let note = tr("files copied. In Zalo, open the conversation, press Ctrl+V, then send.", "file đã được chép. Trong Zalo, mở cuộc trò chuyện, bấm Ctrl+V rồi gửi.");
-    Ok(Report { notes: vec![format!("{} {}", files.len(), note.replace("Ctrl+V", "⌘V"))], ..Report::default() })
+    Ok(Report { notes: vec![chat.note(files.len()).replace("Ctrl+V", "⌘V")], ..Report::default() })
 }
 
 pub fn send_telegram(files: &[PathBuf]) -> Result<Report> {

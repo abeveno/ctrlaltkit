@@ -2,6 +2,24 @@
 
 **English** · [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.17.0
+
+The app now fits the country, not only the language of the menus.
+
+- **Only the AI models you can use**: *Settings > Components*, the voice lists and the language lists follow the language of the app. In Indonesian you see Indonesian models, never the Vietnamese ones. Models you already downloaded stay listed, so you can remove them.
+- **New AI voices for Indonesian, Portuguese, Korean and Japanese** (Supertonic 3, 10 voices), for audiobooks and dubbing. Amounts of money, percentages and decimals are read as words.
+- **Text recognition (OCR) for Indonesian, Portuguese, Japanese, Korean, Simplified and Traditional Chinese**, for computers where Windows does not have it. Words in Japanese and Chinese are no longer split by spaces.
+- **Send to the chat app people use where you live**: WhatsApp (English, Indonesian, Portuguese, Traditional Chinese), LINE (Japanese, Traditional Chinese), KakaoTalk (Korean), WeChat (Simplified Chinese), Zalo (Vietnamese). Telegram is everywhere. The file is copied and the app opens: choose the person, then press Ctrl + V.
+- **The command box understands Indonesian, Portuguese, Japanese, Korean and Chinese**, such as *hapus latar belakang*, *動画を8MBに圧縮* or *일본어로 번역*.
+- Spelling is checked in the language of the text, when Windows has its dictionary. Before, only Vietnamese and English were checked.
+- *Read aloud* recognizes the language of the text and picks a Windows voice that speaks it. Audiobooks without a stated language are recognized too.
+- Old text files and old ZIP archives are read with the encoding used in your country, even on an English Windows.
+- Traditional Chinese books are read with the right sound for characters that have several.
+- The contents page of converted books is titled in the language of the book.
+- Speech to text no longer skips a whole sentence when two follow each other closely, which happened above all in Korean and Japanese. In our Korean test (10 pairs of sentences) the errors went from 8.2% to 0.9%.
+- Fixed: the *Start* button of the dubbing window said "start point" in six languages, and a few other labels had the wrong meaning. Long descriptions no longer push the *Download* buttons out of the *Components* page.
+- README in all eight languages.
+
 ## 0.16.0
 
 Type what you want to do, and let folders work by themselves.

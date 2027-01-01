@@ -6,6 +6,7 @@ Changes made for Ctrl-Alt-Kit:
 
 - the AVX-512 and AVX-VNNI code in `src/kernels.rs` is removed, because it needs Rust 1.89 or later; these processors use the AVX2 code, with the same results;
 - Japanese gets the writing rules of Chinese in `src/model.rs` (`file_langs`), because its model file names none;
+- a recording is checked for speech that got no words, and that part is decoded again on its own (`src/file.rs`, `with_missed`);
 - the C headers, web demo, benchmarks and models are left out.
 
 The models are not here: the app downloads them on demand from <https://huggingface.co/TelegramMessenger/TinyASR>.

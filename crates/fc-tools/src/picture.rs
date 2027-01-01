@@ -6,7 +6,6 @@ use anyhow::{Context, Result, bail};
 use fc_capture::{effects, ocr, output as capture_output, tr};
 use fc_engine::image_io::{self, Picture};
 use fc_engine::platform::ComGuard;
-use fc_model::lang::{self, Language};
 use fc_model::paths::extension_of;
 use fc_model::{OutputType, Preset, keys};
 use image::{DynamicImage, GenericImageView, RgbaImage, imageops};
@@ -70,12 +69,11 @@ pub fn fields(id: &str, files: &[PathBuf]) -> Vec<Field> {
         ],
         "ocr" => {
             let languages = ocr::languages();
-            let mut options = vec![
-                (reading::VIETNAMESE.to_owned(), tr("Vietnamese (extra component)", "Tiếng Việt (thành phần tải thêm)").to_owned()),
-                ("".to_owned(), tr("Windows language", "Theo Windows").to_owned()),
-            ];
-            options.extend(languages.iter().map(|l| (l.clone(), l.clone())));
-            let mut fields = vec![Field::new("language", tr("Language of the text", "Ngôn ngữ của chữ"), Input::Choice(options), if lang::current() == Language::Vietnamese { reading::VIETNAMESE } else { "" })];
+            let mut options: Vec<(String, String)> = reading::Script::offered().map(|s| (s.id.to_owned(), format!("{} ({})", s.language.name(), tr("extra component", "thành phần tải thêm")))).collect();
+            options.push((String::new(), tr("Windows language", "Theo Windows").to_owned()));
+            options.extend(languages.iter().map(|l| (l.clone(), ocr::language_name(l))));
+            let usual = reading::usual(&languages);
+            let mut fields = vec![Field::new("language", tr("Language of the text", "Ngôn ngữ của chữ"), Input::Choice(options), usual)];
             if files.iter().any(|f| extension_of(f) == "pdf") {
                 fields.push(Field::switch("searchable", tr("Also write a searchable PDF", "Ghi thêm PDF tìm và bôi được chữ"), true));
             }

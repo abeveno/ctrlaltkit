@@ -260,6 +260,50 @@ impl Iterator for Transcription<'_> {
 }
 
 impl Transcription<'_> {
+    /// Ctrl-Alt-Kit: the model can skip a whole sentence when two share a piece, or write nothing for a long one
+    /// (Korean and Japanese above all: they learned from single sentences). Speech of a second or more that no word
+    /// falls in is decoded again on its own; if that stays empty, in two halves cut at a pause.
+    fn with_missed(&self, tk: Vec<Token>, from: usize, to: usize) -> Vec<Token> {
+        let mut found = Vec::new();
+        for (from, to) in self.silent_gaps(&tk, from, to) {
+            self.again(from, to, 4, &mut found);
+        }
+        if found.is_empty() {
+            return tk;
+        }
+        found.extend(tk);
+        found.sort_by_key(|t| t.frame);
+        found
+    }
+
+    /// Decode `from..to` again. `depth`: cuts that may follow.
+    fn again(&self, from: usize, to: usize, depth: usize, found: &mut Vec<Token>) {
+        let mut heard = Vec::new();
+        let (x, map) = compress(self.audio_slice(from, to), self.vf_slice(from, to), from as i64);
+        if let Some(last) = map.len().checked_sub(1) {
+            heard = self.m.asr.full(&x, self.lang, self.beam, false, self.ctx_graph.as_ref());
+            heard.iter_mut().for_each(|t| t.frame = map[(t.frame as usize).min(last)] as u32);
+        }
+        for (a, b) in self.silent_gaps(&heard, from, to) {
+            if depth == 0 {
+                break;
+            }
+            if (a, b) != (from, to) {
+                self.again(a, b, depth - 1, found);
+            } else if let Some(cut) = middle_pause(a, b, |f| self.vf_at(f)) {
+                self.again(a, cut, depth - 1, found);
+                self.again(cut, b, depth - 1, found);
+            }
+        }
+        found.extend(heard);
+    }
+
+    fn silent_gaps(&self, tk: &[Token], from: usize, to: usize) -> Vec<(usize, usize)> {
+        // a full stop can come long after the last word
+        let spoken = |t: &&Token| self.m.asr.pieces.get(t.id as usize).is_some_and(|p| p.chars().any(char::is_alphanumeric));
+        silent_gaps(&tk.iter().filter(spoken).map(|t| t.frame as usize).collect::<Vec<_>>(), from, to, |f| self.vf_at(f))
+    }
+
     fn next_here(&mut self) -> Option<Vec<Word>> {
         let n = self.total_frames();
         let tail_pad = (SR / FR) as usize;
@@ -344,6 +388,7 @@ impl Transcription<'_> {
             } else {
                 tk.iter().map(|t| Token { frame: map[(t.frame as usize).min(map.len() - 1)] as u32, ..*t }).collect()
             };
+            let tk = self.with_missed(tk, a.max(self.open0), b);
             // the left context's own words are dropped
             let o0 = (self.open0 as i64 * FR) as f64 / SR as f64 - 0.02;
             let mut ws: Vec<W> = words(&self.m.asr.pieces, &tk, 0.0).into_iter().filter(|w| w.t >= o0).collect();
@@ -400,7 +445,65 @@ impl Transcription<'_> {
     }
 }
 
+/// The middle of the pause that cuts `from..to` best: long, and not close to either end.
+fn middle_pause(from: usize, to: usize, voiced: impl Fn(usize) -> bool) -> Option<usize> {
+    let mut best = (0, None);
+    let mut f = from;
+    while f < to {
+        let end = (f..to).find(|g| voiced(*g)).unwrap_or(to);
+        let (left, right) = ((from..f).filter(|g| voiced(*g)).count(), (end..to).filter(|g| voiced(*g)).count());
+        let score = (end - f).min(12) * left.min(right);
+        if score > best.0 {
+            best = (score, Some((f + end) / 2));
+        }
+        f = end.max(f + 1);
+    }
+    best.1
+}
+
+/// The stretches of `from..to` with a second or more of speech and no token, from pause to pause.
+fn silent_gaps(tokens: &[usize], from: usize, to: usize, voiced: impl Fn(usize) -> bool) -> Vec<(usize, usize)> {
+    const SPEECH: usize = 25;
+    let mut edges = alloc::vec![None];
+    edges.extend(tokens.iter().filter(|t| (from..to).contains(*t)).map(|t| Some(*t)));
+    edges.push(None);
+    let mut gaps = Vec::new();
+    for pair in edges.windows(2) {
+        // the words around it end and start at a pause
+        let start = pair[0].map_or(Some(from), |t| (t..to).find(|f| !voiced(*f)));
+        let end = pair[1].map_or(Some(to), |t| (from..t).rev().find(|f| !voiced(*f)));
+        if let (Some(start), Some(end)) = (start, end) {
+            if start < end && (start..end).filter(|f| voiced(*f)).count() >= SPEECH {
+                gaps.push((start, end));
+            }
+        }
+    }
+    gaps
+}
+
 /// Frame halfway between word j and j + 1.
 fn cut(ws: &[W], j: usize) -> usize {
     ((ws[j].te + ws[j + 1].t) / 2.0 / 0.04 + 0.5) as usize
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn skipped_speech_is_found() {
+        // speech 0..50, a pause, speech 62..110, a short pause, speech 114..130
+        let voiced = |f: usize| f < 50 || (62..110).contains(&f) || (114..130).contains(&f);
+        // the second sentence has no word: from the pause before it to the end
+        assert_eq!(silent_gaps(&[3, 20, 44], 0, 140, voiced), [(50, 140)]);
+        // the first one has none
+        assert_eq!(silent_gaps(&[70, 90, 108, 120], 0, 140, voiced), [(0, 61)]);
+        // nothing at all
+        assert_eq!(silent_gaps(&[], 0, 140, voiced), [(0, 140)]);
+        // every sentence has words; the last 16 frames alone are too short to matter
+        assert!(silent_gaps(&[3, 20, 44, 70, 90, 108], 0, 140, voiced).is_empty());
+        // the longer pause, not the one near the end, and never outside the speech
+        assert_eq!(middle_pause(0, 140, voiced), Some(56));
+        assert_eq!(middle_pause(0, 45, voiced), None);
+    }
 }

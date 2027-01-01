@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use crate::lang::tr;
+use crate::lang::{Language, current, tr};
 use crate::paths::extension_of;
 
 const IMAGE: &[&str] = &[
@@ -70,7 +70,7 @@ pub const TOOLS: &[Tool] = &[
     tool("loudness", "Normalize loudness (-14 LUFS)...", "Chuẩn âm lượng (-14 LUFS)...", &[VIDEO, AUDIO]),
     tool("thumbnails", "Extract frames for a thumbnail...", "Trích khung hình làm thumbnail...", &[VIDEO]),
     tool("proxy", "Make an editing proxy...", "Tạo proxy để dựng...", &[VIDEO]),
-    tool("compress-video", "Compress to send on Zalo...", "Nén để gửi Zalo...", &[VIDEO]),
+    tool("compress-video", "Compress to send in a chat...", "Nén để gửi Zalo...", &[VIDEO]),
     tool("denoise", "Reduce noise...", "Lọc ồn...", &[AUDIO, VIDEO]),
     Tool { at_least: 2, ..tool("pdf-merge", "Merge into one PDF...", "Gộp thành một PDF...", &[PDF, OFFICE, PICTURE]) },
     tool("pdf-split", "Split into PDFs...", "Tách thành nhiều PDF...", &[PDF, OFFICE]),
@@ -92,6 +92,10 @@ pub const TOOLS: &[Tool] = &[
     folder("list-files", "Export the file list...", "Xuất danh sách file..."),
     Tool { folders: true, ..tool("drive-link", "Copy to Google Drive and get the link...", "Đưa lên Google Drive, copy link...", &[]) },
     tool("send-zalo", "Send on Zalo...", "Gửi vào Zalo...", &[]),
+    tool("send-whatsapp", "Send on WhatsApp...", "Gửi vào WhatsApp...", &[]),
+    tool("send-line", "Send on LINE...", "Gửi vào LINE...", &[]),
+    tool("send-kakaotalk", "Send on KakaoTalk...", "Gửi vào KakaoTalk...", &[]),
+    tool("send-wechat", "Send on WeChat...", "Gửi vào WeChat...", &[]),
     tool("send-telegram", "Send on Telegram...", "Gửi vào Telegram...", &[]),
     Tool { folders: true, ..tool("compress", "Compress to ZIP, 7Z, TAR.GZ...", "Nén thành ZIP, 7Z, TAR.GZ...", &[]) },
     Tool { folders: true, ..tool("lock", "Protect with a password...", "Đặt mật khẩu...", &[]) },
@@ -112,13 +116,34 @@ const CHAINED_TO_SOUND: &[&str] = &["extract-audio", "vocals", "read-aloud", "au
 /// Chỉ đứng cuối quy trình được: kết quả là chữ hoặc cả một thư mục.
 const LAST: &[&str] = &["subtitles", "transcribe", "thumbnails", "pdf-split"];
 
-/// Các công cụ chạy được trên hệ điều hành này.
-pub fn available() -> impl Iterator<Item = &'static Tool> {
-    TOOLS.iter().filter(|t| cfg!(windows) || !WINDOWS_ONLY.contains(&t.id))
+/// Công cụ chỉ có ích ở vài nước. Ứng dụng chat nào phổ biến ở nước nào thì hiện ở nước đó.
+fn is_local(id: &str) -> bool {
+    use Language::*;
+    let language = current();
+    match id {
+        "send-zalo" => language == Vietnamese,
+        "send-whatsapp" => matches!(language, English | Indonesian | Portuguese | TraditionalChinese),
+        "send-line" => matches!(language, Japanese | TraditionalChinese),
+        "send-kakaotalk" => language == Korean,
+        "send-wechat" => language == SimplifiedChinese,
+        // Tiếng Nhật, tiếng Trung không có từ điển chính tả.
+        "spelling" => !matches!(language, Japanese | SimplifiedChinese | TraditionalChinese),
+        _ => true,
+    }
 }
 
+fn works_here(tool: &Tool) -> bool {
+    cfg!(windows) || !WINDOWS_ONLY.contains(&tool.id)
+}
+
+/// Các công cụ chạy được trên hệ điều hành này và hợp với ngôn ngữ đang dùng.
+pub fn available() -> impl Iterator<Item = &'static Tool> {
+    TOOLS.iter().filter(|t| works_here(t) && is_local(t.id))
+}
+
+/// Tìm theo mã, kể cả công cụ của nước khác: lệnh và thiết lập cũ vẫn dùng được.
 pub fn find(id: &str) -> Option<&'static Tool> {
-    available().find(|t| t.id == id)
+    TOOLS.iter().find(|t| works_here(t) && t.id == id)
 }
 
 pub fn is_archive(extension: &str) -> bool {

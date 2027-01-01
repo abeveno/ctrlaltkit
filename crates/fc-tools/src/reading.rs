@@ -1,4 +1,4 @@
-//! Đọc chữ trong ảnh: bộ OCR của Windows, hoặc Tesseract cho tiếng Việt vì Windows không có tiếng Việt.
+//! Đọc chữ trong ảnh: bộ OCR của Windows, hoặc Tesseract cho tiếng mà Windows không có hay máy chưa cài.
 
 use std::ffi::{CStr, CString, c_char, c_int, c_void};
 use std::path::Path;
@@ -13,9 +13,67 @@ use image::RgbaImage;
 use crate::components::{self, State};
 use crate::system::Library;
 
-/// Giá trị của ô ngôn ngữ khi chọn bộ đọc tiếng Việt.
-pub const VIETNAMESE: &str = "vietnamese";
-const COMPONENT: &str = "reading";
+/// Bộ chữ Tesseract của một thứ tiếng.
+pub struct Script {
+    /// Giá trị của ô ngôn ngữ.
+    pub id: &'static str,
+    pub component: &'static str,
+    data: &'static CStr,
+    pub language: Language,
+    /// Cách chia trang: 3 tự tìm các khối chữ, 6 coi cả trang là một khối.
+    mode: c_int,
+    /// Phóng ảnh nhỏ lên mấy lần.
+    zoom: u32,
+    space: f32,
+}
+
+const fn script(id: &'static str, component: &'static str, data: &'static CStr, language: Language) -> Script {
+    Script { id, component, data, language, mode: 3, zoom: 2, space: 0.25 }
+}
+
+const SCRIPTS: &[Script] = &[
+    // Dấu thanh của chữ nhỏ cần phóng to hơn.
+    Script { zoom: 3, ..script("vietnamese", "reading", c"vie", Language::Vietnamese) },
+    // Bộ chữ Indonesia hay đọc "%" thành "96"; bộ Bồ Đào Nha đọc đúng.
+    script("indonesian", "reading-id", c"por+ind", Language::Indonesian),
+    script("portuguese", "reading-pt", c"por", Language::Portuguese),
+    script("japanese", "reading-ja", c"jpn", Language::Japanese),
+    // Tự chia trang thì nét chữ Hàn bị tưởng là dấu rồi mất chữ; bộ chữ Hàn cũng không đọc được chữ Latinh.
+    Script { mode: 6, space: 0.35, ..script("korean", "reading-ko", c"kor+por", Language::Korean) },
+    script("chinese-simplified", "reading-zh-hans", c"chi_sim", Language::SimplifiedChinese),
+    script("chinese-traditional", "reading-zh-hant", c"chi_tra", Language::TraditionalChinese),
+];
+
+impl Script {
+    pub fn find(id: &str) -> Option<&'static Script> {
+        SCRIPTS.iter().find(|s| s.id == id)
+    }
+
+    /// Bộ chữ của ngôn ngữ giao diện; tiếng Anh thì Windows luôn đọc được.
+    pub fn own() -> Option<&'static Script> {
+        SCRIPTS.iter().find(|s| s.language == lang::current())
+    }
+
+    /// Bộ chữ của ngôn ngữ giao diện đứng đầu, rồi tới các bộ khác đã tải.
+    pub fn offered() -> impl Iterator<Item = &'static Script> {
+        Script::own().into_iter().chain(SCRIPTS.iter().filter(|s| s.language != lang::current() && s.is_ready()))
+    }
+
+    pub fn is_ready(&self) -> bool {
+        components::find(self.component).is_some_and(|c| components::state(c) == State::Ready)
+    }
+}
+
+/// Bộ đọc nên chọn sẵn. Đã tải bộ chữ riêng thì dùng nó; chưa tải mà Windows đọc được tiếng này thì khỏi phải tải gì.
+/// Riêng tiếng Hàn thì bộ của Windows đọc dấu cách đúng hơn.
+pub fn usual(windows: &[String]) -> String {
+    let own_windows = windows.iter().find(|l| Language::from_code(l) == Some(lang::current()));
+    match (Script::own(), own_windows) {
+        (Some(own), Some(windows)) if !own.is_ready() || own.language == Language::Korean => windows.clone(),
+        (Some(own), _) => own.id.to_owned(),
+        (None, _) => String::new(),
+    }
+}
 
 pub enum Reader {
     Windows(String),
@@ -24,7 +82,10 @@ pub enum Reader {
 
 impl Reader {
     pub fn new(language: &str) -> Result<Reader> {
-        if language == VIETNAMESE { Ok(Reader::Tesseract(Tesseract::open(&components::require(COMPONENT)?)?)) } else { Ok(Reader::Windows(language.to_owned())) }
+        Ok(match Script::find(language) {
+            Some(script) => Reader::Tesseract(Tesseract::open(&components::require(script.component)?, script)?),
+            None => Reader::Windows(language.to_owned()),
+        })
     }
 
     pub fn lines(&self, image: &RgbaImage) -> Result<Vec<Vec<Word>>> {
@@ -36,14 +97,14 @@ impl Reader {
 }
 
 pub fn text(lines: &[Vec<Word>]) -> String {
-    lines.iter().map(|line| line.iter().map(|w| w.text.as_str()).collect::<Vec<_>>().join(" ")).collect::<Vec<_>>().join("\n")
+    lines.iter().map(|line| ocr::join(line)).collect::<Vec<_>>().join("\n")
 }
 
-/// Cho phần chụp màn hình dùng bộ đọc tiếng Việt khi đã tải; chưa tải thì nó vẫn dùng bộ của Windows.
+/// Cho phần chụp màn hình dùng bộ chữ của tiếng đang dùng khi đã tải; chưa tải thì nó vẫn dùng bộ của Windows.
 pub fn serve_capture() {
     ocr::set_reader(|image| {
-        let ready = lang::current() == Language::Vietnamese && components::find(COMPONENT).is_some_and(|c| components::state(c) == State::Ready);
-        ready.then(|| Reader::new(VIETNAMESE)?.lines(image))
+        let script = Script::find(&usual(&ocr::languages())).filter(|s| s.is_ready())?;
+        Some(Reader::new(script.id).and_then(|reader| reader.lines(image)))
     });
 }
 
@@ -53,12 +114,14 @@ type Handle = *mut c_void;
 pub struct Tesseract {
     library: Library,
     handle: Handle,
+    zoom: u32,
+    space: f32,
 }
 
 impl Tesseract {
-    fn open(folder: &Path) -> Result<Tesseract> {
+    fn open(folder: &Path, script: &Script) -> Result<Tesseract> {
         let library = Library::open(&folder.join("tesseract50.dll"))?;
-        let mut result = Tesseract { library, handle: std::ptr::null_mut() };
+        let mut result = Tesseract { library, handle: std::ptr::null_mut(), zoom: script.zoom, space: script.space };
         // SAFETY: kiểu của mỗi hàm chép từ capi.h của Tesseract 5.
         unsafe {
             let create: unsafe extern "C" fn() -> Handle = result.function(c"TessBaseAPICreate")?;
@@ -75,13 +138,12 @@ impl Tesseract {
                 std::env::set_current_dir(folder)?;
             }
             let data = CString::new(path.as_deref().unwrap_or("."))?;
-            let failed = init(result.handle, data.as_ptr(), c"vie".as_ptr());
+            let failed = init(result.handle, data.as_ptr(), script.data.as_ptr());
             if let (None, Ok(before)) = (path, before) {
                 let _ = std::env::set_current_dir(before);
             }
-            ensure!(failed == 0, "Tesseract cannot read vie.traineddata");
-            // 3: tự chia trang thành các khối chữ.
-            mode(result.handle, 3);
+            ensure!(failed == 0, "Tesseract cannot read {}.traineddata", script.data.to_string_lossy());
+            mode(result.handle, script.mode);
         }
         Ok(result)
     }
@@ -98,7 +160,7 @@ impl Tesseract {
         const WORD: c_int = 3;
         // Chữ trên màn hình chỉ cao chừng 10 điểm ảnh, Tesseract cần khoảng 30.
         let longest = image.width().max(image.height());
-        let zoom = if longest <= 1300 { 3 } else if longest <= 2200 { 2 } else { 1 };
+        let zoom = if longest <= 1300 { self.zoom } else if longest <= 2200 { 2 } else { 1 };
         let mut gray: Vec<u8> = image
             .pixels()
             .map(|p| {
@@ -165,8 +227,31 @@ impl Tesseract {
             clear(self.handle);
         }
         lines.retain(|l| !l.is_empty());
-        Ok(lines)
+        Ok(lines.into_iter().map(|line| close_gaps(line, self.space)).collect())
     }
+}
+
+/// Chữ Hàn, Nhật, Trung hay bị tách thành từng chữ rời ("서 울", "35 度"): hai phần gần nhau hơn một dấu cách thì là một.
+/// `space`: dấu cách hẹp nhất, so với chiều cao của dòng.
+fn close_gaps(line: Vec<Word>, space: f32) -> Vec<Word> {
+    let height = line.iter().map(|w| w.height).fold(0.0, f32::max);
+    let mut joined: Vec<Word> = Vec::new();
+    for word in line {
+        if let Some(last) = joined.last_mut() {
+            let gap = word.x - (last.x + last.width);
+            let asian = last.text.chars().next_back().is_some_and(ocr::is_asian) || word.text.chars().next().is_some_and(ocr::is_asian);
+            if asian && gap < height * space {
+                let bottom = (last.y + last.height).max(word.y + word.height);
+                last.width = (word.x + word.width - last.x).max(last.width);
+                last.y = last.y.min(word.y);
+                last.height = bottom - last.y;
+                last.text.push_str(&word.text);
+                continue;
+            }
+        }
+        joined.push(word);
+    }
+    joined
 }
 
 /// Bỏ hạt bụi của bản scan: điểm nào đậm hơn hẳn mọi điểm quanh nó thì thay bằng điểm đậm nhất trong số đó.

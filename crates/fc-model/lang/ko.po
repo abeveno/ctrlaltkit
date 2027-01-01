@@ -773,6 +773,10 @@ msgstr "만들기"
 msgid "Shift the times of the selected segments"
 msgstr "선택한 구간의 시간 이동"
 
+msgctxt "Bắt đầu"
+msgid "Start"
+msgstr "시작"
+
 msgid "Start"
 msgstr "시작점"
 
@@ -1346,6 +1350,10 @@ msgstr "구간 없음: 전체 파일을 내보냅니다.\n원하는 지점에서
 
 msgid "Export this segment"
 msgstr "이 구간 내보내기"
+
+msgctxt "Phát"
+msgid "Play"
+msgstr "재생"
 
 msgid "Play"
 msgstr "이 구간 재생"
@@ -2153,7 +2161,7 @@ msgid "Sound and speed"
 msgstr "음량 및 속도"
 
 msgid "Save as"
-msgstr "다른 이름으로 저장"
+msgstr "저장 형식"
 
 msgid "Small"
 msgstr "작게"
@@ -2677,7 +2685,7 @@ msgid "Match the language of the text"
 msgstr "텍스트 언어에 맞춤"
 
 msgid "Voice"
-msgstr "음성"
+msgstr "목소리"
 
 msgid "pages"
 msgstr "페이지"
@@ -2938,9 +2946,6 @@ msgstr "줄마다 시간 기록"
 msgid "Names and terms to recognize (optional)"
 msgstr "인식할 이름과 용어(선택 사항)"
 
-msgid "Nguyen Van A, Garmin..."
-msgstr "홍길동, Garmin..."
-
 msgid "There is no sound in this file."
 msgstr "이 파일에는 소리가 없습니다."
 
@@ -3118,9 +3123,6 @@ msgstr "가장자리와의 간격"
 msgid "Reduce the dimensions if needed"
 msgstr "필요하면 사진 크기 줄이기"
 
-msgid "Vietnamese (extra component)"
-msgstr "베트남어(추가 구성 요소)"
-
 msgid "Windows language"
 msgstr "Windows 언어"
 
@@ -3226,15 +3228,6 @@ msgstr "링크를 복사했습니다."
 msgid "Others can open it only if you share the file or its folder in Google Drive. Sharing the folder once is enough for everything put there later."
 msgstr "Google Drive에서 파일이나 폴더를 공유해야 다른 사람이 열 수 있습니다. 폴더를 한 번 공유하면 이후에 넣는 모든 파일에 적용됩니다."
 
-msgid "Zalo for Windows is not installed."
-msgstr "Windows용 Zalo가 설치되어 있지 않습니다."
-
-msgid "Zalo could not be opened."
-msgstr "Zalo를 열 수 없습니다."
-
-msgid "files copied. In Zalo, open the conversation, press Ctrl+V, then send."
-msgstr "개 파일을 복사했습니다. Zalo에서 대화를 열고 Ctrl+V를 누른 다음 보내십시오."
-
 msgid "Telegram Desktop is not installed."
 msgstr "Telegram Desktop이 설치되어 있지 않습니다."
 
@@ -3303,9 +3296,6 @@ msgstr "링크 또는 텍스트를 입력하십시오."
 
 msgid "The text is too long for a QR code."
 msgstr "텍스트가 너무 길어 QR 코드로 만들 수 없습니다."
-
-msgid "Windows has no Vietnamese voice yet. Add it in Settings > Time & language > Speech > Add voices > Vietnamese, then try again."
-msgstr "Windows에 베트남어 음성이 아직 없습니다. 설정 > 시간 및 언어 > 음성 > 음성 추가 > 베트남어에서 추가한 다음 다시 시도하십시오."
 
 msgid "Windows has no voice installed."
 msgstr "Windows에 설치된 음성이 없습니다."
@@ -3558,9 +3548,6 @@ msgstr "썸네일용 프레임 추출..."
 
 msgid "Make an editing proxy..."
 msgstr "편집용 프록시 만들기..."
-
-msgid "Compress to send on Zalo..."
-msgstr "Zalo 전송용 압축..."
 
 msgid "Reduce noise..."
 msgstr "잡음 줄이기..."
@@ -4517,6 +4504,10 @@ msgid "_voice-over"
 msgstr "_보이스오버"
 
 # câu
+msgctxt "dòng"
+msgid "lines"
+msgstr "줄"
+
 msgid "lines"
 msgstr "개 대사"
 
@@ -5205,9 +5196,6 @@ msgstr "뷰어 - Ctrl-Alt-Kit"
 msgid "Windows metafiles can only be shown on Windows."
 msgstr "Windows 메타파일은 Windows에서만 볼 수 있습니다."
 
-msgid "Without Vietnamese marks"
-msgstr "베트남어 부호 제거"
-
 msgid "Work is still running"
 msgstr "아직 작업이 진행 중입니다"
 
@@ -5522,3 +5510,84 @@ msgstr "개 파일 완료"
 
 msgid "↑ ↓ choose    Enter open    Esc close"
 msgstr "↑ ↓ 선택    Enter 열기    Esc 닫기"
+
+msgid "AI voices: Indonesian, Portuguese, Korean, Japanese, English"
+msgstr "AI 음성: 한국어 외"
+
+msgid "Reads books aloud and dubs videos with 10 voices (Supertonic 3)."
+msgstr "10가지 목소리로 책을 읽고 동영상을 더빙합니다. 한국어, 영어, 일본어, 인도네시아어, 포르투갈어 지원 (Supertonic 3)."
+
+msgid "Reads text in pictures, scans and screenshots (Tesseract)."
+msgstr "사진, 스캔본, 스크린샷의 글자를 읽습니다 (Tesseract)."
+
+msgid "Indonesian text recognition"
+msgstr "인도네시아어 문자 인식 (OCR)"
+
+msgid "Portuguese text recognition"
+msgstr "포르투갈어 문자 인식 (OCR)"
+
+msgid "Japanese text recognition"
+msgstr "일본어 문자 인식 (OCR)"
+
+msgid "Korean text recognition"
+msgstr "한국어 문자 인식 (OCR)"
+
+msgid "Simplified Chinese text recognition"
+msgstr "중국어 간체 문자 인식 (OCR)"
+
+msgid "Traditional Chinese text recognition"
+msgstr "중국어 번체 문자 인식 (OCR)"
+
+msgid "English"
+msgstr "영어"
+
+msgid "Indonesian"
+msgstr "인도네시아어"
+
+msgid "Japanese"
+msgstr "일본어"
+
+msgid "Korean"
+msgstr "한국어"
+
+msgid "Compress to send in a chat..."
+msgstr "카카오톡 전송용 압축..."
+
+msgid "Send on WhatsApp..."
+msgstr "WhatsApp으로 보내기..."
+
+msgid "Send on LINE..."
+msgstr "LINE으로 보내기..."
+
+msgid "Send on KakaoTalk..."
+msgstr "카카오톡으로 보내기..."
+
+msgid "Send on WeChat..."
+msgstr "위챗으로 보내기..."
+
+msgid "Jane Smith, Garmin..."
+msgstr "홍길동, Garmin..."
+
+msgid "This list follows the language of the app. Speech models for other languages are offered when you choose that language in a tool."
+msgstr "이 목록은 앱 언어에 맞춰 표시됩니다. 다른 언어의 음성 인식 모델은 도구에서 그 언어를 선택하면 다운로드할 수 있습니다."
+
+msgid "Windows has no spelling dictionary for this language yet ({language}). Add the language in Settings > Time & language > Language, then try again."
+msgstr "Windows에 이 언어의 맞춤법 사전이 아직 없습니다({language}). 설정 > 시간 및 언어 > 언어에서 언어를 추가한 다음 다시 시도하십시오."
+
+msgid "Windows has no voice for this language yet ({language}). Add it in Settings > Time & language > Speech > Add voices, then try again."
+msgstr "Windows에 이 언어의 음성이 아직 없습니다({language}). 설정 > 시간 및 언어 > 음성 > 음성 추가에서 추가한 다음 다시 시도하십시오."
+
+msgid "Without accents"
+msgstr "악센트 기호 제거"
+
+msgid "extra component"
+msgstr "추가 구성 요소"
+
+msgid "files copied. In {app}, open the conversation, press Ctrl+V, then send."
+msgstr "개 파일을 복사했습니다. {app}에서 대화를 열고 Ctrl+V를 누른 다음 보내십시오."
+
+msgid "{app} could not be opened."
+msgstr "{app}을(를) 열 수 없습니다."
+
+msgid "{app} is not installed on this computer."
+msgstr "이 컴퓨터에 {app}이(가) 설치되어 있지 않습니다."

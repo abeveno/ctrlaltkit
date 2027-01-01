@@ -250,7 +250,7 @@ fn shrink_picture(bytes: &[u8], limit: u32, quality: u8) -> Option<Vec<u8>> {
 }
 
 fn check_spelling(file: &Path, values: &Values) -> Result<Report> {
-    let mistakes = spelling::check(&text::read(file)?);
+    let mistakes = spelling::check(&text::read(file)?)?;
     let name = output::name(file);
     if mistakes.is_empty() {
         return Ok(Report { notes: vec![format!("{name}: {}", tr("no mistake was found", "không thấy lỗi nào"))], ..Report::default() });

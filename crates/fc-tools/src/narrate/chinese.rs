@@ -124,7 +124,8 @@ impl Chinese {
     }
 
     pub fn phonemize(&self, text: &str) -> String {
-        let chars: Vec<char> = spell_numbers(text).chars().collect();
+        // Bảng phiên âm viết bằng chữ giản thể: 銀行 phải tra như 银行 mới ra đúng âm "háng".
+        let chars: Vec<char> = spell_numbers(&crate::system::simplified(text)).chars().collect();
         let mut output = String::new();
         let mut at = 0;
         while at < chars.len() {
@@ -263,6 +264,12 @@ mod tests {
         for (pinyin, sounds) in [("nǐ", "ni↓"), ("hǎo", "xau↓"), ("zhōng", "ꭧʊ→ŋ"), ("guó", "kwo↗"), ("yuè", "ɥe↘"), ("xué", "ɕɥe↗"), ("shì", "ʂɨ↘"), ("wǒ", "wo↓"), ("yǒu", "jou↓"), ("wèi", "wei↘"), ("jiǔ", "ʨjou↓"), ("de", "tɤ"), ("èr", "ɚ↘"), ("lǜ", "ly↘"), ("yīng", "i→ŋ"), ("wú", "u↗"), ("yuán", "ɥɛ↗n"), ("bō", "pwo→"), ("cūn", "ʦʰwə→n"), ("yòng", "jʊ↘ŋ")] {
             assert_eq!(sound(pinyin).as_deref(), Some(sounds), "{pinyin}");
         }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn traditional_letters_are_looked_up_as_simplified() {
+        assert_eq!(crate::system::simplified("銀行與圖書館 PDF"), "银行与图书馆 PDF");
     }
 
     #[test]

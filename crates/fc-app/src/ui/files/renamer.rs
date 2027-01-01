@@ -66,7 +66,7 @@ impl Renamer {
                     (Case::Lower, tr("lower case", "chữ thường")),
                     (Case::Upper, tr("UPPER CASE", "CHỮ HOA")),
                     (Case::Title, tr("Capital First Letters", "Hoa Chữ Đầu")),
-                    (Case::Plain, tr("Without Vietnamese marks", "Bỏ dấu tiếng Việt")),
+                    (Case::Plain, tr("Without accents", "Bỏ dấu tiếng Việt")),
                 ];
                 egui::ComboBox::from_id_salt("case").selected_text(names.iter().find(|(c, _)| *c == rule.case).map_or("", |(_, n)| n)).show_ui(ui, |ui| {
                     for (case, name) in names {

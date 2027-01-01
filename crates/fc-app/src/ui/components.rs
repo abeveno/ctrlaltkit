@@ -9,7 +9,7 @@ use anyhow::Result;
 use eframe::egui::{self, RichText};
 use fc_capture::tr;
 use fc_tools::Control;
-use fc_tools::components::{self, COMPONENTS, Component, State};
+use fc_tools::components::{self, Component, State};
 use fc_tools::output::readable_size;
 
 use super::{ACCENT, FAILURE, SUCCESS, primary_button};
@@ -165,8 +165,8 @@ enum Press {
 impl Panel {
     /// Đọc lại ổ đĩa: cửa sổ khác có thể vừa tải hoặc xoá.
     pub fn refresh(&mut self) {
-        self.rows = COMPONENTS
-            .iter()
+        self.rows = components::offered()
+            .into_iter()
             .map(|c| Row { component: c, state: components::state(c), disk: components::disk_size(c), missing: components::missing_size(c) })
             .collect();
         self.total = components::total_disk_size();
@@ -219,6 +219,10 @@ impl Panel {
                 self.show_row(ui, row, &mut press);
             });
         }
+        ui.weak(tr(
+            "This list follows the language of the app. Speech models for other languages are offered when you choose that language in a tool.",
+            "Danh sách này theo ngôn ngữ của ứng dụng. Cần chép lời tiếng khác thì chọn tiếng đó trong công cụ, ứng dụng sẽ mời tải.",
+        ));
         let context = ui.ctx().clone();
         match press {
             Some(Press::Install(component)) => {
@@ -282,7 +286,8 @@ impl Panel {
                 }
             });
         });
-        ui.horizontal(|ui| {
+        // Câu mô tả ở vài ngôn ngữ dài hơn cửa sổ: cho xuống dòng, không thì cả trang bị đẩy rộng ra.
+        ui.horizontal_wrapped(|ui| {
             ui.label(component.purpose());
             let licence = if component.licence.is_empty() { tr("the author states no licence", "tác giả không ghi giấy phép") } else { component.licence };
             ui.hyperlink_to(format!("{} ({licence})", tr("Source", "Nguồn")), component.page);

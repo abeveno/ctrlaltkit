@@ -761,6 +761,10 @@ msgstr "生成"
 msgid "Shift the times of the selected segments"
 msgstr "平移所选片段的时间"
 
+msgctxt "Bắt đầu"
+msgid "Start"
+msgstr "开始"
+
 msgid "Start"
 msgstr "起点"
 
@@ -1338,6 +1342,10 @@ msgstr "还没有片段：将导出整个文件。\n移到所需位置，按 I �
 
 msgid "Export this segment"
 msgstr "导出此片段"
+
+msgctxt "Phát"
+msgid "Play"
+msgstr "播放"
 
 msgid "Play"
 msgstr "播放此片段"
@@ -2137,7 +2145,7 @@ msgid "Sound and speed"
 msgstr "声音和速度"
 
 msgid "Save as"
-msgstr "另存为"
+msgstr "保存格式"
 
 msgid "Small"
 msgstr "小"
@@ -2661,7 +2669,7 @@ msgid "Match the language of the text"
 msgstr "匹配文字语言"
 
 msgid "Voice"
-msgstr "语音"
+msgstr "声音"
 
 msgid "pages"
 msgstr "页"
@@ -2922,9 +2930,6 @@ msgstr "在每行开头写入时间"
 msgid "Names and terms to recognize (optional)"
 msgstr "需识别的人名和术语（可选）"
 
-msgid "Nguyen Van A, Garmin..."
-msgstr "张三, Garmin..."
-
 msgid "There is no sound in this file."
 msgstr "此文件没有声音。"
 
@@ -3102,9 +3107,6 @@ msgstr "边距"
 msgid "Reduce the dimensions if needed"
 msgstr "必要时缩小图片尺寸"
 
-msgid "Vietnamese (extra component)"
-msgstr "越南语（附加组件）"
-
 msgid "Windows language"
 msgstr "跟随 Windows"
 
@@ -3210,15 +3212,6 @@ msgstr "链接已复制。"
 msgid "Others can open it only if you share the file or its folder in Google Drive. Sharing the folder once is enough for everything put there later."
 msgstr "只有在 Google Drive 中共享该文件或其所在文件夹后，他人才能打开。共享一次文件夹，之后放入的所有内容都可访问。"
 
-msgid "Zalo for Windows is not installed."
-msgstr "未安装 Windows 版 Zalo。"
-
-msgid "Zalo could not be opened."
-msgstr "无法打开 Zalo。"
-
-msgid "files copied. In Zalo, open the conversation, press Ctrl+V, then send."
-msgstr "个文件已复制。在 Zalo 中打开会话，按 Ctrl+V，然后发送。"
-
 msgid "Telegram Desktop is not installed."
 msgstr "未安装 Telegram Desktop。"
 
@@ -3287,9 +3280,6 @@ msgstr "请输入链接或文字。"
 
 msgid "The text is too long for a QR code."
 msgstr "文字过长，无法生成二维码。"
-
-msgid "Windows has no Vietnamese voice yet. Add it in Settings > Time & language > Speech > Add voices > Vietnamese, then try again."
-msgstr "Windows 尚无越南语语音。请在“设置 > 时间和语言 > 语音 > 添加语音 > 越南语”中添加，然后重试。"
 
 msgid "Windows has no voice installed."
 msgstr "Windows 未安装任何语音。"
@@ -3542,9 +3532,6 @@ msgstr "提取帧作缩略图..."
 
 msgid "Make an editing proxy..."
 msgstr "生成剪辑代理..."
-
-msgid "Compress to send on Zalo..."
-msgstr "压缩以便用 Zalo 发送..."
 
 msgid "Reduce noise..."
 msgstr "降噪..."
@@ -4501,6 +4488,10 @@ msgid "_voice-over"
 msgstr "_旁白"
 
 # câu
+msgctxt "dòng"
+msgid "lines"
+msgstr "行"
+
 msgid "lines"
 msgstr "句"
 
@@ -5189,9 +5180,6 @@ msgstr "查看器 - Ctrl-Alt-Kit"
 msgid "Windows metafiles can only be shown on Windows."
 msgstr "Windows 图元文件只能在 Windows 上显示。"
 
-msgid "Without Vietnamese marks"
-msgstr "去掉越南语声调符号"
-
 msgid "Work is still running"
 msgstr "仍有任务在运行"
 
@@ -5506,3 +5494,84 @@ msgstr "个文件已完成"
 
 msgid "↑ ↓ choose    Enter open    Esc close"
 msgstr "↑ ↓ 选择    Enter 打开    Esc 关闭"
+
+msgid "AI voices: Indonesian, Portuguese, Korean, Japanese, English"
+msgstr "AI 语音：印尼语、葡萄牙语、韩语、日语、英语"
+
+msgid "Reads books aloud and dubs videos with 10 voices (Supertonic 3)."
+msgstr "用 10 种声音朗读书籍并为视频配音 (Supertonic 3)。"
+
+msgid "Reads text in pictures, scans and screenshots (Tesseract)."
+msgstr "识别图片、扫描件和截图中的文字 (Tesseract)。"
+
+msgid "Indonesian text recognition"
+msgstr "印尼语文字识别 (OCR)"
+
+msgid "Portuguese text recognition"
+msgstr "葡萄牙语文字识别 (OCR)"
+
+msgid "Japanese text recognition"
+msgstr "日语文字识别 (OCR)"
+
+msgid "Korean text recognition"
+msgstr "韩语文字识别 (OCR)"
+
+msgid "Simplified Chinese text recognition"
+msgstr "简体中文文字识别 (OCR)"
+
+msgid "Traditional Chinese text recognition"
+msgstr "繁体中文文字识别 (OCR)"
+
+msgid "English"
+msgstr "英语"
+
+msgid "Indonesian"
+msgstr "印尼语"
+
+msgid "Japanese"
+msgstr "日语"
+
+msgid "Korean"
+msgstr "韩语"
+
+msgid "Compress to send in a chat..."
+msgstr "压缩以便用微信发送..."
+
+msgid "Send on WhatsApp..."
+msgstr "用 WhatsApp 发送..."
+
+msgid "Send on LINE..."
+msgstr "用 LINE 发送..."
+
+msgid "Send on KakaoTalk..."
+msgstr "用 KakaoTalk 发送..."
+
+msgid "Send on WeChat..."
+msgstr "用微信发送..."
+
+msgid "Jane Smith, Garmin..."
+msgstr "张三, Garmin..."
+
+msgid "This list follows the language of the app. Speech models for other languages are offered when you choose that language in a tool."
+msgstr "此列表随应用的语言而变。其他语言的语音识别模型会在工具中选择该语言时提供下载。"
+
+msgid "Windows has no spelling dictionary for this language yet ({language}). Add the language in Settings > Time & language > Language, then try again."
+msgstr "Windows 尚无此语言的拼写词典（{language}）。请在“设置 > 时间和语言 > 语言”中添加该语言，然后重试。"
+
+msgid "Windows has no voice for this language yet ({language}). Add it in Settings > Time & language > Speech > Add voices, then try again."
+msgstr "Windows 尚无此语言的语音（{language}）。请在“设置 > 时间和语言 > 语音 > 添加语音”中添加，然后重试。"
+
+msgid "Without accents"
+msgstr "去掉重音符号"
+
+msgid "extra component"
+msgstr "附加组件"
+
+msgid "files copied. In {app}, open the conversation, press Ctrl+V, then send."
+msgstr "个文件已复制。在 {app} 中打开会话，按 Ctrl+V，然后发送。"
+
+msgid "{app} could not be opened."
+msgstr "无法打开 {app}。"
+
+msgid "{app} is not installed on this computer."
+msgstr "这台电脑未安装 {app}。"

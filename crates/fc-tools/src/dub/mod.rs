@@ -105,7 +105,9 @@ impl Project {
         let speed = match self.target.split('-').next().unwrap_or_default() {
             "vi" => 22.0,
             "zh" => 4.6,
-            "hi" => 13.0,
+            "hi" | "id" => 13.0,
+            "ja" => 5.0,
+            "ko" => 6.3,
             _ => 15.0,
         };
         line.translated.chars().filter(|c| !c.is_whitespace() || self.target != "zh").count() as f64 / speed + 0.2
@@ -144,8 +146,9 @@ pub fn fields(tool: &str, files: &[PathBuf]) -> Vec<Field> {
         fields.extend(source);
     }
     if dubbing {
-        let options: Vec<(&str, &str)> = voices::LANGUAGES.iter().map(|l| (l.id, l.name())).collect();
-        let usual = Language::of_book(languages::usual()).map_or("en-us", |l| l.id);
+        let choices = Language::choices();
+        let options: Vec<(&str, &str)> = choices.iter().map(|(id, name)| (*id, name.as_str())).collect();
+        let usual = Language::of_book(languages::usual()).map_or(options[0].0, |l| l.id);
         fields.push(Field::choice("to", tr("Dub into", "Lồng tiếng sang"), &options, usual));
         fields.push(Field::switch("ready", tr("The subtitle file is already in this language", "File phụ đề đã là tiếng này, không cần dịch"), false).when("source", &["beside", "file"]).transient());
         fields.push(Field::choice(
@@ -160,7 +163,7 @@ pub fn fields(tool: &str, files: &[PathBuf]) -> Vec<Field> {
         fields.push(Field::switch("people", tr("Tell the speakers apart and give each one a voice (up to 8)", "Phân biệt từng người nói, mỗi người một giọng (tối đa 8 người)"), true));
         fields.push(Field::switch("subtitles", tr("Also write the translated subtitles (SRT)", "Ghi thêm file phụ đề đã dịch (SRT)"), false));
     } else {
-        let options: Vec<(&str, String)> = languages::TARGETS.iter().map(|t| (t.code, t.label())).collect();
+        let options: Vec<(&str, String)> = languages::listed().iter().map(|t| (t.code, t.label())).collect();
         let options: Vec<(&str, &str)> = options.iter().map(|(code, label)| (*code, label.as_str())).collect();
         fields.push(Field::choice("to", tr("Translate into", "Dịch sang"), &options, languages::usual()));
         if !given {

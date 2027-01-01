@@ -9,6 +9,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use anyhow::{Context, Result, anyhow, bail};
 use fc_capture::tr;
+use fc_model::lang::{self, Language};
 use sha2::{Digest, Sha256};
 
 use crate::Control;
@@ -22,6 +23,8 @@ pub struct Component {
     vietnamese: &'static str,
     use_english: &'static str,
     use_vietnamese: &'static str,
+    /// Chỉ hiện với những ngôn ngữ giao diện này; rỗng là ai cũng cần.
+    languages: &'static [Language],
     /// Trang của tác giả.
     pub page: &'static str,
     pub licence: &'static str,
@@ -58,13 +61,14 @@ macro_rules! tinyasr {
 
 /// Mô hình chép lời của một nhóm tiếng.
 macro_rules! hearing {
-    ($id:literal, english: $english:literal, vietnamese: $vietnamese:literal, $file:literal, $size:literal, $sha256:literal) => {
+    ($id:literal, english: $english:literal, vietnamese: $vietnamese:literal, languages: $languages:expr, $file:literal, $size:literal, $sha256:literal) => {
         Component {
             id: $id,
             english: $english,
             vietnamese: $vietnamese,
             use_english: "Small and fast (tinyasr). Makes transcripts and subtitles.",
             use_vietnamese: "Nhẹ và nhanh (tinyasr). Chép lời và làm phụ đề.",
+            languages: $languages,
             page: "https://github.com/dkaraush/tinyasr",
             licence: "Apache-2.0",
             shared: false,
@@ -103,6 +107,56 @@ const ESPEAK_FILES: &[(&str, &str)] = &[
     ("espeakng_loader/", "/espeak-ng-data/lang/inc/hi"),
 ];
 
+use Language::*;
+
+const EVERYONE: &[Language] = &[];
+const CHINESE: &[Language] = &[SimplifiedChinese, TraditionalChinese];
+
+/// Một file của Supertonic 3, lấy từ kho lưu trữ của hãng vì dự án đã dừng.
+macro_rules! supertonic {
+    ($folder:literal, $name:literal, $size:literal, $sha256:literal) => {
+        Download { url: concat!("https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/aafc6e32416a594460b32413efc49d7fe4ce6d46/", $folder, "/", $name), size: $size, sha256: $sha256, name: $name, unpack: &[] }
+    };
+}
+
+/// Bộ đọc chữ Tesseract với dữ liệu của một thứ tiếng.
+#[cfg(windows)]
+macro_rules! reading {
+    ($id:literal, english: $english:literal, vietnamese: $vietnamese:literal, languages: $languages:expr, $($file:literal, $size:literal, $sha256:literal);+) => {
+        Component {
+            id: $id,
+            english: $english,
+            vietnamese: $vietnamese,
+            use_english: "Reads text in pictures, scans and screenshots (Tesseract).",
+            use_vietnamese: "Lấy chữ từ ảnh, bản scan và ảnh chụp màn hình (Tesseract).",
+            languages: $languages,
+            page: "https://github.com/tesseract-ocr/tesseract",
+            licence: "Apache-2.0",
+            shared: false,
+            needs: &[],
+            files: &[
+                TESSERACT,
+                $(Download {
+                    url: concat!("https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/e12c65a915945e4c28e237a9b52bc4a8f39a0cec/", $file),
+                    size: $size,
+                    sha256: $sha256,
+                    name: $file,
+                    unpack: &[],
+                },)+
+            ],
+        }
+    };
+}
+
+#[cfg(windows)]
+const TESSERACT: Download = Download {
+    url: "https://api.nuget.org/v3-flatcontainer/tesseract/5.2.0/tesseract.5.2.0.nupkg",
+    size: 5_697_774,
+    sha256: "202d82fc7c7d8384df7da57206d5e1f456ccdabd648c46e67cdfaa3a911d4795",
+    name: "",
+    unpack: &[("x64/", "tesseract50.dll"), ("x64/", "leptonica-1.82.0.dll")],
+};
+
 pub static COMPONENTS: &[Component] = &[
     Component {
         id: "background",
@@ -110,6 +164,7 @@ pub static COMPONENTS: &[Component] = &[
         vietnamese: "Tách nền ảnh",
         use_english: "Cuts people and objects out of pictures.",
         use_vietnamese: "Tách người và đồ vật khỏi nền ảnh.",
+        languages: EVERYONE,
         page: "https://huggingface.co/onnx-community/BiRefNet_lite-ONNX",
         licence: "MIT",
         shared: false,
@@ -128,6 +183,7 @@ pub static COMPONENTS: &[Component] = &[
         vietnamese: "Phóng nét ảnh",
         use_english: "Enlarges small or blurry pictures 2 to 4 times.",
         use_vietnamese: "Phóng to ảnh nhỏ hoặc mờ lên 2 đến 4 lần.",
+        languages: EVERYONE,
         page: "https://huggingface.co/TheGuy444/Real-ESRGAN-ONNX",
         licence: "BSD-3-Clause",
         shared: false,
@@ -155,6 +211,7 @@ pub static COMPONENTS: &[Component] = &[
         vietnamese: "Xoá vật thể trong ảnh",
         use_english: "Fills in the place of things you paint over.",
         use_vietnamese: "Xoá thứ bạn tô lên và vẽ bù phần nền phía sau.",
+        languages: EVERYONE,
         page: "https://huggingface.co/Carve/LaMa-ONNX",
         licence: "Apache-2.0",
         shared: false,
@@ -167,21 +224,22 @@ pub static COMPONENTS: &[Component] = &[
             unpack: &[],
         }],
     },
-    hearing! { "tinyasr-vi", english: "Speech to text: Vietnamese", vietnamese: "Chép lời: tiếng Việt", "vi.tzf", 36_794_068, "57435cb0ccc03aabd571b15fe550dcb5474f7abc75d4e7f541aaa7d5cf6d25fe" },
-    hearing! { "tinyasr-en", english: "Speech to text: English, Spanish, Italian, Portuguese", vietnamese: "Chép lời: tiếng Anh, Tây Ban Nha, Ý, Bồ Đào Nha", "en-es-it-pt.tzf", 32_201_841, "7f2dcfcf16abd076769291aff538afa48ae08697c1ec69b90c7b9896f28b2e20" },
-    hearing! { "tinyasr-zh", english: "Speech to text: Chinese", vietnamese: "Chép lời: tiếng Trung", "zh.tzf", 37_248_428, "533cd1ccf30fc6f4e0308dfa81f80f0323bacc51a927c1850a24e7a8e176bb59" },
-    hearing! { "tinyasr-ja", english: "Speech to text: Japanese", vietnamese: "Chép lời: tiếng Nhật", "ja.tzf", 38_764_152, "a45ae9ceefd835f445129186d305162ee40a2c7603b2c8bd762e4a51cbb303d7" },
-    hearing! { "tinyasr-ko", english: "Speech to text: Korean", vietnamese: "Chép lời: tiếng Hàn", "ko.tzf", 37_771_646, "90628502ceb88b0d06f7d47a0d01f2a2c5be7ff5df940050c8a58837396a24f0" },
-    hearing! { "tinyasr-id", english: "Speech to text: Indonesian, Malay", vietnamese: "Chép lời: tiếng Indonesia, Mã Lai", "id-ms.tzf", 31_307_736, "5f4dc3a9a59b4ffbac3dfcef3cbd487c1859cb3967f38c1400e7a85230ae7eac" },
-    hearing! { "tinyasr-fr", english: "Speech to text: French, German", vietnamese: "Chép lời: tiếng Pháp, Đức", "fr-de.tzf", 32_274_593, "bad824503ae2250abab9004e36e863746e540209e01200a2294314e185a6b226" },
-    hearing! { "tinyasr-ru", english: "Speech to text: Russian, Ukrainian", vietnamese: "Chép lời: tiếng Nga, Ukraina", "en-ru-uk.tzf", 33_400_935, "5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53" },
-    hearing! { "tinyasr-th", english: "Speech to text: Thai", vietnamese: "Chép lời: tiếng Thái", "th-lo.tzf", 36_804_870, "0293cfe94a3a344c308365e348570427d6436f7bcc737da961d69eedc4c2b7d8" },
+    hearing! { "tinyasr-vi", english: "Speech to text: Vietnamese", vietnamese: "Chép lời: tiếng Việt", languages: &[Vietnamese], "vi.tzf", 36_794_068, "57435cb0ccc03aabd571b15fe550dcb5474f7abc75d4e7f541aaa7d5cf6d25fe" },
+    hearing! { "tinyasr-en", english: "Speech to text: English, Spanish, Italian, Portuguese", vietnamese: "Chép lời: tiếng Anh, Tây Ban Nha, Ý, Bồ Đào Nha", languages: EVERYONE, "en-es-it-pt.tzf", 32_201_841, "7f2dcfcf16abd076769291aff538afa48ae08697c1ec69b90c7b9896f28b2e20" },
+    hearing! { "tinyasr-zh", english: "Speech to text: Chinese", vietnamese: "Chép lời: tiếng Trung", languages: CHINESE, "zh.tzf", 37_248_428, "533cd1ccf30fc6f4e0308dfa81f80f0323bacc51a927c1850a24e7a8e176bb59" },
+    hearing! { "tinyasr-ja", english: "Speech to text: Japanese", vietnamese: "Chép lời: tiếng Nhật", languages: &[Japanese], "ja.tzf", 38_764_152, "a45ae9ceefd835f445129186d305162ee40a2c7603b2c8bd762e4a51cbb303d7" },
+    hearing! { "tinyasr-ko", english: "Speech to text: Korean", vietnamese: "Chép lời: tiếng Hàn", languages: &[Korean], "ko.tzf", 37_771_646, "90628502ceb88b0d06f7d47a0d01f2a2c5be7ff5df940050c8a58837396a24f0" },
+    hearing! { "tinyasr-id", english: "Speech to text: Indonesian, Malay", vietnamese: "Chép lời: tiếng Indonesia, Mã Lai", languages: &[Indonesian], "id-ms.tzf", 31_307_736, "5f4dc3a9a59b4ffbac3dfcef3cbd487c1859cb3967f38c1400e7a85230ae7eac" },
+    hearing! { "tinyasr-fr", english: "Speech to text: French, German", vietnamese: "Chép lời: tiếng Pháp, Đức", languages: &[English], "fr-de.tzf", 32_274_593, "bad824503ae2250abab9004e36e863746e540209e01200a2294314e185a6b226" },
+    hearing! { "tinyasr-ru", english: "Speech to text: Russian, Ukrainian", vietnamese: "Chép lời: tiếng Nga, Ukraina", languages: &[English], "en-ru-uk.tzf", 33_400_935, "5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53" },
+    hearing! { "tinyasr-th", english: "Speech to text: Thai", vietnamese: "Chép lời: tiếng Thái", languages: &[English], "th-lo.tzf", 36_804_870, "0293cfe94a3a344c308365e348570427d6436f7bcc737da961d69eedc4c2b7d8" },
     Component {
         id: "speech",
         english: "Speech to text: every language",
         vietnamese: "Chép lời: mọi ngôn ngữ",
         use_english: "One large model (Whisper). Makes transcripts and subtitles.",
         use_vietnamese: "Một mô hình lớn (Whisper). Chép lời và làm phụ đề.",
+        languages: EVERYONE,
         page: "https://github.com/ggml-org/whisper.cpp",
         licence: "MIT",
         shared: false,
@@ -218,6 +276,7 @@ pub static COMPONENTS: &[Component] = &[
         vietnamese: "Tách lời và nhạc",
         use_english: "Splits a song into the singing and the music.",
         use_vietnamese: "Tách bài hát thành giọng hát và nhạc nền (karaoke).",
+        languages: EVERYONE,
         page: "https://github.com/TRvlvr/model_repo",
         // Tác giả không ghi giấy phép cho mô hình này.
         licence: "",
@@ -237,6 +296,7 @@ pub static COMPONENTS: &[Component] = &[
         vietnamese: "Dịch: mô hình nhỏ",
         use_english: "Translates subtitles into 102 languages (Hy-MT3 1.8B). Fast on most computers.",
         use_vietnamese: "Dịch lời thoại sang 102 thứ tiếng (Hy-MT3 1.8B). Chạy nhanh trên hầu hết các máy.",
+        languages: EVERYONE,
         page: "https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF",
         licence: "Apache-2.0",
         shared: false,
@@ -255,6 +315,7 @@ pub static COMPONENTS: &[Component] = &[
         vietnamese: "Dịch: mô hình lớn",
         use_english: "More natural translations (Hy-MT3 7B). Needs a graphics card with 8 GB, otherwise it is very slow.",
         use_vietnamese: "Dịch tự nhiên hơn (Hy-MT3 7B). Cần card đồ hoạ 8 GB, nếu không sẽ rất chậm.",
+        languages: EVERYONE,
         page: "https://huggingface.co/tencent/Hy-MT3-7B-GGUF",
         licence: "Apache-2.0",
         shared: false,
@@ -273,6 +334,7 @@ pub static COMPONENTS: &[Component] = &[
         vietnamese: "Nhận ra ai đang nói",
         use_english: "Tells up to 8 speakers apart in a video (Nemotron 3 Diarization).",
         use_vietnamese: "Phân biệt tối đa 8 người nói trong video (Nemotron 3 Diarization).",
+        languages: EVERYONE,
         page: "https://huggingface.co/onnx-community/Nemotron-3-Diarization-ONNX",
         licence: "OpenMDW-1.1",
         shared: false,
@@ -300,6 +362,7 @@ pub static COMPONENTS: &[Component] = &[
         vietnamese: "Giọng giống người nói gốc",
         use_english: "Lets the Vietnamese AI voices sound like the original speaker when dubbing.",
         use_vietnamese: "Để giọng AI tiếng Việt nghe giống người nói gốc khi lồng tiếng.",
+        languages: &[Vietnamese],
         page: "https://github.com/pnnbao97/VieNeu-TTS",
         licence: "Apache-2.0",
         shared: false,
@@ -335,18 +398,13 @@ pub static COMPONENTS: &[Component] = &[
         vietnamese: "Đọc chữ tiếng Việt (OCR)",
         use_english: "Reads Vietnamese text in pictures, scans and screenshots.",
         use_vietnamese: "Lấy chữ tiếng Việt có dấu từ ảnh, bản scan và ảnh chụp màn hình.",
+        languages: &[Vietnamese],
         page: "https://github.com/tesseract-ocr/tesseract",
         licence: "Apache-2.0",
         shared: false,
         needs: &[],
         files: &[
-            Download {
-                url: "https://api.nuget.org/v3-flatcontainer/tesseract/5.2.0/tesseract.5.2.0.nupkg",
-                size: 5_697_774,
-                sha256: "202d82fc7c7d8384df7da57206d5e1f456ccdabd648c46e67cdfaa3a911d4795",
-                name: "",
-                unpack: &[("x64/", "tesseract50.dll"), ("x64/", "leptonica-1.82.0.dll")],
-            },
+            TESSERACT,
             Download {
                 url: "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/e12c65a915945e4c28e237a9b52bc4a8f39a0cec/vie.traineddata",
                 size: 12_435_550,
@@ -356,12 +414,54 @@ pub static COMPONENTS: &[Component] = &[
             },
         ],
     },
+    #[cfg(windows)]
+    reading! { "reading-id", english: "Indonesian text recognition", vietnamese: "Đọc chữ tiếng Indonesia (OCR)", languages: &[Indonesian], "ind.traineddata", 8_253_606, "1f6596041ffb4cd5094e5f98764db43cfde04edb8f02b988f90ebc1353ac73b8"; "por.traineddata", 8_159_939, "711de9dbb8052067bd42f16b9119967f30bada80d57e2ef24f65d09f531adb04" },
+    #[cfg(windows)]
+    reading! { "reading-pt", english: "Portuguese text recognition", vietnamese: "Đọc chữ tiếng Bồ Đào Nha (OCR)", languages: &[Portuguese], "por.traineddata", 8_159_939, "711de9dbb8052067bd42f16b9119967f30bada80d57e2ef24f65d09f531adb04" },
+    #[cfg(windows)]
+    reading! { "reading-ja", english: "Japanese text recognition", vietnamese: "Đọc chữ tiếng Nhật (OCR)", languages: &[Japanese], "jpn.traineddata", 14_330_109, "36bdf9ac823f5911e624c30d0553e890b8abc7c31a65b3ef14da943658c40b79" },
+    #[cfg(windows)]
+    reading! { "reading-ko", english: "Korean text recognition", vietnamese: "Đọc chữ tiếng Hàn (OCR)", languages: &[Korean], "kor.traineddata", 12_528_128, "f888d4038348a0c3d25151e7f452bda0d74ca275b18cab146798bcbb94084fff"; "por.traineddata", 8_159_939, "711de9dbb8052067bd42f16b9119967f30bada80d57e2ef24f65d09f531adb04" },
+    #[cfg(windows)]
+    reading! { "reading-zh-hans", english: "Simplified Chinese text recognition", vietnamese: "Đọc chữ tiếng Trung giản thể (OCR)", languages: &[SimplifiedChinese], "chi_sim.traineddata", 13_077_423, "4fef2d1306c8e87616d4d3e4c6c67faf5d44be3342290cf8f2f0f6e3aa7e735b" },
+    #[cfg(windows)]
+    reading! { "reading-zh-hant", english: "Traditional Chinese text recognition", vietnamese: "Đọc chữ tiếng Trung phồn thể (OCR)", languages: &[TraditionalChinese], "chi_tra.traineddata", 12_985_735, "1aa60488574cafa69486d919284f079ca9b68fcc7f6ad8dc1ff1b318dfd97028" },
+    Component {
+        id: "supertonic",
+        english: "AI voices: Indonesian, Portuguese, Korean, Japanese, English",
+        vietnamese: "Giọng đọc AI: Indonesia, Bồ Đào Nha, Hàn, Nhật, Anh",
+        use_english: "Reads books aloud and dubs videos with 10 voices (Supertonic 3).",
+        use_vietnamese: "Đọc sách thành audiobook và lồng tiếng video, có 10 giọng (Supertonic 3).",
+        languages: &[Indonesian, Portuguese, Korean, Japanese],
+        page: "https://huggingface.co/supertone-oss-archive/supertonic-3",
+        licence: "OpenRAIL-M",
+        shared: false,
+        needs: &[RUNTIME],
+        files: &[
+            supertonic!("onnx", "duration_predictor.onnx", 3_700_147, "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db"),
+            supertonic!("onnx", "text_encoder.onnx", 36_416_150, "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff"),
+            supertonic!("onnx", "vector_estimator.onnx", 256_534_781, "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c"),
+            supertonic!("onnx", "vocoder.onnx", 101_424_195, "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"),
+            supertonic!("onnx", "unicode_indexer.json", 277_676, "9bf7346e43883a81f8645c81224f786d43c5b57f3641f6e7671a7d6c493cb24f"),
+            supertonic!("voice_styles", "F1.json", 292_046, "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2"),
+            supertonic!("voice_styles", "F2.json", 292_423, "7c722c6a72707b1a77f035d67f0d1351ba187738e06f7683e8c72b1df3477fc6"),
+            supertonic!("voice_styles", "F3.json", 290_794, "12f6ef2573baa2defa1128069cb59f203e3ab67c92af77b42df8a0e3a2f7c6ab"),
+            supertonic!("voice_styles", "F4.json", 291_808, "c2fa764c1225a76dfc3e2c73e8aa4f70d9ee48793860eb34c295fff01c2e032b"),
+            supertonic!("voice_styles", "F5.json", 291_479, "45966e73316415626cf41a7d1c6f3b4c70dbc1ba2bee5c1978ef0ce33244fc8d"),
+            supertonic!("voice_styles", "M1.json", 291_748, "e35604687f5d23694b8e91593a93eec0e4eca6c0b02bb8ed69139ab2ea6b0a5b"),
+            supertonic!("voice_styles", "M2.json", 292_055, "b76cbf62bac707c710cf0ae5aba5e31eea1a6339a9734bfae33ab98499534a50"),
+            supertonic!("voice_styles", "M3.json", 290_198, "ea1ac35ccb91b0d7ecad533a2fbd0eec10c91513d8951e3b25fbba99954e159b"),
+            supertonic!("voice_styles", "M4.json", 291_522, "ca8eefad4fcd989c9379032ff3e50738adc547eeb5e221b82593a6d7b3bac303"),
+            supertonic!("voice_styles", "M5.json", 291_469, "dd22b92740314321f8ae11c5e87f8dd60d060f15dd3a632b5adf77f471f77af2"),
+        ],
+    },
     Component {
         id: "vieneu",
         english: "Vietnamese AI voices",
         vietnamese: "Giọng đọc AI tiếng Việt",
         use_english: "Reads Vietnamese books aloud with 25 voices (VieNeu-TTS).",
         use_vietnamese: "Đọc sách tiếng Việt thành audiobook, có 25 giọng ba miền (VieNeu-TTS).",
+        languages: &[Vietnamese],
         page: "https://github.com/pnnbao97/VieNeu-TTS",
         licence: "Apache-2.0",
         shared: false,
@@ -454,6 +554,7 @@ pub static COMPONENTS: &[Component] = &[
         vietnamese: "Giọng đọc AI đa ngôn ngữ",
         use_english: "Reads books aloud in English, Spanish, French, Hindi, Italian, Portuguese and Chinese (Kokoro).",
         use_vietnamese: "Đọc sách tiếng Anh, Tây Ban Nha, Pháp, Hindi, Ý, Bồ Đào Nha và Trung thành audiobook (Kokoro).",
+        languages: &[English, Vietnamese, SimplifiedChinese, TraditionalChinese, Portuguese],
         page: "https://huggingface.co/hexgrad/Kokoro-82M",
         licence: "Apache-2.0, GPL-3.0 (eSpeak NG), MIT (pinyin-data)",
         shared: false,
@@ -543,6 +644,7 @@ pub static COMPONENTS: &[Component] = &[
         vietnamese: "tinyasr",
         use_english: "Finds the voice and the language for the small speech models.",
         use_vietnamese: "Tìm tiếng nói và nhận ra ngôn ngữ cho các mô hình chép lời nhẹ.",
+        languages: EVERYONE,
         page: "https://github.com/dkaraush/tinyasr",
         licence: "Apache-2.0, MIT (Silero VAD)",
         shared: true,
@@ -559,6 +661,7 @@ pub static COMPONENTS: &[Component] = &[
         vietnamese: "llama.cpp",
         use_english: "Runs the translation models on the graphics card or the processor.",
         use_vietnamese: "Chạy mô hình dịch bằng card đồ hoạ hoặc bộ xử lý.",
+        languages: EVERYONE,
         page: "https://github.com/ggml-org/llama.cpp",
         licence: "MIT",
         shared: true,
@@ -598,6 +701,7 @@ pub static COMPONENTS: &[Component] = &[
         vietnamese: "ONNX Runtime",
         use_english: "Runs the models above.",
         use_vietnamese: "Bộ chạy cho các mô hình ở trên.",
+        languages: EVERYONE,
         page: "https://github.com/microsoft/onnxruntime",
         licence: "MIT",
         shared: true,
@@ -632,6 +736,14 @@ pub enum State {
     Ready,
 }
 
+/// Những thành phần đáng hiện với ngôn ngữ giao diện đang dùng; phần của tiếng đó đứng trước.
+/// Phần đã tải thì luôn hiện để còn xoá được.
+pub fn offered() -> Vec<&'static Component> {
+    let mut list: Vec<_> = COMPONENTS.iter().filter(|c| c.fits() || state(c) != State::Missing).collect();
+    list.sort_by_key(|c| c.languages.is_empty() || !c.fits());
+    list
+}
+
 pub fn find(id: &str) -> Option<&'static Component> {
     COMPONENTS.iter().find(|c| c.id == id)
 }
@@ -650,7 +762,7 @@ pub fn needed_by(tool: &str) -> Option<&'static Component> {
 /// Những thành phần cần cho cách làm đã chọn.
 pub fn needed_for(tool: &str, values: &crate::Values) -> Vec<&'static Component> {
     let ids = match tool {
-        "ocr" if values.is("language", crate::reading::VIETNAMESE) => vec!["reading"],
+        "ocr" => crate::reading::Script::find(values.text("language")).map(|s| s.component).into_iter().collect(),
         "subtitles" | "transcribe" => vec![crate::listen::component(values)],
         "burn-subtitles" if values.is("source", "speech") => vec![crate::listen::component(values)],
         "audiobook" => crate::audiobook::component(values).into_iter().collect(),
@@ -741,6 +853,11 @@ impl Component {
 
     pub fn purpose(&self) -> &'static str {
         tr(self.use_english, self.use_vietnamese)
+    }
+
+    /// Có ích với người dùng giao diện đang chọn.
+    pub fn fits(&self) -> bool {
+        self.languages.is_empty() || self.languages.contains(&lang::current())
     }
 
     #[cfg(test)]
@@ -1025,7 +1142,7 @@ mod tests {
     }
 
     fn component(id: &'static str, shared: bool, needs: &'static [&'static str], files: Vec<Download>) -> Component {
-        Component { id, english: id, vietnamese: id, use_english: "", use_vietnamese: "", page: "", licence: "", shared, needs, files: Box::leak(files.into_boxed_slice()) }
+        Component { id, english: id, vietnamese: id, use_english: "", use_vietnamese: "", languages: EVERYONE, page: "", licence: "", shared, needs, files: Box::leak(files.into_boxed_slice()) }
     }
 
     #[test]

@@ -127,7 +127,7 @@ fn print(book: &Book, folder: &Path, pages: &PageOptions, control: &Control) -> 
     let end = whole.body.find("\n<div class=\"fc-chapter").filter(|_| has_cover).map_or(0, |at| at + 1);
     let (cover, chapters) = whole.body.split_at(end);
     let toc = if book.toc.len() > 1 {
-        let title = if book.meta.language.starts_with("vi") { "Mục lục" } else { "Contents" };
+        let title = crate::model::contents_title(&book.meta.language);
         format!("<div class=\"fc-toc\"><h2>{title}</h2>{}</div>\n", contents(book, &internal_link))
     } else {
         String::new()

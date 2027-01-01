@@ -2,7 +2,7 @@
 
 # Ctrl-Alt-Kit
 
-[English](README.md) · **Tiếng Việt**
+[English](README.md) · **Tiếng Việt** · [Bahasa Indonesia](README.id.md) · [Português](README.pt-BR.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 Bộ công cụ trong menu chuột phải của Windows Explorer: bấm phải vào file hoặc thư mục, chọn việc cần làm. Gồm chuyển đổi và
 nén file (viết lại bằng Rust từ [Tichau/FileConverter](https://github.com/Tichau/FileConverter)), công cụ theo từng loại
@@ -58,6 +58,9 @@ Bản cho máy Mac chip Apple (M1 trở lên, macOS 12 trở lên) đang làm tr
 
 Giao diện, menu chuột phải và bộ cài có 8 ngôn ngữ: Tiếng Anh, Tiếng Việt, Trung (Phồn thể), Trung (Giản thể), Indonesia, Bồ Đào Nha
 (Brazil), Hàn và Nhật. Ứng dụng theo ngôn ngữ của Windows; đổi trong *Cài đặt > Ứng dụng > Ngôn ngữ*.
+
+Ngôn ngữ còn quyết định ứng dụng đưa ra những gì: mô hình AI, giọng đọc, bộ đọc chữ, ứng dụng chat và những từ ô lệnh hiểu được. Ví dụ dùng tiếng Việt thì
+có VieNeu-TTS và Zalo, dùng tiếng Indonesia thì có giọng Indonesia và WhatsApp, không thấy mô hình tiếng Việt.
 
 Tiếng Anh và tiếng Việt nằm trong mã nguồn, các ngôn ngữ khác nằm ở `crates/fc-model/lang/*.po` (sửa được bằng Poedit) và
 `installer/languages.nsh`. `cargo test -p fc-model` báo câu nào còn thiếu bản dịch.
@@ -140,15 +143,16 @@ Tất cả chạy trên máy, không gửi file đi đâu, trừ "Đưa lên Goo
 không, tắt được ở *Cài đặt > Ứng dụng*. Những điều nên biết:
 
 - **OCR** tiếng Việt cần thành phần "Đọc chữ tiếng Việt" (18 MB); tải rồi thì OCR trong phần chụp màn hình cũng dùng nó. Các
-  ngôn ngữ khác dùng bộ đọc chữ của Windows.
+  ngôn ngữ khác dùng bộ đọc chữ của Windows, hoặc thành phần riêng của tiếng đó khi Windows không có. Riêng tiếng Hàn, thành phần tải thêm hay đặt sai dấu cách.
 - **Tạo audiobook** dùng giọng AI tải thêm, chạy bằng CPU: máy 8 nhân đọc nhanh khoảng bốn đến năm lần tốc độ nói. Dừng giữa chừng thì phần
-  đã đọc được giữ 14 ngày, chạy lại với cùng giọng là làm tiếp. Nên bấm "đọc thử" một phút để chọn giọng. Chưa có tiếng Nhật.
-- **Đọc thành giọng nói** dùng giọng của Windows. Văn bản tiếng Việt cần giọng Việt: *Cài đặt > Thời gian và ngôn ngữ > Giọng nói*.
+  đã đọc được giữ 14 ngày, chạy lại với cùng giọng là làm tiếp. Nên bấm "đọc thử" một phút để chọn giọng.
+- **Đọc thành giọng nói** dùng giọng của Windows. Ứng dụng tự nhận ra ngôn ngữ của văn bản; văn bản tiếng Việt cần giọng Việt: *Cài đặt > Thời gian và ngôn ngữ > Giọng nói*.
 - **Soi chính tả** tiếng Việt bắt âm tiết viết sai quy tắc và các cụm hay nhầm ("sử lý", "chia sẽ"), không bắt từ đúng chính tả nhưng
-  dùng sai nghĩa. Tiếng Anh dùng từ điển của Windows.
+  dùng sai nghĩa. Các tiếng khác dùng từ điển của Windows; tiếng Nhật và tiếng Trung không có từ điển.
 - **Bảng tính**: file mới chỉ có giá trị; công thức thành kết quả và màu sắc không chép theo.
 - **Google Drive** cần Google Drive cho máy tính đã đăng nhập. Người khác chỉ mở được link khi file hoặc thư mục được chia sẻ.
-- **Zalo** không nhận file từ chương trình khác, nên file được chép sẵn: chọn người nhận rồi bấm Ctrl+V. Telegram cần Telegram Desktop.
+- **Zalo** không nhận file từ chương trình khác, nên file được chép sẵn: chọn người nhận rồi bấm Ctrl+V. WhatsApp, LINE, KakaoTalk, WeChat cũng vậy, mỗi cái
+  chỉ hiện ở ngôn ngữ của nước hay dùng nó. Telegram cần Telegram Desktop.
 - **Đặt mật khẩu**: PDF thành PDF có mật khẩu; file khác thành ZIP mã hoá AES-256, mở bằng 7-Zip hoặc WinRAR. File gốc vẫn còn.
 - **PDF bị khoá** quyền chỉnh sửa hoặc có mật khẩu thì không gộp, tách, nén được.
 
@@ -183,7 +187,7 @@ Windows được.
 ### Thành phần tải thêm
 
 Công cụ có dấu \* cần mô hình AI, không kèm sẵn trong bộ cài. Tải và xoá trong *Cài đặt > Thành phần*, hoặc bấm "Tải về" ngay khi mở
-công cụ lần đầu. Mọi thứ chạy trên máy (dùng CPU), không gửi file đi đâu.
+công cụ lần đầu. Mọi thứ chạy trên máy (dùng CPU), không gửi file đi đâu. Trang đó chỉ liệt kê phần hợp với ngôn ngữ của ứng dụng, và những phần đã tải.
 
 | Thành phần | Tải về | Dùng cho | Mô hình |
 |---|---|---|---|
@@ -193,9 +197,10 @@ công cụ lần đầu. Mọi thứ chạy trên máy (dùng CPU), không gửi
 | Chép lời, mỗi nhóm tiếng một phần | 36 đến 43 MB | Phụ đề, chép lời | [tinyasr](https://github.com/dkaraush/tinyasr): Việt; Anh, Tây Ban Nha, Ý, Bồ Đào Nha; Trung; Nhật; Hàn; Indonesia, Mã Lai; Pháp, Đức; Nga, Ukraina; Thái |
 | Chép lời, mọi ngôn ngữ | 557 MB | Phụ đề, chép lời | Whisper large-v3-turbo |
 | Tách lời và nhạc | 64 MB | Tách giọng hát và nhạc | UVR MDX-Net Voc FT (tác giả không ghi giấy phép) |
-| Đọc chữ tiếng Việt | 17 MB | OCR tiếng Việt | Tesseract |
+| Đọc chữ, mỗi tiếng một phần | 13 đến 25 MB | OCR tiếng Việt, Indonesia, Bồ Đào Nha, Nhật, Hàn, Trung | Tesseract |
 | Giọng đọc AI tiếng Việt | 227 MB | Audiobook tiếng Việt, 25 giọng ba miền | [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) v3 Turbo |
 | Giọng đọc AI đa ngôn ngữ | 115 MB | Audiobook tiếng Anh, Tây Ban Nha, Pháp, Hindi, Ý, Bồ Đào Nha, Trung; 32 giọng | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) |
+| Giọng đọc AI Indonesia, Bồ Đào Nha, Hàn, Nhật, Anh | 383 MB | Audiobook và lồng tiếng, 10 giọng. Giấy phép OpenRAIL-M cấm một số cách dùng, như giả giọng người khác khi chưa được phép | [Supertonic 3](https://huggingface.co/supertone-oss-archive/supertonic-3) |
 | Dịch: mô hình nhỏ | 1,3 GB | Dịch phụ đề, lồng tiếng | [Hy-MT3 1.8B](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF), chạy bằng llama.cpp |
 | Dịch: mô hình lớn | 4,8 GB | Như trên, tự nhiên hơn; cần card đồ hoạ 8 GB | [Hy-MT3 7B](https://huggingface.co/tencent/Hy-MT3-7B-GGUF) |
 | Nhận ra ai đang nói | 79 MB | Lồng tiếng, phụ đề có tên người nói; tối đa 8 người | [Nemotron 3 Diarization](https://huggingface.co/onnx-community/Nemotron-3-Diarization-ONNX) |

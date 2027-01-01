@@ -132,17 +132,15 @@ pub fn find(code: &str) -> Option<&'static Target> {
 
 /// Tiếng của giao diện, để chọn sẵn.
 pub fn usual() -> &'static str {
-    use fc_model::lang::Language;
-    match fc_model::lang::current() {
-        Language::English => "en",
-        Language::Vietnamese => "vi",
-        Language::TraditionalChinese => "zh-Hant",
-        Language::SimplifiedChinese => "zh",
-        Language::Indonesian => "id",
-        Language::Portuguese => "pt",
-        Language::Korean => "ko",
-        Language::Japanese => "ja",
-    }
+    use fc_model::lang::{Language, current};
+    if current() == Language::TraditionalChinese { "zh-Hant" } else { current().spoken() }
+}
+
+/// Mọi tiếng, tiếng của người dùng đứng đầu.
+pub fn listed() -> Vec<&'static Target> {
+    let mut list: Vec<_> = TARGETS.iter().collect();
+    list.sort_by_key(|t| if t.code == usual() { 0 } else if t.code == "en" { 1 } else { 2 });
+    list
 }
 
 #[cfg(test)]

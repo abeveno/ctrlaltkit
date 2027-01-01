@@ -22,7 +22,39 @@ mod system;
 #[path = "share/win.rs"]
 mod system;
 
-use system::{drive_id, drive_roots, send_telegram, send_zalo};
+use system::{drive_id, drive_roots, send_chat, send_telegram};
+
+/// Ứng dụng chat không có lệnh gửi file từ ngoài: chép file sẵn rồi mở nó lên.
+pub struct Chat {
+    name: &'static str,
+    /// Giao thức nó đăng ký, như `zalo:`.
+    #[cfg_attr(not(windows), allow(dead_code))]
+    protocol: &'static str,
+    /// Chỗ cài thường gặp: biến môi trường và phần còn lại của đường dẫn.
+    #[cfg_attr(not(windows), allow(dead_code))]
+    places: &'static [(&'static str, &'static str)],
+}
+
+const CHATS: &[(&str, Chat)] = &[
+    ("send-zalo", Chat { name: "Zalo", protocol: "zalo", places: &[("LOCALAPPDATA", "Programs\\Zalo\\Zalo.exe")] }),
+    ("send-whatsapp", Chat { name: "WhatsApp", protocol: "whatsapp", places: &[("LOCALAPPDATA", "WhatsApp\\WhatsApp.exe")] }),
+    ("send-line", Chat { name: "LINE", protocol: "line", places: &[("LOCALAPPDATA", "LINE\\bin\\LineLauncher.exe")] }),
+    ("send-kakaotalk", Chat { name: "KakaoTalk", protocol: "kakaotalk", places: &[("ProgramFiles(x86)", "Kakao\\KakaoTalk\\KakaoTalk.exe"), ("ProgramFiles", "Kakao\\KakaoTalk\\KakaoTalk.exe")] }),
+    (
+        "send-wechat",
+        Chat { name: "WeChat", protocol: "weixin", places: &[("ProgramFiles", "Tencent\\Weixin\\Weixin.exe"), ("ProgramFiles", "Tencent\\WeChat\\WeChat.exe"), ("ProgramFiles(x86)", "Tencent\\WeChat\\WeChat.exe")] },
+    ),
+];
+
+impl Chat {
+    fn missing(&self) -> String {
+        tr("{app} is not installed on this computer.", "Máy chưa cài {app}.").replace("{app}", self.name)
+    }
+
+    fn note(&self, count: usize) -> String {
+        format!("{count} {}", tr("files copied. In {app}, open the conversation, press Ctrl+V, then send.", "file đã được chép. Trong {app}, mở cuộc trò chuyện, bấm Ctrl+V rồi gửi.")).replace("{app}", self.name)
+    }
+}
 
 pub fn fields(id: &str, files: &[PathBuf]) -> Vec<Field> {
     match id {
@@ -56,10 +88,10 @@ pub fn fields(id: &str, files: &[PathBuf]) -> Vec<Field> {
 pub fn run(id: &str, files: &[PathBuf], values: &Values, control: &Control) -> Result<Report> {
     match id {
         "drive-link" => drive_link(files, values, control),
-        "send-zalo" => send_zalo(files),
         "send-telegram" => send_telegram(files),
         "lock" => lock(files, values, control),
         "compare" => compare(files),
+        id if id.starts_with("send-") => send_chat(CHATS.iter().find(|(tool, _)| *tool == id).map(|(_, chat)| chat).context("unknown chat app")?, files),
         _ => qr(files, values),
     }
 }

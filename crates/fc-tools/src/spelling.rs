@@ -2,6 +2,10 @@
 
 use std::collections::{BTreeMap, HashMap};
 
+use anyhow::{Context, Result};
+use fc_capture::tr;
+use fc_model::lang::{self, Language};
+
 
 const TONES: [&str; 12] = ["aàảãáạ", "ăằẳẵắặ", "âầẩẫấậ", "eèẻẽéẹ", "êềểễếệ", "iìỉĩíị", "oòỏõóọ", "ôồổỗốộ", "ơờởỡớợ", "uùủũúụ", "ưừửữứự", "yỳỷỹýỵ"];
 
@@ -237,20 +241,21 @@ fn suggest(word: &str) -> Vec<String> {
     found
 }
 
-/// Bộ kiểm lỗi tiếng Anh của hệ điều hành.
+/// Bộ kiểm lỗi của hệ điều hành.
 #[cfg(windows)]
-mod english {
+mod system {
     use windows::Win32::Globalization::{ISpellChecker, ISpellCheckerFactory, SpellCheckerFactory};
     use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
     use windows::core::{HSTRING, PWSTR};
 
-    pub struct English(ISpellChecker);
+    pub struct Checker(ISpellChecker);
 
-    impl English {
-        pub fn open() -> Option<English> {
+    impl Checker {
+        /// `None` khi Windows chưa có từ điển của tiếng này.
+        pub fn open(language: &str) -> Option<Checker> {
             unsafe {
                 let factory: ISpellCheckerFactory = CoCreateInstance(&SpellCheckerFactory, None, CLSCTX_INPROC_SERVER).ok()?;
-                Some(English(factory.CreateSpellChecker(&HSTRING::from("en-US")).ok()?))
+                Some(Checker(factory.CreateSpellChecker(&HSTRING::from(language)).ok()?))
             }
         }
 
@@ -280,14 +285,14 @@ mod english {
 
 /// Bộ kiểm lỗi của macOS, dùng chung với TextEdit hay Mail.
 #[cfg(not(windows))]
-mod english {
+mod system {
     use fc_engine::platform::{is_english_word, similar_english_words};
 
-    pub struct English(());
+    pub struct Checker(());
 
-    impl English {
-        pub fn open() -> Option<English> {
-            Some(English(()))
+    impl Checker {
+        pub fn open(language: &str) -> Option<Checker> {
+            (language == "en-US").then_some(Checker(()))
         }
 
         pub fn is_correct(&self, word: &str) -> bool {
@@ -302,7 +307,7 @@ mod english {
     }
 }
 
-use english::English;
+use system::Checker;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Mistake {
@@ -314,9 +319,33 @@ pub struct Mistake {
 }
 
 /// Các chỗ nghi sai, mỗi cách viết sai ghi một lần kèm số lần gặp. Gọi trên luồng đã khởi tạo COM.
-pub fn check(text: &str) -> Vec<Mistake> {
-    let english = English::open();
-    let vietnamese = crate::text::is_vietnamese(text);
+pub fn check(text: &str) -> Result<Vec<Mistake>> {
+    let language = crate::text::language_of(text);
+    let vietnamese = language == "vi";
+    let english = Checker::open("en-US");
+    // Tiếng khác thì theo từ điển của Windows; từ tiếng Anh xen vào vẫn được coi là đúng.
+    let own = match language {
+        "vi" | "en" => None,
+        code => {
+            let tag = match code {
+                "id" => "id-ID",
+                "pt" => "pt-BR",
+                "ko" => "ko-KR",
+                "es" => "es-ES",
+                "fr" => "fr-FR",
+                "it" => "it-IT",
+                "de" => "de-DE",
+                other => other,
+            };
+            let missing = tr(
+                "Windows has no spelling dictionary for this language yet ({language}). Add the language in Settings > Time & language > Language, then try again.",
+                "Windows chưa có từ điển chính tả của thứ tiếng này ({language}). Hãy thêm ngôn ngữ trong Cài đặt > Thời gian và ngôn ngữ > Ngôn ngữ, rồi thử lại.",
+            );
+            Some(Checker::open(tag).with_context(|| missing.replace("{language}", &crate::language_name(code)))?)
+        }
+    };
+    // Chữ có dấu trong văn bản tiếng Anh: người Việt viết xen tiếng Việt, người khác thì là từ mượn như "café".
+    let may_mix = vietnamese || lang::current() == Language::Vietnamese;
     let mut judged: HashMap<String, Option<String>> = HashMap::new();
     let mut mistakes: BTreeMap<String, Mistake> = BTreeMap::new();
     let mut add = |line: usize, word: &str, suggestion: String, source: &str, at: usize| {
@@ -356,10 +385,17 @@ pub fn check(text: &str) -> Vec<Mistake> {
             }
             let marked = lower.chars().any(is_marked);
             // Viết tắt, mã hàng và tên riêng nước ngoài.
-            if !marked && (word.chars().filter(|c| c.is_uppercase()).count() > 1 || (vietnamese && word.starts_with(char::is_uppercase))) {
+            if (!marked || own.is_some()) && (word.chars().filter(|c| c.is_uppercase()).count() > 1 || ((vietnamese || own.is_some()) && word.starts_with(char::is_uppercase))) {
                 continue;
             }
             let verdict = judged.entry(lower.clone()).or_insert_with(|| {
+                if let Some(own) = &own {
+                    let right = own.is_correct(word) || english.as_ref().is_some_and(|e| e.is_correct(word));
+                    return (!right).then(|| own.suggest(word).join(", "));
+                }
+                if marked && !may_mix {
+                    return None;
+                }
                 if (vietnamese || marked) && is_syllable(&lower) {
                     return None;
                 }
@@ -385,7 +421,7 @@ pub fn check(text: &str) -> Vec<Mistake> {
     }
     let mut list: Vec<Mistake> = mistakes.into_values().collect();
     list.sort_by_key(|m| m.line);
-    list
+    Ok(list)
 }
 
 /// Các từ trong dòng kèm vị trí, bỏ qua địa chỉ web, email và đường dẫn.
@@ -451,7 +487,7 @@ mod tests {
     fn whole_text() {
         let _com = fc_engine::platform::ComGuard::multithreaded();
         let text = "Công ty đã sử lý xong hồ sơ của của khách.\nNghành điện tử rất Phát triển , bạn hãy chia sẽ.\nXem https://fptshop.com.vn/nghành và gửi a@b.vn, iPhone 15 Pro, TPHCM, laptop, softwere.\nNghành này.";
-        let found = check(text);
+        let found = check(text).unwrap();
         let list: Vec<(&str, &str, usize)> = found.iter().map(|m| (m.word.as_str(), m.suggestion.as_str(), m.line)).collect();
         assert!(list.contains(&("sử lý", "xử lý", 1)), "{list:?}");
         assert!(list.contains(&("của của", "của", 1)));

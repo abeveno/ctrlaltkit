@@ -1,4 +1,4 @@
-//! Đọc chữ thành tiếng bằng mô hình AI: VieNeu-TTS cho tiếng Việt, Kokoro cho các tiếng khác.
+//! Đọc chữ thành tiếng bằng mô hình AI: VieNeu-TTS cho tiếng Việt, Supertonic cho tiếng Indonesia, Hàn, Nhật, Bồ Đào Nha, Kokoro cho các tiếng khác.
 
 pub mod chunks;
 mod chinese;
@@ -6,6 +6,7 @@ mod espeak;
 pub mod kokoro;
 mod npz;
 mod random;
+pub mod supertonic;
 pub mod turbo;
 mod vietnamese;
 pub mod voices;

@@ -400,12 +400,12 @@ fn is_wanted(only: &[Vec<String>], path: &[String]) -> bool {
     only.is_empty() || only.iter().any(|w| path.starts_with(w))
 }
 
-/// Tên trong ZIP cũ không có dấu hiệu UTF-8 thì theo bảng mã của máy, như 7-Zip và Explorer.
+/// Tên trong ZIP cũ không có dấu hiệu UTF-8 thì theo bảng mã của ngôn ngữ giao diện, rồi tới của máy.
 fn entry_name(entry: &rarchive::Entry, zip: bool) -> String {
     if !zip || std::str::from_utf8(&entry.raw_name).is_ok() {
         return entry.name.clone();
     }
-    system::legacy_name(&entry.raw_name).unwrap_or_else(|| entry.name.clone())
+    fc_book::east_asian_name(&entry.raw_name).or_else(|| system::legacy_name(&entry.raw_name)).unwrap_or_else(|| entry.name.clone())
 }
 
 /// Các phần của đường dẫn, đã bỏ ổ đĩa, `..` và ký tự không dùng được: kết quả luôn nằm trong thư mục giải nén.

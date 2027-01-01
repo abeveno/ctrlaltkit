@@ -825,7 +825,7 @@ pub fn write_old(book: &Book) -> Result<Vec<u8>> {
     }
     media.cover(book, &mut extras, (180, 240));
 
-    let title = if book.meta.language.starts_with("vi") { "Mục lục" } else { "Table of Contents" };
+    let title = crate::model::contents_title(&book.meta.language);
     let mut old = Old { text: String::new(), media: &media, anchors: HashMap::new(), chapter: 0, links: Vec::new() };
     old.text += "<html><head>";
     let mut contents_place = None;

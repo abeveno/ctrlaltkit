@@ -43,6 +43,19 @@ impl Language {
         }
     }
 
+    /// Mã của tiếng nói, không kể vùng hay kiểu chữ.
+    pub fn spoken(self) -> &'static str {
+        match self {
+            English => "en",
+            Vietnamese => "vi",
+            TraditionalChinese | SimplifiedChinese => "zh",
+            Indonesian => "id",
+            Portuguese => "pt",
+            Korean => "ko",
+            Japanese => "ja",
+        }
+    }
+
     /// Tên viết bằng chính ngôn ngữ đó.
     pub fn name(self) -> &'static str {
         match self {

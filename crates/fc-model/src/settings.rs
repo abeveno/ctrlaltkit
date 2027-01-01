@@ -149,7 +149,7 @@ impl Settings {
 
     /// Công cụ đã ghim hợp với vùng chọn, theo thứ tự ghim.
     pub fn pinned_tools(&self) -> impl Iterator<Item = &'static crate::tools::Tool> {
-        self.pinned.iter().filter_map(|id| crate::tools::find(id))
+        self.pinned.iter().filter_map(|id| crate::tools::available().find(|t| t.id == *id))
     }
 
     pub fn pin(&mut self, id: &str, on: bool) {

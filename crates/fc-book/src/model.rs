@@ -344,11 +344,11 @@ impl Book {
         if meta.title.is_empty() {
             meta.title = squeeze(&file_name.replace('_', " "));
         }
-        // Nhiều phần mềm ghi bừa là tiếng Anh, sách tiếng Việt thì nhận ra được ngay từ dấu.
+        // Nhiều phần mềm ghi bừa là tiếng Anh: nhìn chữ thì biết ngay là không phải.
         let doubtful = meta.language.get(..2).is_some_and(|l| l.eq_ignore_ascii_case("en"));
         if meta.language.is_empty() || meta.language.eq_ignore_ascii_case("und") || doubtful {
             let guess = guess_language(&self.chapters);
-            if !doubtful || guess == "vi" {
+            if !doubtful || matches!(guess, "vi" | "id" | "pt" | "ja" | "ko" | "zh") {
                 meta.language = guess.to_owned();
             }
         }
@@ -498,13 +498,48 @@ pub fn has_picture(nodes: &[Node]) -> bool {
     markup::find(nodes, "img").is_some() || markup::find(nodes, "svg").is_some() || markup::find(nodes, "math").is_some()
 }
 
+/// Từ rất hay gặp của các tiếng viết bằng chữ Latinh.
+const COMMON: &[(&str, &[&str])] = &[
+    ("en", &["the", "and", "of", "to", "is", "in", "that", "for", "with", "was"]),
+    ("id", &["yang", "dan", "di", "ini", "itu", "dengan", "untuk", "dari", "tidak", "adalah"]),
+    ("pt", &["que", "não", "uma", "para", "com", "os", "em", "do", "da", "é"]),
+    ("es", &["que", "el", "los", "una", "para", "con", "las", "en", "del", "es"]),
+    ("fr", &["le", "les", "des", "une", "est", "et", "que", "dans", "pour", "du"]),
+    ("it", &["che", "il", "di", "una", "per", "con", "non", "sono", "della", "è"]),
+    ("de", &["der", "die", "und", "das", "ist", "nicht", "ein", "zu", "mit", "den"]),
+];
+
+/// Tiếng viết bằng chữ Latinh, đoán theo những từ hay gặp nhất. `None` khi không tiếng nào nổi bật.
+pub fn latin_language(text: &str) -> Option<&'static str> {
+    let lower = text.to_lowercase();
+    let words: Vec<&str> = lower.split(|c: char| !c.is_alphabetic()).filter(|w| !w.is_empty()).collect();
+    let mut counts: Vec<(usize, &str)> = COMMON.iter().map(|(code, list)| (words.iter().filter(|w| list.contains(w)).count(), *code)).collect();
+    counts.sort_by_key(|(count, _)| std::cmp::Reverse(*count));
+    (counts[0].0 > counts[1].0 && counts[0].0 * 20 > words.len()).then_some(counts[0].1)
+}
+
+/// Tên của phần mục lục, viết bằng tiếng của sách.
+pub fn contents_title(language: &str) -> &'static str {
+    let language = language.to_lowercase();
+    match language.split(['-', '_']).next().unwrap_or_default() {
+        "vi" => "Mục lục",
+        "id" => "Daftar Isi",
+        "pt" => "Sumário",
+        "ja" => "目次",
+        "ko" => "목차",
+        "zh" if ["tw", "hk", "hant"].iter().any(|r| language.contains(r)) => "目錄",
+        "zh" => "目录",
+        _ => "Contents",
+    }
+}
+
 fn guess_language(chapters: &[Chapter]) -> &'static str {
     let mut counts: HashMap<&'static str, usize> = HashMap::new();
     let mut letters = 0;
     // Trang đầu hay là bìa, giấy phép: xem cả một đoạn ở giữa sách.
     let middle = chapters.len() / 2;
-    let text = chapters.iter().skip(middle).chain(chapters).take(12).flat_map(|c| c.body.content().chars().take(4000).collect::<Vec<_>>());
-    for c in text.filter(|c| c.is_alphabetic()) {
+    let text: String = chapters.iter().skip(middle).chain(chapters).take(12).flat_map(|c| c.body.content().chars().take(4000).chain([' ']).collect::<Vec<_>>()).collect();
+    for c in text.chars().filter(|c| c.is_alphabetic()) {
         letters += 1;
         let language = match c {
             'ă' | 'â' | 'đ' | 'ơ' | 'ư' | 'Đ' | 'Ơ' | 'Ư' | '\u{1ea0}'..='\u{1ef9}' => "vi",
@@ -528,7 +563,7 @@ fn guess_language(chapters: &[Chapter]) -> &'static str {
     if share("uk", 1) {
         return "uk";
     }
-    ["vi", "ko", "zh", "ru", "el", "ar", "he", "th"].into_iter().find(|l| share(l, if *l == "vi" { 4 } else { 30 })).unwrap_or("en")
+    ["vi", "ko", "zh", "ru", "el", "ar", "he", "th"].into_iter().find(|l| share(l, if *l == "vi" { 4 } else { 30 })).or_else(|| latin_language(&text)).unwrap_or("en")
 }
 
 // ---------------------------------------------------------------- Chia chương
@@ -730,6 +765,8 @@ mod tests {
         let of = |text: &str| guess_language(&[Chapter { body: Element::new("body").text(text), styles: vec![] }]);
         assert_eq!(of("Hôm nay trời đẹp quá, chúng ta đi chơi nhé"), "vi");
         assert_eq!(of("A quiet café in the façade"), "en");
+        assert_eq!(of("Pada suatu hari seekor kancil yang cerdik berjalan di tepi sungai dan ia ingin menyeberang."), "id");
+        assert_eq!(of("Era uma vez um coelho que não queria atravessar o rio com os outros."), "pt");
         assert_eq!(of("吾輩は猫である。名前はまだ無い。"), "ja");
         assert_eq!(of("Все счастливые семьи"), "ru");
     }

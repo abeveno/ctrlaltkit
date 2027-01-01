@@ -315,7 +315,7 @@ fn list_components() -> ExitCode {
         };
         format!("{:<16} {} ({state})", c.id, c.name())
     };
-    print(&components::COMPONENTS.iter().map(line).collect::<Vec<_>>().join("\n"))
+    print(&components::offered().into_iter().map(line).collect::<Vec<_>>().join("\n"))
 }
 
 fn install_component(component: &fc_tools::components::Component) -> anyhow::Result<()> {

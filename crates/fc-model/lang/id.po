@@ -761,6 +761,10 @@ msgstr "Buat"
 msgid "Shift the times of the selected segments"
 msgstr "Geser waktu segmen terpilih"
 
+msgctxt "Bắt đầu"
+msgid "Start"
+msgstr "Mulai"
+
 msgid "Start"
 msgstr "Awal"
 
@@ -1334,6 +1338,10 @@ msgstr "Belum ada segmen: seluruh file diekspor.\nPergi ke suatu titik lalu teka
 
 msgid "Export this segment"
 msgstr "Ekspor segmen ini"
+
+msgctxt "Phát"
+msgid "Play"
+msgstr "Putar"
 
 msgid "Play"
 msgstr "Putar segmen"
@@ -2125,7 +2133,7 @@ msgid "Sound and speed"
 msgstr "Suara dan kecepatan"
 
 msgid "Save as"
-msgstr "Simpan sebagai"
+msgstr "Format simpan"
 
 msgid "Small"
 msgstr "Kecil"
@@ -2906,9 +2914,6 @@ msgstr "Tulis waktu di tiap baris"
 msgid "Names and terms to recognize (optional)"
 msgstr "Nama dan istilah yang perlu dikenali (opsional)"
 
-msgid "Nguyen Van A, Garmin..."
-msgstr "Budi Santoso, Garmin..."
-
 msgid "There is no sound in this file."
 msgstr "File ini tidak bersuara."
 
@@ -3086,9 +3091,6 @@ msgstr "Jarak dari tepi"
 msgid "Reduce the dimensions if needed"
 msgstr "Perkecil dimensi gambar jika perlu"
 
-msgid "Vietnamese (extra component)"
-msgstr "Vietnam (komponen tambahan)"
-
 msgid "Windows language"
 msgstr "Bahasa Windows"
 
@@ -3194,15 +3196,6 @@ msgstr "Tautan telah disalin."
 msgid "Others can open it only if you share the file or its folder in Google Drive. Sharing the folder once is enough for everything put there later."
 msgstr "Orang lain hanya bisa membukanya jika Anda membagikan file atau foldernya di Google Drive. Cukup bagikan folder sekali untuk semua file yang ditaruh di sana nanti."
 
-msgid "Zalo for Windows is not installed."
-msgstr "Zalo untuk Windows belum terinstal."
-
-msgid "Zalo could not be opened."
-msgstr "Zalo tidak dapat dibuka."
-
-msgid "files copied. In Zalo, open the conversation, press Ctrl+V, then send."
-msgstr "file disalin. Di Zalo, buka percakapan, tekan Ctrl+V, lalu kirim."
-
 msgid "Telegram Desktop is not installed."
 msgstr "Telegram Desktop belum terinstal."
 
@@ -3271,9 +3264,6 @@ msgstr "Masukkan tautan atau teks."
 
 msgid "The text is too long for a QR code."
 msgstr "Teks terlalu panjang untuk kode QR."
-
-msgid "Windows has no Vietnamese voice yet. Add it in Settings > Time & language > Speech > Add voices > Vietnamese, then try again."
-msgstr "Windows belum memiliki suara bahasa Vietnam. Tambahkan di Pengaturan > Waktu & bahasa > Ucapan > Tambahkan suara > Vietnam, lalu coba lagi."
 
 msgid "Windows has no voice installed."
 msgstr "Windows belum memiliki suara terinstal."
@@ -3526,9 +3516,6 @@ msgstr "Ekstrak frame untuk thumbnail..."
 
 msgid "Make an editing proxy..."
 msgstr "Buat proxy untuk penyuntingan..."
-
-msgid "Compress to send on Zalo..."
-msgstr "Kompres untuk dikirim di Zalo..."
 
 msgid "Reduce noise..."
 msgstr "Kurangi derau..."
@@ -4485,6 +4472,10 @@ msgid "_voice-over"
 msgstr "_voice-over"
 
 # câu
+msgctxt "dòng"
+msgid "lines"
+msgstr "baris"
+
 msgid "lines"
 msgstr "kalimat"
 
@@ -5173,9 +5164,6 @@ msgstr "Penampil - Ctrl-Alt-Kit"
 msgid "Windows metafiles can only be shown on Windows."
 msgstr "Metafile Windows hanya bisa ditampilkan di Windows."
 
-msgid "Without Vietnamese marks"
-msgstr "Tanpa tanda baca Vietnam"
-
 msgid "Work is still running"
 msgstr "Masih ada pekerjaan berjalan"
 
@@ -5490,3 +5478,84 @@ msgstr "file selesai"
 
 msgid "↑ ↓ choose    Enter open    Esc close"
 msgstr "↑ ↓ pilih    Enter buka    Esc tutup"
+
+msgid "AI voices: Indonesian, Portuguese, Korean, Japanese, English"
+msgstr "Suara AI: bahasa Indonesia dan lainnya"
+
+msgid "Reads books aloud and dubs videos with 10 voices (Supertonic 3)."
+msgstr "Membacakan buku dan menyulih suara video dengan 10 suara: Indonesia, Inggris, Jepang, Korea, Portugis (Supertonic 3)."
+
+msgid "Reads text in pictures, scans and screenshots (Tesseract)."
+msgstr "Membaca teks di gambar, hasil pindai, dan tangkapan layar (Tesseract)."
+
+msgid "Indonesian text recognition"
+msgstr "Pengenalan teks bahasa Indonesia (OCR)"
+
+msgid "Portuguese text recognition"
+msgstr "Pengenalan teks Portugis (OCR)"
+
+msgid "Japanese text recognition"
+msgstr "Pengenalan teks Jepang (OCR)"
+
+msgid "Korean text recognition"
+msgstr "Pengenalan teks Korea (OCR)"
+
+msgid "Simplified Chinese text recognition"
+msgstr "Pengenalan teks Tionghoa Sederhana (OCR)"
+
+msgid "Traditional Chinese text recognition"
+msgstr "Pengenalan teks Tionghoa Tradisional (OCR)"
+
+msgid "English"
+msgstr "Inggris"
+
+msgid "Indonesian"
+msgstr "Indonesia"
+
+msgid "Japanese"
+msgstr "Jepang"
+
+msgid "Korean"
+msgstr "Korea"
+
+msgid "Compress to send in a chat..."
+msgstr "Kompres untuk dikirim di WhatsApp..."
+
+msgid "Send on WhatsApp..."
+msgstr "Kirim lewat WhatsApp..."
+
+msgid "Send on LINE..."
+msgstr "Kirim lewat LINE..."
+
+msgid "Send on KakaoTalk..."
+msgstr "Kirim lewat KakaoTalk..."
+
+msgid "Send on WeChat..."
+msgstr "Kirim lewat WeChat..."
+
+msgid "Jane Smith, Garmin..."
+msgstr "Budi Santoso, Garmin..."
+
+msgid "This list follows the language of the app. Speech models for other languages are offered when you choose that language in a tool."
+msgstr "Daftar ini mengikuti bahasa aplikasi. Model ucapan untuk bahasa lain ditawarkan saat Anda memilih bahasa itu di alatnya."
+
+msgid "Windows has no spelling dictionary for this language yet ({language}). Add the language in Settings > Time & language > Language, then try again."
+msgstr "Windows belum memiliki kamus ejaan untuk bahasa ini ({language}). Tambahkan bahasanya di Pengaturan > Waktu & bahasa > Bahasa, lalu coba lagi."
+
+msgid "Windows has no voice for this language yet ({language}). Add it in Settings > Time & language > Speech > Add voices, then try again."
+msgstr "Windows belum memiliki suara untuk bahasa ini ({language}). Tambahkan di Pengaturan > Waktu & bahasa > Ucapan > Tambahkan suara, lalu coba lagi."
+
+msgid "Without accents"
+msgstr "Tanpa tanda aksen"
+
+msgid "extra component"
+msgstr "komponen tambahan"
+
+msgid "files copied. In {app}, open the conversation, press Ctrl+V, then send."
+msgstr "file disalin. Di {app}, buka percakapan, tekan Ctrl+V, lalu kirim."
+
+msgid "{app} could not be opened."
+msgstr "{app} tidak dapat dibuka."
+
+msgid "{app} is not installed on this computer."
+msgstr "{app} belum terinstal di komputer ini."

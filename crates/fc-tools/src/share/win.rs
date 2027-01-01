@@ -1,15 +1,17 @@
-//! Tìm Google Drive, Zalo và Telegram trên Windows.
+//! Tìm Google Drive và các ứng dụng chat trên Windows.
 
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 use fc_capture::tr;
 use fc_engine::platform;
+use windows::System::Launcher;
 use windows::Win32::Storage::FileSystem::{GetLogicalDrives, GetVolumeInformationW};
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 use windows::core::{HSTRING, PCWSTR, w};
 
+use super::Chat;
 use crate::Report;
 
 /// Ổ đĩa do ứng dụng Drive tạo ra.
@@ -55,19 +57,24 @@ fn local_program(variable: &str, path: &str) -> Option<PathBuf> {
     Some(PathBuf::from(std::env::var_os(variable)?).join(path)).filter(|p| p.is_file())
 }
 
-pub fn send_zalo(files: &[PathBuf]) -> Result<Report> {
-    let program = protocol_program("zalo")
-        .or_else(|| local_program("LOCALAPPDATA", "Programs\\Zalo\\Zalo.exe"))
-        .context(tr("Zalo for Windows is not installed.", "Máy chưa cài Zalo cho Windows."))?;
+/// Có ứng dụng nào nhận giao thức này không, kể cả ứng dụng từ Microsoft Store vốn không ghi lệnh mở trong Registry.
+fn has_handler(protocol: &str) -> bool {
+    let find = || Launcher::FindUriSchemeHandlersAsync(&HSTRING::from(protocol))?.get()?.Size();
+    find().is_ok_and(|count| count > 0)
+}
+
+pub fn send_chat(chat: &Chat, files: &[PathBuf]) -> Result<Report> {
+    let program = protocol_program(chat.protocol).or_else(|| chat.places.iter().find_map(|(variable, path)| local_program(variable, path)));
+    let target = match program {
+        Some(program) => program.to_string_lossy().into_owned(),
+        None if has_handler(chat.protocol) => format!("{}:", chat.protocol),
+        None => bail!(chat.missing()),
+    };
     platform::copy_files_to_clipboard(files)?;
-    if !open(&program.to_string_lossy(), "") {
-        bail!(tr("Zalo could not be opened.", "Không mở được Zalo."));
+    if !open(&target, "") {
+        bail!(tr("{app} could not be opened.", "Không mở được {app}.").replace("{app}", chat.name));
     }
-    // Zalo không có lệnh gửi file từ ngoài, nên người dùng tự chọn người nhận và dán.
-    Ok(Report {
-        notes: vec![format!("{} {}", files.len(), tr("files copied. In Zalo, open the conversation, press Ctrl+V, then send.", "file đã được chép. Trong Zalo, mở cuộc trò chuyện, bấm Ctrl+V rồi gửi."))],
-        ..Report::default()
-    })
+    Ok(Report { notes: vec![chat.note(files.len())], ..Report::default() })
 }
 
 pub fn send_telegram(files: &[PathBuf]) -> Result<Report> {
@@ -84,4 +91,18 @@ pub fn send_telegram(files: &[PathBuf]) -> Result<Report> {
         bail!(tr("Telegram could not be opened.", "Không mở được Telegram."));
     }
     Ok(Report { notes: vec![note.into()], ..Report::default() })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn store_apps_are_found_by_their_protocol() {
+        assert!(!has_handler("giao-thuc-khong-co"));
+        // Máy chủ chạy test trên mạng không có ứng dụng Store nào.
+        if std::env::var_os("CI").is_none() {
+            assert!(["ms-windows-store", "calculator", "ms-photos"].iter().any(|p| has_handler(p)));
+        }
+    }
 }

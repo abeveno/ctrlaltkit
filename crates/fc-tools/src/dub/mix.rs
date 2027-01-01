@@ -118,6 +118,9 @@ fn code(language: &str) -> &'static str {
         "it" => "ita",
         "pt" => "por",
         "zh" => "zho",
+        "id" => "ind",
+        "ja" => "jpn",
+        "ko" => "kor",
         _ => "und",
     }
 }
@@ -161,7 +164,7 @@ pub fn write(project: &Project, work: &Work, spoken: &[Option<Spoken>], share: (
         beside(&media.path, suffix, extension)
     };
     // Ghi rõ là giọng AI, để người nghe biết.
-    let engine = if project.target == "vi" { "VieNeu-TTS" } else { "Kokoro" };
+    let engine = project.voices().map_or("", |l| l.engine());
     command.args(["-metadata:s:a:0", &format!("language={}", code(&project.target)), "-metadata", &format!("comment={} {engine} - Ctrl-Alt-Kit", tr("Read by an AI voice:", "Đọc bằng giọng AI:"))]);
     if ["mp4", "mov", "m4a"].contains(&target.extension().and_then(|e| e.to_str()).unwrap_or_default()) {
         command.args(["-movflags", "+faststart"]);

@@ -41,15 +41,14 @@ pub const LANGUAGES: &[(&str, &str)] = &[
 
 /// Tiếng của người dùng, đoán theo ngôn ngữ giao diện.
 fn spoken_here() -> &'static str {
-    match lang::current() {
-        Language::English => "en",
-        Language::Vietnamese => "vi",
-        Language::TraditionalChinese | Language::SimplifiedChinese => "zh",
-        Language::Indonesian => "id",
-        Language::Portuguese => "pt",
-        Language::Korean => "ko",
-        Language::Japanese => "ja",
-    }
+    lang::current().spoken()
+}
+
+/// Mọi tiếng nghe được: tiếng của người dùng, tiếng Anh, rồi tới các tiếng khác.
+fn listed() -> Vec<(&'static str, &'static str)> {
+    let mut list = LANGUAGES.to_vec();
+    list.sort_by_key(|(code, _)| if *code == spoken_here() { 0 } else if *code == "en" { 1 } else if *code == "auto" { 2 } else { 3 });
+    list
 }
 
 /// Người đã tải Whisper từ trước thì vẫn dùng tiếp, khỏi phải tải thêm.
@@ -64,7 +63,7 @@ pub fn component(values: &Values) -> &'static str {
 }
 
 pub fn fields(id: &str) -> Vec<Field> {
-    let languages: Vec<_> = LANGUAGES.iter().map(|(code, name)| (*code, if *code == "auto" { tr("Detect", "Tự nhận ra") } else { *name })).collect();
+    let languages: Vec<_> = listed().into_iter().map(|(code, name)| (code, if code == "auto" { tr("Detect", "Tự nhận ra") } else { name })).collect();
     let mut fields = vec![
         // Người dùng thường cần chép lời tiếng của mình. Giao diện tiếng Anh thì dùng cho mọi nơi nên để tự nhận ra.
         Field::choice("language", tr("Spoken language", "Ngôn ngữ đang nói"), &languages, if lang::current() == Language::English { "auto" } else { spoken_here() }),
@@ -84,7 +83,7 @@ pub fn fields(id: &str) -> Vec<Field> {
     } else {
         fields.push(Field::switch("times", tr("Write the time of each line", "Ghi giờ ở đầu mỗi dòng"), false));
     }
-    fields.push(Field::new("words", tr("Names and terms to recognize (optional)", "Tên riêng, thuật ngữ cần nghe đúng (không bắt buộc)"), Input::Text(tr("Nguyen Van A, Garmin...", "Nguyễn Văn A, Garmin...")), ""));
+    fields.push(Field::new("words", tr("Names and terms to recognize (optional)", "Tên riêng, thuật ngữ cần nghe đúng (không bắt buộc)"), Input::Text(tr("Jane Smith, Garmin...", "Nguyễn Văn A, Garmin...")), ""));
     fields
 }
 

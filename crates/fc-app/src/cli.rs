@@ -240,7 +240,7 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
         (Some(Action::Cut { .. }), _) => Action::Cut { files, segments, mode: cut_mode, merge: merge_segments },
         (Some(Action::Merge { .. }), _) if no_window && (files.len() < 2 || output.is_none()) => bail!("--merge --no-window needs --output and at least two files"),
         (Some(Action::Merge { .. }), _) => Action::Merge { files, output },
-        (Some(Action::Tool { id, .. }), _) if !fc_model::tools::available().any(|t| t.id == id) => {
+        (Some(Action::Tool { id, .. }), _) if fc_model::tools::find(&id).is_none() => {
             let close = fc_model::closest(&id, fc_model::tools::available().map(|t| t.id.to_owned()));
             bail!("unknown tool {id}{}", did_you_mean(&close, "--list-tools"))
         }

@@ -111,16 +111,60 @@ fn xml_text(xml: &str, prefix: u8) -> Result<String> {
     Ok(text)
 }
 
-/// Phần lớn chữ có dấu là dấu của tiếng Việt.
+/// Có đủ những chữ chỉ tiếng Việt mới dùng. Dấu như "ã", "é", "ô" thì tiếng Bồ Đào Nha, tiếng Pháp cũng có.
 pub fn is_vietnamese(text: &str) -> bool {
-    let marked = text.chars().filter(|c| crate::spelling::is_marked(*c)).take(2000).count();
+    let own = |c: &char| matches!(c, 'ă' | 'đ' | 'ơ' | 'ư' | 'Ă' | 'Đ' | 'Ơ' | 'Ư' | '\u{1ea0}'..='\u{1ef9}');
+    let marked = text.chars().filter(own).take(2000).count();
     let letters = text.chars().filter(|c| c.is_alphabetic()).take(20_000).count();
     marked * 25 > letters && marked > 1
+}
+
+/// Mã của tiếng trong văn bản. Chữ quá ít để đoán thì coi là tiếng của người dùng.
+pub fn language_of(text: &str) -> &'static str {
+    let sample: String = text.chars().take(20_000).collect();
+    let letters = sample.chars().filter(|c| c.is_alphabetic()).count();
+    let share = |from: char, to: char| sample.chars().filter(|c| (from..=to).contains(c)).count() * 10 > letters;
+    let own = fc_model::lang::current().spoken();
+    if letters == 0 {
+        own
+    } else if share('\u{3040}', '\u{30ff}') {
+        "ja"
+    } else if share('\u{ac00}', '\u{d7af}') {
+        "ko"
+    } else if share('\u{4e00}', '\u{9fff}') {
+        "zh"
+    } else if is_vietnamese(&sample) {
+        "vi"
+    } else {
+        // Chữ quá ít hoặc lạ: người dùng viết bằng chữ Latinh thì đoán là tiếng của họ; "Chào em" là tiếng Việt với người Việt.
+        fc_book::latin_language(&sample).unwrap_or_else(|| match own {
+            "vi" if sample.chars().any(crate::spelling::is_marked) => "vi",
+            "vi" | "zh" | "ja" | "ko" => "en",
+            _ => own,
+        })
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn languages_are_recognized() {
+        for (code, text) in [
+            ("en", "The price of rice was up, and the minister said that it is normal."),
+            ("id", "Harga beras naik, dan menteri mengatakan bahwa ini tidak untuk selamanya."),
+            ("pt", "O preço do café subiu e o ministro disse que não é uma surpresa para os produtores."),
+            ("es", "El precio del café subió y el ministro dijo que es una sorpresa para los productores."),
+            ("vi", "Giá gạo tăng, và bộ trưởng nói rằng điều này là bình thường."),
+            ("ja", "米の価格が上がりました。"),
+            ("zh", "大米的價格上漲了。"),
+            ("ko", "쌀 가격이 올랐습니다."),
+            ("en", "123"),
+        ] {
+            assert_eq!(language_of(text), code, "{text}");
+        }
+    }
 
     #[test]
     fn plain_text() {
