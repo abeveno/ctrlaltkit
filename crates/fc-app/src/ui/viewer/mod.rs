@@ -31,6 +31,7 @@ use super::paste::PasteKey;
 use super::tools::{finished, open, work};
 use super::{FAILURE, file_name, fonts, primary_button, show_in_folder};
 use crate::launch::{composed, launch};
+use crate::selection::{Asked, open_command};
 use canvas::Fit;
 pub use loader::Mode;
 use thumbs::Thumbs;
@@ -198,6 +199,7 @@ struct Viewer {
     /// Lúc con trỏ đứng yên, để giấu nó khi xem toàn màn hình.
     idle: Instant,
     allow_close: bool,
+    asked: Asked,
 }
 
 /// Một mục menu kèm phím tắt viết ở bên phải.
@@ -232,6 +234,7 @@ impl Viewer {
             title: String::new(),
             idle: Instant::now(),
             allow_close: false,
+            asked: Asked::new(context),
         };
         viewer.view.canvas.fit = viewer.preferences.fit;
         viewer.start(context, files);
@@ -1200,6 +1203,10 @@ fn key_list(ui: &mut egui::Ui) {
 
 impl eframe::App for Viewer {
     fn update(&mut self, context: &egui::Context, _frame: &mut eframe::Frame) {
+        if self.asked.now(context) {
+            let file = self.view.path.clone().filter(|p| p.exists());
+            self.report(open_command(file.as_slice()), "");
+        }
         let dropped: Vec<PathBuf> = context.input(|i| i.raw.dropped_files.iter().filter_map(|f| f.path.as_deref().map(composed)).collect());
         if !dropped.is_empty() {
             self.start(context, dropped);

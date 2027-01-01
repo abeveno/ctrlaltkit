@@ -5334,3 +5334,159 @@ msgstr "Windows hanya mengizinkan Anda sendiri yang mengubahnya, jadi tidak ada 
 
 msgid "Open Windows Settings"
 msgstr "Buka Pengaturan Windows"
+
+msgid "AI models to download or remove"
+msgstr "Model AI untuk diunduh atau dihapus"
+
+msgid "Add a folder..."
+msgstr "Tambah folder..."
+
+msgid "Cannot replace"
+msgstr "Tidak dapat mengganti"
+
+msgid "Capture a region"
+msgstr "Tangkap area"
+
+msgid "Capture a scrolling window"
+msgstr "Tangkap jendela bergulir"
+
+msgid "Capture the full screen"
+msgstr "Tangkap layar penuh"
+
+msgid "Choose a full path for the results of"
+msgstr "Pilih jalur lengkap untuk hasil dari"
+
+msgid "Command box"
+msgstr "Kotak perintah"
+
+msgid "Copied picture"
+msgstr "Gambar yang disalin"
+
+msgid "Copied text"
+msgstr "Teks yang disalin"
+
+msgid "Cut without re-encoding"
+msgstr "Potong tanpa enkode ulang"
+
+msgid "Download in the Components tab first"
+msgstr "Unduh dulu di tab Komponen"
+
+msgid "Downloads it from GitHub, checks it, installs it and opens Ctrl-Alt-Kit again. Your settings stay."
+msgstr "Mengunduhnya dari GitHub, memeriksanya, memasangnya, lalu membuka Ctrl-Alt-Kit lagi. Setelan Anda tetap."
+
+msgid "Drop a file into one of these folders and a recipe or a preset runs on it by itself. Files already there are left alone."
+msgstr "Taruh file di salah satu folder ini dan resep atau preset akan berjalan sendiri. File yang sudah ada tidak disentuh."
+
+msgid "Edit the picture"
+msgstr "Edit gambar"
+
+msgid "Make or edit recipes"
+msgstr "Buat atau edit resep"
+
+msgid "Merge without re-encoding"
+msgstr "Gabung tanpa enkode ulang"
+
+msgid "Move finished originals into a subfolder"
+msgstr "Pindahkan file asli yang selesai ke subfolder"
+
+msgid "No file selected"
+msgstr "Tidak ada file dipilih"
+
+msgid "Not these"
+msgstr "Bukan ini"
+
+msgid "Nothing matches."
+msgstr "Tidak ada yang cocok."
+
+msgid "Open in the main window"
+msgstr "Buka di jendela utama"
+
+msgid "Originals"
+msgstr "File asli"
+
+msgid "Put results in"
+msgstr "Simpan hasil di"
+
+msgid "Recent"
+msgstr "Terbaru"
+
+msgid "Recipe"
+msgstr "Resep"
+
+msgid "Results"
+msgstr "Hasil"
+
+msgid "Start it"
+msgstr "Jalankan"
+
+msgid "Start it with Windows"
+msgstr "Jalankan bersama Windows"
+
+msgid "Stop watching (nothing is deleted)"
+msgstr "Berhenti memantau (tidak ada yang dihapus)"
+
+msgid "The background program is not running, so nothing is watched."
+msgstr "Program latar belakang tidak berjalan, jadi tidak ada yang dipantau."
+
+msgid "The background program is running."
+msgstr "Program latar belakang sedang berjalan."
+
+msgid "The downloaded file is damaged. Nothing was changed; try again."
+msgstr "File yang diunduh rusak. Tidak ada yang diubah; coba lagi."
+
+msgid "The work stopped unexpectedly."
+msgstr "Pekerjaan berhenti tiba-tiba."
+
+msgid "This folder does not exist."
+msgstr "Folder ini tidak ada."
+
+msgid "This folder is already in the list."
+msgstr "Folder ini sudah ada dalam daftar."
+
+msgid "This preset no longer exists."
+msgstr "Preset ini sudah tidak ada."
+
+msgid "This recipe no longer exists."
+msgstr "Resep ini sudah tidak ada."
+
+msgid "This version cannot be installed automatically. Use the download page."
+msgstr "Versi ini tidak dapat dipasang otomatis. Gunakan halaman unduhan."
+
+msgid "Tool"
+msgstr "Alat"
+
+msgid "Type what you want to do. While the hidden toolbar is on, the shortcut works anywhere, with the files you have selected."
+msgstr "Ketik apa yang ingin Anda lakukan. Selama bilah alat tersembunyi aktif, pintasan ini berfungsi di mana saja dengan file yang Anda pilih."
+
+msgid "Update now"
+msgstr "Perbarui sekarang"
+
+msgid "Updated to version"
+msgstr "Diperbarui ke versi"
+
+msgid "Watch this folder"
+msgstr "Pantau folder ini"
+
+msgid "Watched folders"
+msgstr "Folder yang dipantau"
+
+msgid "What do you want to do with it?"
+msgstr "Apa yang ingin Anda lakukan dengannya?"
+
+msgid "What do you want to do?"
+msgstr "Apa yang ingin Anda lakukan?"
+
+msgid "What is new"
+msgstr "Yang baru"
+
+msgid "choose this file in the Recipes tab first"
+msgstr "pilih dulu file ini di tab Resep"
+
+msgid "failed"
+msgstr "gagal"
+
+msgid "files done"
+msgstr "file selesai"
+
+msgid "↑ ↓ choose    Enter open    Esc close"
+msgstr "↑ ↓ pilih    Enter buka    Esc tutup"

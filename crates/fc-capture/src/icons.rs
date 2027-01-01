@@ -20,6 +20,7 @@ pub fn mode(mode: Mode) -> &'static str {
         Mode::Ruler => r#"<path d="M3 16L16 3l5 5L8 21zM7 12l2 2M10 9l3 3M13 6l2 2"/>"#,
         Mode::Crosshair => r#"<circle cx="12" cy="12" r="6"/><path d="M12 2v7M12 15v7M2 12h7M15 12h7"/>"#,
         Mode::Focus => r#"<rect x="7" y="8" width="10" height="8"/><path d="M3 3l2.500 2.500M21 3l-2.500 2.500M3 21l2.500-2.500M21 21l-2.500-2.500"/>"#,
+        Mode::Command => r#"<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10l2.5 2L6 14M11 14h5"/>"#,
         Mode::TogglePanel => r#"<rect x="3" y="4" width="18" height="6" rx="1.500"/><path d="M9 17l3-3 3 3M12 14v7"/>"#,
     }
 }

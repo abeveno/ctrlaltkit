@@ -1,12 +1,14 @@
 ﻿# Build bản release, gom vào dist, rồi tạo bộ cài và bản portable trong release.
 #   powershell -ExecutionPolicy Bypass -File scripts\package.ps1 [-Ffmpeg C:\...\ffmpeg.exe] [-MakeNsis C:\...\makensis.exe]
-param([string]$Ffmpeg, [string]$MakeNsis)
+# -Only Build dừng khi dist đã đủ file, -Only Pack đóng gói dist có sẵn: giữa hai bước là chỗ để ký số.
+param([string]$Ffmpeg, [string]$MakeNsis, [ValidateSet('', 'Build', 'Pack')][string]$Only = '')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $dist = Join-Path $root 'dist'
 $release = Join-Path $root 'release'
 $version = [regex]::Match([IO.File]::ReadAllText((Join-Path $root 'Cargo.toml')), '(?m)^version = "([^"]+)"').Groups[1].Value
 
+if ($Only -ne 'Pack') {
 cargo build --release --workspace --manifest-path (Join-Path $root 'Cargo.toml')
 if ($LASTEXITCODE -ne 0) { throw 'cargo build failed' }
 
@@ -41,6 +43,8 @@ $makeappx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64
 if (-not $makeappx) { throw 'makeappx.exe not found. Install the Windows SDK.' }
 & $makeappx.FullName pack /o /nv /d (Join-Path $root 'installer\msix') /p (Join-Path $dist 'FileConverterMenu.msix') | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'makeappx failed' }
+}
+if ($Only -eq 'Build') { return }
 
 New-Item -ItemType Directory -Force $release | Out-Null
 $files = 'CtrlAltKit.exe', 'FileConverterShell.dll', 'FileConverterMenu.msix', 'ffmpeg.exe', 'LICENSE.md', 'ffmpeg-LICENSE.txt', 'ffmpeg-README.txt' |

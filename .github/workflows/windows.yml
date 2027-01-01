@@ -1,0 +1,127 @@
+# Dựng bộ cài và bản portable cho Windows trên máy của GitHub, và ký số nếu đã nối với SignPath (docs/signing.md).
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+  # Cùng bản ffmpeg với các bản phát hành trước.
+  FFMPEG_URL: https://github.com/GyanD/codexffmpeg/releases/download/7.1.1/ffmpeg-7.1.1-full_build.zip
+  FFMPEG_EXE_SHA256: b1383f5d07470d503edecdaee4bddc5891e986e916a698299b357f79cfe445fd
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: Rust
+        run: |
+          rustup toolchain install 1.87.0 --profile minimal
+          rustup default 1.87.0
+      # Các crate không cần ffmpeg, Office hay màn hình.
+      - run: cargo test --locked -p fc-model -p fc-book -p fc-app -p fc-shell
+
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      # Để SignPath đọc được file đã dựng.
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Rust
+        run: |
+          rustup toolchain install 1.87.0 --profile minimal
+          rustup default 1.87.0
+
+      - name: ffmpeg
+        run: |
+          curl.exe -fsSL --retry 3 -o "$env:RUNNER_TEMP\ffmpeg.zip" $env:FFMPEG_URL
+          Expand-Archive "$env:RUNNER_TEMP\ffmpeg.zip" "$env:RUNNER_TEMP\ffmpeg"
+          $exe = (Get-ChildItem "$env:RUNNER_TEMP\ffmpeg" -Recurse -Filter ffmpeg.exe).FullName
+          if ((Get-FileHash $exe).Hash -ne $env:FFMPEG_EXE_SHA256) { throw 'unexpected ffmpeg.exe' }
+          "FFMPEG=$exe" >> $env:GITHUB_ENV
+
+      - name: NSIS
+        run: choco install nsis -y --no-progress
+
+      - name: Build
+        run: scripts\package.ps1 -Only Build -Ffmpeg $env:FFMPEG
+
+      - name: Programs to sign
+        id: programs
+        if: vars.SIGNPATH_ORGANIZATION_ID != '' && github.ref_type == 'tag'
+        uses: actions/upload-artifact@v6
+        with:
+          name: programs-unsigned
+          path: |
+            dist/CtrlAltKit.exe
+            dist/FileConverterShell.dll
+
+      - name: Sign the programs
+        if: steps.programs.outputs.artifact-id
+        uses: SignPath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ctrlaltkit
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: programs
+          github-artifact-id: ${{ steps.programs.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 14400
+          output-artifact-directory: signed
+
+      - name: Use the signed programs
+        if: steps.programs.outputs.artifact-id
+        run: Copy-Item signed\CtrlAltKit.exe, signed\FileConverterShell.dll dist -Force
+
+      - name: Package
+        run: scripts\package.ps1 -Only Pack
+
+      - name: Installer to sign
+        id: installer
+        if: steps.programs.outputs.artifact-id
+        uses: actions/upload-artifact@v6
+        with:
+          name: installer-unsigned
+          path: release/*-setup.exe
+
+      - name: Sign the installer
+        if: steps.installer.outputs.artifact-id
+        uses: SignPath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ctrlaltkit
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.installer.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 14400
+          output-artifact-directory: release
+
+      - name: Checksums
+        run: Get-ChildItem release\*.exe, release\*.zip | Get-FileHash | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Tee-Object release\SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: CtrlAltKit-windows-x64
+          path: |
+            release/*.exe
+            release/*.zip
+            release/SHA256SUMS.txt

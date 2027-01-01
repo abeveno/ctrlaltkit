@@ -36,6 +36,11 @@ use std::path::PathBuf;
 
 use anyhow::{Result, bail};
 use fc_capture::tr;
+/// Tên một thứ tiếng theo mã dùng trong các công cụ (`vi`, `en-us`).
+pub fn language_name(code: &str) -> String {
+    dub::languages::find(code).map_or_else(|| code.to_owned(), |l| l.label())
+}
+
 pub use fc_cut::Control;
 
 pub use form::{Field, Input, Values};

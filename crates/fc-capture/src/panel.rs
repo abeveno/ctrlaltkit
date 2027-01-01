@@ -54,10 +54,18 @@ pub struct Actions {
     pub settings: Arc<dyn Fn() + Send + Sync>,
     pub record: Arc<dyn Fn() + Send + Sync>,
     pub converter: Arc<dyn Fn() + Send + Sync>,
+    pub command: Arc<dyn Fn() + Send + Sync>,
 }
 
 fn existing() -> Option<HWND> {
     unsafe { FindWindowW(PCWSTR::null(), TITLE) }.ok().filter(|w| !w.is_invalid())
+}
+
+/// Mã tiến trình của thanh công cụ đang chạy.
+pub fn process() -> Option<u32> {
+    let mut process = 0;
+    unsafe { windows::Win32::UI::WindowsAndMessaging::GetWindowThreadProcessId(existing()?, Some(&mut process)) };
+    (process != 0).then_some(process)
 }
 
 fn post(message: u32, value: usize) -> bool {
@@ -572,6 +580,8 @@ impl Panel {
             Some(key) => format!("{}\t{}", mode.name(), key.text()),
             None => mode.name().to_owned(),
         };
+        menu.item(300 + Mode::Command as usize, &title(Mode::Command), false);
+        menu.separator();
         for mode in [Mode::ActiveWindow, Mode::Object, Mode::Region, Mode::Freehand, Mode::FullScreen, Mode::Scrolling, Mode::Fixed, Mode::Repeat, Mode::Text, Mode::Clipboard] {
             menu.item(300 + mode as usize, &title(mode), false);
         }
@@ -657,6 +667,9 @@ impl Panel {
         if mode == Mode::TogglePanel {
             let hidden = !self.config.panel.visible || self.hidden > 0.5;
             return self.set_visible(hidden);
+        }
+        if mode == Mode::Command {
+            return (self.actions.command)();
         }
         if Config::modified() != self.modified {
             self.reload();

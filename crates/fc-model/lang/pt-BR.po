@@ -5306,3 +5306,159 @@ msgstr "O Windows só permite que você mesmo altere estes tipos, então nenhum 
 
 msgid "Open Windows Settings"
 msgstr "Abrir as Configurações do Windows"
+
+msgid "AI models to download or remove"
+msgstr "Modelos de IA para baixar ou remover"
+
+msgid "Add a folder..."
+msgstr "Adicionar pasta..."
+
+msgid "Cannot replace"
+msgstr "Não foi possível substituir"
+
+msgid "Capture a region"
+msgstr "Capturar uma região"
+
+msgid "Capture a scrolling window"
+msgstr "Capturar janela com rolagem"
+
+msgid "Capture the full screen"
+msgstr "Capturar a tela inteira"
+
+msgid "Choose a full path for the results of"
+msgstr "Escolha um caminho completo para os resultados de"
+
+msgid "Command box"
+msgstr "Caixa de comando"
+
+msgid "Copied picture"
+msgstr "Imagem copiada"
+
+msgid "Copied text"
+msgstr "Texto copiado"
+
+msgid "Cut without re-encoding"
+msgstr "Cortar sem recodificar"
+
+msgid "Download in the Components tab first"
+msgstr "Baixe antes na guia Componentes"
+
+msgid "Downloads it from GitHub, checks it, installs it and opens Ctrl-Alt-Kit again. Your settings stay."
+msgstr "Baixa do GitHub, verifica, instala e abre o Ctrl-Alt-Kit de novo. Suas configurações são mantidas."
+
+msgid "Drop a file into one of these folders and a recipe or a preset runs on it by itself. Files already there are left alone."
+msgstr "Coloque um arquivo em uma destas pastas e uma receita ou predefinição é executada sozinha. Os arquivos que já estavam lá não são alterados."
+
+msgid "Edit the picture"
+msgstr "Editar a imagem"
+
+msgid "Make or edit recipes"
+msgstr "Criar ou editar receitas"
+
+msgid "Merge without re-encoding"
+msgstr "Juntar sem recodificar"
+
+msgid "Move finished originals into a subfolder"
+msgstr "Mover os originais concluídos para uma subpasta"
+
+msgid "No file selected"
+msgstr "Nenhum arquivo selecionado"
+
+msgid "Not these"
+msgstr "Não estes"
+
+msgid "Nothing matches."
+msgstr "Nada corresponde."
+
+msgid "Open in the main window"
+msgstr "Abrir na janela principal"
+
+msgid "Originals"
+msgstr "Originais"
+
+msgid "Put results in"
+msgstr "Salvar resultados em"
+
+msgid "Recent"
+msgstr "Recentes"
+
+msgid "Recipe"
+msgstr "Receita"
+
+msgid "Results"
+msgstr "Resultados"
+
+msgid "Start it"
+msgstr "Iniciar"
+
+msgid "Start it with Windows"
+msgstr "Iniciar com o Windows"
+
+msgid "Stop watching (nothing is deleted)"
+msgstr "Parar de monitorar (nada é excluído)"
+
+msgid "The background program is not running, so nothing is watched."
+msgstr "O programa em segundo plano não está em execução, então nada é monitorado."
+
+msgid "The background program is running."
+msgstr "O programa em segundo plano está em execução."
+
+msgid "The downloaded file is damaged. Nothing was changed; try again."
+msgstr "O arquivo baixado está corrompido. Nada foi alterado; tente de novo."
+
+msgid "The work stopped unexpectedly."
+msgstr "O trabalho parou inesperadamente."
+
+msgid "This folder does not exist."
+msgstr "Esta pasta não existe."
+
+msgid "This folder is already in the list."
+msgstr "Esta pasta já está na lista."
+
+msgid "This preset no longer exists."
+msgstr "Esta predefinição não existe mais."
+
+msgid "This recipe no longer exists."
+msgstr "Esta receita não existe mais."
+
+msgid "This version cannot be installed automatically. Use the download page."
+msgstr "Esta versão não pode ser instalada automaticamente. Use a página de download."
+
+msgid "Tool"
+msgstr "Ferramenta"
+
+msgid "Type what you want to do. While the hidden toolbar is on, the shortcut works anywhere, with the files you have selected."
+msgstr "Digite o que quer fazer. Com a barra oculta ativada, o atalho funciona em qualquer lugar, com os arquivos selecionados."
+
+msgid "Update now"
+msgstr "Atualizar agora"
+
+msgid "Updated to version"
+msgstr "Atualizado para a versão"
+
+msgid "Watch this folder"
+msgstr "Monitorar esta pasta"
+
+msgid "Watched folders"
+msgstr "Pastas monitoradas"
+
+msgid "What do you want to do with it?"
+msgstr "O que você quer fazer com isso?"
+
+msgid "What do you want to do?"
+msgstr "O que você quer fazer?"
+
+msgid "What is new"
+msgstr "Novidades"
+
+msgid "choose this file in the Recipes tab first"
+msgstr "escolha antes este arquivo na guia Receitas"
+
+msgid "failed"
+msgstr "com falha"
+
+msgid "files done"
+msgstr "arquivos concluídos"
+
+msgid "↑ ↓ choose    Enter open    Esc close"
+msgstr "↑ ↓ escolher    Enter abrir    Esc fechar"

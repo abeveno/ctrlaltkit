@@ -32,6 +32,7 @@ use super::viewer::view::{View, clean_inside, extract_one};
 use super::viewer::{self, Mode, date, file_tools, save_json};
 use super::{FAILURE, SUCCESS, file_name, fonts, primary_button, show_in_folder};
 use crate::launch::{composed, is_video, launch};
+use crate::selection::{Asked, open_command};
 use jobs::Job;
 use pane::{Happened, Order, Pane, Place};
 
@@ -172,6 +173,7 @@ struct Manager {
     always: bool,
     allow_close: bool,
     title: String,
+    asked: Asked,
 }
 
 fn item_button(ui: &mut egui::Ui, text: &str, key: &str) -> bool {
@@ -266,6 +268,7 @@ impl Manager {
             always: false,
             allow_close: false,
             title: String::new(),
+            asked: Asked::new(context),
         }
     }
 
@@ -1191,6 +1194,12 @@ fn key_list(ui: &mut egui::Ui) {
 impl eframe::App for Manager {
     fn update(&mut self, context: &egui::Context, _frame: &mut eframe::Frame) {
         self.poll(context);
+        if self.asked.now(context) {
+            // File trong file nén chưa có trên ổ đĩa nên không đưa cho công cụ được.
+            let inside = self.pane().folder().is_none();
+            let paths: Vec<PathBuf> = if inside { Vec::new() } else { self.pane().here().chosen().into_iter().map(|i| i.path).collect() };
+            self.report(open_command(&paths));
+        }
         if context.input(|i| i.viewport().close_requested()) && !self.allow_close && !self.jobs.is_empty() {
             context.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             self.dialog = Some(Dialog::Busy);

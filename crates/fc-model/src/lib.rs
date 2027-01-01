@@ -11,6 +11,7 @@ pub mod recipe;
 pub mod settings;
 pub mod shell;
 pub mod tools;
+pub mod watch;
 
 pub use formats::{Category, OutputType};
 pub use preset::{PostAction, Preset, keys};

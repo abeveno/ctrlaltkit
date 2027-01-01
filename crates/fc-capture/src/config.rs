@@ -28,13 +28,14 @@ pub enum Mode {
     Crosshair,
     Focus,
     TogglePanel,
+    Command,
 }
 
 impl Mode {
-    pub const ALL: [Mode; 17] = [
+    pub const ALL: [Mode; 18] = [
         Mode::ActiveWindow, Mode::Object, Mode::Region, Mode::Freehand, Mode::FullScreen, Mode::Scrolling, Mode::Fixed,
         Mode::Repeat, Mode::Text, Mode::Clipboard, Mode::Record, Mode::ColorPicker, Mode::Magnifier, Mode::Ruler,
-        Mode::Crosshair, Mode::Focus, Mode::TogglePanel,
+        Mode::Crosshair, Mode::Focus, Mode::TogglePanel, Mode::Command,
     ];
 
     pub fn name(self) -> &'static str {
@@ -56,6 +57,7 @@ impl Mode {
             Mode::Crosshair => tr("Crosshair", "Đường ngắm"),
             Mode::Focus => tr("Focus", "Làm nổi một vùng"),
             Mode::TogglePanel => tr("Show or hide the toolbar", "Hiện hoặc ẩn thanh công cụ"),
+            Mode::Command => tr("Command box", "Ô lệnh"),
         }
     }
 
@@ -79,6 +81,7 @@ impl Mode {
             Mode::Crosshair => "crosshair",
             Mode::Focus => "focus",
             Mode::TogglePanel => "panel",
+            Mode::Command => "command",
         }
     }
 
@@ -326,6 +329,9 @@ impl Default for Panel {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
+    /// Thế hệ phím tắt mặc định mà file này đã nhận. File cũ không ghi gì nên phải đọc ra 0.
+    #[serde(default)]
+    pub generation: u32,
     pub destination: Destination,
     pub copy_always: bool,
     /// Rỗng là thư mục Ảnh\Screenshots.
@@ -358,6 +364,7 @@ impl Default for Config {
         const PRINT: u32 = 0x2c;
         let key = |modifiers| Hotkey { modifiers, key: PRINT };
         Config {
+            generation: KEY_GENERATION,
             destination: Destination::Editor,
             copy_always: false,
             folder: String::new(),
@@ -383,6 +390,7 @@ impl Default for Config {
                 (Mode::Scrolling, key(1 | 2)),
                 (Mode::Repeat, key(1 | 2 | 4)),
                 (Mode::Record, key(2 | 4)),
+                (Mode::Command, COMMAND_KEY),
             ],
             panel: Panel::default(),
             recorder: Recorder::default(),
@@ -393,6 +401,12 @@ impl Default for Config {
     }
 }
 
+/// Tăng khi có phím tắt mặc định mới; `add_new_keys` bổ sung cho thiết lập cũ.
+const KEY_GENERATION: u32 = 1;
+
+/// Ctrl+Alt+K, đúng như tên ứng dụng.
+const COMMAND_KEY: Hotkey = Hotkey { modifiers: 1 | 2, key: 0x4b };
+
 fn path() -> Option<PathBuf> {
     Some(fc_model::settings::user_settings_path()?.with_file_name("Capture.json"))
 }
@@ -400,7 +414,17 @@ fn path() -> Option<PathBuf> {
 impl Config {
     pub fn load() -> Config {
         let text = path().and_then(|p| std::fs::read_to_string(p).ok());
-        text.and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default()
+        let mut config: Config = text.and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
+        config.add_new_keys();
+        config
+    }
+
+    /// Bổ sung một lần; người dùng bỏ đi rồi thì thôi. Phím đang dùng cho việc khác thì không giành.
+    fn add_new_keys(&mut self) {
+        if self.generation < 1 && !self.hotkeys.iter().any(|(mode, key)| *mode == Mode::Command || *key == COMMAND_KEY) {
+            self.hotkeys.push((Mode::Command, COMMAND_KEY));
+        }
+        self.generation = KEY_GENERATION;
     }
 
     pub fn save(&self) -> Result<()> {
@@ -462,6 +486,20 @@ mod tests {
         assert!(!config.panel.auto_hide && config.panel.visible);
         let text = serde_json::to_string(&Config::default()).unwrap();
         assert_eq!(serde_json::from_str::<Config>(&text).unwrap(), Config::default());
+    }
+
+    #[test]
+    fn older_settings_get_the_command_key_once() {
+        let mut old: Config = serde_json::from_str(r#"{"hotkeys":[]}"#).unwrap();
+        assert_eq!(old.generation, 0);
+        old.add_new_keys();
+        assert_eq!(old.hotkey(Mode::Command).unwrap().text(), "Ctrl+Alt+K");
+        old.hotkeys.clear();
+        old.add_new_keys();
+        assert!(old.hotkeys.is_empty());
+        let mut taken: Config = serde_json::from_str(r#"{"hotkeys":[["Region",{"modifiers":3,"key":75}]]}"#).unwrap();
+        taken.add_new_keys();
+        assert_eq!(taken.hotkeys.len(), 1);
     }
 
     #[test]

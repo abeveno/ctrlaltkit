@@ -2,6 +2,17 @@
 
 [English](CHANGELOG.md) · **Tiếng Việt**
 
+## 0.16.0
+
+Gõ điều bạn muốn làm, và để thư mục tự làm việc.
+
+- **Ô lệnh**: chọn file trong Explorer, bấm Ctrl + Alt + K rồi gõ điều muốn làm, ví dụ *nén*, *mp3* hay *xoá nền*. Ô này chỉ gợi ý việc hợp với các file đó, hiểu tiếng Việt có dấu lẫn không dấu, và đưa việc bạn hay dùng lên đầu. Không chọn file nào thì làm với ảnh hoặc chữ vừa chép. Phím tắt cần thanh công cụ ẩn đang bật; nút *Ô lệnh* trong cửa sổ chính thì lúc nào cũng dùng được.
+- **Thư mục tự làm việc** (*Cài đặt > Thư mục tự làm việc*): thả file vào thư mục là quy trình hoặc preset tự chạy. File có sẵn từ trước thì không đụng tới, file đang tải dở thì chờ tải xong, và file gốc có thể tự chuyển vào thư mục con khi xong. Chương trình nền phải đang chạy.
+- **Cập nhật ngay**: ứng dụng tải bản mới từ GitHub, kiểm tra SHA-256, cài rồi tự mở lại. Có từ bản này trở đi, nên riêng bản 0.16.0 bạn vẫn lấy ở trang tải về.
+- Quy trình đặt được kết quả vào thư mục bạn chọn.
+- Dòng lệnh: `--command`, `--watch-folders`.
+- Thêm [trang quyền riêng tư](PRIVACY.md) (tiếng Anh): mọi kết nối mạng của ứng dụng và lý do.
+
 ## 0.15.0
 
 Bấm đúp vào file là mở bằng trình xem.

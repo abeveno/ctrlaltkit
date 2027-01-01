@@ -29,6 +29,11 @@ pub fn clipboard_image() -> Option<RgbaImage> {
     [PNG, "public.tiff"].iter().find_map(|kind| Some(image::load_from_memory(&platform::take_from_clipboard(kind)?).ok()?.into_rgba8()))
 }
 
+/// Chữ trong clipboard.
+pub fn clipboard_text() -> Option<String> {
+    String::from_utf8(platform::take_from_clipboard(TEXT)?).ok().filter(|t| !t.trim().is_empty())
+}
+
 /// Các file đang được chép trong Finder.
 pub fn clipboard_files() -> Vec<PathBuf> {
     platform::files_from_clipboard()

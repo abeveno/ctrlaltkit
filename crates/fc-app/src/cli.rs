@@ -12,6 +12,7 @@ Usage:
   CtrlAltKit.exe                                       open the main window
   CtrlAltKit.exe --open <files>                        open the main window with these files
   CtrlAltKit.exe --conversion-preset <name> <files>    convert files
+  CtrlAltKit.exe --command [files]                     open the command box: type what to do
   CtrlAltKit.exe --settings                            edit presets
   CtrlAltKit.exe --view <files or folder>              open the viewer
   CtrlAltKit.exe --files [left] [right]                open the two-pane file manager
@@ -41,6 +42,8 @@ Options:
   --list-recipes                print the recipes and their steps
   --recipes                     open Settings > Recipes
   --list-tools                  print the tools and their options
+  --watch-folders               choose the folders that work by themselves
+  --watch                       watch those folders without the capture toolbar
   --capture-settings            capture and recording settings
   --record [--start-at HH:MM]   record right away with the saved settings
   --default-apps                choose the file types that open in the viewer
@@ -61,7 +64,15 @@ Options:
 pub enum Action {
     /// Cửa sổ chính, có sẵn các file này.
     Home(Vec<PathBuf>),
+    /// Cửa sổ chính, mở lại sau khi tự cập nhật.
+    Updated,
+    /// Ô gõ điều muốn làm. `ask`: lấy file đang chọn ở cửa sổ phía trước.
+    Command { files: Vec<PathBuf>, ask: bool },
     Settings,
+    /// Thư mục tự làm việc, trong cài đặt.
+    WatchFolders,
+    /// Theo dõi các thư mục đó mà không có thanh chụp màn hình.
+    Watch,
     /// Trang chọn loại file mở bằng trình xem khi bấm đúp.
     DefaultApps,
     /// Trả lại mọi loại file đã nhận, khi gỡ cài đặt.
@@ -81,7 +92,7 @@ pub enum Action {
     Merge { files: Vec<PathBuf>, output: Option<PathBuf> },
     Tool { id: String, files: Vec<PathBuf>, values: Vec<(String, String)> },
     ListTools,
-    Recipe { name: String, files: Vec<PathBuf> },
+    Recipe { name: String, files: Vec<PathBuf>, folder: Option<PathBuf> },
     ListRecipes,
     /// Trang tạo và sửa quy trình.
     Recipes,
@@ -105,6 +116,9 @@ pub enum Action {
 pub struct Options {
     pub action: Action,
     pub no_window: bool,
+    /// Ghi kết quả ra file này, cho thư mục tự làm việc.
+    #[cfg_attr(not(windows), allow(dead_code))]
+    pub report: Option<PathBuf>,
 }
 
 pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
@@ -123,6 +137,8 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
     let mut cut_mode = CutMode::Keyframe;
     let mut merge_segments = false;
     let mut values = Vec::new();
+    let mut ask = true;
+    let mut report = None;
 
     while let Some(argument) = arguments.next() {
         let Some(option) = argument.to_str().and_then(|a| a.strip_prefix("--")) else {
@@ -152,14 +168,22 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
                 action = Some(Action::CaptureNow(mode));
             }
             "capture-settings" => action = Some(Action::CaptureSettings),
+            "updated" => action = Some(Action::Updated),
             "open" => action = Some(Action::Home(Vec::new())),
+            "command" => action = Some(Action::Command { files: Vec::new(), ask: true }),
+            // Chỉ dùng thứ đang có trong clipboard.
+            "clipboard" => ask = false,
+            "watch-folders" => action = Some(Action::WatchFolders),
+            "watch" => action = Some(Action::Watch),
+            // Ghi lại kết quả để chương trình gọi nó đọc.
+            "report" => report = Some(PathBuf::from(value()?)),
             "view" => action = Some(Action::View(Vec::new())),
             "files" => action = Some(Action::Files(Vec::new())),
             "edit" | "edit-captured" => action = Some(Action::Edit { files: Vec::new(), captured: option == "edit-captured", title: String::new() }),
             "cut" => action = Some(Action::Cut { files: Vec::new(), segments: None, mode: cut_mode, merge: false }),
             "merge" => action = Some(Action::Merge { files: Vec::new(), output: None }),
             "tool" => action = Some(Action::Tool { id: value()?.to_string_lossy().into_owned(), files: Vec::new(), values: Vec::new() }),
-            "recipe" => action = Some(Action::Recipe { name: value()?.to_string_lossy().into_owned(), files: Vec::new() }),
+            "recipe" => action = Some(Action::Recipe { name: value()?.to_string_lossy().into_owned(), files: Vec::new(), folder: None }),
             "list-recipes" => action = Some(Action::ListRecipes),
             "recipes" => action = Some(Action::Recipes),
             "option" => {
@@ -208,6 +232,7 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
         (Some(Action::RegisterShell { .. }), _) => Action::RegisterShell { top_level },
         (Some(Action::Capture { .. }), _) => Action::Capture { background },
         (Some(Action::Home(_)), _) => Action::Home(files),
+        (Some(Action::Command { .. }), _) => Action::Command { files, ask },
         (Some(Action::View(_)), _) => Action::View(files),
         (Some(Action::Files(_)), _) => Action::Files(files),
         (Some(Action::Edit { captured, .. }), _) => Action::Edit { files, captured, title },
@@ -220,7 +245,7 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
             bail!("unknown tool {id}{}", did_you_mean(&close, "--list-tools"))
         }
         (Some(Action::Tool { .. } | Action::Recipe { .. }), _) if files.is_empty() => bail!("no input file"),
-        (Some(Action::Recipe { name, .. }), _) => Action::Recipe { name, files },
+        (Some(Action::Recipe { name, .. }), _) => Action::Recipe { name, files, folder },
         (Some(Action::Tool { id, .. }), _) => Action::Tool { id, files, values },
         (Some(Action::Pin { file, .. }), _) => Action::Pin { file, title },
         (Some(Action::Record { .. }), _) => Action::Record { start_at },
@@ -230,7 +255,7 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
         (None, None) if files.is_empty() => Action::Home(files),
         (None, None) => bail!("--conversion-preset is required to convert files"),
     };
-    Ok(Options { action, no_window })
+    Ok(Options { action, no_window, report })
 }
 
 pub fn did_you_mean(names: &[String], list: &str) -> String {
@@ -273,6 +298,7 @@ mod tests {
         assert_eq!(run(&[]).unwrap().action, Action::Home(vec![]));
         assert_eq!(run(&["--open", "a.wav", "b"]).unwrap().action, Action::Home(vec!["a.wav".into(), "b".into()]));
         assert_eq!(run(&["--view", "a.wav", "b"]).unwrap().action, Action::View(vec!["a.wav".into(), "b".into()]));
+        assert_eq!(run(&["--command", "a.wav"]).unwrap().action, Action::Command { files: vec!["a.wav".into()], ask: true });
         assert_eq!(run(&["--files"]).unwrap().action, Action::Files(vec![]));
         assert_eq!(run(&["--default-apps"]).unwrap().action, Action::DefaultApps);
         assert_eq!(run(&["--forget-file-types"]).unwrap().action, Action::ForgetFileTypes);
@@ -313,7 +339,7 @@ mod tests {
         assert!(run(&["--tool", "nope", "a.txt"]).is_err());
         assert!(run(&["--tool", "pdf-mege", "a.pdf"]).unwrap_err().to_string().contains("pdf-merge"));
         assert!(run(&["--tool", "qr"]).is_err());
-        assert_eq!(run(&["--recipe", "Video dọc", "a.mp4"]).unwrap().action, Action::Recipe { name: "Video dọc".into(), files: vec!["a.mp4".into()] });
+        assert_eq!(run(&["--recipe", "Video dọc", "a.mp4"]).unwrap().action, Action::Recipe { name: "Video dọc".into(), files: vec!["a.mp4".into()], folder: None });
         assert!(run(&["--recipe", "Video dọc"]).is_err());
         assert!(run(&["--tool", "qr", "a.txt", "--option", "text"]).is_err());
     }

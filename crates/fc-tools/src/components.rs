@@ -892,7 +892,7 @@ impl<'a> Store<'a> {
     }
 }
 
-fn is_intact(path: &Path, sha256: &str, control: &Control) -> Result<bool> {
+pub(crate) fn is_intact(path: &Path, sha256: &str, control: &Control) -> Result<bool> {
     let mut file = File::open(path)?;
     let mut hash = Sha256::new();
     let mut buffer = vec![0u8; 1 << 20];

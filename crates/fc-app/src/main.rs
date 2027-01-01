@@ -3,6 +3,7 @@
 #[cfg(windows)]
 mod capture;
 mod cli;
+mod command;
 #[cfg(windows)]
 mod default_apps;
 mod i18n;
@@ -10,11 +11,14 @@ mod ipc;
 mod launch;
 #[cfg(windows)]
 mod registry;
+mod selection;
 #[cfg_attr(not(windows), path = "finder_menu.rs")]
 mod shell_menu;
 #[cfg(windows)]
 mod top_menu;
 mod ui;
+#[cfg(windows)]
+mod watch;
 
 use std::io::Write;
 use std::path::Path;
@@ -92,6 +96,7 @@ fn main() -> ExitCode {
         Action::Edit { files, captured, title } => {
             ui::editor::run(files.into_iter().map(|f| ipc::Item { path: absolute(f), captured, title: title.clone() }).collect())
         }
+        Action::Command { files, ask } => ui::command::run(files.into_iter().map(absolute).collect(), ask),
         Action::View(files) => ui::viewer::run(files.into_iter().map(absolute).collect()),
         Action::Files(places) => ui::files::run(places.into_iter().map(absolute).collect()),
         Action::EditVideo(file) => ui::video::run(absolute(file)),
@@ -108,14 +113,25 @@ fn main() -> ExitCode {
             let files = files.into_iter().map(absolute).collect();
             if options.no_window { tool_without_window(&id, files, values) } else { ui::tools::run(&id, files, values) }
         }
-        Action::Recipe { name, files } => {
+        Action::Recipe { name, files, folder } => {
             let Some(recipe) = fc_model::recipe::find(&settings.recipes, &name) else {
                 let close = fc_model::closest(&name, settings.recipes.iter().map(|r| r.title().to_owned()));
                 print_error(&format!("Unknown recipe: {name}{}", cli::did_you_mean(&close, "--list-recipes")));
                 return ExitCode::from(2);
             };
             let files: Vec<_> = files.into_iter().map(absolute).collect();
-            if options.no_window { print_report(fc_tools::recipe::run(recipe, &files, &Default::default())) } else { ui::tools::run_recipe(recipe.clone(), files) }
+            if options.no_window {
+                let result = fc_tools::recipe::run(recipe, &files, folder.map(absolute).as_deref(), &Default::default());
+                #[cfg(windows)]
+                if let Some(path) = &options.report {
+                    match &result {
+                        Ok(r) => watch::Outcome { files: r.files.clone(), failed: r.failed.clone(), errors: r.errors.clone() },
+                        Err(error) => watch::Outcome { failed: files.clone(), errors: vec![format!("{error:#}")], ..Default::default() },
+                    }
+                    .save(path);
+                }
+                print_report(result)
+            } else { ui::tools::run_recipe(recipe.clone(), files) }
         }
         Action::ListRecipes => {
             let line = |r: &fc_model::Recipe| format!("{}: {}", r.title(), r.steps.iter().map(|s| s.tool.as_str()).collect::<Vec<_>>().join(" > "));
@@ -149,14 +165,34 @@ fn main() -> ExitCode {
             let preset = Arc::new(preset.clone());
             let jobs: Vec<_> = files.into_iter().map(|file| Job::into_folder(file, Arc::clone(&preset), folder.clone())).collect();
             if options.no_window {
-                convert_without_window(&settings, &jobs)
+                let code = convert_without_window(&settings, &jobs);
+                #[cfg(windows)]
+                if let Some(path) = &options.report {
+                    let mut outcome = watch::Outcome::default();
+                    for job in &jobs {
+                        let status = job.status();
+                        if status.state == State::Done {
+                            outcome.files.extend(status.outputs);
+                        } else {
+                            outcome.failed.push(job.input.clone());
+                            outcome.errors.push(format!("{}: {}", fc_tools::output::name(&job.input), status.error.as_ref().map(i18n::error).unwrap_or_default()));
+                        }
+                    }
+                    outcome.save(path);
+                }
+                code
             } else {
                 ui::run(settings, settings_error, ui::Start::Convert(jobs))
             }
         }
         Action::Settings => ui::run(settings, settings_error, ui::Start::Settings),
         #[cfg(windows)]
+        Action::WatchFolders => ui::run(settings, settings_error, ui::Start::Automation),
+        #[cfg(windows)]
+        Action::Watch => watch::run_alone(),
+        #[cfg(windows)]
         Action::DefaultApps => ui::run(settings, settings_error, ui::Start::DefaultApps),
+        Action::Updated => ui::run(settings, settings_error, ui::Start::Updated),
         Action::Home(files) => ui::run(settings, settings_error, ui::Start::Home(files.into_iter().map(absolute).collect())),
         _ => {
             print_error("this option is only available on Windows");

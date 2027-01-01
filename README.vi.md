@@ -12,7 +12,17 @@ quản lý file hai khung.
 Trước bản 0.4.0 ứng dụng tên là File Converter (Rust). Bản mới cài đè lên bản cũ và giữ nguyên thiết lập. Vài tên bên trong
 vẫn như cũ để cài đè được: `FileConverterShell.dll`, `FileConverterMenu.msix`, thư mục `%LOCALAPPDATA%\FileConverterRust`.
 
-Điểm mới của từng bản nằm trong [nhật ký thay đổi](CHANGELOG.vi.md).
+![Gõ điều muốn làm với các file đang chọn](docs/images/command.vi.gif)
+
+| | |
+|---|---|
+| ![Trình xem](docs/images/viewer.vi.png) | ![Quản lý file](docs/images/files.vi.png) |
+| Xem hầu hết mọi loại file | Quản lý file hai khung |
+| ![Cửa sổ chính](docs/images/home.vi.png) | ![Thư mục tự làm việc](docs/images/watch.vi.png) |
+| Mọi công cụ trong một cửa sổ | Thư mục tự làm việc |
+
+Mọi việc chạy trên máy bạn; [trang quyền riêng tư](PRIVACY.md) (tiếng Anh) liệt kê từng kết nối mạng. Điểm mới của từng bản nằm trong
+[nhật ký thay đổi](CHANGELOG.vi.md).
 
 ## Cài đặt
 
@@ -28,6 +38,7 @@ vẫn như cũ để cài đè được: `FileConverterShell.dll`, `FileConverte
 - Bản portable không tự bật menu chuột phải. Nếu bật (mục "Menu chuột phải trong Explorer"), hãy tắt trước khi xoá hoặc
   chuyển thư mục, vì Explorer nạp DLL từ đó.
 - Chỉ một bản giữ được menu tại một thời điểm: bật ở bản này thì bản kia thôi giữ.
+- Từ bản 0.16.0, nút *Cập nhật ngay* trong cửa sổ chính tự tải, kiểm tra và cài bản mới hơn, giữ nguyên thiết lập.
 - Cài im lặng: `setup.exe /S`, thêm `/D=C:\thư mục` ở cuối để đổi nơi cài. Gỡ im lặng: `Uninstall.exe /S` (giữ lại thiết lập, xoá mô hình AI đã tải).
 - Các file chưa có chữ ký số nên SmartScreen có thể cảnh báo khi tải từ mạng về.
 
@@ -50,6 +61,13 @@ Giao diện, menu chuột phải và bộ cài có 8 ngôn ngữ: Tiếng Anh, T
 
 Tiếng Anh và tiếng Việt nằm trong mã nguồn, các ngôn ngữ khác nằm ở `crates/fc-model/lang/*.po` (sửa được bằng Poedit) và
 `installer/languages.nsh`. `cargo test -p fc-model` báo câu nào còn thiếu bản dịch.
+
+## Ô lệnh
+
+Chọn file trong Explorer, bấm `Ctrl + Alt + K` rồi gõ điều muốn làm: *nén*, *mp3*, *xoá nền*, *phụ đề*. Ô này chỉ liệt kê việc hợp với các file đó, việc hay
+dùng đứng trước, gõ không dấu cũng hiểu. Không chọn file nào thì nó gợi ý việc làm được với ảnh hoặc chữ vừa chép.
+
+Phím tắt dùng được khi thanh công cụ ẩn đang bật. Đổi phím trong cài đặt của thanh, hoặc dùng nút *Ô lệnh* trong cửa sổ chính.
 
 ## Xem file
 
@@ -156,6 +174,12 @@ File mà một bước cần, như logo, chỉ hỏi một lần rồi nhớ. Pr
 
 Trong menu chuột phải, quy trình đứng đầu, sau những công cụ đã bấm *Ghim* trong cửa sổ của chúng.
 
+### Thư mục tự làm việc
+
+Trong *Cài đặt > Thư mục tự làm việc*, chọn một thư mục và một quy trình hoặc preset. Từ đó, file nào thả vào cũng tự được xử lý, kết quả nằm ở thư mục con
+`Results` hoặc nơi bạn chọn. File có sẵn từ trước thì không đụng tới. Chương trình nền phải đang chạy; trang này cho biết nó có chạy không và cho nó chạy cùng
+Windows được.
+
 ### Thành phần tải thêm
 
 Công cụ có dấu \* cần mô hình AI, không kèm sẵn trong bộ cài. Tải và xoá trong *Cài đặt > Thành phần*, hoặc bấm "Tải về" ngay khi mở
@@ -261,6 +285,8 @@ bản lấy từ `Cargo.toml`. Gói `FileConverterMenu.msix` cho menu Windows 11
 Script lấy `ffmpeg.exe` trong PATH, hoặc file chỉ định bằng `-Ffmpeg`. Đừng dùng bản 8.0.1 kèm File Converter gốc: bộ mã
 hoá Theora của nó tạo video OGV vỡ hình. Script tự kiểm tra và cảnh báo lỗi này.
 
+GitHub cũng dựng được các gói này bằng [windows.yml](.github/workflows/windows.yml); cách nối ký số nằm trong [docs/signing.md](docs/signing.md) (tiếng Anh).
+
 ## Dòng lệnh
 
 ```powershell
@@ -276,7 +302,9 @@ CtrlAltKit.exe --list-components
 CtrlAltKit.exe --install-component tinyasr-vi
 CtrlAltKit.exe --remove-component tinyasr-vi
 CtrlAltKit.exe --view anh.psd
+CtrlAltKit.exe --command anh.jpg
 CtrlAltKit.exe --default-apps
+CtrlAltKit.exe --watch-folders
 CtrlAltKit.exe --files C:\trai D:\phai
 CtrlAltKit.exe --help
 ```

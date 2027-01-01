@@ -5366,3 +5366,159 @@ msgstr "Windows에서는 사용자만 직접 바꿀 수 있어 어떤 프로그�
 
 msgid "Open Windows Settings"
 msgstr "Windows 설정 열기"
+
+msgid "AI models to download or remove"
+msgstr "다운로드하거나 삭제할 AI 모델"
+
+msgid "Add a folder..."
+msgstr "폴더 추가..."
+
+msgid "Cannot replace"
+msgstr "바꿀 수 없음:"
+
+msgid "Capture a region"
+msgstr "영역 캡처"
+
+msgid "Capture a scrolling window"
+msgstr "스크롤 창 캡처"
+
+msgid "Capture the full screen"
+msgstr "전체 화면 캡처"
+
+msgid "Choose a full path for the results of"
+msgstr "결과를 저장할 전체 경로를 선택하세요:"
+
+msgid "Command box"
+msgstr "명령 상자"
+
+msgid "Copied picture"
+msgstr "복사한 그림"
+
+msgid "Copied text"
+msgstr "복사한 텍스트"
+
+msgid "Cut without re-encoding"
+msgstr "다시 인코딩하지 않고 자르기"
+
+msgid "Download in the Components tab first"
+msgstr "먼저 구성 요소 탭에서 다운로드하세요"
+
+msgid "Downloads it from GitHub, checks it, installs it and opens Ctrl-Alt-Kit again. Your settings stay."
+msgstr "GitHub에서 다운로드해 확인하고 설치한 뒤 Ctrl-Alt-Kit을 다시 엽니다. 설정은 그대로 유지됩니다."
+
+msgid "Drop a file into one of these folders and a recipe or a preset runs on it by itself. Files already there are left alone."
+msgstr "이 폴더 중 하나에 파일을 넣으면 레시피나 프리셋이 자동으로 실행됩니다. 이미 있던 파일은 건드리지 않습니다."
+
+msgid "Edit the picture"
+msgstr "그림 편집"
+
+msgid "Make or edit recipes"
+msgstr "레시피 만들기 또는 편집"
+
+msgid "Merge without re-encoding"
+msgstr "다시 인코딩하지 않고 합치기"
+
+msgid "Move finished originals into a subfolder"
+msgstr "완료된 원본을 하위 폴더로 이동"
+
+msgid "No file selected"
+msgstr "선택한 파일 없음"
+
+msgid "Not these"
+msgstr "이것 제외"
+
+msgid "Nothing matches."
+msgstr "일치하는 항목이 없습니다."
+
+msgid "Open in the main window"
+msgstr "기본 창에서 열기"
+
+msgid "Originals"
+msgstr "원본"
+
+msgid "Put results in"
+msgstr "결과 저장 위치"
+
+msgid "Recent"
+msgstr "최근"
+
+msgid "Recipe"
+msgstr "레시피"
+
+msgid "Results"
+msgstr "결과"
+
+msgid "Start it"
+msgstr "시작"
+
+msgid "Start it with Windows"
+msgstr "Windows와 함께 시작"
+
+msgid "Stop watching (nothing is deleted)"
+msgstr "감시 중지 (아무것도 삭제되지 않음)"
+
+msgid "The background program is not running, so nothing is watched."
+msgstr "백그라운드 프로그램이 실행 중이 아니어서 아무것도 감시하지 않습니다."
+
+msgid "The background program is running."
+msgstr "백그라운드 프로그램이 실행 중입니다."
+
+msgid "The downloaded file is damaged. Nothing was changed; try again."
+msgstr "다운로드한 파일이 손상되었습니다. 변경된 것은 없습니다. 다시 시도하세요."
+
+msgid "The work stopped unexpectedly."
+msgstr "작업이 예기치 않게 중지되었습니다."
+
+msgid "This folder does not exist."
+msgstr "이 폴더가 없습니다."
+
+msgid "This folder is already in the list."
+msgstr "이 폴더는 이미 목록에 있습니다."
+
+msgid "This preset no longer exists."
+msgstr "이 프리셋은 더 이상 없습니다."
+
+msgid "This recipe no longer exists."
+msgstr "이 레시피는 더 이상 없습니다."
+
+msgid "This version cannot be installed automatically. Use the download page."
+msgstr "이 버전은 자동으로 설치할 수 없습니다. 다운로드 페이지를 이용하세요."
+
+msgid "Tool"
+msgstr "도구"
+
+msgid "Type what you want to do. While the hidden toolbar is on, the shortcut works anywhere, with the files you have selected."
+msgstr "하려는 작업을 입력하세요. 숨김 도구 모음이 켜져 있으면 어디서나 바로 가기 키로 선택한 파일에 사용할 수 있습니다."
+
+msgid "Update now"
+msgstr "지금 업데이트"
+
+msgid "Updated to version"
+msgstr "업데이트 완료: 버전"
+
+msgid "Watch this folder"
+msgstr "이 폴더 감시"
+
+msgid "Watched folders"
+msgstr "감시 폴더"
+
+msgid "What do you want to do with it?"
+msgstr "이것으로 무엇을 할까요?"
+
+msgid "What do you want to do?"
+msgstr "무엇을 할까요?"
+
+msgid "What is new"
+msgstr "새로운 기능"
+
+msgid "choose this file in the Recipes tab first"
+msgstr "먼저 레시피 탭에서 이 파일을 선택하세요"
+
+msgid "failed"
+msgstr "실패"
+
+msgid "files done"
+msgstr "개 파일 완료"
+
+msgid "↑ ↓ choose    Enter open    Esc close"
+msgstr "↑ ↓ 선택    Enter 열기    Esc 닫기"

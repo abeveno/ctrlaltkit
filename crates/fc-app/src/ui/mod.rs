@@ -2,6 +2,9 @@
 
 #[cfg(windows)]
 pub mod capture_settings;
+#[cfg(windows)]
+mod automation;
+pub mod command;
 mod components;
 mod convert;
 pub mod cutter;
@@ -32,14 +35,20 @@ use fc_engine::Job;
 use fc_model::{Settings, lang};
 
 use crate::i18n::{T, t};
+pub use home::launch_with;
 
 pub enum Start {
     /// Màn hình chính với các file này.
     Home(Vec<PathBuf>),
+    /// Màn hình chính, vừa cập nhật xong.
+    Updated,
     Settings,
     /// Trang chọn loại file mở bằng trình xem.
     #[cfg(windows)]
     DefaultApps,
+    /// Trang thư mục tự làm việc.
+    #[cfg(windows)]
+    Automation,
     /// Trang tạo và sửa quy trình.
     Recipes,
     /// Trang tải và xoá mô hình.
@@ -70,6 +79,7 @@ struct App {
     components: components::Panel,
     update: update::Notice,
     fonts: fonts::Fonts,
+    asked: crate::selection::Asked,
 }
 
 const ACCENT: egui::Color32 = egui::Color32::from_rgb(0x2f, 0x7f, 0xd6);
@@ -80,12 +90,19 @@ pub fn run(settings: Settings, settings_error: Option<String>, start: Start) -> 
     let size = match &start {
         Start::Settings | Start::Recipes | Start::Components => [900.0, 640.0],
         #[cfg(windows)]
-        Start::DefaultApps => [900.0, 640.0],
+        Start::DefaultApps | Start::Automation => [900.0, 640.0],
         _ => [640.0, 580.0],
     };
+    // File của bản trước mà lần cập nhật chưa xoá được vì còn đang chạy.
+    if fc_model::settings::is_portable() {
+        if let Some(folder) = std::env::current_exe().ok().as_deref().and_then(Path::parent) {
+            fc_tools::update::clean(folder);
+        }
+    }
     open_window("Ctrl-Alt-Kit", size, move |context| {
         let mut app = App {
             fonts: fonts::Fonts::install(context),
+            asked: crate::selection::Asked::new(context),
             screen: Screen::Home(home::Home::default()),
             components: Default::default(),
             update: Default::default(),
@@ -94,12 +111,20 @@ pub fn run(settings: Settings, settings_error: Option<String>, start: Start) -> 
         };
         match start {
             Start::Home(files) => app.screen = Screen::Home(home::Home::with(files)),
+            Start::Updated => app.update = update::Notice::just_updated(),
             Start::Settings => app.go(context, Next::Settings),
             #[cfg(windows)]
             Start::DefaultApps => {
                 app.go(context, Next::Settings);
                 if let Screen::Settings(editor) = &mut app.screen {
                     editor.show_default_apps();
+                }
+            }
+            #[cfg(windows)]
+            Start::Automation => {
+                app.go(context, Next::Settings);
+                if let Screen::Settings(editor) = &mut app.screen {
+                    editor.show_automation();
                 }
             }
             Start::Recipes => app.go(context, Next::Recipes),
@@ -117,11 +142,15 @@ pub fn run(settings: Settings, settings_error: Option<String>, start: Start) -> 
 
 /// Mở một cửa sổ của ứng dụng và chạy tới khi nó đóng.
 fn open_window(title: &str, size: [f32; 2], create: impl FnOnce(&egui::Context) -> Box<dyn eframe::App>) -> ExitCode {
-    let mut viewport = egui::ViewportBuilder::default().with_title(title).with_inner_size(size).with_min_inner_size([480.0, 320.0]);
+    let viewport = egui::ViewportBuilder::default().with_title(title).with_inner_size(size).with_min_inner_size([480.0, 320.0]);
+    open_viewport(title, viewport, true, create)
+}
+
+fn open_viewport(title: &str, mut viewport: egui::ViewportBuilder, centered: bool, create: impl FnOnce(&egui::Context) -> Box<dyn eframe::App>) -> ExitCode {
     if let Some(icon) = window_icon() {
         viewport = viewport.with_icon(icon);
     }
-    let options = eframe::NativeOptions { viewport, centered: true, ..Default::default() };
+    let options = eframe::NativeOptions { viewport, centered, ..Default::default() };
     let result = eframe::run_native(
         title,
         options,
@@ -281,6 +310,10 @@ impl eframe::App for App {
         }
         if matches!(self.screen, Screen::Home(_)) && context.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::WindowFocused(true)))) {
             self.reload();
+        }
+        if self.asked.now(context) {
+            let files = if let Screen::Home(home) = &self.screen { home.files() } else { &[] };
+            let _ = crate::selection::open_command(files);
         }
         let next = match &mut self.screen {
             Screen::Home(home) => {

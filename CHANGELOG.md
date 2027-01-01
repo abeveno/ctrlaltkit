@@ -2,6 +2,17 @@
 
 **English** · [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.16.0
+
+Type what you want to do, and let folders work by themselves.
+
+- **Command box**: select files in Explorer, press Ctrl + Alt + K and type what you want, such as *compress*, *mp3* or *remove background*. It lists only what fits those files, understands Vietnamese with or without accents, and puts what you use most first. With no file selected it works on the picture or text you copied. The shortcut needs the hidden toolbar to be on; the *Command box* button in the main window always works.
+- **Watched folders** (*Settings > Watched folders*): drop a file into a folder and a recipe or a preset runs on it by itself. Files already there are left alone, unfinished downloads are waited for, and the original can move to a subfolder when it is done. The background program must be running.
+- **Update now**: the app downloads the new version from GitHub, checks its SHA-256, installs it and opens again. It works from this version on, so get 0.16.0 itself from the download page.
+- Recipes can put their results in a folder of your choice.
+- Command line: `--command`, `--watch-folders`.
+- New [privacy page](PRIVACY.md): every connection the app makes, and why.
+
 ## 0.15.0
 
 Double-click a file to open it in the viewer.

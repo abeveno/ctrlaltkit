@@ -148,6 +148,14 @@ pub fn clipboard_image() -> Option<RgbaImage> {
     files.first().and_then(|f| open(f).ok())
 }
 
+/// Chữ trong clipboard.
+pub fn clipboard_text() -> Option<String> {
+    let clipboard = Clipboard::open().ok()?;
+    let data = clipboard.get(CF_UNICODETEXT.0 as u32)?;
+    let wide: Vec<u16> = data.chunks_exact(2).map(|b| u16::from_le_bytes([b[0], b[1]])).take_while(|c| *c != 0).collect();
+    Some(String::from_utf16_lossy(&wide)).filter(|t| !t.trim().is_empty())
+}
+
 /// Các file đang được chép trong Explorer.
 pub fn clipboard_files() -> Vec<PathBuf> {
     let Ok(_clipboard) = Clipboard::open() else { return Vec::new() };

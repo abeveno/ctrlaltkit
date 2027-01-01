@@ -10,7 +10,17 @@ recording in the style of FastStone Capture, lossless video cutting in the style
 a two-pane file manager.
 
 Everything runs on your computer. Files are sent nowhere, except by the "Google Drive" tool. The app asks
-github.com at most once a day whether there is a new version; turn it off in *Settings > Application*.
+github.com at most once a day whether there is a new version; turn it off in *Settings > Application*. The [privacy page](PRIVACY.md) lists every
+connection.
+
+![Typing what to do with the selected files](docs/images/command.gif)
+
+| | |
+|---|---|
+| ![Viewer](docs/images/viewer.png) | ![File manager](docs/images/files.png) |
+| View almost any file | Manage files in two panes |
+| ![Main window](docs/images/home.png) | ![Watched folders](docs/images/watch.png) |
+| Every tool in one window | Folders that do the work by themselves |
 
 See what is new in the [changelog](CHANGELOG.md).
 
@@ -25,6 +35,7 @@ See what is new in the [changelog](CHANGELOG.md).
 - On Windows 11 the menu shows up at the first level, without *Show more options*. Windows only allows this for programs with a
   package identity, so it asks for administrator permission once.
 - The files are not code-signed yet, so SmartScreen may warn about a downloaded copy.
+- From 0.16.0 on, *Update now* in the main window downloads, checks and installs the next version and keeps your settings.
 - Silent install: `setup.exe /S`, with `/D=C:\folder` last to change the folder.
 
 ### macOS (preview)
@@ -46,6 +57,14 @@ right-click menu and the installer. The app follows Windows; change it in *Setti
 
 English and Vietnamese live in the source code; the others are in `crates/fc-model/lang/*.po` (Poedit opens them) and
 `installer/languages.nsh`. Corrections are welcome. `cargo test -p fc-model` lists missing translations.
+
+## Command box
+
+Select files in Explorer, press `Ctrl + Alt + K` and type what you want: *compress*, *mp3*, *remove background*, *subtitles*. Only what fits those files is
+listed, with what you use most first. Vietnamese works with or without accents. With no file selected, it offers what it can do with the picture or text
+you copied.
+
+The shortcut works while the hidden toolbar is on. Change it in the toolbar's settings, or use the *Command box* button in the main window.
 
 ## View
 
@@ -151,6 +170,12 @@ remembered. Conversion presets cannot be a step yet.
 
 Recipes come first in the right-click menu, after the tools you pinned with *Pin* in their window.
 
+### Watched folders
+
+In *Settings > Watched folders*, pick a folder and a recipe or a preset. Every file you drop there afterwards is processed by itself, and the results go to its
+`Results` subfolder or a folder you choose. Files that were already there are left alone. The background program must be running; the page shows whether it is
+and can start it with Windows. (Windows only.)
+
 ## Capture and record
 
 A hidden toolbar sits at the top edge of the screen and slides out when the pointer touches it. It captures the full screen, a
@@ -182,7 +207,9 @@ CtrlAltKit.exe --recipe "Vertical video" --no-window talk.mp4
 CtrlAltKit.exe --tool crop-ratio --option ratio=9:16 --option mode=blur --no-window photo.jpg
 CtrlAltKit.exe --tool dub --option to=vi --no-window talk.mp4
 CtrlAltKit.exe --view photo.psd
+CtrlAltKit.exe --command photo.jpg
 CtrlAltKit.exe --default-apps
+CtrlAltKit.exe --watch-folders
 CtrlAltKit.exe --files C:\left D:\right
 CtrlAltKit.exe --help
 ```
@@ -196,6 +223,8 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1
 
 On a Mac: `scripts/whisper-mac.sh` builds the speech program, `scripts/package-mac.sh` makes the `.dmg` and `scripts/try-mac.sh` tries it;
 [macos.yml](.github/workflows/macos.yml) shows how they fit together.
+
+[windows.yml](.github/workflows/windows.yml) builds the Windows packages on GitHub, and [docs/signing.md](docs/signing.md) explains how they will be signed.
 
 The Windows script needs Rust 1.87, [NSIS](https://nsis.sourceforge.io) 3, the Windows SDK (`makeappx.exe`) and `ffmpeg.exe` in PATH. It writes the
 setup program and the portable zip to `release\`.

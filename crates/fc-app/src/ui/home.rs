@@ -155,6 +155,14 @@ impl Home {
                     if settings_button(ui) {
                         next = Next::Settings;
                     }
+                    let hint = tr(
+                        "Type what you want to do. While the hidden toolbar is on, the shortcut works anywhere, with the files you have selected.",
+                        "Gõ điều bạn muốn làm. Khi thanh công cụ ẩn đang bật, phím tắt dùng được ở mọi nơi, với các file đang chọn.",
+                    );
+                    let button = egui::Button::new(tr("Command box", "Ô lệnh")).shortcut_text(if cfg!(windows) { "Ctrl+Alt+K" } else { "" });
+                    if ui.add(button).on_hover_text(hint).clicked() {
+                        self.error = crate::selection::open_command(&self.files).err().map(|e| format!("{e:#}"));
+                    }
                 });
             });
             ui.add_space(4.0);

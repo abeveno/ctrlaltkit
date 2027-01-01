@@ -8,6 +8,8 @@ use fc_model::paths::{self, TemplateContext};
 use fc_model::preset::BOOK_PAGES;
 use fc_model::{Category, HardwareAcceleration, OutputType, PostAction, Preset, Settings, keys};
 
+use fc_model::watch::{Watch, Work};
+
 use super::{FAILURE, Next, primary_button};
 use crate::i18n::{self, T, t};
 
@@ -15,10 +17,26 @@ fn same_as_system() -> &'static str {
     if cfg!(windows) { t(T::LanguageAuto) } else { tr("Same as the system", "Theo hệ thống") }
 }
 
+/// Đúng một tên trong danh sách vừa được sửa, chứ không phải thêm, bớt hay đổi thứ tự.
+fn renamed(before: &[String], after: &[String]) -> Option<(String, String)> {
+    if before.len() != after.len() {
+        return None;
+    }
+    let mut changed = before.iter().zip(after).filter(|(a, b)| a != b);
+    changed.next().filter(|_| changed.next().is_none()).map(|(a, b)| (a.clone(), b.clone()))
+}
+
+/// Thư mục tự làm việc gọi quy trình bằng tên, nên đổi tên thì phải đổi theo.
+fn follow(watches: &mut [Watch], old: Work, new: Work) {
+    watches.iter_mut().filter(|w| w.work == old).for_each(|w| w.work = new.clone());
+}
+
 #[derive(Clone, Copy, PartialEq)]
 enum Tab {
     Presets,
     Recipes,
+    #[cfg(windows)]
+    Automation,
     Application,
     #[cfg(windows)]
     DefaultApps,
@@ -37,6 +55,8 @@ pub struct Editor {
     tab: Tab,
     recipes: super::recipes::Panel,
     #[cfg(windows)]
+    automation: super::automation::Panel,
+    #[cfg(windows)]
     default_apps: super::default_apps::Panel,
     selected: Option<usize>,
     scroll_to_selected: bool,
@@ -53,6 +73,8 @@ impl Editor {
             original: settings.clone(),
             tab: Tab::Presets,
             recipes: Default::default(),
+            #[cfg(windows)]
+            automation: Default::default(),
             #[cfg(windows)]
             default_apps: Default::default(),
             selected: (!settings.presets.is_empty()).then_some(0),
@@ -83,6 +105,11 @@ impl Editor {
         self.tab = Tab::DefaultApps;
     }
 
+    #[cfg(windows)]
+    pub fn show_automation(&mut self) {
+        self.tab = Tab::Automation;
+    }
+
     pub fn show_components(&mut self) {
         self.tab = Tab::Components;
     }
@@ -105,6 +132,8 @@ impl Editor {
             ui.horizontal(|ui| {
                 ui.selectable_value(&mut self.tab, Tab::Presets, t(T::Presets));
                 ui.selectable_value(&mut self.tab, Tab::Recipes, tr("Recipes", "Quy trình"));
+                #[cfg(windows)]
+                ui.selectable_value(&mut self.tab, Tab::Automation, tr("Watched folders", "Thư mục tự làm việc"));
                 ui.selectable_value(&mut self.tab, Tab::Application, t(T::Application));
                 #[cfg(windows)]
                 ui.selectable_value(&mut self.tab, Tab::DefaultApps, tr("Default apps", "Mở mặc định"));
@@ -131,6 +160,7 @@ impl Editor {
 
         match self.tab {
             Tab::Presets => {
+                let names: Vec<String> = self.settings.presets.iter().map(|p| p.full_name()).collect();
                 egui::SidePanel::left("presets")
                     .default_width(280.0)
                     .min_width(220.0)
@@ -145,8 +175,29 @@ impl Editor {
                         }
                     });
                 });
+                let now: Vec<String> = self.settings.presets.iter().map(|p| p.full_name()).collect();
+                if let Some((old, new)) = renamed(&names, &now) {
+                    follow(&mut self.settings.watches, Work::Preset(old), Work::Preset(new));
+                }
             }
-            Tab::Recipes => self.recipes.show(context, &mut self.settings.recipes),
+            Tab::Recipes => {
+                let names: Vec<String> = self.settings.recipes.iter().map(|r| r.name.clone()).collect();
+                self.recipes.show(context, &mut self.settings.recipes);
+                let now: Vec<String> = self.settings.recipes.iter().map(|r| r.name.clone()).collect();
+                if let Some((old, new)) = renamed(&names, &now) {
+                    follow(&mut self.settings.watches, Work::Recipe(old), Work::Recipe(new));
+                }
+            }
+            #[cfg(windows)]
+            Tab::Automation => {
+                egui::CentralPanel::default().show(context, |ui| {
+                    egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
+                        // Chừa chỗ cho thanh cuộn.
+                        ui.set_max_width(ui.available_width() - 10.0);
+                        self.automation.show(ui, &mut self.settings);
+                    });
+                });
+            }
             Tab::Application => {
                 egui::CentralPanel::default().show(context, |ui| {
                     egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| self.application(ui, update));
@@ -210,6 +261,8 @@ impl Editor {
                 return Err(format!("{} {name}", t(T::DuplicateName)));
             }
         }
+        #[cfg(windows)]
+        super::automation::validate(&self.settings.watches)?;
         super::recipes::validate(&self.settings.recipes)
     }
 

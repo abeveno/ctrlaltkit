@@ -6,6 +6,7 @@ use anyhow::{Context, Result, bail};
 use crate::formats::{Category, OutputType};
 use crate::preset::{PostAction, Preset, keys};
 use crate::recipe::{Recipe, Step};
+use crate::watch::Watch;
 
 /// Phiên bản định dạng XML, giống bản .NET 2.2.
 pub const SERIALIZATION_VERSION: u32 = 4;
@@ -82,6 +83,8 @@ pub struct Settings {
     pub recipes: Vec<Recipe>,
     /// Mã các công cụ đứng đầu menu.
     pub pinned: Vec<String>,
+    /// Thư mục tự làm việc.
+    pub watches: Vec<Watch>,
 }
 
 impl Settings {
@@ -208,6 +211,7 @@ impl Settings {
                 .collect(),
             recipes: root.children().filter(|n| n.has_tag_name("Recipe")).filter_map(parse_recipe).collect(),
             pinned: root.children().filter(|n| n.has_tag_name("PinnedTool")).filter_map(|n| n.text()).map(|t| t.trim().to_owned()).collect(),
+            watches: root.children().filter(|n| n.has_tag_name("Watch")).filter_map(Watch::parse).collect(),
         })
     }
 
@@ -232,6 +236,10 @@ impl Settings {
         }
         for recipe in &self.recipes {
             write_recipe(&mut xml, recipe);
+        }
+        for watch in &self.watches {
+            let attributes: String = watch.attributes().iter().map(|(name, value)| format!(" {name}=\"{}\"", escape(value))).collect();
+            xml.push_str(&format!("  <Watch{attributes} />\n"));
         }
         xml.push_str("</Settings>\n");
         xml
@@ -454,6 +462,7 @@ fn escape(value: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::watch::Work;
 
     #[test]
     fn pitch_without_rubberband() {
@@ -488,6 +497,8 @@ mod tests {
         settings.pin("loudness", true);
         settings.pin("add-logo", true);
         settings.pin("loudness", true);
+        let watch = |work| Watch { folder: "D:\\Ảnh & \"mới\"".into(), work, output: String::new(), enabled: false, move_originals: true };
+        settings.watches = vec![watch(Work::Recipe("a<b".into())), watch(Work::Preset("Scale 25%/To Jpg".into()))];
         assert_eq!(settings.pinned_tools().map(|t| t.id).collect::<Vec<_>>(), ["add-logo", "loudness"]);
         assert_eq!(Settings::parse(&settings.to_xml()).unwrap(), settings);
     }

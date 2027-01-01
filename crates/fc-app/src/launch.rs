@@ -1,14 +1,17 @@
 //! Mở thêm một cửa sổ của ứng dụng.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Child, Command};
 
 use anyhow::{Context, Result};
 
 /// Mở lại chính ứng dụng này với tham số khác.
 pub fn launch<S: AsRef<std::ffi::OsStr>>(arguments: impl IntoIterator<Item = S>) -> Result<()> {
-    Command::new(std::env::current_exe()?).args(arguments).spawn().context("cannot start Ctrl-Alt-Kit")?;
-    Ok(())
+    start(arguments).map(drop)
+}
+
+pub fn start<S: AsRef<std::ffi::OsStr>>(arguments: impl IntoIterator<Item = S>) -> Result<Child> {
+    Command::new(std::env::current_exe()?).args(arguments).spawn().context("cannot start Ctrl-Alt-Kit")
 }
 
 /// macOS hay đưa tên file với dấu tách rời khỏi chữ ("đo" + dấu nặng + "c"), khi vẽ ra bị lệch. Ghép lại; hệ file coi hai cách viết là một.

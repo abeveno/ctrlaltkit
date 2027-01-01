@@ -186,7 +186,7 @@ impl Window {
         let (shared, task, files, values) = (Arc::clone(&control), self.task.clone(), self.files.clone(), self.values.clone());
         let thread = work(context, move || match task {
             Task::Tool(tool) => fc_tools::run(tool.id, &files, &values, &shared),
-            Task::Recipe(recipe) => recipe::run(&recipe, &files, &shared),
+            Task::Recipe(recipe) => recipe::run(&recipe, &files, None, &shared),
         });
         self.stage = Stage::Running { control, thread: Some(thread), canceling: false, pace: Pace::default() };
     }

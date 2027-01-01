@@ -5350,3 +5350,159 @@ msgstr "Windows 只允許您本人變更這些類型，任何程式都無法接�
 
 msgid "Open Windows Settings"
 msgstr "開啟 Windows 設定"
+
+msgid "AI models to download or remove"
+msgstr "下載或移除 AI 模型"
+
+msgid "Add a folder..."
+msgstr "新增資料夾..."
+
+msgid "Cannot replace"
+msgstr "無法取代"
+
+msgid "Capture a region"
+msgstr "擷取區域"
+
+msgid "Capture a scrolling window"
+msgstr "擷取捲動視窗"
+
+msgid "Capture the full screen"
+msgstr "擷取全螢幕"
+
+msgid "Choose a full path for the results of"
+msgstr "請為以下資料夾的結果選擇完整路徑："
+
+msgid "Command box"
+msgstr "指令框"
+
+msgid "Copied picture"
+msgstr "已複製的圖片"
+
+msgid "Copied text"
+msgstr "已複製的文字"
+
+msgid "Cut without re-encoding"
+msgstr "不重新編碼剪輯"
+
+msgid "Download in the Components tab first"
+msgstr "請先在「元件」分頁下載"
+
+msgid "Downloads it from GitHub, checks it, installs it and opens Ctrl-Alt-Kit again. Your settings stay."
+msgstr "從 GitHub 下載、檢查並安裝，然後重新開啟 Ctrl-Alt-Kit。您的設定會保留。"
+
+msgid "Drop a file into one of these folders and a recipe or a preset runs on it by itself. Files already there are left alone."
+msgstr "把檔案放進這些資料夾之一，流程或預設集就會自動執行。原有的檔案不受影響。"
+
+msgid "Edit the picture"
+msgstr "編輯圖片"
+
+msgid "Make or edit recipes"
+msgstr "建立或編輯流程"
+
+msgid "Merge without re-encoding"
+msgstr "不重新編碼合併"
+
+msgid "Move finished originals into a subfolder"
+msgstr "完成後將原始檔移到子資料夾"
+
+msgid "No file selected"
+msgstr "未選取檔案"
+
+msgid "Not these"
+msgstr "不用這些"
+
+msgid "Nothing matches."
+msgstr "沒有相符的項目。"
+
+msgid "Open in the main window"
+msgstr "在主視窗中開啟"
+
+msgid "Originals"
+msgstr "原始檔"
+
+msgid "Put results in"
+msgstr "結果放到"
+
+msgid "Recent"
+msgstr "最近"
+
+msgid "Recipe"
+msgstr "流程"
+
+msgid "Results"
+msgstr "結果"
+
+msgid "Start it"
+msgstr "啟動"
+
+msgid "Start it with Windows"
+msgstr "隨 Windows 啟動"
+
+msgid "Stop watching (nothing is deleted)"
+msgstr "停止監看（不會刪除任何內容）"
+
+msgid "The background program is not running, so nothing is watched."
+msgstr "背景程式未執行，因此沒有監看任何資料夾。"
+
+msgid "The background program is running."
+msgstr "背景程式正在執行。"
+
+msgid "The downloaded file is damaged. Nothing was changed; try again."
+msgstr "下載的檔案已損毀。未做任何變更，請再試一次。"
+
+msgid "The work stopped unexpectedly."
+msgstr "工作意外停止。"
+
+msgid "This folder does not exist."
+msgstr "此資料夾不存在。"
+
+msgid "This folder is already in the list."
+msgstr "此資料夾已在清單中。"
+
+msgid "This preset no longer exists."
+msgstr "此預設集已不存在。"
+
+msgid "This recipe no longer exists."
+msgstr "此流程已不存在。"
+
+msgid "This version cannot be installed automatically. Use the download page."
+msgstr "此版本無法自動安裝，請使用下載頁面。"
+
+msgid "Tool"
+msgstr "工具"
+
+msgid "Type what you want to do. While the hidden toolbar is on, the shortcut works anywhere, with the files you have selected."
+msgstr "輸入您想做的事。隱藏工具列開啟時，可在任何地方用快速鍵處理所選檔案。"
+
+msgid "Update now"
+msgstr "立即更新"
+
+msgid "Updated to version"
+msgstr "已更新至版本"
+
+msgid "Watch this folder"
+msgstr "監看此資料夾"
+
+msgid "Watched folders"
+msgstr "監看資料夾"
+
+msgid "What do you want to do with it?"
+msgstr "您想用它做什麼？"
+
+msgid "What do you want to do?"
+msgstr "您想做什麼？"
+
+msgid "What is new"
+msgstr "新增內容"
+
+msgid "choose this file in the Recipes tab first"
+msgstr "請先在「流程」分頁選擇此檔案"
+
+msgid "failed"
+msgstr "失敗"
+
+msgid "files done"
+msgstr "個檔案已完成"
+
+msgid "↑ ↓ choose    Enter open    Esc close"
+msgstr "↑ ↓ 選擇    Enter 開啟    Esc 關閉"

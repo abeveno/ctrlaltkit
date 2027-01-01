@@ -5342,3 +5342,159 @@ msgstr "これらは Windows の仕様でご自身でしか変更できず、プ
 
 msgid "Open Windows Settings"
 msgstr "Windows の設定を開く"
+
+msgid "AI models to download or remove"
+msgstr "ダウンロード・削除できる AI モデル"
+
+msgid "Add a folder..."
+msgstr "フォルダーを追加..."
+
+msgid "Cannot replace"
+msgstr "置き換えられません:"
+
+msgid "Capture a region"
+msgstr "範囲をキャプチャ"
+
+msgid "Capture a scrolling window"
+msgstr "スクロールするウィンドウをキャプチャ"
+
+msgid "Capture the full screen"
+msgstr "画面全体をキャプチャ"
+
+msgid "Choose a full path for the results of"
+msgstr "結果の保存先を完全なパスで指定してください:"
+
+msgid "Command box"
+msgstr "コマンドボックス"
+
+msgid "Copied picture"
+msgstr "コピーした画像"
+
+msgid "Copied text"
+msgstr "コピーしたテキスト"
+
+msgid "Cut without re-encoding"
+msgstr "再エンコードせずにカット"
+
+msgid "Download in the Components tab first"
+msgstr "先に「コンポーネント」タブでダウンロードしてください"
+
+msgid "Downloads it from GitHub, checks it, installs it and opens Ctrl-Alt-Kit again. Your settings stay."
+msgstr "GitHub からダウンロードして検証し、インストールしてから Ctrl-Alt-Kit を開き直します。設定はそのまま残ります。"
+
+msgid "Drop a file into one of these folders and a recipe or a preset runs on it by itself. Files already there are left alone."
+msgstr "これらのフォルダーにファイルを入れると、レシピまたはプリセットが自動で実行されます。すでにあるファイルには触れません。"
+
+msgid "Edit the picture"
+msgstr "画像を編集"
+
+msgid "Make or edit recipes"
+msgstr "レシピを作成・編集"
+
+msgid "Merge without re-encoding"
+msgstr "再エンコードせずに結合"
+
+msgid "Move finished originals into a subfolder"
+msgstr "完了した元ファイルをサブフォルダーに移動"
+
+msgid "No file selected"
+msgstr "ファイルが選択されていません"
+
+msgid "Not these"
+msgstr "これらを使わない"
+
+msgid "Nothing matches."
+msgstr "一致するものがありません。"
+
+msgid "Open in the main window"
+msgstr "メインウィンドウで開く"
+
+msgid "Originals"
+msgstr "元ファイル"
+
+msgid "Put results in"
+msgstr "結果の保存先"
+
+msgid "Recent"
+msgstr "最近の処理"
+
+msgid "Recipe"
+msgstr "レシピ"
+
+msgid "Results"
+msgstr "結果"
+
+msgid "Start it"
+msgstr "起動"
+
+msgid "Start it with Windows"
+msgstr "Windows と一緒に起動"
+
+msgid "Stop watching (nothing is deleted)"
+msgstr "監視をやめる（何も削除されません）"
+
+msgid "The background program is not running, so nothing is watched."
+msgstr "バックグラウンドプログラムが動いていないため、何も監視されていません。"
+
+msgid "The background program is running."
+msgstr "バックグラウンドプログラムは動作中です。"
+
+msgid "The downloaded file is damaged. Nothing was changed; try again."
+msgstr "ダウンロードしたファイルが壊れています。何も変更されていません。もう一度お試しください。"
+
+msgid "The work stopped unexpectedly."
+msgstr "処理が予期せず停止しました。"
+
+msgid "This folder does not exist."
+msgstr "このフォルダーは存在しません。"
+
+msgid "This folder is already in the list."
+msgstr "このフォルダーはすでに一覧にあります。"
+
+msgid "This preset no longer exists."
+msgstr "このプリセットはもうありません。"
+
+msgid "This recipe no longer exists."
+msgstr "このレシピはもうありません。"
+
+msgid "This version cannot be installed automatically. Use the download page."
+msgstr "このバージョンは自動でインストールできません。ダウンロードページをご利用ください。"
+
+msgid "Tool"
+msgstr "ツール"
+
+msgid "Type what you want to do. While the hidden toolbar is on, the shortcut works anywhere, with the files you have selected."
+msgstr "したいことを入力します。隠しツールバーがオンの間は、どこからでもショートカットで選択中のファイルに使えます。"
+
+msgid "Update now"
+msgstr "今すぐ更新"
+
+msgid "Updated to version"
+msgstr "更新しました。バージョン"
+
+msgid "Watch this folder"
+msgstr "このフォルダーを監視"
+
+msgid "Watched folders"
+msgstr "監視フォルダー"
+
+msgid "What do you want to do with it?"
+msgstr "これをどうしますか？"
+
+msgid "What do you want to do?"
+msgstr "何をしますか？"
+
+msgid "What is new"
+msgstr "新機能"
+
+msgid "choose this file in the Recipes tab first"
+msgstr "先に「レシピ」タブでこのファイルを選んでください"
+
+msgid "failed"
+msgstr "失敗"
+
+msgid "files done"
+msgstr "件のファイルが完了"
+
+msgid "↑ ↓ choose    Enter open    Esc close"
+msgstr "↑ ↓ 選択    Enter 開く    Esc 閉じる"

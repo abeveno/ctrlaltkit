@@ -66,6 +66,10 @@ VIAddVersionKey /LANG=0 "LegalCopyright" "GPL-3.0"
 
 !include "languages.nsh"
 
+; 1 khi ứng dụng tự cập nhật (/S /UPDATE): cài im lặng, nhưng vẫn hỏi nếu còn cửa sổ đang mở, và mở lại ứng dụng khi xong.
+Var Update
+Var Waited
+
 ; $R9 = 1 nếu menu chuột phải đang trỏ tới bản cài trong $INSTDIR (chứ không phải bản portable).
 !macro MenuIsOurs
     ReadRegStr $R9 HKCU "Software\Classes\CLSID\${CLSID}\InprocServer32" ""
@@ -86,6 +90,21 @@ Function ${un}WaitUntilClosed
         ${IfNot} ${Errors}
             FileClose $0
             ${ExitDo}
+        ${EndIf}
+        ${If} $Update == 1
+            ; Cửa sổ vừa bấm cập nhật còn đang đóng: đợi tới 20 giây rồi mới hỏi.
+            IntOp $Waited $Waited + 1
+            ${If} $Waited < 40
+                Sleep 500
+                ${Continue}
+            ${EndIf}
+            ; Không có /SD nên hiện cả khi cài im lặng.
+            MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION|MB_SETFOREGROUND "$(StillRunning)" IDRETRY retry
+            ${If} $R8 == 0
+                Exec '${TOOLBAR}'
+            ${EndIf}
+            SetErrorLevel 2
+            Quit
         ${EndIf}
         MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(StillRunning)" /SD IDCANCEL IDRETRY retry
         SetErrorLevel 2
@@ -227,6 +246,12 @@ Section "-Toolbar"
     ${EndIf}
 SectionEnd
 
+Section "-Reopen"
+    ${If} $Update == 1
+        Exec '"$INSTDIR\CtrlAltKit.exe" --updated'
+    ${EndIf}
+SectionEnd
+
 ; Cài đè mà bỏ chọn menu thì tắt menu đang bật.
 Section "-MenuOff"
     ${IfNot} ${SectionIsSelected} ${SecMenu}
@@ -247,6 +272,19 @@ SectionEnd
 Function .onInit
     ; Bộ cài là chương trình 32 bit; menu của Explorer 64 bit nằm ở nhánh Registry 64 bit.
     SetRegView 64
+    StrCpy $Waited 0
+    StrCpy $Update 0
+    ${GetParameters} $0
+    ClearErrors
+    ${GetOptions} $0 "/UPDATE" $1
+    ${IfNot} ${Errors}
+    ${AndIf} ${Silent}
+        StrCpy $Update 1
+        ; Người dùng đã xoá lối tắt thì cập nhật không tạo lại.
+        ${IfNot} ${FileExists} "$SMPROGRAMS\${NAME}.lnk"
+            !insertmacro UnselectSection ${SecStart}
+        ${EndIf}
+    ${EndIf}
     !insertmacro MUI_LANGDLL_DISPLAY
     ${IfNot} ${IsNativeAMD64}
     ${OrIfNot} ${AtLeastWin10}
@@ -328,6 +366,8 @@ Section "Uninstall"
     ${OrIf} ${FileExists} "$LOCALAPPDATA\FileConverterRust\Tools.json"
     ${OrIf} ${FileExists} "$LOCALAPPDATA\FileConverterRust\View.json"
     ${OrIf} ${FileExists} "$LOCALAPPDATA\FileConverterRust\Files.json"
+    ${OrIf} ${FileExists} "$LOCALAPPDATA\FileConverterRust\Watch.json"
+    ${OrIf} ${FileExists} "$LOCALAPPDATA\FileConverterRust\Commands.json"
         MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "$(DeleteSettings)" /SD IDNO IDNO keep
         Delete "$LOCALAPPDATA\FileConverterRust\Settings.user.xml"
         Delete "$LOCALAPPDATA\FileConverterRust\Capture.json"
@@ -335,6 +375,9 @@ Section "Uninstall"
         Delete "$LOCALAPPDATA\FileConverterRust\Tools.json"
         Delete "$LOCALAPPDATA\FileConverterRust\View.json"
         Delete "$LOCALAPPDATA\FileConverterRust\Files.json"
+        Delete "$LOCALAPPDATA\FileConverterRust\Watch.json"
+        Delete "$LOCALAPPDATA\FileConverterRust\Commands.json"
+        Delete "$LOCALAPPDATA\FileConverterRust\Update.json"
         ; Bản quay dở (nếu có) được giữ lại: RMDir chỉ xoá thư mục rỗng.
         RMDir "$LOCALAPPDATA\FileConverterRust\Recordings"
         RMDir "$LOCALAPPDATA\FileConverterRust"

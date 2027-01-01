@@ -215,8 +215,8 @@ impl<'a> Item<'a> {
         Ok(())
     }
 
-    /// Đặt kết quả cuối cạnh file gốc, mang tên file gốc và tên quy trình.
-    fn deliver(self, suffix: &str) -> Result<Vec<PathBuf>> {
+    /// Đặt kết quả cuối cạnh file gốc hoặc vào `into`, mang tên file gốc và tên quy trình.
+    fn deliver(self, suffix: &str, into: Option<&Path>) -> Result<Vec<PathBuf>> {
         let base = stem(self.source);
         let several = self.files.len() > 1;
         let mut delivered = Vec::new();
@@ -229,15 +229,34 @@ impl<'a> Item<'a> {
                 None if several => format!("_{name}"),
                 _ => String::new(),
             };
-            let target = unused(output::parent(self.source).join(format!("{base}_{suffix}{part}{extension}")));
-            std::fs::rename(file, &target).with_context(|| format!("cannot write {}", target.display()))?;
+            let target = unused(into.unwrap_or(&output::parent(self.source)).join(format!("{base}_{suffix}{part}{extension}")));
+            // Thư mục kết quả có thể ở ổ đĩa khác.
+            move_to(file, &target).with_context(|| format!("cannot write {}", target.display()))?;
             delivered.push(target);
         }
         Ok(delivered)
     }
 }
 
-pub fn run(recipe: &Recipe, files: &[PathBuf], control: &Control) -> Result<Report> {
+/// Đổi tên; khác ổ đĩa thì chép sang rồi xoá bản cũ.
+fn move_to(file: &Path, target: &Path) -> std::io::Result<()> {
+    if std::fs::rename(file, target).is_ok() {
+        return Ok(());
+    }
+    if file.is_dir() {
+        std::fs::create_dir_all(target)?;
+        for entry in std::fs::read_dir(file)? {
+            let path = entry?.path();
+            move_to(&path, &target.join(output::name(&path)))?;
+        }
+        return std::fs::remove_dir(file);
+    }
+    std::fs::copy(file, target).inspect_err(|_| _ = std::fs::remove_file(target))?;
+    std::fs::remove_file(file)
+}
+
+/// `into`: thư mục đặt kết quả; không có thì đặt cạnh file gốc.
+pub fn run(recipe: &Recipe, files: &[PathBuf], into: Option<&Path>, control: &Control) -> Result<Report> {
     let steps = prepare(recipe)?;
     if let Some(question) = questions(recipe)?.first() {
         bail!("{}: {}", question.label, tr("choose this file first", "hãy chọn file này trước"));
@@ -253,13 +272,16 @@ pub fn run(recipe: &Recipe, files: &[PathBuf], control: &Control) -> Result<Repo
         report.errors.push(format!("{}: {reason}", output::name(&file)));
         report.failed.push(file);
     }
+    if let Some(into) = into {
+        std::fs::create_dir_all(into).with_context(|| format!("{} {}", tr("Cannot create", "Không tạo được"), into.display()))?;
+    }
     let _awake = KeepAwake::new(false);
     let suffix = clean_name(recipe.title());
     let at_once = if usable.iter().all(|f| steps[0].tool.results(&extension_of(f)).contains(&"jpg")) { PICTURES_AT_ONCE } else { 1 };
     let mut done = 0;
     for sources in usable.chunks(at_once) {
         let share = |step: usize| (done as f64 + sources.len() as f64 * step as f64 / steps.len() as f64) / usable.len() as f64;
-        batch(&steps, &suffix, sources, &share, control, &mut report)?;
+        batch(&steps, (&suffix, into), sources, &share, control, &mut report)?;
         done += sources.len();
         control.set_progress(done as f64 / usable.len() as f64);
     }
@@ -267,7 +289,7 @@ pub fn run(recipe: &Recipe, files: &[PathBuf], control: &Control) -> Result<Repo
 }
 
 /// Đưa một nhóm file qua mọi bước.
-fn batch(steps: &[Ready], suffix: &str, sources: &[PathBuf], share: &dyn Fn(usize) -> f64, control: &Control, report: &mut Report) -> Result<()> {
+fn batch(steps: &[Ready], (suffix, into): (&str, Option<&Path>), sources: &[PathBuf], share: &dyn Fn(usize) -> f64, control: &Control, report: &mut Report) -> Result<()> {
     let mut items = Vec::new();
     let fail = |report: &mut Report, source: &Path, reason: String| {
         report.errors.push(format!("{}: {reason}", output::name(source)));
@@ -332,9 +354,18 @@ fn batch(steps: &[Ready], suffix: &str, sources: &[PathBuf], share: &dyn Fn(usiz
     for item in items {
         let source = item.source;
         if !item.changed {
+            // File vốn đã đúng yêu cầu. Thư mục kết quả riêng thì vẫn phải đủ file; chép hẳn vì bản trong thư mục tạm chung dữ liệu với file gốc.
+            if let Some(into) = into {
+                let extension = source.extension().map_or_else(String::new, |e| format!(".{}", e.to_string_lossy()));
+                let target = unused(into.join(format!("{}_{suffix}{extension}", stem(source))));
+                match std::fs::copy(source, &target) {
+                    Ok(_) => report.files.push(target),
+                    Err(error) => fail(report, source, error.to_string()),
+                }
+            }
             continue;
         }
-        match item.deliver(suffix) {
+        match item.deliver(suffix, into) {
             Ok(files) => report.files.extend(files),
             Err(error) => fail(report, source, format!("{error:#}")),
         }
@@ -405,10 +436,10 @@ mod tests {
         let mut recipe = recipe("x", &[("crop-ratio", &[]), ("add-logo", &[])]);
         let questions = questions(&recipe).unwrap();
         assert_eq!(questions.iter().map(|q| q.key).collect::<Vec<_>>(), ["1.logo"]);
-        assert!(run(&recipe, std::slice::from_ref(&logo), &Control::default()).is_err());
+        assert!(run(&recipe, std::slice::from_ref(&logo), None, &Control::default()).is_err());
         answer(&mut recipe, &Values([("1.logo".to_owned(), logo.display().to_string())].into()));
         assert!(super::questions(&recipe).unwrap().is_empty());
-        assert_eq!(run(&recipe, &[logo], &Control::default()).unwrap().files.len(), 1);
+        assert_eq!(run(&recipe, &[logo], None, &Control::default()).unwrap().files.len(), 1);
     }
 
     #[test]
@@ -429,7 +460,7 @@ mod tests {
         let recipe = recipe("Ảnh: vuông?", &[("crop-ratio", &[("width", "400")]), ("compress-image", &[("size", "30"), ("format", "webp")])]);
         let files = ["ảnh.png", "ảnh_crop.png", "hỏng.png", "a.txt", "không có.png"].map(at);
         let control = Control::default();
-        let report = run(&recipe, &files, &control).unwrap();
+        let report = run(&recipe, &files, None, &control).unwrap();
         assert_eq!(report.files, [at("ảnh_Ảnh_ vuông_.webp"), at("ảnh_crop_Ảnh_ vuông_.webp")], "{:?}", report.errors);
         assert_eq!((report.errors.len(), report.failed.len()), (3, 3), "{:?}", report.errors);
         assert!(report.errors.iter().any(|e| e.starts_with("hỏng.png: ")));
@@ -446,12 +477,19 @@ mod tests {
 
         // Bước nào cũng thấy file đã đúng yêu cầu thì không chép thêm bản nào.
         let small = super::tests::recipe("x", &[("strip-metadata", &[])]);
-        let report = run(&small, &[at("ảnh_crop.png")], &Control::default()).unwrap();
+        let report = run(&small, &[at("ảnh_crop.png")], None, &Control::default()).unwrap();
+        // Thư mục kết quả chưa có thì tự tạo, và cạnh file gốc không có gì mới.
+        let into = folder.path().join("Kết quả/nữa");
+        let before = std::fs::read_dir(folder.path()).unwrap().count();
+        let placed = run(&small, &[at("ảnh.png")], Some(&into), &Control::default()).unwrap();
+        assert!(placed.errors.is_empty() && placed.files.len() == 1 && placed.files[0].starts_with(&into) && placed.files[0].is_file(), "{placed:?}");
+        assert_eq!(std::fs::read_dir(folder.path()).unwrap().count(), before + 1);
+        std::fs::remove_dir_all(folder.path().join("Kết quả")).unwrap();
         assert!(report.files.is_empty() && report.errors.is_empty() && report.notes.len() == 1);
 
         let canceled = Control::default();
         canceled.cancel();
-        assert!(run(&recipe, &[at("ảnh.png")], &canceled).is_err());
+        assert!(run(&recipe, &[at("ảnh.png")], None, &canceled).is_err());
         assert_eq!(listing(folder.path()).len(), 6);
         #[allow(clippy::permissions_set_readonly_false)]
         permissions.set_readonly(false);
@@ -470,7 +508,7 @@ mod tests {
 
         let steps: &[(&str, &[(&str, &str)])] =
             &[("cut-silence", &[]), ("vertical", &[("width", "720")]), ("burn-subtitles", &[("source", "file"), ("file", &words)]), ("loudness", &[])];
-        let report = run(&recipe("Dọc", steps), std::slice::from_ref(&video), &Control::default()).unwrap();
+        let report = run(&recipe("Dọc", steps), std::slice::from_ref(&video), None, &Control::default()).unwrap();
         assert_eq!(report.files, [folder.path().join("phim_Dọc.mp4")], "{:?}", report.errors);
         let written = Media::open(&report.files[0]).unwrap();
         assert_eq!(written.video().unwrap().display_size(), (720, 1280));
@@ -478,7 +516,7 @@ mod tests {
         assert!(report.notes.len() == 2 && report.notes.iter().all(|n| n.starts_with("phim.mkv: ")), "{:?}", report.notes);
 
         // Kết quả là thư mục thì đứng cuối được.
-        let report = run(&recipe("Ảnh", &[("proxy", &[("height", "540")]), ("thumbnails", &[("count", "2")])]), std::slice::from_ref(&video), &Control::default()).unwrap();
+        let report = run(&recipe("Ảnh", &[("proxy", &[("height", "540")]), ("thumbnails", &[("count", "2")])]), std::slice::from_ref(&video), None, &Control::default()).unwrap();
         assert_eq!(report.files, [folder.path().join("phim_Ảnh")], "{:?}", report.errors);
         assert_eq!(listing(&report.files[0]), ["phim-01.jpg", "phim-02.jpg"]);
         assert_eq!(listing(folder.path()), ["lời.srt", "phim.mkv", "phim_Dọc.mp4", "phim_Ảnh"]);

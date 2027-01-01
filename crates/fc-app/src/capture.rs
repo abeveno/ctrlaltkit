@@ -11,10 +11,11 @@ use fc_capture::panel::{self, Actions};
 use fc_capture::{output, record, screen, tools, tr};
 use image::RgbaImage;
 use windows::Win32::System::Registry::{HKEY_CURRENT_USER, REG_SZ, RRF_RT_REG_SZ, RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW};
+use windows::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow;
 use windows::core::{HSTRING, w};
 
 use crate::ipc::{self, Item};
-use crate::launch::{is_video, launch};
+use crate::launch::{is_video, launch, start};
 use crate::ui::editor;
 
 fn launch_or_tell(arguments: &[&str]) {
@@ -61,10 +62,34 @@ fn actions() -> Actions {
             }
         }),
         converter: Arc::new(|| launch_or_tell(&[])),
+        command: Arc::new(|| {
+            // Chương trình nhận phím tắt được quyền đưa cửa sổ lên trước; trao quyền đó cho ô lệnh.
+            match start(&["--command"]) {
+                Ok(child) => _ = unsafe { AllowSetForegroundWindow(child.id()) },
+                Err(error) => tools::toast(&format!("{error:#}"), 4000),
+            }
+        }),
     }
 }
 
 /// Đóng thanh công cụ và chờ nó thoát hẳn, cho bộ cài thay file. `false` nếu nó không chạy.
+/// Chương trình nền đang chạy là của bản này, không phải của một bản khác trên máy.
+pub fn panel_is_ours() -> bool {
+    use windows::Win32::Foundation::CloseHandle;
+    use windows::Win32::System::Threading::{OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW};
+    let Some(process) = panel::process() else { return false };
+    let mut buffer = vec![0u16; 1024];
+    let mut length = buffer.len() as u32;
+    let found = unsafe {
+        let Ok(handle) = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, process) else { return false };
+        let found = QueryFullProcessImageNameW(handle, PROCESS_NAME_WIN32, windows::core::PWSTR(buffer.as_mut_ptr()), &mut length);
+        let _ = CloseHandle(handle);
+        found
+    };
+    let path = String::from_utf16_lossy(&buffer[..length as usize]).to_lowercase();
+    found.is_ok() && std::env::current_exe().is_ok_and(|exe| exe.to_string_lossy().to_lowercase() == path)
+}
+
 pub fn exit_panel() -> bool {
     if !panel::is_running() {
         return false;
@@ -95,7 +120,12 @@ fn finish(result: Result<()>) -> ExitCode {
 
 pub fn run_panel(background: bool) -> ExitCode {
     screen::enable_dpi_awareness();
-    finish(panel::run(actions(), background))
+    if !panel::is_running() {
+        crate::watch::start();
+    }
+    let result = panel::run(actions(), background);
+    crate::watch::stop();
+    finish(result)
 }
 
 pub fn capture_now(mode: Mode) -> ExitCode {
@@ -109,6 +139,9 @@ pub fn capture_now(mode: Mode) -> ExitCode {
     }
     if mode == Mode::TogglePanel {
         return run_panel(false);
+    }
+    if mode == Mode::Command {
+        return crate::ui::command::run(Vec::new(), true);
     }
     let result = panel::perform(mode, &Config::load(), &actions());
     // Ảnh ghim chạy ở luồng riêng của tiến trình này.

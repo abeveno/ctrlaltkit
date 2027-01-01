@@ -737,7 +737,7 @@ impl Pane {
                 marked_bytes += item.size.unwrap_or(0);
             }
         }
-        let all = format!("{files} file, {folders} {}, {}", tr("folders", "thư mục"), readable_size(bytes));
+        let all = format!("{files} {}, {folders} {}, {}", tr("files", "file"), tr("folders", "thư mục"), readable_size(bytes));
         ui.horizontal(|ui| {
             if marked > 0 {
                 ui.label(RichText::new(format!("{} {marked}, {}", tr("marked", "đã chọn"), readable_size(marked_bytes))).color(MARKED));
