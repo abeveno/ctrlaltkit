@@ -2,8 +2,11 @@
 
 #[cfg(windows)]
 pub mod capture_settings;
+mod about;
 #[cfg(windows)]
 mod automation;
+#[cfg(windows)]
+mod awake;
 pub mod command;
 mod components;
 mod convert;
@@ -13,9 +16,12 @@ pub mod editor;
 mod default_apps;
 mod fonts;
 mod home;
+#[cfg(windows)]
+mod keyboard;
 mod mask;
 mod paste;
 mod recipes;
+pub mod rename;
 #[cfg(windows)]
 pub mod recorder;
 mod settings;
@@ -53,6 +59,12 @@ pub enum Start {
     Recipes,
     /// Trang tải và xoá mô hình.
     Components,
+    #[cfg(windows)]
+    Keyboard,
+    #[cfg(windows)]
+    Awake,
+    /// Phiên bản và cập nhật.
+    About,
     Convert(Vec<Arc<Job>>),
 }
 
@@ -69,6 +81,11 @@ enum Next {
     Home,
     Settings,
     Recipes,
+    #[cfg(windows)]
+    Keyboard,
+    #[cfg(windows)]
+    Awake,
+    About,
     Convert(Vec<Arc<Job>>),
 }
 
@@ -88,10 +105,10 @@ const FAILURE: egui::Color32 = egui::Color32::from_rgb(0xd1, 0x43, 0x43);
 
 pub fn run(settings: Settings, settings_error: Option<String>, start: Start) -> ExitCode {
     let size = match &start {
-        Start::Settings | Start::Recipes | Start::Components => [900.0, 640.0],
+        Start::Settings | Start::Recipes | Start::Components | Start::About => [980.0, 660.0],
         #[cfg(windows)]
-        Start::DefaultApps | Start::Automation => [900.0, 640.0],
-        _ => [640.0, 580.0],
+        Start::DefaultApps | Start::Automation | Start::Keyboard | Start::Awake => [980.0, 660.0],
+        _ => [640.0, 640.0],
     };
     // File của bản trước mà lần cập nhật chưa xoá được vì còn đang chạy.
     if fc_model::settings::is_portable() {
@@ -114,26 +131,16 @@ pub fn run(settings: Settings, settings_error: Option<String>, start: Start) -> 
             Start::Updated => app.update = update::Notice::just_updated(),
             Start::Settings => app.go(context, Next::Settings),
             #[cfg(windows)]
-            Start::DefaultApps => {
-                app.go(context, Next::Settings);
-                if let Screen::Settings(editor) = &mut app.screen {
-                    editor.show_default_apps();
-                }
-            }
+            Start::DefaultApps => app.open_settings(context, settings::Editor::show_default_apps),
             #[cfg(windows)]
-            Start::Automation => {
-                app.go(context, Next::Settings);
-                if let Screen::Settings(editor) = &mut app.screen {
-                    editor.show_automation();
-                }
-            }
+            Start::Automation => app.open_settings(context, settings::Editor::show_automation),
             Start::Recipes => app.go(context, Next::Recipes),
-            Start::Components => {
-                app.go(context, Next::Settings);
-                if let Screen::Settings(editor) = &mut app.screen {
-                    editor.show_components();
-                }
-            }
+            Start::Components => app.open_settings(context, settings::Editor::show_components),
+            #[cfg(windows)]
+            Start::Keyboard => app.go(context, Next::Keyboard),
+            #[cfg(windows)]
+            Start::Awake => app.go(context, Next::Awake),
+            Start::About => app.go(context, Next::About),
             Start::Convert(jobs) => app.go(context, Next::Convert(jobs)),
         }
         Box::new(app)
@@ -258,12 +265,12 @@ impl App {
             Next::Stay => {}
             Next::Close => context.send_viewport_cmd(egui::ViewportCommand::Close),
             Next::Home => self.screen = Screen::Home(home::Home::default()),
-            Next::Recipes => {
-                self.go(context, Next::Settings);
-                if let Screen::Settings(editor) = &mut self.screen {
-                    editor.show_recipes();
-                }
-            }
+            Next::Recipes => self.open_settings(context, settings::Editor::show_recipes),
+            #[cfg(windows)]
+            Next::Keyboard => self.open_settings(context, settings::Editor::show_keyboard),
+            #[cfg(windows)]
+            Next::Awake => self.open_settings(context, settings::Editor::show_awake),
+            Next::About => self.open_settings(context, settings::Editor::show_about),
             Next::Settings => {
                 self.reload();
                 let names = self.settings.presets.iter().map(|p| p.full_name()).chain(self.settings.recipes.iter().map(|r| r.name.clone()));
@@ -282,6 +289,14 @@ impl App {
 }
 
 impl App {
+    /// Mở cài đặt ở một trang.
+    fn open_settings(&mut self, context: &egui::Context, page: fn(&mut settings::Editor)) {
+        self.go(context, Next::Settings);
+        if let Screen::Settings(editor) = &mut self.screen {
+            page(editor);
+        }
+    }
+
     /// Cửa sổ công cụ ghi thẳng vào thiết lập (ghim, logo của quy trình), nên đọc lại để không ghi đè mất.
     fn reload(&mut self) {
         if self.settings_error.is_none() {

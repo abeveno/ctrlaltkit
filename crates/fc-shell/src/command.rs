@@ -27,8 +27,8 @@ enum Kind {
     Configure { title: &'static str },
     /// Mở cửa sổ cắt hoặc ghép với các file đang chọn.
     Cut { title: &'static str, option: &'static str, at_least: usize },
-    /// Xem file, hoặc mở thư mục trong trình quản lý file.
-    Show { title: &'static str, option: &'static str, folders: bool },
+    /// Mở một cửa sổ của ứng dụng với những gì đang chọn.
+    Show { title: &'static str, option: &'static str, takes: Takes },
     /// Nhóm công cụ theo loại file.
     Tools { title: &'static str, tools: Vec<&'static Tool> },
     Tool { tool: &'static Tool },
@@ -61,9 +61,21 @@ fn from_menu(item: MenuItem) -> IExplorerCommand {
     })
 }
 
-/// Xem thì cần toàn file; trình quản lý file có hai khung nên nhận một hoặc hai thư mục.
-fn can_show(selection: &Selection, folders: bool) -> bool {
-    if folders { selection.files == 0 && (1..=2).contains(&selection.folders) } else { selection.folders == 0 && selection.files > 0 }
+#[derive(Clone, Copy)]
+enum Takes {
+    /// Xem thì cần toàn file.
+    Files,
+    /// Trình quản lý file có hai khung nên nhận một hoặc hai thư mục.
+    Folders,
+    Anything,
+}
+
+fn can_show(selection: &Selection, takes: Takes) -> bool {
+    match takes {
+        Takes::Files => selection.folders == 0 && selection.files > 0,
+        Takes::Folders => selection.files == 0 && (1..=2).contains(&selection.folders),
+        Takes::Anything => selection.files + selection.folders > 0,
+    }
 }
 
 fn duplicate(text: &str) -> Result<PWSTR> {
@@ -114,8 +126,8 @@ impl IExplorerCommand_Impl for Command_Impl {
                 let usable = recipe.accepts(&Selection::of(&selection::paths(items)?));
                 return Ok(if usable { enabled } else { hidden });
             }
-            if let (Kind::Show { folders, .. }, Some(items)) = (&self.kind, items.as_ref()) {
-                let usable = can_show(&Selection::of(&selection::paths(items)?), *folders);
+            if let (Kind::Show { takes, .. }, Some(items)) = (&self.kind, items.as_ref()) {
+                let usable = can_show(&Selection::of(&selection::paths(items)?), *takes);
                 return Ok(if usable { enabled } else { hidden });
             }
             if let (Kind::Cut { at_least, .. }, Some(items)) = (&self.kind, items.as_ref()) {
@@ -201,9 +213,9 @@ impl IExplorerCommand_Impl for Command_Impl {
                     let only_files = selection.as_ref().is_none_or(|s| s.folders == 0);
                     let presets = if only_files { menu::build(&settings.presets, &extensions) } else { Vec::new() };
                     lang::set(&settings.language);
-                    let show = [(tr("View", "Xem"), "--view", false), (tr("Open in the file manager", "Mở trong trình quản lý file"), "--files", true)];
-                    let show = show.into_iter().filter(|(.., folders)| selection.as_ref().is_none_or(|s| can_show(s, *folders)));
-                    let show: Vec<_> = show.map(|(title, option, folders)| command(Kind::Show { title, option, folders })).collect();
+                    let show = [(tr("View", "Xem"), "--view", Takes::Files), (tr("Open in the file manager", "Mở trong trình quản lý file"), "--files", Takes::Folders)];
+                    let show = show.into_iter().filter(|(.., takes)| selection.as_ref().is_none_or(|s| can_show(s, *takes)));
+                    let show: Vec<_> = show.map(|(title, option, takes)| command(Kind::Show { title, option, takes })).collect();
                     // Rồi tới thứ người dùng tự chọn: công cụ đã ghim, quy trình.
                     let fits = |tool: &Tool| selection.as_ref().is_none_or(|s| tool.accepts(s));
                     let mut commands: Vec<_> = settings.pinned_tools().filter(|t| fits(t)).map(|tool| command(Kind::Tool { tool })).collect();
@@ -239,6 +251,7 @@ impl IExplorerCommand_Impl for Command_Impl {
                             commands.push(command(Kind::Tools { title, tools }));
                         }
                     }
+                    commands.push(command(Kind::Show { title: tr("Rename...", "Đổi tên hàng loạt..."), option: "--rename", takes: Takes::Anything }));
                     let title = tr("Configure presets...", "Cấu hình preset...");
                     commands.push(command(Kind::Separator));
                     commands.push(command(Kind::Configure { title }));

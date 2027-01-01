@@ -22,6 +22,21 @@ pub fn copy_file(source: &Path, target: &Path, progress: &Progress) -> Result<()
     Ok(())
 }
 
+/// Tên tháng hay tên thứ; `format` là "MMMM", "MMM", "dddd" hoặc "ddd".
+pub fn date_name([year, month, day]: [u16; 3], format: &str) -> String {
+    const MONTHS: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const DAYS: [&str; 7] = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    let name = if format.starts_with('M') {
+        MONTHS[(month.clamp(1, 12) - 1) as usize]
+    } else {
+        // Cách của Sakamoto.
+        let year = year as usize - (month < 3) as usize;
+        let shift = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4][(month.clamp(1, 12) - 1) as usize];
+        DAYS[(year + year / 4 - year / 100 + year / 400 + shift + day as usize) % 7]
+    };
+    if format.len() == 3 { name[..3].to_owned() } else { name.to_owned() }
+}
+
 pub fn copy_folder_times(from: &Metadata, to: &Path) -> Result<()> {
     File::open(to)?.set_times(FileTimes::new().set_modified(from.modified()?))
 }

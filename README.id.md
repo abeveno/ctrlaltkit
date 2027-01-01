@@ -59,6 +59,12 @@ Terjemahan memakai [Hy-MT3](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF). Su
 
 Pilih file di Explorer, tekan `Ctrl + Alt + K`, lalu ketik apa yang Anda inginkan. Pintasan ini bekerja selama bilah alat tersembunyi aktif.
 
+## Papan ketik, tetap menyala, dan ganti nama
+
+- **Papan ketik** (*Pengaturan > Keyboard*): ubah fungsi tombol, atau beri tugas pada pintasan: mengetik teks, membuka program atau situs, menjalankan fitur Ctrl-Alt-Kit. Pengaturan dari PowerToys bisa dibawa ke sini.
+- **Tetap menyala** (*Pengaturan > Tetap menyala*): komputer tidak tidur selama waktu yang Anda pilih.
+- **Ganti nama banyak file**: klik kanan file, lihat semua nama baru sebelum diubah, dan urungkan bila perlu.
+
 ## Tangkap dan rekam layar
 
 Bilah alat tersembunyi muncul saat penunjuk menyentuh tepi atas layar. `PrtSc` menangkap layar penuh, `Ctrl + PrtSc` area tertentu, `Ctrl + Alt + PrtSc` jendela bergulir, dan `Ctrl + Shift + PrtSc` merekam layar.

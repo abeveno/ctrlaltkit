@@ -2,6 +2,20 @@
 
 **English** · [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.18.0
+
+Change your keys, make your own shortcuts, keep the computer awake and rename many files at once.
+
+- **Change a key** (*Settings > Keyboard*): make a key act as another key or shortcut, type a text, open something, or do nothing.
+- **Your own shortcuts**: give a key combination a job, in every program or only one. It can press other keys, type a text with several lines, open a program, file or web page, or run a Ctrl-Alt-Kit feature.
+- **Keep awake** (*Settings > Keep awake*): no sleep until you turn it off, for some time, or until a time of day, with or without the screen. Also in the menu of the icon next to the clock.
+- **Bring over your PowerToys settings**: one button copies the keys and shortcuts of Keyboard Manager, and Awake. PowerToys itself is not changed; turn those two off there afterwards.
+- **Rename many files**, now from the right-click menu too: regular expressions, counters, dates from the file or the photo, upper and lower case, files inside folders. Every new name is shown first, and *Undo* brings the old names back. PowerRename's codes work.
+- **About** page in *Settings*: the version, a check for updates and *Update now*.
+- Command line: `--rename`, `--keyboard`, `--awake`, `--keep-awake`, `--about`.
+
+Keys and keep-awake are for Windows only. Changed keys do not work on the lock screen or in programs run as administrator.
+
 ## 0.17.0
 
 The app now fits the country, not only the language of the menus.

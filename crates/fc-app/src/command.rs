@@ -65,6 +65,11 @@ impl App {
             ["--watch-folders"] => tr("Watched folders", "Thư mục tự làm việc"),
             ["--components"] => tr("AI models to download or remove", "Tải, xoá mô hình AI"),
             ["--default-apps"] => tr("Default apps", "Mở mặc định"),
+            ["--rename"] => tr("Rename many files", "Đổi tên hàng loạt"),
+            ["--keyboard"] => tr("Change keys and shortcuts", "Đổi phím, phím tắt riêng"),
+            ["--awake"] => tr("Keep the computer awake", "Giữ máy không ngủ"),
+            ["--keep-awake", "toggle"] => tr("Keep awake: on / off", "Giữ máy thức: bật / tắt"),
+            ["--about"] => tr("About, updates", "Giới thiệu, cập nhật"),
             ["--capture-settings"] => tr("Capture settings", "Cài đặt chụp màn hình"),
             _ => tr("Settings", "Cài đặt"),
         }
@@ -94,8 +99,27 @@ const APPS: &[App] = &[
     app(&["--components"], Takes::Nothing, "thanh phan mo hinh tai ai download"),
     app(&["--default-apps"], Takes::Nothing, "bam dup mac dinh"),
     app(&["--capture-settings"], Takes::Nothing, "phim tat thanh cong cu chup hotkey"),
+    app(&["--rename"], Takes::Anything, "doi ten hang loat batch rename powerrename regex"),
+    app(&["--keyboard"], Takes::Nothing, "doi phim ban phim map remap keyboard phim tat keyboard manager"),
+    app(&["--keep-awake", "toggle"], Takes::Nothing, "khong ngu sleep caffeine thuc awake"),
+    app(&["--awake"], Takes::Nothing, "khong ngu sleep caffeine thuc awake hen gio"),
+    app(&["--about"], Takes::Nothing, "phien ban cap nhat version update gioi thieu"),
     app(&["--settings"], Takes::Nothing, "cai dat thiet lap preset options"),
 ];
+
+/// Những việc giao được cho một phím tắt: (tham số dòng lệnh, tên).
+#[cfg(windows)]
+pub fn features() -> Vec<(String, String)> {
+    use fc_capture::config::Mode;
+    let modes = Mode::ALL.into_iter().map(|m| (format!("--capture-now {}", m.key()), m.name().to_owned()));
+    let apps = APPS.iter().filter(|a| a.arguments[0] != "--capture-now" && a.arguments[0] != "--recorder").map(|a| (a.arguments.join(" "), a.title().to_owned()));
+    modes.chain(apps).collect()
+}
+
+#[cfg(windows)]
+pub fn feature_name(action: &str) -> String {
+    features().into_iter().find(|(a, _)| a == action).map_or_else(|| action.to_owned(), |(_, name)| name)
+}
 
 /// Từ người ta hay gõ mà tên công cụ không có. Viết không dấu, chữ thường.
 const WORDS: &[(&str, &str)] = &[
@@ -205,6 +229,11 @@ const LOCAL: &[(&str, [&str; 5])] = &[
     ("--watch-folders", ["pantau folder otomatis", "monitorar pasta automatico", "フォルダ 監視 自動", "폴더 감시 자동", "监视 文件夹 自动 監看 資料夾 自動"]),
     ("--components", ["unduh model ai komponen", "baixar modelo ia componentes", "ai モデル ダウンロード", "ai 모델 다운로드", "ai 模型 下载 下載"]),
     ("--default-apps", ["aplikasi bawaan klik ganda", "aplicativo padrao duplo clique", "既定 アプリ ダブルクリック", "기본 앱 더블클릭", "默认 双击 預設 雙擊"]),
+    ("--rename", ["ganti nama banyak berkas", "renomear varios arquivos lote", "名前 変更 一括 リネーム", "이름 바꾸기 일괄", "重命名 批量 改名 重新命名 批次"]),
+    ("--keyboard", ["ubah tombol papan ketik pintasan", "mudar teclas teclado atalho remapear", "キー 変更 割り当て キーボード", "키 변경 키보드 단축키", "键盘 改键 映射 快捷键 鍵盤 按鍵 對應"]),
+    ("--awake", ["jangan tidur tetap menyala", "nao dormir manter ligado acordado", "スリープ 防止 起動", "절전 방지 켜짐", "防止 休眠 睡眠 唤醒 喚醒"]),
+    ("--keep-awake toggle", ["jangan tidur tetap menyala", "nao dormir manter ligado acordado", "スリープ 防止 起動", "절전 방지 켜짐", "防止 休眠 睡眠 唤醒 喚醒"]),
+    ("--about", ["tentang versi pembaruan", "sobre versao atualizar", "バージョン 更新 情報", "버전 업데이트 정보", "关于 版本 更新 關於"]),
     ("--capture-settings", ["pintasan tombol tangkap layar", "atalho teclas captura", "ショートカット キー 撮影 設定", "단축키 캡처 설정", "快捷键 截图 设置 快速鍵 截圖 設定"]),
     ("--settings", ["pengaturan setelan", "configuracoes ajustes opcoes", "設定 オプション", "설정 옵션", "设置 选项 設定 選項"]),
 ];

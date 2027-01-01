@@ -55,7 +55,13 @@ pub struct Actions {
     pub record: Arc<dyn Fn() + Send + Sync>,
     pub converter: Arc<dyn Fn() + Send + Sync>,
     pub command: Arc<dyn Fn() + Send + Sync>,
+    /// Thêm mục của ứng dụng chính vào menu, với mã từ `EXTRA` trở lên.
+    pub extra_menu: Arc<dyn Fn(&Menu) + Send + Sync>,
+    pub extra_command: Arc<dyn Fn(usize) + Send + Sync>,
 }
+
+/// Mã menu đầu tiên dành cho ứng dụng chính.
+pub const EXTRA: usize = 1000;
 
 fn existing() -> Option<HWND> {
     unsafe { FindWindowW(PCWSTR::null(), TITLE) }.ok().filter(|w| !w.is_invalid())
@@ -608,6 +614,8 @@ impl Panel {
             menu.item(10, tr("Show the toolbar", "Hiện thanh công cụ"), false);
         }
         menu.separator();
+        (self.actions.extra_menu)(&menu);
+        menu.separator();
         menu.item(11, tr("Open the editor", "Mở trình chỉnh sửa"), false);
         menu.item(12, tr("Open the converter", "Mở trình chuyển đổi file"), false);
         menu.item(13, tr("Settings...", "Cài đặt..."), false);
@@ -651,6 +659,7 @@ impl Panel {
                 }
             }
             200..=299 => self.change(|c| c.delay = (id - 200) as u32),
+            EXTRA.. => (self.actions.extra_command)(id),
             300.. => {
                 if let Some(mode) = Mode::ALL.into_iter().find(|m| *m as usize == id - 300) {
                     self.start(mode);

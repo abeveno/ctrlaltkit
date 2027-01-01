@@ -18,6 +18,8 @@ pub struct Notice {
     /// Người dùng tự bấm kiểm tra.
     asked: Option<Receiver<Result<Version, String>>>,
     answer: Option<Result<Version, String>>,
+    /// Đã tự hỏi khi mở trang giới thiệu.
+    looked: bool,
     /// Đang tải và cài.
     work: Option<Work>,
     error: Option<String>,
@@ -151,29 +153,46 @@ impl Notice {
         });
     }
 
+    /// Phần cập nhật của trang giới thiệu. Mở trang là hỏi luôn một lần, trừ khi người dùng đã tắt việc hỏi.
     pub fn settings(&mut self, ui: &mut egui::Ui, enabled: &mut bool) {
+        if *enabled && !self.looked && self.asked.is_none() && self.work.is_none() {
+            self.looked = true;
+            self.ask(ui.ctx());
+        }
+        self.status(ui);
+        ui.add_space(6.0);
         ui.checkbox(enabled, tr("Tell me when there is a new version", "Báo cho tôi khi có bản mới"))
-            .on_hover_text(tr("Asks github.com at most once a day. Nothing about you or your files is sent.", "Hỏi github.com nhiều nhất mỗi ngày một lần. Không gửi thông tin nào về bạn hay file của bạn."));
+            .on_hover_text(tr("Asks github.com once a day and when you open this page. Nothing about you or your files is sent.", "Hỏi github.com mỗi ngày một lần và khi bạn mở trang này. Không gửi thông tin nào về bạn hay file của bạn."));
+    }
+
+    fn ask(&mut self, context: &egui::Context) {
+        self.answer = None;
+        self.asked = Some(background(context, || update::check().map_err(|e| format!("{e:#}"))));
+    }
+
+    fn status(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
-            if ui.add_enabled(self.asked.is_none() && self.work.is_none(), egui::Button::new(tr("Check now", "Kiểm tra ngay"))).clicked() {
-                self.answer = None;
-                self.asked = Some(background(ui.ctx(), || update::check().map_err(|e| format!("{e:#}"))));
-            }
-            if self.asked.is_some() {
-                ui.spinner();
-            }
-            match self.answer.clone() {
+            // Lần hỏi trong nền đã biết có bản mới thì không bắt người dùng bấm kiểm tra nữa.
+            match self.answer.clone().or(self.news.filter(|_| self.asked.is_none()).map(Ok)) {
                 Some(Ok(version)) if version > Version::current() => {
                     ui.colored_label(SUCCESS, available(version));
                     self.action(ui, version);
                 }
                 Some(Ok(_)) => {
+                    ui.colored_label(SUCCESS, "✔");
                     ui.label(tr("You have the latest version.", "Bạn đang dùng bản mới nhất."));
                 }
                 Some(Err(error)) => {
                     ui.colored_label(FAILURE, format!("{} {error}", tr("Cannot check:", "Không kiểm tra được:")));
                 }
+                None if self.asked.is_some() => {
+                    ui.spinner();
+                    ui.label(tr("Looking for a new version...", "Đang tìm bản mới..."));
+                }
                 None => {}
+            }
+            if self.asked.is_none() && self.work.is_none() && ui.button(tr("Check now", "Kiểm tra ngay")).clicked() {
+                self.ask(ui.ctx());
             }
         });
         if let Some(error) = &self.error {
@@ -203,9 +222,13 @@ fn install(version: Version, copy: Copy, control: &Control) -> anyhow::Result<()
     }
     // Chương trình nền đang chạy từ chính thư mục này thì mở lại bằng bản mới.
     let resident = crate::capture::panel_is_ours() && crate::capture::exit_panel();
+    let service = crate::service::exit();
     let result = update::replace_portable(&file, folder);
     if resident {
         let _ = crate::launch::launch(["--capture", "--background"]);
+    }
+    if service {
+        let _ = crate::launch::launch(["--service"]);
     }
     result?;
     let _ = std::fs::remove_file(&file);

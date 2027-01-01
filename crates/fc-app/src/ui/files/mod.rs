@@ -2,7 +2,6 @@
 
 mod jobs;
 mod pane;
-mod renamer;
 mod search;
 mod sync;
 
@@ -126,7 +125,7 @@ enum Dialog {
     Rename { path: PathBuf, text: String },
     MarkBy { on: bool, pattern: String },
     Errors(Vec<String>),
-    Renamer(renamer::Renamer),
+    Renamer(super::rename::Renamer),
     Search(search::Search),
     Sync(sync::Sync),
     Busy,
@@ -162,6 +161,8 @@ struct Manager {
     jobs: Vec<Job>,
     dialog: Option<Dialog>,
     message: Option<(String, bool, Instant)>,
+    /// Lần đổi tên hàng loạt vừa xong, hoàn tác được khi lời báo của nó còn hiện.
+    renamed: Option<fc_files::rename::Done>,
     /// Xem nhanh: nội dung của mục ở con trỏ, hiện ở khung bên kia.
     quick: Option<Box<View>>,
     preferences: viewer::Preferences,
@@ -260,6 +261,7 @@ impl Manager {
             jobs: Vec::new(),
             dialog: None,
             message: None,
+            renamed: None,
             quick: None,
             preferences: viewer::Preferences::load(),
             paste: PasteKey::default(),
@@ -281,6 +283,7 @@ impl Manager {
     }
 
     fn tell(&mut self, text: impl Into<String>, error: bool) {
+        self.renamed = None;
         self.message = Some((text.into(), error, Instant::now()));
     }
 
@@ -476,7 +479,7 @@ impl Manager {
             }
             Command::RenameMany => {
                 if let Some(paths) = self.chosen_paths() {
-                    self.dialog = Some(Dialog::Renamer(renamer::Renamer::new(paths)));
+                    self.dialog = Some(Dialog::Renamer(super::rename::Renamer::new(paths)));
                 }
             }
             Command::Search => {
@@ -878,11 +881,24 @@ impl Manager {
                     ui.add(egui::Label::new(RichText::new(file_name(&job.progress.current())).weak()).truncate());
                 });
             }
+            let mut back = false;
             if let Some((text, error, since)) = &self.message {
-                ui.colored_label(if *error { FAILURE } else { SUCCESS }, text);
-                if since.elapsed() > Duration::from_secs(if *error { 10 } else { 4 }) {
+                ui.horizontal(|ui| {
+                    ui.colored_label(if *error { FAILURE } else { SUCCESS }, text);
+                    back = self.renamed.is_some() && ui.button(tr("Undo", "Hoàn tác")).clicked();
+                });
+                // Còn nút hoàn tác thì để lâu hơn cho kịp bấm.
+                if since.elapsed() > Duration::from_secs(if *error { 10 } else if self.renamed.is_some() { 20 } else { 4 }) {
                     self.message = None;
+                    self.renamed = None;
                 }
+            }
+            if let Some(done) = self.renamed.take_if(|_| back) {
+                match fc_files::rename::undo(&done) {
+                    Ok(()) => self.tell(tr("The old names are back.", "Đã trả lại tên cũ."), false),
+                    Err(error) => self.tell(format!("{error:#}"), true),
+                }
+                self.refresh(context);
             }
         });
     }
@@ -934,13 +950,14 @@ impl Manager {
         let Some(mut dialog) = self.dialog.take() else { return };
         match &mut dialog {
             Dialog::Renamer(renamer) => {
-                match renamer.show(context) {
-                    Some(renamer::Renamed::Done(paths)) => {
-                        self.tell(format!("{} {}", tr("Renamed:", "Đã đổi tên:"), paths.len()), false);
-                        self.pane().tab().mark_only(paths);
+                match renamer.modal(context) {
+                    Some(Some(done)) => {
+                        self.tell(format!("{} {}", tr("Renamed:", "Đã đổi tên:"), done.count), false);
+                        self.pane().tab().mark_only(done.paths.clone());
+                        self.renamed = Some(done);
                         self.refresh(context);
                     }
-                    Some(renamer::Renamed::Close) => {}
+                    Some(None) => {}
                     None => self.dialog = Some(dialog),
                 }
                 return;

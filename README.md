@@ -6,11 +6,11 @@
 
 Convert, capture and record from the Windows Explorer right-click menu. Ctrl-Alt-Kit is a native toolbox written in Rust: a
 rewrite of [Tichau/FileConverter](https://github.com/Tichau/FileConverter), plus tools for each file type, screen capture and
-recording in the style of FastStone Capture, lossless video cutting in the style of LosslessCut, a viewer for almost any file, and
-a two-pane file manager.
+recording in the style of FastStone Capture, lossless video cutting in the style of LosslessCut, a viewer for almost any file,
+a two-pane file manager, and key remapping, shortcuts, keep-awake and batch renaming in the style of PowerToys.
 
 Everything runs on your computer. Files are sent nowhere, except by the "Google Drive" tool. The app asks
-github.com at most once a day whether there is a new version; turn it off in *Settings > Application*. The [privacy page](PRIVACY.md) lists every
+github.com at most once a day whether there is a new version; turn it off in *Settings > About*. The [privacy page](PRIVACY.md) lists every
 connection.
 
 ![Typing what to do with the selected files](docs/images/command.gif)
@@ -35,7 +35,7 @@ See what is new in the [changelog](CHANGELOG.md).
 - On Windows 11 the menu shows up at the first level, without *Show more options*. Windows only allows this for programs with a
   package identity, so it asks for administrator permission once.
 - The files are not code-signed yet, so SmartScreen may warn about a downloaded copy.
-- From 0.16.0 on, *Update now* in the main window downloads, checks and installs the next version and keeps your settings.
+- From 0.16.0 on, *Update now* (in *Settings > About*, and in the main window when there is a new version) downloads, checks and installs the next version and keeps your settings.
 - Silent install: `setup.exe /S`, with `/D=C:\folder` last to change the folder.
 
 ### macOS (preview)
@@ -104,6 +104,31 @@ Ctrl-Alt-Kit. (Windows only.)
 
 Archives open like folders; to change a file inside one, copy it out first. There is no FTP, and files cannot be dragged out to Explorer
 yet (use Ctrl + C and Ctrl + V).
+
+## Rename many files
+
+Right-click files or folders and pick *Rename...*, or press `Ctrl + M` in the file manager. Every new name is shown before anything changes, and *Undo* puts
+the old names back.
+
+- Find and replace, with regular expressions if you want, in the name, the extension or both.
+- Build names from codes: `[N]` old name, `[C]` counter, `[P]` folder, `[YMD]` date. PowerRename's `$YYYY` and `${start=1,padding=3}` work too.
+- Dates come from the file or from when the photo was taken. Change upper and lower case, and include what is inside folders.
+
+## Keyboard and sleep
+
+*Settings > Keyboard* (Windows only):
+
+- **Change a key**: make it act as another key or shortcut, type a text, open something, or do nothing.
+- **Add a shortcut**: give a key combination a job, in every program or only one. It can press other keys, type a text, open a program, file or
+  web page, or run a Ctrl-Alt-Kit feature such as copying text from the screen.
+- **Coming from PowerToys**: *Bring them over* copies your Keyboard Manager keys and shortcuts, and Awake. Then turn those off in PowerToys, so only
+  one program changes your keys.
+
+*Settings > Keep awake* stops the computer from going to sleep: until you turn it off, for some time, or until a time of day. The icon next to the clock
+shows it and can switch it.
+
+Both need a small background program, which starts with Windows while you use them. Windows does not let changed keys work on the lock screen
+or in programs run as administrator.
 
 ## Convert
 
@@ -216,6 +241,8 @@ CtrlAltKit.exe --command photo.jpg
 CtrlAltKit.exe --default-apps
 CtrlAltKit.exe --watch-folders
 CtrlAltKit.exe --files C:\left D:\right
+CtrlAltKit.exe --rename C:\photos
+CtrlAltKit.exe --keep-awake 90
 CtrlAltKit.exe --help
 ```
 
@@ -245,6 +272,7 @@ setup program and the portable zip to `release\`.
 | `fc-cut` | Lossless cutting and merging |
 | `fc-view` | Opens any file for the viewer: picture decoders, pages, text, tables |
 | `fc-files` | Copying, moving, comparing, renaming and searching for the file manager |
+| `fc-keys` | Changed keys, shortcuts and keep-awake (Win32) |
 | `fc-tools` | Tools by file type and the AI components |
 | `fc-app` | `CtrlAltKit.exe`: egui interface and command line |
 | `fc-shell` | `FileConverterShell.dll`: right-click menu (`IExplorerCommand`) |

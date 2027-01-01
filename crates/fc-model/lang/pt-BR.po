@@ -3560,9 +3560,6 @@ msgstr "Comparar os dois arquivos..."
 msgid "Make a QR code..."
 msgstr "Criar um código QR..."
 
-msgid "Asks github.com at most once a day. Nothing about you or your files is sent."
-msgstr "Consulta o github.com no máximo uma vez por dia. Nada sobre você ou seus arquivos é enviado."
-
 msgid "Cannot check:"
 msgstr "Não foi possível verificar:"
 
@@ -5228,9 +5225,6 @@ msgstr "até"
 msgid "wheel"
 msgstr "roda"
 
-msgid "with"
-msgstr "por"
-
 msgid "Camera RAW photos"
 msgstr "Fotos RAW de câmera"
 
@@ -5527,3 +5521,571 @@ msgstr "Não foi possível abrir o {app}."
 
 msgid "{app} is not installed on this computer."
 msgstr "O {app} não está instalado neste computador."
+
+#  giờ
+msgid " h"
+msgstr " h"
+
+# 1 giờ
+msgid "1 hour"
+msgstr "1 hora"
+
+# 1 phút
+msgid "1 minute"
+msgstr "1 minuto"
+
+# 8 chữ số ngẫu nhiên
+msgid "8 random digits"
+msgstr "8 dígitos aleatórios"
+
+# 8 chữ và số ngẫu nhiên
+msgid "8 random letters and digits"
+msgstr "8 letras e dígitos aleatórios"
+
+# Phím tắt cần thêm một phím ngoài Ctrl, Alt, Shift và Win.
+msgid "A shortcut needs one more key besides Ctrl, Alt, Shift and Win."
+msgstr "Um atalho precisa de mais uma tecla além de Ctrl, Alt, Shift e Win."
+
+# Giới thiệu, cập nhật
+msgid "About, updates"
+msgstr "Sobre, atualizações"
+
+# Hãy thêm Ctrl, Alt hoặc Win vào phím tắt.
+msgid "Add Ctrl, Alt or Win to the shortcut."
+msgstr "Inclua Ctrl, Alt ou Win no atalho."
+
+# Thêm phím tắt...
+msgid "Add a shortcut..."
+msgstr "Adicionar um atalho..."
+
+# Hỏi github.com mỗi ngày một lần và khi bạn mở trang này. Không gửi thông tin nào về bạn hay file của bạn.
+msgid "Asks github.com once a day and when you open this page. Nothing about you or your files is sent."
+msgstr "Consulta o github.com uma vez por dia e quando você abre esta página. Nada sobre você ou seus arquivos é enviado."
+
+# Awake bên đó cũng đang bật nên lấy sang luôn.
+msgid "Awake is on there too and comes along."
+msgstr "O Awake também está ligado lá e vem junto."
+
+# Hai phím giống nhau.
+msgid "Both keys are the same."
+msgstr "As duas teclas são iguais."
+
+# Lấy sang đây
+msgid "Bring them over"
+msgstr "Trazer para cá"
+
+# Trình duyệt: quay lại
+msgid "Browser: back"
+msgstr "Navegador: voltar"
+
+# Trình duyệt: đi tới
+msgid "Browser: forward"
+msgstr "Navegador: avançar"
+
+# Trình duyệt: trang chủ
+msgid "Browser: home page"
+msgstr "Navegador: página inicial"
+
+# Trình duyệt: tải lại
+msgid "Browser: refresh"
+msgstr "Navegador: atualizar"
+
+# Trình duyệt: tìm kiếm
+msgid "Browser: search"
+msgstr "Navegador: pesquisar"
+
+# Đổi một phím
+msgid "Change a key"
+msgstr "Mudar uma tecla"
+
+# Đổi một phím...
+msgid "Change a key..."
+msgstr "Mudar uma tecla..."
+
+# Đổi phím, phím tắt riêng
+msgid "Change keys and shortcuts"
+msgstr "Mudar teclas e atalhos"
+
+# Hãy chọn tính năng.
+msgid "Choose a feature."
+msgstr "Escolha um recurso."
+
+# Chọn thư mục
+msgid "Choose a folder"
+msgstr "Escolher uma pasta"
+
+# Hãy chọn phím muốn đổi.
+msgid "Choose the key to change."
+msgstr "Escolha a tecla a mudar."
+
+# Hãy chọn phím mới.
+msgid "Choose the new key."
+msgstr "Escolha a nova tecla."
+
+# Hãy chọn thứ cần mở.
+msgid "Choose what to open."
+msgstr "Escolha o que abrir."
+
+# Xoá danh sách
+msgid "Clear the list"
+msgstr "Limpar a lista"
+
+# Bấm vào đây rồi bấm phím trên bàn phím.
+msgid "Click, then press the key on your keyboard."
+msgstr "Clique e depois pressione a tecla no teclado."
+
+# Gập máy, bấm nút nguồn hay chọn Ngủ thì máy vẫn ngủ. Có thể bật tắt ở menu của biểu tượng cạnh đồng hồ.
+msgid "Closing the lid, pressing the power button or choosing Sleep still works. You can also switch this in the menu of the icon next to the clock."
+msgstr "Fechar a tampa, apertar o botão de energia ou escolher Suspender continua funcionando. Você também pode mudar isso no menu do ícone ao lado do relógio."
+
+# Chuyển đổi, chụp, quay, xem và quản lý file ngay từ menu chuột phải.
+msgid "Convert, capture, record, view and manage files from the right-click menu."
+msgstr "Converta, capture, grave, veja e gerencie arquivos pelo menu do botão direito."
+
+# Ngày giờ
+msgid "Date and time"
+msgstr "Data e hora"
+
+# Thì
+msgid "Do this"
+msgstr "Fazer isto"
+
+# Thả file hoặc thư mục vào đây
+msgid "Drop files or folders here"
+msgstr "Solte arquivos ou pastas aqui"
+
+# Sửa phím tắt
+msgid "Edit the shortcut"
+msgstr "Editar o atalho"
+
+# Mọi chỗ khớp
+msgid "Every match"
+msgstr "Todas as ocorrências"
+
+# Chỉ phần đuôi
+msgid "Extension only"
+msgstr "Só a extensão"
+
+# Tính năng
+msgid "Feature"
+msgstr "Recurso"
+
+# Hoa chữ đầu câu
+msgid "First letter of a sentence"
+msgstr "Primeira letra da frase"
+
+# Thư mục
+msgid "Folders"
+msgstr "Pastas"
+
+# Trong
+msgid "For"
+msgstr "Por"
+
+# Có sẵn trong PowerToys: {keys} phím, {shortcuts} phím tắt.
+msgid "Found in PowerToys: {keys} keys, {shortcuts} shortcuts."
+msgstr "Encontrado no PowerToys: {keys} teclas, {shortcuts} atalhos."
+
+# Phần mềm tự do theo giấy phép GPL v3.
+msgid "Free software under the GPL v3 license."
+msgstr "Software livre sob a licença GPL v3."
+
+# Chèn mã
+msgid "Insert a code"
+msgstr "Inserir um código"
+
+# Cả bên trong thư mục
+msgid "Inside the folders too"
+msgstr "Dentro das pastas também"
+
+# Giữ máy thức
+msgid "Keep awake"
+msgstr "Manter acordado"
+
+# Giữ máy thức: bật / tắt
+msgid "Keep awake: on / off"
+msgstr "Manter acordado: ligar / desligar"
+
+# Giữ máy không ngủ
+msgid "Keep the computer awake"
+msgstr "Manter o computador acordado"
+
+# Không để máy tự ngủ khi đang tải, chuyển đổi hay trình chiếu, mà không đụng tới cài đặt của Windows.
+msgid "Keep the computer from going to sleep while it downloads, converts or presents something, without touching the Windows settings."
+msgstr "Evita que o computador durma enquanto baixa, converte ou apresenta algo, sem mexer nas configurações do Windows."
+
+# Giữ cả màn hình sáng
+msgid "Keep the screen on too"
+msgstr "Manter a tela ligada também"
+
+# Bàn phím
+msgid "Keyboard"
+msgstr "Teclado"
+
+# Keyboard Manager của PowerToys cũng đang chạy. Hãy tắt nó bên đó để chỉ một chương trình đổi phím.
+msgid "Keyboard Manager in PowerToys is running too. Turn it off there so only one program changes your keys."
+msgstr "O Keyboard Manager do PowerToys também está em execução. Desligue-o lá para que só um programa mude suas teclas."
+
+# Bàn phím và chế độ ngủ
+msgid "Keyboard and sleep"
+msgstr "Teclado e suspensão"
+
+# Bàn phím...
+msgid "Keyboard..."
+msgstr "Teclado..."
+
+# {} trái
+msgid "Left {}"
+msgstr "{} esquerdo"
+
+# Đang tìm bản mới...
+msgid "Looking for a new version..."
+msgstr "Procurando uma nova versão..."
+
+# Cho một phím làm việc khác, hoặc giao việc cho một phím tắt. Thay đổi có tác dụng ngay, trong mọi chương trình.
+msgid "Make a key do something else, or give a shortcut a job. Changes work right away, in every program."
+msgstr "Faça uma tecla ter outra função ou dê uma tarefa a um atalho. As mudanças valem na hora, em todos os programas."
+
+# Phân biệt hoa thường
+msgid "Match upper and lower case"
+msgstr "Diferenciar maiúsculas e minúsculas"
+
+# Phím menu
+msgid "Menu key"
+msgstr "Tecla de menu"
+
+# Cả tên và đuôi
+msgid "Name and extension"
+msgstr "Nome e extensão"
+
+# Chỉ phần tên
+msgid "Name only"
+msgstr "Só o nome"
+
+# Phím mới
+msgid "New key"
+msgstr "Nova tecla"
+
+# Phím tắt mới
+msgid "New shortcut"
+msgstr "Novo atalho"
+
+# Bài tiếp theo
+msgid "Next track"
+msgstr "Próxima faixa"
+
+# Không còn phím nào cho ra: {}
+msgid "No key types these any more: {}"
+msgstr "Nenhuma tecla faz mais isto: {}"
+
+# Đã thôi giữ máy thức.
+msgid "No longer keeping the computer awake."
+msgstr "O computador não está mais sendo mantido acordado."
+
+# Không làm gì (tắt phím)
+msgid "Nothing (turn the key off)"
+msgstr "Nada (desligar a tecla)"
+
+# Tắt
+msgid "Off"
+msgstr "Desligado"
+
+# Chỉ trong
+msgid "Only in"
+msgstr "Somente em"
+
+# Mở chương trình, file hoặc trang web
+msgid "Open a program, file or web page"
+msgstr "Abrir um programa, arquivo ou página da web"
+
+# Chương trình đang mở
+msgid "Open programs"
+msgstr "Programas abertos"
+
+# Mở máy tính bỏ túi
+msgid "Open the calculator"
+msgstr "Abrir a calculadora"
+
+# Mở chương trình email
+msgid "Open the mail program"
+msgstr "Abrir o programa de e-mail"
+
+# Phát / tạm dừng
+msgid "Play / pause"
+msgstr "Reproduzir / pausar"
+
+# Bấm phím hoặc phím tắt khác
+msgid "Press another key or shortcut"
+msgstr "Pressionar outra tecla ou atalho"
+
+# Bấm phím đi...
+msgid "Press it now..."
+msgstr "Pressione agora..."
+
+# Bấm phím
+msgid "Press the key"
+msgstr "Pressionar a tecla"
+
+# Bài trước
+msgid "Previous track"
+msgstr "Faixa anterior"
+
+# Quyền riêng tư
+msgid "Privacy"
+msgstr "Privacidade"
+
+# Trang dự án
+msgid "Project page"
+msgstr "Página do projeto"
+
+# Biểu thức chính quy
+msgid "Regular expression"
+msgstr "Expressão regular"
+
+# Đổi tên hàng loạt - Ctrl-Alt-Kit
+msgid "Rename many files - Ctrl-Alt-Kit"
+msgstr "Renomear vários arquivos - Ctrl-Alt-Kit"
+
+# Báo lỗi
+msgid "Report a problem"
+msgstr "Relatar um problema"
+
+# {} phải
+msgid "Right {}"
+msgstr "{} direito"
+
+# Chạy một tính năng của Ctrl-Alt-Kit
+msgid "Run a Ctrl-Alt-Kit feature"
+msgstr "Executar um recurso do Ctrl-Alt-Kit"
+
+# Thư mục thiết lập
+msgid "Settings folder"
+msgstr "Pasta de configurações"
+
+# Chỉ hiện mục sẽ đổi
+msgid "Show only what changes"
+msgstr "Mostrar só o que muda"
+
+# Ngủ
+msgid "Sleep"
+msgstr "Suspender"
+
+# Phím cách
+msgid "Space"
+msgstr "Espaço"
+
+# Khởi đầu là bản Rust của
+msgid "Started as a Rust version of"
+msgstr "Começou como uma versão em Rust de"
+
+# Còn giữ máy thức {} nữa.
+msgid "Staying awake for another {}."
+msgstr "Acordado por mais {}."
+
+# Đang giữ máy thức tới khi bạn tắt.
+msgid "Staying awake until you turn it off."
+msgstr "Acordado até você desligar."
+
+# Dừng nhạc
+msgid "Stop the music"
+msgstr "Parar a música"
+
+# Máy ngủ theo cài đặt của Windows.
+msgid "The computer sleeps as set in Windows."
+msgstr "O computador dorme conforme configurado no Windows."
+
+# Đã trả lại tên cũ.
+msgid "The old names are back."
+msgstr "Os nomes antigos voltaram."
+
+# Biểu thức này không đúng:
+msgid "This expression is not valid:"
+msgstr "Esta expressão não é válida:"
+
+# Biểu thức này chạy quá lâu với vài tên.
+msgid "This expression takes too long on some names."
+msgstr "Esta expressão demora demais em alguns nomes."
+
+# Phím này đã có trong danh sách.
+msgid "This key is already in the list."
+msgstr "Esta tecla já está na lista."
+
+# Phím tắt này được ưu tiên hơn phím của thanh chụp màn hình:
+msgid "This shortcut comes before the one of the capture toolbar:"
+msgstr "Este atalho tem prioridade sobre o da barra de captura:"
+
+# Đổi \\n thành xuống dòng
+msgid "Turn \\n into line breaks"
+msgstr "Trocar \\n por quebras de linha"
+
+# Gõ một đoạn chữ
+msgid "Type a text"
+msgstr "Digitar um texto"
+
+# Hãy gõ đoạn chữ cần chèn.
+msgid "Type the text to insert."
+msgstr "Digite o texto a inserir."
+
+# Tới lúc
+msgid "Until"
+msgstr "Até"
+
+# Tới khi tôi tắt
+msgid "Until I turn it off"
+msgstr "Até eu desligar"
+
+# Dùng phím và phím tắt của tôi
+msgid "Use my keys and shortcuts"
+msgstr "Usar minhas teclas e atalhos"
+
+# Đã dùng trước đây
+msgid "Used before"
+msgstr "Usados antes"
+
+# Phiên bản {}
+msgid "Version {}"
+msgstr "Versão {}"
+
+# Giảm âm lượng
+msgid "Volume down"
+msgstr "Diminuir o volume"
+
+# Tăng âm lượng
+msgid "Volume up"
+msgstr "Aumentar o volume"
+
+# Khi tôi bấm
+msgid "When I press"
+msgstr "Quando eu pressionar"
+
+# Windows không cho những thay đổi này có tác dụng ở màn hình khoá và trong chương trình chạy bằng quyền quản trị.
+msgid "Windows does not let any of this work on the lock screen or in programs run as administrator."
+msgstr "O Windows não deixa nada disso funcionar na tela de bloqueio nem em programas executados como administrador."
+
+# Windows giữ riêng phím tắt này.
+msgid "Windows keeps this shortcut for itself."
+msgstr "O Windows reserva este atalho para si."
+
+# dấu đô la
+msgid "a dollar sign"
+msgstr "um cifrão"
+
+# một số
+msgid "a number"
+msgstr "um número"
+
+# mọi thứ trong ngoặc
+msgid "anything in brackets"
+msgstr "tudo entre parênteses"
+
+# lúc tạo file
+msgid "created"
+msgstr "criação"
+
+# thứ trong tuần
+msgid "day of the week"
+msgstr "dia da semana"
+
+# cuối tên
+msgid "end of the name"
+msgstr "fim do nome"
+
+# mọi chương trình
+msgid "every program"
+msgstr "todos os programas"
+
+# nhóm thứ nhất của biểu thức
+msgid "first group of the expression"
+msgstr "primeiro grupo da expressão"
+
+# giờ, phút, giây
+msgid "hours, minutes, seconds"
+msgstr "horas, minutos, segundos"
+
+# lúc sửa file
+msgid "last changed"
+msgstr "última alteração"
+
+# có thể để trống
+msgid "may be empty"
+msgstr "pode ficar vazio"
+
+# tên tháng
+msgid "name of the month"
+msgstr "nome do mês"
+
+# không làm gì
+msgid "nothing"
+msgstr "nada"
+
+# số đếm: 0, 1, 2...
+msgid "number: 0, 1, 2..."
+msgstr "número: 0, 1, 2..."
+
+# số đếm: 001, 002, 003...
+msgid "number: 001, 002, 003..."
+msgstr "número: 001, 002, 003..."
+
+# lúc chụp ảnh
+msgid "photo taken"
+msgstr "quando a foto foi tirada"
+
+# bản portable
+msgid "portable version"
+msgstr "versão portátil"
+
+# mã ngẫu nhiên (UUID)
+msgid "random id (UUID)"
+msgstr "id aleatório (UUID)"
+
+# thay bằng
+msgid "replace with"
+msgstr "substituir por"
+
+# các dấu cách
+msgid "spaces"
+msgstr "espaços"
+
+# đầu tên
+msgid "start of the name"
+msgstr "começo do nome"
+
+# cả tên
+msgid "the whole name"
+msgstr "o nome inteiro"
+
+# hai phần quanh dấu gạch: $1 và $2
+msgid "two parts around a dash: $1 and $2"
+msgstr "duas partes em volta de um hífen: $1 e $2"
+
+# năm, tháng, ngày
+msgid "year, month, day"
+msgstr "ano, mês, dia"
+
+# {} giờ
+msgid "{} hours"
+msgstr "{} horas"
+
+# {} phút
+msgid "{} minutes"
+msgstr "{} minutos"
+
+# Bỏ qua {} mục thuộc kiểu chưa có ở đây.
+msgid "{} of a kind this app does not have are left out."
+msgstr "{} de um tipo que este aplicativo não tem ficam de fora."
+
+msgctxt "Giới thiệu"
+msgid "About"
+msgstr "Sobre"
+
+msgctxt "Phím"
+msgid "Keys"
+msgstr "Teclas"
+
+msgctxt "Bỏ hết"
+msgid "None"
+msgstr "Desmarcar tudo"
+
+msgctxt "Xoá"
+msgid "Remove"
+msgstr "Remover"

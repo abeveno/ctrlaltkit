@@ -48,6 +48,11 @@ fn inspect_exif(tiff: &[u8]) -> (u16, bool) {
 
 /// Ngày chụp ghi trong ảnh JPEG: năm, tháng, ngày.
 pub fn date_taken(path: &std::path::Path) -> Option<[u16; 3]> {
+    time_taken(path).map(|[year, month, day, ..]| [year, month, day])
+}
+
+/// Lúc chụp ghi trong ảnh JPEG: năm, tháng, ngày, giờ, phút, giây.
+pub fn time_taken(path: &std::path::Path) -> Option<[u16; 6]> {
     use std::io::Read;
     if !matches!(fc_model::paths::extension_of(path).as_str(), "jpg" | "jpeg") {
         return None;
@@ -60,7 +65,7 @@ pub fn date_taken(path: &std::path::Path) -> Option<[u16; 3]> {
     let found: Vec<&[u8]> = head[start..].windows(19).filter(|w| is_time(w)).collect();
     let text = std::str::from_utf8(found.get(1).or(found.first())?).ok()?;
     let part = |range: std::ops::Range<usize>| text[range].parse::<u16>().ok();
-    let date = [part(0..4)?, part(5..7)?, part(8..10)?];
+    let date = [part(0..4)?, part(5..7)?, part(8..10)?, part(11..13)?, part(14..16)?, part(17..19)?];
     ((1980..2200).contains(&date[0]) && (1..=12).contains(&date[1]) && (1..=31).contains(&date[2])).then_some(date)
 }
 

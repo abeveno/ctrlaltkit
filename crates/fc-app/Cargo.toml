@@ -11,7 +11,7 @@ path = "src/main.rs"
 
 [features]
 # Chỉ dùng khi thử giao diện: cửa sổ tự lưu khung hình của nó ra file. Không bật trong bản phát hành.
-screenshots = ["fc-capture/screenshots"]
+screenshots = ["fc-capture/screenshots", "fc-keys/trial"]
 
 [dependencies]
 fc-model.workspace = true
@@ -21,6 +21,7 @@ fc-cut.workspace = true
 fc-tools.workspace = true
 fc-view.workspace = true
 fc-files.workspace = true
+fc-keys.workspace = true
 fc-book.workspace = true
 anyhow.workspace = true
 eframe = { version = "0.31", default-features = false, features = ["glow", "default_fonts"] }
@@ -35,7 +36,10 @@ windows-version = "0.1"
 
 [target.'cfg(windows)'.dependencies.windows]
 workspace = true
-features = ["ApplicationModel", "Foundation", "Foundation_Collections", "Management_Deployment", "Win32_System_Threading", "Win32_System_Diagnostics_ToolHelp", "Win32_Foundation", "Win32_Globalization", "Win32_System_Console", "Win32_System_Registry", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_Storage_FileSystem", "Win32_Security", "Win32_System_DataExchange", "Win32_Media", "Win32_Media_Audio", "Win32_Media_Multimedia", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_Com", "Win32_System_Ole", "Win32_System_Variant", "Win32_UI_Shell_Common", "Win32_UI_Controls", "Win32_Graphics_Dwm"]
+features = ["ApplicationModel", "Foundation", "Foundation_Collections", "Management_Deployment", "Win32_System_Threading", "Win32_System_Diagnostics_ToolHelp", "Win32_Foundation", "Win32_Globalization", "Win32_System_Console", "Win32_System_Registry", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_Storage_FileSystem", "Win32_Security", "Win32_System_DataExchange", "Win32_Media", "Win32_Media_Audio", "Win32_Media_Multimedia", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_Power", "Win32_System_Com", "Win32_System_Ole", "Win32_System_Variant", "Win32_UI_Shell_Common", "Win32_UI_Controls", "Win32_Graphics_Dwm"]
 
 [build-dependencies]
 winresource = "0.1"
+
+[dev-dependencies]
+tempfile = "3"

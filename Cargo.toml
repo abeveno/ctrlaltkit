@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.17.0"
+version = "0.18.0"
 edition = "2024"
 rust-version = "1.87"
 license = "GPL-3.0-or-later"
@@ -17,6 +17,7 @@ fc-cut = { path = "crates/fc-cut" }
 fc-tools = { path = "crates/fc-tools" }
 fc-view = { path = "crates/fc-view" }
 fc-files = { path = "crates/fc-files" }
+fc-keys = { path = "crates/fc-keys" }
 sea-g2p = { path = "crates/sea-g2p" }
 tinyasr = { path = "crates/tinyasr" }
 anyhow = "1"

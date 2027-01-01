@@ -37,10 +37,15 @@ enum Tab {
     Recipes,
     #[cfg(windows)]
     Automation,
+    #[cfg(windows)]
+    Keyboard,
+    #[cfg(windows)]
+    Awake,
     Application,
     #[cfg(windows)]
     DefaultApps,
     Components,
+    About,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -58,6 +63,10 @@ pub struct Editor {
     automation: super::automation::Panel,
     #[cfg(windows)]
     default_apps: super::default_apps::Panel,
+    #[cfg(windows)]
+    keyboard: super::keyboard::Panel,
+    #[cfg(windows)]
+    awake: super::awake::Panel,
     selected: Option<usize>,
     scroll_to_selected: bool,
     message: Option<String>,
@@ -77,6 +86,10 @@ impl Editor {
             automation: Default::default(),
             #[cfg(windows)]
             default_apps: Default::default(),
+            #[cfg(windows)]
+            keyboard: Default::default(),
+            #[cfg(windows)]
+            awake: Default::default(),
             selected: (!settings.presets.is_empty()).then_some(0),
             settings,
             scroll_to_selected: false,
@@ -114,6 +127,20 @@ impl Editor {
         self.tab = Tab::Components;
     }
 
+    #[cfg(windows)]
+    pub fn show_keyboard(&mut self) {
+        self.tab = Tab::Keyboard;
+    }
+
+    #[cfg(windows)]
+    pub fn show_awake(&mut self) {
+        self.tab = Tab::Awake;
+    }
+
+    pub fn show_about(&mut self) {
+        self.tab = Tab::About;
+    }
+
     pub fn show(&mut self, context: &egui::Context, components: &mut super::components::Panel, update: &mut super::update::Notice) -> Next {
         let mut next = Next::Stay;
         let changed = self.settings != self.original;
@@ -129,15 +156,20 @@ impl Editor {
         }
         egui::TopBottomPanel::top("tabs").show(context, |ui| {
             ui.add_space(6.0);
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.selectable_value(&mut self.tab, Tab::Presets, t(T::Presets));
                 ui.selectable_value(&mut self.tab, Tab::Recipes, tr("Recipes", "Quy trình"));
                 #[cfg(windows)]
                 ui.selectable_value(&mut self.tab, Tab::Automation, tr("Watched folders", "Thư mục tự làm việc"));
+                #[cfg(windows)]
+                ui.selectable_value(&mut self.tab, Tab::Keyboard, tr("Keyboard", "Bàn phím"));
+                #[cfg(windows)]
+                ui.selectable_value(&mut self.tab, Tab::Awake, tr("Keep awake", "Giữ máy thức"));
                 ui.selectable_value(&mut self.tab, Tab::Application, t(T::Application));
                 #[cfg(windows)]
                 ui.selectable_value(&mut self.tab, Tab::DefaultApps, tr("Default apps", "Mở mặc định"));
                 ui.selectable_value(&mut self.tab, Tab::Components, fc_capture::tr("Components", "Thành phần"));
+                ui.selectable_value(&mut self.tab, Tab::About, tr("About", "Giới thiệu"));
             });
             ui.add_space(4.0);
         });
@@ -198,9 +230,23 @@ impl Editor {
                     });
                 });
             }
+            #[cfg(windows)]
+            Tab::Keyboard | Tab::Awake => {
+                egui::CentralPanel::default().show(context, |ui| {
+                    egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
+                        ui.set_max_width(ui.available_width() - 10.0);
+                        if self.tab == Tab::Keyboard { self.keyboard.show(ui) } else { self.awake.show(ui) }
+                    });
+                });
+            }
+            Tab::About => {
+                egui::CentralPanel::default().show(context, |ui| {
+                    egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| super::about::show(ui, update, &mut self.settings.check_upgrade));
+                });
+            }
             Tab::Application => {
                 egui::CentralPanel::default().show(context, |ui| {
-                    egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| self.application(ui, update));
+                    egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| self.application(ui));
                 });
             }
             #[cfg(windows)]
@@ -393,7 +439,7 @@ impl Editor {
         self.message = export.save_file(&path).err().map(|e| format!("{e:#}"));
     }
 
-    fn application(&mut self, ui: &mut egui::Ui, update: &mut super::update::Notice) {
+    fn application(&mut self, ui: &mut egui::Ui) {
         let settings = &mut self.settings;
         ui.add_space(6.0);
         egui::Grid::new("application").num_columns(2).spacing([24.0, 12.0]).show(ui, |ui| {
@@ -466,15 +512,6 @@ impl Editor {
         }
         ui.add_space(12.0);
         pinned_tools(ui, settings);
-        ui.add_space(12.0);
-        update.settings(ui, &mut settings.check_upgrade);
-        ui.add_space(12.0);
-        ui.weak(format!("Ctrl-Alt-Kit {}  ·  GPL v3", env!("CARGO_PKG_VERSION")));
-        ui.horizontal(|ui| {
-            for name in ["abeveno/ctrlaltkit", "Tichau/FileConverter"] {
-                ui.hyperlink_to(name, format!("https://github.com/{name}"));
-            }
-        });
     }
 }
 

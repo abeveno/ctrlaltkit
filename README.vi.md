@@ -6,8 +6,8 @@
 
 Bộ công cụ trong menu chuột phải của Windows Explorer: bấm phải vào file hoặc thư mục, chọn việc cần làm. Gồm chuyển đổi và
 nén file (viết lại bằng Rust từ [Tichau/FileConverter](https://github.com/Tichau/FileConverter)), công cụ theo từng loại
-file, chụp và quay màn hình kiểu FastStone Capture, cắt ghép video không mã hoá lại kiểu LosslessCut, trình xem cho hầu hết mọi loại file và trình
-quản lý file hai khung.
+file, chụp và quay màn hình kiểu FastStone Capture, cắt ghép video không mã hoá lại kiểu LosslessCut, trình xem cho hầu hết mọi loại file, trình
+quản lý file hai khung, cùng đổi phím, phím tắt, giữ máy thức và đổi tên hàng loạt kiểu PowerToys.
 
 Trước bản 0.4.0 ứng dụng tên là File Converter (Rust). Bản mới cài đè lên bản cũ và giữ nguyên thiết lập. Vài tên bên trong
 vẫn như cũ để cài đè được: `FileConverterShell.dll`, `FileConverterMenu.msix`, thư mục `%LOCALAPPDATA%\FileConverterRust`.
@@ -38,7 +38,7 @@ Mọi việc chạy trên máy bạn; [trang quyền riêng tư](PRIVACY.md) (ti
 - Bản portable không tự bật menu chuột phải. Nếu bật (mục "Menu chuột phải trong Explorer"), hãy tắt trước khi xoá hoặc
   chuyển thư mục, vì Explorer nạp DLL từ đó.
 - Chỉ một bản giữ được menu tại một thời điểm: bật ở bản này thì bản kia thôi giữ.
-- Từ bản 0.16.0, nút *Cập nhật ngay* trong cửa sổ chính tự tải, kiểm tra và cài bản mới hơn, giữ nguyên thiết lập.
+- Từ bản 0.16.0, nút *Cập nhật ngay* (trong *Cài đặt > Giới thiệu*, và ở cửa sổ chính khi có bản mới) tự tải, kiểm tra và cài bản mới hơn, giữ nguyên thiết lập.
 - Cài im lặng: `setup.exe /S`, thêm `/D=C:\thư mục` ở cuối để đổi nơi cài. Gỡ im lặng: `Uninstall.exe /S` (giữ lại thiết lập, xoá mô hình AI đã tải).
 - Các file chưa có chữ ký số nên SmartScreen có thể cảnh báo khi tải từ mạng về.
 
@@ -108,6 +108,31 @@ Bấm *Quản lý file* ở cửa sổ chính, hoặc bấm phải vào thư m�
 File nén mở ra như thư mục; muốn sửa file bên trong thì chép ra trước. Chưa có FTP, và chưa kéo file ra Explorer được (dùng Ctrl + C,
 Ctrl + V).
 
+## Đổi tên hàng loạt
+
+Bấm phải vào file hoặc thư mục rồi chọn *Đổi tên hàng loạt...*, hoặc bấm `Ctrl + M` trong trình quản lý file. Tên mới hiện ra hết trước khi đổi, và nút
+*Hoàn tác* trả lại tên cũ.
+
+- Tìm và thay, dùng biểu thức chính quy được, trong tên, trong đuôi hoặc cả hai.
+- Ghép tên từ các mã: `[N]` tên cũ, `[C]` số thứ tự, `[P]` tên thư mục, `[YMD]` ngày. Mã của PowerRename như `$YYYY` và `${start=1,padding=3}` cũng dùng được.
+- Ngày lấy từ file hoặc từ lúc chụp ảnh. Đổi được chữ hoa, chữ thường, và làm cả với những gì nằm trong thư mục.
+
+## Bàn phím và giữ máy thức
+
+*Cài đặt > Bàn phím* (chỉ có trên Windows):
+
+- **Đổi một phím**: cho phím đó thành phím hay phím tắt khác, gõ một đoạn chữ, mở một thứ gì đó, hoặc không làm gì.
+- **Thêm phím tắt**: giao việc cho một tổ hợp phím, trong mọi chương trình hoặc chỉ một chương trình. Việc đó có thể là bấm phím khác, gõ một đoạn chữ, mở chương
+  trình, file hoặc trang web, hay chạy một tính năng của Ctrl-Alt-Kit như chụp lấy chữ trên màn hình.
+- **Chuyển từ PowerToys sang**: nút *Lấy sang đây* chép phím và phím tắt từ Keyboard Manager, cùng Awake. Sau đó hãy tắt các mục ấy trong PowerToys để chỉ
+  một chương trình đổi phím.
+
+*Cài đặt > Giữ máy thức* không để máy tự ngủ: tới khi bạn tắt, trong một khoảng thời gian, hoặc tới một giờ trong ngày. Biểu tượng cạnh đồng hồ cho biết đang
+giữ thức và bật tắt được.
+
+Cả hai cần một chương trình nền nhỏ, tự chạy cùng Windows khi bạn còn dùng chúng. Windows không cho phím đã đổi có tác dụng ở màn hình khoá và trong chương trình
+chạy bằng quyền quản trị.
+
 ## Sách điện tử
 
 | Đọc được | Chuyển thành |
@@ -140,7 +165,7 @@ nút "Công cụ" ở màn hình chính sau khi kéo thả file hoặc thư mụ
 | File bất kỳ | Nén thành ZIP, 7Z, TAR.GZ, đưa lên Google Drive và copy link, tạo mã QR, đặt mật khẩu, so sánh hai file, gửi vào Zalo hoặc Telegram |
 
 Tất cả chạy trên máy, không gửi file đi đâu, trừ "Đưa lên Google Drive". Ứng dụng hỏi github.com nhiều nhất mỗi ngày một lần xem có bản mới
-không, tắt được ở *Cài đặt > Ứng dụng*. Những điều nên biết:
+không, tắt được ở *Cài đặt > Giới thiệu*. Những điều nên biết:
 
 - **OCR** tiếng Việt cần thành phần "Đọc chữ tiếng Việt" (18 MB); tải rồi thì OCR trong phần chụp màn hình cũng dùng nó. Các
   ngôn ngữ khác dùng bộ đọc chữ của Windows, hoặc thành phần riêng của tiếng đó khi Windows không có. Riêng tiếng Hàn, thành phần tải thêm hay đặt sai dấu cách.
@@ -311,6 +336,8 @@ CtrlAltKit.exe --command anh.jpg
 CtrlAltKit.exe --default-apps
 CtrlAltKit.exe --watch-folders
 CtrlAltKit.exe --files C:\trai D:\phai
+CtrlAltKit.exe --rename C:\anh
+CtrlAltKit.exe --keep-awake 90
 CtrlAltKit.exe --help
 ```
 
@@ -327,6 +354,7 @@ CtrlAltKit.exe --help
 | `fc-cut` | Cắt, ghép, sửa track không mã hoá lại; đọc file bằng ffmpeg |
 | `fc-view` | Mở mọi loại file cho trình xem: ảnh, trang, chữ, bảng |
 | `fc-files` | Chép, chuyển, so sánh, đổi tên và tìm file cho trình quản lý file |
+| `fc-keys` | Đổi phím, phím tắt và giữ máy thức (Win32) |
 | `fc-tools` | Công cụ theo loại file: ảnh, video, tài liệu, bảng tính, thư mục, file nén, gửi và khoá; thành phần AI tải thêm |
 | `fc-app` | `CtrlAltKit.exe`: giao diện egui và dòng lệnh |
 | `fc-shell` | `FileConverterShell.dll`: menu chuột phải (`IExplorerCommand`) |
@@ -340,7 +368,7 @@ CtrlAltKit.exe --help
 | Word, Excel, PowerPoint | Microsoft Office đã cài trên máy; DOCX thành sách thì không cần |
 | Sách điện tử | Rust; dàn trang PDF bằng Microsoft Edge |
 
-Trừ bản portable, thiết lập nằm ở `%LOCALAPPDATA%\FileConverterRust\Settings.user.xml` (phần chụp và quay ở `Capture.json`, phần công cụ ở `Tools.json`, trình xem ở `View.json`, quản lý file ở `Files.json` cùng thư mục). Lần đầu chạy, thiết lập của bản .NET được đọc
+Trừ bản portable, thiết lập nằm ở `%LOCALAPPDATA%\FileConverterRust\Settings.user.xml` (phần chụp và quay ở `Capture.json`, phần công cụ ở `Tools.json`, trình xem ở `View.json`, quản lý file ở `Files.json`, bàn phím và giữ máy thức ở `Keys.json`, đổi tên ở `Rename.json` cùng thư mục). Lần đầu chạy, thiết lập của bản .NET được đọc
 sang nếu có; file của bản .NET không bao giờ bị sửa.
 
 Ứng dụng từng tên là File Converter (Rust) rồi RightKit. Vài mã bên trong (`FileConverterShell.dll`, thư mục `FileConverterRust`) giữ tên

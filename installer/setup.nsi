@@ -23,6 +23,9 @@ RequestExecutionLevel user
 !define RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
 !define RUN_NAME "FileConverterCapture"
 !define TOOLBAR '"$INSTDIR\CtrlAltKit.exe" --capture --background'
+; Chương trình nền đổi phím và giữ máy thức, do ứng dụng tự bật.
+!define SERVICE_NAME "CtrlAltKitService"
+!define SERVICE '"$INSTDIR\CtrlAltKit.exe" --service'
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\FileConverterRust"
 
 Name "${NAME}"
@@ -80,6 +83,16 @@ Var Waited
     ${EndIf}
 !macroend
 
+; Đóng chương trình nền nếu nó là của bản này. $R7 = 0 nếu vừa đóng, để cài xong thì mở lại.
+!macro CloseService
+    StrCpy $R7 1
+    ReadRegStr $0 HKCU "${RUN_KEY}" "${SERVICE_NAME}"
+    ${If} $0 == '${SERVICE}'
+        nsExec::Exec '"$INSTDIR\CtrlAltKit.exe" --exit-service'
+        Pop $R7
+    ${EndIf}
+!macroend
+
 ; File exe đang chạy thì không mở để ghi được.
 !macro WaitUntilClosed un
 ; Đầu vào: $1 là đường dẫn file exe.
@@ -102,6 +115,9 @@ Function ${un}WaitUntilClosed
             MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION|MB_SETFOREGROUND "$(StillRunning)" IDRETRY retry
             ${If} $R8 == 0
                 Exec '${TOOLBAR}'
+            ${EndIf}
+            ${If} $R7 == 0
+                Exec '${SERVICE}'
             ${EndIf}
             SetErrorLevel 2
             Quit
@@ -160,6 +176,7 @@ Section "$(NameMain)" SecMain
         nsExec::Exec '"$INSTDIR\FileConverter.exe" --exit-capture'
         Pop $R8
     ${EndIf}
+    !insertmacro CloseService
     StrCpy $1 "$INSTDIR\FileConverter.exe"
     Call WaitUntilClosed
     StrCpy $1 "$INSTDIR\RightKit.exe"
@@ -246,6 +263,12 @@ Section "-Toolbar"
     ${EndIf}
 SectionEnd
 
+Section "-Service"
+    ${If} $R7 == 0
+        Exec '${SERVICE}'
+    ${EndIf}
+SectionEnd
+
 Section "-Reopen"
     ${If} $Update == 1
         Exec '"$INSTDIR\CtrlAltKit.exe" --updated'
@@ -329,8 +352,13 @@ FunctionEnd
 Section "Uninstall"
     nsExec::Exec '"$INSTDIR\CtrlAltKit.exe" --exit-capture'
     Pop $0
+    !insertmacro CloseService
     StrCpy $1 "$INSTDIR\CtrlAltKit.exe"
     Call un.WaitUntilClosed
+    ReadRegStr $0 HKCU "${RUN_KEY}" "${SERVICE_NAME}"
+    ${If} $0 == '${SERVICE}'
+        DeleteRegValue HKCU "${RUN_KEY}" "${SERVICE_NAME}"
+    ${EndIf}
     ReadRegStr $0 HKCU "${RUN_KEY}" "${RUN_NAME}"
     ${If} $0 == '${TOOLBAR}'
         DeleteRegValue HKCU "${RUN_KEY}" "${RUN_NAME}"
@@ -368,6 +396,8 @@ Section "Uninstall"
     ${OrIf} ${FileExists} "$LOCALAPPDATA\FileConverterRust\Files.json"
     ${OrIf} ${FileExists} "$LOCALAPPDATA\FileConverterRust\Watch.json"
     ${OrIf} ${FileExists} "$LOCALAPPDATA\FileConverterRust\Commands.json"
+    ${OrIf} ${FileExists} "$LOCALAPPDATA\FileConverterRust\Keys.json"
+    ${OrIf} ${FileExists} "$LOCALAPPDATA\FileConverterRust\Rename.json"
         MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "$(DeleteSettings)" /SD IDNO IDNO keep
         Delete "$LOCALAPPDATA\FileConverterRust\Settings.user.xml"
         Delete "$LOCALAPPDATA\FileConverterRust\Capture.json"
@@ -377,6 +407,8 @@ Section "Uninstall"
         Delete "$LOCALAPPDATA\FileConverterRust\Files.json"
         Delete "$LOCALAPPDATA\FileConverterRust\Watch.json"
         Delete "$LOCALAPPDATA\FileConverterRust\Commands.json"
+        Delete "$LOCALAPPDATA\FileConverterRust\Keys.json"
+        Delete "$LOCALAPPDATA\FileConverterRust\Rename.json"
         Delete "$LOCALAPPDATA\FileConverterRust\Update.json"
         ; Bản quay dở (nếu có) được giữ lại: RMDir chỉ xoá thư mục rỗng.
         RMDir "$LOCALAPPDATA\FileConverterRust\Recordings"

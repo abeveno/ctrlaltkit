@@ -42,6 +42,12 @@ Options:
   --list-recipes                print the recipes and their steps
   --recipes                     open Settings > Recipes
   --list-tools                  print the tools and their options
+  --rename <files or folders>   rename many files at once, with a preview
+  --keyboard                    change keys and make your own shortcuts
+  --awake                       keep the computer awake
+  --keep-awake <how>            on, off, toggle or a number of minutes
+  --service                     run the background program for keys and keep-awake
+  --about                       version, updates, project page
   --watch-folders               choose the folders that work by themselves
   --watch                       watch those folders without the capture toolbar
   --capture-settings            capture and recording settings
@@ -56,6 +62,7 @@ Options:
   --register-shell-extension --top-level
                                 also show it in the first Windows 11 menu (asks for administrator)
   --exit-capture                close the capture toolbar
+  --exit-service                close the background program for keys and keep-awake
   --unregister-shell-extension  remove the Explorer context menu
   --check-update                print the latest released version
   --version, --help";
@@ -71,6 +78,18 @@ pub enum Action {
     Settings,
     /// Thư mục tự làm việc, trong cài đặt.
     WatchFolders,
+    /// Trang đổi phím và phím tắt.
+    Keyboard,
+    /// Trang giữ máy thức.
+    Awake,
+    /// Bật, tắt giữ máy thức mà không mở cửa sổ.
+    KeepAwake(String),
+    /// Chương trình nền của hai trang trên.
+    Service,
+    ExitService,
+    About,
+    /// Đổi tên hàng loạt. Không có file thì hỏi Explorer đang chọn gì.
+    Rename(Vec<PathBuf>),
     /// Theo dõi các thư mục đó mà không có thanh chụp màn hình.
     Watch,
     /// Trang chọn loại file mở bằng trình xem khi bấm đúp.
@@ -175,6 +194,13 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
             "clipboard" => ask = false,
             "watch-folders" => action = Some(Action::WatchFolders),
             "watch" => action = Some(Action::Watch),
+            "keyboard" => action = Some(Action::Keyboard),
+            "awake" => action = Some(Action::Awake),
+            "keep-awake" => action = Some(Action::KeepAwake(value()?.to_string_lossy().to_ascii_lowercase())),
+            "service" => action = Some(Action::Service),
+            "exit-service" => action = Some(Action::ExitService),
+            "about" => action = Some(Action::About),
+            "rename" => action = Some(Action::Rename(Vec::new())),
             // Ghi lại kết quả để chương trình gọi nó đọc.
             "report" => report = Some(PathBuf::from(value()?)),
             "view" => action = Some(Action::View(Vec::new())),
@@ -235,6 +261,7 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
         (Some(Action::Command { .. }), _) => Action::Command { files, ask },
         (Some(Action::View(_)), _) => Action::View(files),
         (Some(Action::Files(_)), _) => Action::Files(files),
+        (Some(Action::Rename(_)), _) => Action::Rename(files),
         (Some(Action::Edit { captured, .. }), _) => Action::Edit { files, captured, title },
         (Some(Action::Cut { .. }), _) if no_window && files.len() != 1 => bail!("--cut --no-window needs exactly one file"),
         (Some(Action::Cut { .. }), _) => Action::Cut { files, segments, mode: cut_mode, merge: merge_segments },
@@ -301,6 +328,8 @@ mod tests {
         assert_eq!(run(&["--command", "a.wav"]).unwrap().action, Action::Command { files: vec!["a.wav".into()], ask: true });
         assert_eq!(run(&["--files"]).unwrap().action, Action::Files(vec![]));
         assert_eq!(run(&["--default-apps"]).unwrap().action, Action::DefaultApps);
+        assert_eq!(run(&["--rename", "a.wav"]).unwrap().action, Action::Rename(vec!["a.wav".into()]));
+        assert_eq!(run(&["--keep-awake", "Toggle"]).unwrap().action, Action::KeepAwake("toggle".into()));
         assert_eq!(run(&["--forget-file-types"]).unwrap().action, Action::ForgetFileTypes);
         assert!(run(&["--conversion-preset"]).is_err());
         assert!(run(&["--conversion-preset", "To Mp3"]).is_err());

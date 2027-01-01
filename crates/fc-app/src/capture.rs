@@ -7,7 +7,7 @@ use std::time::{Duration, SystemTime};
 
 use anyhow::Result;
 use fc_capture::config::{Config, Mode};
-use fc_capture::panel::{self, Actions};
+use fc_capture::panel::{self, Actions, EXTRA};
 use fc_capture::{output, record, screen, tools, tr};
 use image::RgbaImage;
 use windows::Win32::System::Registry::{HKEY_CURRENT_USER, REG_SZ, RRF_RT_REG_SZ, RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW};
@@ -69,15 +69,19 @@ fn actions() -> Actions {
                 Err(error) => tools::toast(&format!("{error:#}"), 4000),
             }
         }),
+        extra_menu: Arc::new(|menu| crate::service::fill(menu, EXTRA)),
+        extra_command: Arc::new(|id| crate::service::command(id - EXTRA)),
     }
 }
 
-/// Đóng thanh công cụ và chờ nó thoát hẳn, cho bộ cài thay file. `false` nếu nó không chạy.
-/// Chương trình nền đang chạy là của bản này, không phải của một bản khác trên máy.
+/// Thanh công cụ đang chạy là của bản này, không phải của một bản khác trên máy.
 pub fn panel_is_ours() -> bool {
+    panel::process().is_some_and(runs_this_program)
+}
+
+pub fn runs_this_program(process: u32) -> bool {
     use windows::Win32::Foundation::CloseHandle;
     use windows::Win32::System::Threading::{OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW};
-    let Some(process) = panel::process() else { return false };
     let mut buffer = vec![0u16; 1024];
     let mut length = buffer.len() as u32;
     let found = unsafe {
@@ -90,6 +94,7 @@ pub fn panel_is_ours() -> bool {
     found.is_ok() && std::env::current_exe().is_ok_and(|exe| exe.to_string_lossy().to_lowercase() == path)
 }
 
+/// Đóng thanh công cụ và chờ nó thoát hẳn, cho bộ cài thay file. `false` nếu nó không chạy.
 pub fn exit_panel() -> bool {
     if !panel::is_running() {
         return false;
@@ -159,7 +164,7 @@ pub fn pin(path: &Path, title: String) -> ExitCode {
 }
 
 /// Lần tới mà đồng hồ chỉ giờ này.
-fn next_time(hour: u16, minute: u16) -> SystemTime {
+pub fn next_time(hour: u16, minute: u16) -> SystemTime {
     let now = fc_engine::platform::template_context().now;
     let seconds = |h: u16, m: u16, s: u16| h as i64 * 3600 + m as i64 * 60 + s as i64;
     let wait = (seconds(hour, minute, 0) - seconds(now.hour as u16, now.minute as u16, now.second as u16)).rem_euclid(86400);
@@ -182,27 +187,38 @@ pub fn record(start_at: Option<(u16, u16)>) -> ExitCode {
     finish(result)
 }
 
+/// Mục tự chạy cùng Windows: (tên trong Registry, tham số).
+type Startup = (windows::core::PCWSTR, &'static str);
 const RUN_KEY: windows::core::PCWSTR = w!(r"Software\Microsoft\Windows\CurrentVersion\Run");
-const RUN_NAME: windows::core::PCWSTR = w!("FileConverterCapture");
+const TOOLBAR: Startup = (w!("FileConverterCapture"), "--capture --background");
+pub const SERVICE: Startup = (w!("CtrlAltKitService"), "--service");
 
 pub fn starts_with_windows() -> bool {
+    runs_at_startup(TOOLBAR)
+}
+
+pub fn start_with_windows(enable: bool) -> Result<()> {
+    run_at_startup(TOOLBAR, enable)
+}
+
+pub fn runs_at_startup((name, _): Startup) -> bool {
     let mut buffer = vec![0u16; 1024];
     let mut size = (buffer.len() * 2) as u32;
-    let status = unsafe { RegGetValueW(HKEY_CURRENT_USER, RUN_KEY, RUN_NAME, RRF_RT_REG_SZ, None, Some(buffer.as_mut_ptr().cast()), Some(&mut size)) };
+    let status = unsafe { RegGetValueW(HKEY_CURRENT_USER, RUN_KEY, name, RRF_RT_REG_SZ, None, Some(buffer.as_mut_ptr().cast()), Some(&mut size)) };
     // Mục của bản cài khác hoặc đã dời chỗ thì coi như chưa bật.
     let command = String::from_utf16_lossy(&buffer[..(size as usize / 2).saturating_sub(1).min(buffer.len())]);
     status.is_ok() && std::env::current_exe().is_ok_and(|exe| command.to_lowercase().contains(&exe.to_string_lossy().to_lowercase()))
 }
 
-pub fn start_with_windows(enable: bool) -> Result<()> {
+pub fn run_at_startup((name, arguments): Startup, enable: bool) -> Result<()> {
     unsafe {
         if !enable {
-            let _ = RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN_KEY, RUN_NAME);
+            let _ = RegDeleteKeyValueW(HKEY_CURRENT_USER, RUN_KEY, name);
             return Ok(());
         }
-        let command = HSTRING::from(format!("\"{}\" --capture --background", std::env::current_exe()?.display()));
+        let command = HSTRING::from(format!("\"{}\" {arguments}", std::env::current_exe()?.display()));
         let bytes = (command.len() + 1) * 2;
-        RegSetKeyValueW(HKEY_CURRENT_USER, RUN_KEY, RUN_NAME, REG_SZ.0, Some(command.as_ptr().cast()), bytes as u32).ok()?;
+        RegSetKeyValueW(HKEY_CURRENT_USER, RUN_KEY, name, REG_SZ.0, Some(command.as_ptr().cast()), bytes as u32).ok()?;
     }
     Ok(())
 }

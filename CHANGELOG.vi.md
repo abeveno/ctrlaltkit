@@ -2,6 +2,20 @@
 
 [English](CHANGELOG.md) · **Tiếng Việt**
 
+## 0.18.0
+
+Đổi phím, tự đặt phím tắt, giữ máy thức và đổi tên nhiều file cùng lúc.
+
+- **Đổi một phím** (*Cài đặt > Bàn phím*): cho phím đó thành phím hay phím tắt khác, gõ một đoạn chữ, mở một thứ gì đó, hoặc không làm gì.
+- **Phím tắt của riêng bạn**: giao việc cho một tổ hợp phím, trong mọi chương trình hoặc chỉ một chương trình. Việc đó có thể là bấm phím khác, gõ đoạn chữ nhiều dòng, mở chương trình, file hoặc trang web, hay chạy một tính năng của Ctrl-Alt-Kit.
+- **Giữ máy thức** (*Cài đặt > Giữ máy thức*): không để máy ngủ tới khi bạn tắt, trong một khoảng thời gian, hoặc tới một giờ trong ngày, giữ cả màn hình sáng hay không tuỳ bạn. Cũng có trong menu của biểu tượng cạnh đồng hồ.
+- **Lấy thiết lập từ PowerToys sang**: một nút chép phím và phím tắt của Keyboard Manager, cùng Awake. PowerToys không bị thay đổi gì; lấy xong hãy tắt hai mục đó bên PowerToys.
+- **Đổi tên hàng loạt**, nay có cả trong menu chuột phải: biểu thức chính quy, số thứ tự, ngày của file hoặc ngày chụp ảnh, chữ hoa chữ thường, cả file nằm trong thư mục. Tên mới hiện ra hết trước khi đổi, và nút *Hoàn tác* trả lại tên cũ. Mã của PowerRename dùng được.
+- Trang **Giới thiệu** trong *Cài đặt*: phiên bản, kiểm tra bản mới và nút *Cập nhật ngay*.
+- Dòng lệnh: `--rename`, `--keyboard`, `--awake`, `--keep-awake`, `--about`.
+
+Đổi phím và giữ máy thức chỉ có trên Windows. Phím đã đổi không có tác dụng ở màn hình khoá và trong chương trình chạy bằng quyền quản trị.
+
 ## 0.17.0
 
 Ứng dụng hợp với từng nước, không chỉ dịch menu.

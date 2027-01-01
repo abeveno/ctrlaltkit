@@ -86,6 +86,8 @@ pub struct Home {
     #[cfg(windows)]
     /// Vừa bấm bật hoặc tắt thanh: vẽ lại đều cho tới lúc này để thấy trạng thái mới.
     refresh_until: Option<Instant>,
+    /// Trang mà một nút ở phần dưới muốn mở.
+    go: Option<Next>,
     error: Option<String>,
 }
 
@@ -155,6 +157,9 @@ impl Home {
                     if settings_button(ui) {
                         next = Next::Settings;
                     }
+                    if ui.button(tr("About", "Giới thiệu")).clicked() {
+                        next = Next::About;
+                    }
                     let hint = tr(
                         "Type what you want to do. While the hidden toolbar is on, the shortcut works anywhere, with the files you have selected.",
                         "Gõ điều bạn muốn làm. Khi thanh công cụ ẩn đang bật, phím tắt dùng được ở mọi nơi, với các file đang chọn.",
@@ -175,7 +180,7 @@ impl Home {
                 next = self.selection(ui, settings);
             }
         });
-        next
+        self.go.take().unwrap_or(next)
     }
 
     fn drop_zone(&mut self, ui: &mut egui::Ui) {
@@ -367,6 +372,9 @@ impl Home {
                 if ui.button(tr("Viewer", "Trình xem")).clicked() {
                     result = Some(launch_with(&["--view"], &self.files));
                 }
+                if ui.button(tr("Rename", "Đổi tên")).clicked() {
+                    result = Some(launch_with(&["--rename"], &self.files));
+                }
             });
         });
         if let Some(result) = result {
@@ -442,6 +450,18 @@ impl Home {
         if self.refresh_until.is_some_and(|t| Instant::now() < t) {
             ui.ctx().request_repaint_after(Duration::from_millis(200));
         }
+        ui.separator();
+        ui.horizontal(|ui| {
+            ui.strong(tr("Keyboard and sleep", "Bàn phím và chế độ ngủ"));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.button(tr("Keep awake", "Giữ máy thức")).clicked() {
+                    self.go = Some(Next::Awake);
+                }
+                if ui.button(tr("Change keys and shortcuts", "Đổi phím, phím tắt riêng")).clicked() {
+                    self.go = Some(Next::Keyboard);
+                }
+            });
+        });
     }
 
     /// Mục trong menu chuột phải của Finder.

@@ -12,6 +12,8 @@ mod launch;
 #[cfg(windows)]
 mod registry;
 mod selection;
+#[cfg(windows)]
+mod service;
 #[cfg_attr(not(windows), path = "finder_menu.rs")]
 mod shell_menu;
 #[cfg(windows)]
@@ -73,6 +75,8 @@ fn main() -> ExitCode {
         }
         #[cfg(windows)]
         Action::ExitCapture => return if capture::exit_panel() { ExitCode::SUCCESS } else { ExitCode::FAILURE },
+        #[cfg(windows)]
+        Action::ExitService => return if service::exit() { ExitCode::SUCCESS } else { ExitCode::FAILURE },
         Action::UnregisterShell => return report(shell_menu::unregister()),
         #[cfg(windows)]
         Action::ForgetFileTypes => return report(default_apps::remove()),
@@ -190,6 +194,16 @@ fn main() -> ExitCode {
         Action::WatchFolders => ui::run(settings, settings_error, ui::Start::Automation),
         #[cfg(windows)]
         Action::Watch => watch::run_alone(),
+        #[cfg(windows)]
+        Action::Keyboard => ui::run(settings, settings_error, ui::Start::Keyboard),
+        #[cfg(windows)]
+        Action::Awake => ui::run(settings, settings_error, ui::Start::Awake),
+        #[cfg(windows)]
+        Action::KeepAwake(how) => service::keep_awake(&how),
+        #[cfg(windows)]
+        Action::Service => service::run(),
+        Action::About => ui::run(settings, settings_error, ui::Start::About),
+        Action::Rename(files) => ui::rename::run(files.into_iter().map(absolute).collect()),
         #[cfg(windows)]
         Action::DefaultApps => ui::run(settings, settings_error, ui::Start::DefaultApps),
         Action::Updated => ui::run(settings, settings_error, ui::Start::Updated),

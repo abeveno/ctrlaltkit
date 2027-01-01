@@ -3624,9 +3624,6 @@ msgstr "두 파일 비교..."
 msgid "Make a QR code..."
 msgstr "QR 코드 만들기..."
 
-msgid "Asks github.com at most once a day. Nothing about you or your files is sent."
-msgstr "하루에 한 번만 github.com에 확인합니다. 사용자나 파일에 관한 정보는 전송하지 않습니다."
-
 msgid "Cannot check:"
 msgstr "확인할 수 없음:"
 
@@ -5292,9 +5289,6 @@ msgstr "최대"
 msgid "wheel"
 msgstr "휠"
 
-msgid "with"
-msgstr "바꿀 내용"
-
 msgid "Camera RAW photos"
 msgstr "카메라 RAW 사진"
 
@@ -5591,3 +5585,571 @@ msgstr "{app}을(를) 열 수 없습니다."
 
 msgid "{app} is not installed on this computer."
 msgstr "이 컴퓨터에 {app}이(가) 설치되어 있지 않습니다."
+
+#  giờ
+msgid " h"
+msgstr "시간"
+
+# 1 giờ
+msgid "1 hour"
+msgstr "1시간"
+
+# 1 phút
+msgid "1 minute"
+msgstr "1분"
+
+# 8 chữ số ngẫu nhiên
+msgid "8 random digits"
+msgstr "임의의 숫자 8자리"
+
+# 8 chữ và số ngẫu nhiên
+msgid "8 random letters and digits"
+msgstr "임의의 영문자와 숫자 8자"
+
+# Phím tắt cần thêm một phím ngoài Ctrl, Alt, Shift và Win.
+msgid "A shortcut needs one more key besides Ctrl, Alt, Shift and Win."
+msgstr "단축키에는 Ctrl, Alt, Shift, Win 외에 키가 하나 더 필요합니다."
+
+# Giới thiệu, cập nhật
+msgid "About, updates"
+msgstr "정보 및 업데이트"
+
+# Hãy thêm Ctrl, Alt hoặc Win vào phím tắt.
+msgid "Add Ctrl, Alt or Win to the shortcut."
+msgstr "단축키에 Ctrl, Alt 또는 Win을 추가하세요."
+
+# Thêm phím tắt...
+msgid "Add a shortcut..."
+msgstr "단축키 추가..."
+
+# Hỏi github.com mỗi ngày một lần và khi bạn mở trang này. Không gửi thông tin nào về bạn hay file của bạn.
+msgid "Asks github.com once a day and when you open this page. Nothing about you or your files is sent."
+msgstr "하루에 한 번, 그리고 이 페이지를 열 때 github.com에 확인합니다. 사용자나 파일에 대한 정보는 보내지 않습니다."
+
+# Awake bên đó cũng đang bật nên lấy sang luôn.
+msgid "Awake is on there too and comes along."
+msgstr "Awake도 켜져 있어 함께 가져옵니다."
+
+# Hai phím giống nhau.
+msgid "Both keys are the same."
+msgstr "두 키가 같습니다."
+
+# Lấy sang đây
+msgid "Bring them over"
+msgstr "가져오기"
+
+# Trình duyệt: quay lại
+msgid "Browser: back"
+msgstr "브라우저: 뒤로"
+
+# Trình duyệt: đi tới
+msgid "Browser: forward"
+msgstr "브라우저: 앞으로"
+
+# Trình duyệt: trang chủ
+msgid "Browser: home page"
+msgstr "브라우저: 홈페이지"
+
+# Trình duyệt: tải lại
+msgid "Browser: refresh"
+msgstr "브라우저: 새로 고침"
+
+# Trình duyệt: tìm kiếm
+msgid "Browser: search"
+msgstr "브라우저: 검색"
+
+# Đổi một phím
+msgid "Change a key"
+msgstr "키 변경"
+
+# Đổi một phím...
+msgid "Change a key..."
+msgstr "키 변경..."
+
+# Đổi phím, phím tắt riêng
+msgid "Change keys and shortcuts"
+msgstr "키와 단축키 변경"
+
+# Hãy chọn tính năng.
+msgid "Choose a feature."
+msgstr "기능을 선택하세요."
+
+# Chọn thư mục
+msgid "Choose a folder"
+msgstr "폴더 선택"
+
+# Hãy chọn phím muốn đổi.
+msgid "Choose the key to change."
+msgstr "바꿀 키를 선택하세요."
+
+# Hãy chọn phím mới.
+msgid "Choose the new key."
+msgstr "새 키를 선택하세요."
+
+# Hãy chọn thứ cần mở.
+msgid "Choose what to open."
+msgstr "열 대상을 선택하세요."
+
+# Xoá danh sách
+msgid "Clear the list"
+msgstr "목록 비우기"
+
+# Bấm vào đây rồi bấm phím trên bàn phím.
+msgid "Click, then press the key on your keyboard."
+msgstr "클릭한 다음 키보드에서 키를 누르세요."
+
+# Gập máy, bấm nút nguồn hay chọn Ngủ thì máy vẫn ngủ. Có thể bật tắt ở menu của biểu tượng cạnh đồng hồ.
+msgid "Closing the lid, pressing the power button or choosing Sleep still works. You can also switch this in the menu of the icon next to the clock."
+msgstr "덮개를 닫거나 전원 단추를 누르거나 절전을 선택하면 그대로 작동합니다. 시계 옆 아이콘의 메뉴에서도 바꿀 수 있습니다."
+
+# Chuyển đổi, chụp, quay, xem và quản lý file ngay từ menu chuột phải.
+msgid "Convert, capture, record, view and manage files from the right-click menu."
+msgstr "오른쪽 클릭 메뉴에서 파일을 변환하고, 화면을 캡처·녹화하고, 보고, 관리합니다."
+
+# Ngày giờ
+msgid "Date and time"
+msgstr "날짜와 시간"
+
+# Thì
+msgid "Do this"
+msgstr "할 일"
+
+# Thả file hoặc thư mục vào đây
+msgid "Drop files or folders here"
+msgstr "여기에 파일이나 폴더를 놓으세요"
+
+# Sửa phím tắt
+msgid "Edit the shortcut"
+msgstr "단축키 편집"
+
+# Mọi chỗ khớp
+msgid "Every match"
+msgstr "일치하는 곳 모두"
+
+# Chỉ phần đuôi
+msgid "Extension only"
+msgstr "확장자만"
+
+# Tính năng
+msgid "Feature"
+msgstr "기능"
+
+# Hoa chữ đầu câu
+msgid "First letter of a sentence"
+msgstr "문장의 첫 글자만 대문자"
+
+# Thư mục
+msgid "Folders"
+msgstr "폴더"
+
+# Trong
+msgid "For"
+msgstr "시간"
+
+# Có sẵn trong PowerToys: {keys} phím, {shortcuts} phím tắt.
+msgid "Found in PowerToys: {keys} keys, {shortcuts} shortcuts."
+msgstr "PowerToys에서 찾음: 키 {keys}개, 단축키 {shortcuts}개."
+
+# Phần mềm tự do theo giấy phép GPL v3.
+msgid "Free software under the GPL v3 license."
+msgstr "GPL v3 라이선스를 따르는 자유 소프트웨어입니다."
+
+# Chèn mã
+msgid "Insert a code"
+msgstr "코드 삽입"
+
+# Cả bên trong thư mục
+msgid "Inside the folders too"
+msgstr "폴더 안도 포함"
+
+# Giữ máy thức
+msgid "Keep awake"
+msgstr "절전 방지"
+
+# Giữ máy thức: bật / tắt
+msgid "Keep awake: on / off"
+msgstr "절전 방지: 켜기 / 끄기"
+
+# Giữ máy không ngủ
+msgid "Keep the computer awake"
+msgstr "컴퓨터 절전 방지"
+
+# Không để máy tự ngủ khi đang tải, chuyển đổi hay trình chiếu, mà không đụng tới cài đặt của Windows.
+msgid "Keep the computer from going to sleep while it downloads, converts or presents something, without touching the Windows settings."
+msgstr "다운로드, 변환, 프레젠테이션 중에 Windows 설정을 바꾸지 않고 절전 모드를 막습니다."
+
+# Giữ cả màn hình sáng
+msgid "Keep the screen on too"
+msgstr "화면도 계속 켜 두기"
+
+# Bàn phím
+msgid "Keyboard"
+msgstr "키보드"
+
+# Keyboard Manager của PowerToys cũng đang chạy. Hãy tắt nó bên đó để chỉ một chương trình đổi phím.
+msgid "Keyboard Manager in PowerToys is running too. Turn it off there so only one program changes your keys."
+msgstr "PowerToys의 Keyboard Manager도 실행 중입니다. 한 프로그램만 키를 바꾸도록 그쪽을 꺼 주세요."
+
+# Bàn phím và chế độ ngủ
+msgid "Keyboard and sleep"
+msgstr "키보드와 절전"
+
+# Bàn phím...
+msgid "Keyboard..."
+msgstr "키보드..."
+
+# {} trái
+msgid "Left {}"
+msgstr "왼쪽 {}"
+
+# Đang tìm bản mới...
+msgid "Looking for a new version..."
+msgstr "새 버전을 찾는 중..."
+
+# Cho một phím làm việc khác, hoặc giao việc cho một phím tắt. Thay đổi có tác dụng ngay, trong mọi chương trình.
+msgid "Make a key do something else, or give a shortcut a job. Changes work right away, in every program."
+msgstr "키의 기능을 바꾸거나 단축키에 작업을 지정하세요. 변경 사항은 모든 프로그램에 바로 적용됩니다."
+
+# Phân biệt hoa thường
+msgid "Match upper and lower case"
+msgstr "대소문자 구분"
+
+# Phím menu
+msgid "Menu key"
+msgstr "메뉴 키"
+
+# Cả tên và đuôi
+msgid "Name and extension"
+msgstr "이름과 확장자"
+
+# Chỉ phần tên
+msgid "Name only"
+msgstr "이름만"
+
+# Phím mới
+msgid "New key"
+msgstr "새 키"
+
+# Phím tắt mới
+msgid "New shortcut"
+msgstr "새 단축키"
+
+# Bài tiếp theo
+msgid "Next track"
+msgstr "다음 곡"
+
+# Không còn phím nào cho ra: {}
+msgid "No key types these any more: {}"
+msgstr "이제 입력할 키가 없습니다: {}"
+
+# Đã thôi giữ máy thức.
+msgid "No longer keeping the computer awake."
+msgstr "절전 방지를 마쳤습니다."
+
+# Không làm gì (tắt phím)
+msgid "Nothing (turn the key off)"
+msgstr "아무것도 안 함 (키 끄기)"
+
+# Tắt
+msgid "Off"
+msgstr "끄기"
+
+# Chỉ trong
+msgid "Only in"
+msgstr "사용할 곳"
+
+# Mở chương trình, file hoặc trang web
+msgid "Open a program, file or web page"
+msgstr "프로그램, 파일 또는 웹 페이지 열기"
+
+# Chương trình đang mở
+msgid "Open programs"
+msgstr "열려 있는 프로그램"
+
+# Mở máy tính bỏ túi
+msgid "Open the calculator"
+msgstr "계산기 열기"
+
+# Mở chương trình email
+msgid "Open the mail program"
+msgstr "메일 프로그램 열기"
+
+# Phát / tạm dừng
+msgid "Play / pause"
+msgstr "재생 / 일시 정지"
+
+# Bấm phím hoặc phím tắt khác
+msgid "Press another key or shortcut"
+msgstr "다른 키나 단축키 누르기"
+
+# Bấm phím đi...
+msgid "Press it now..."
+msgstr "지금 누르세요..."
+
+# Bấm phím
+msgid "Press the key"
+msgstr "키를 눌러 지정"
+
+# Bài trước
+msgid "Previous track"
+msgstr "이전 곡"
+
+# Quyền riêng tư
+msgid "Privacy"
+msgstr "개인정보 보호"
+
+# Trang dự án
+msgid "Project page"
+msgstr "프로젝트 페이지"
+
+# Biểu thức chính quy
+msgid "Regular expression"
+msgstr "정규식"
+
+# Đổi tên hàng loạt - Ctrl-Alt-Kit
+msgid "Rename many files - Ctrl-Alt-Kit"
+msgstr "여러 파일 이름 바꾸기 - Ctrl-Alt-Kit"
+
+# Báo lỗi
+msgid "Report a problem"
+msgstr "문제 신고"
+
+# {} phải
+msgid "Right {}"
+msgstr "오른쪽 {}"
+
+# Chạy một tính năng của Ctrl-Alt-Kit
+msgid "Run a Ctrl-Alt-Kit feature"
+msgstr "Ctrl-Alt-Kit 기능 실행"
+
+# Thư mục thiết lập
+msgid "Settings folder"
+msgstr "설정 폴더"
+
+# Chỉ hiện mục sẽ đổi
+msgid "Show only what changes"
+msgstr "바뀌는 항목만 표시"
+
+# Ngủ
+msgid "Sleep"
+msgstr "절전"
+
+# Phím cách
+msgid "Space"
+msgstr "스페이스바"
+
+# Khởi đầu là bản Rust của
+msgid "Started as a Rust version of"
+msgstr "다음 앱의 Rust 버전으로 시작했습니다:"
+
+# Còn giữ máy thức {} nữa.
+msgid "Staying awake for another {}."
+msgstr "앞으로 {} 동안 절전 모드로 들어가지 않습니다."
+
+# Đang giữ máy thức tới khi bạn tắt.
+msgid "Staying awake until you turn it off."
+msgstr "끌 때까지 절전 모드로 들어가지 않습니다."
+
+# Dừng nhạc
+msgid "Stop the music"
+msgstr "음악 정지"
+
+# Máy ngủ theo cài đặt của Windows.
+msgid "The computer sleeps as set in Windows."
+msgstr "Windows 설정에 따라 절전 모드로 들어갑니다."
+
+# Đã trả lại tên cũ.
+msgid "The old names are back."
+msgstr "이전 이름으로 되돌렸습니다."
+
+# Biểu thức này không đúng:
+msgid "This expression is not valid:"
+msgstr "정규식이 올바르지 않습니다:"
+
+# Biểu thức này chạy quá lâu với vài tên.
+msgid "This expression takes too long on some names."
+msgstr "이 정규식은 일부 이름에서 너무 오래 걸립니다."
+
+# Phím này đã có trong danh sách.
+msgid "This key is already in the list."
+msgstr "이 키는 이미 목록에 있습니다."
+
+# Phím tắt này được ưu tiên hơn phím của thanh chụp màn hình:
+msgid "This shortcut comes before the one of the capture toolbar:"
+msgstr "이 단축키는 캡처 도구 모음의 다음 단축키보다 우선합니다:"
+
+# Đổi \\n thành xuống dòng
+msgid "Turn \\n into line breaks"
+msgstr "\\n을 줄바꿈으로 바꾸기"
+
+# Gõ một đoạn chữ
+msgid "Type a text"
+msgstr "텍스트 입력"
+
+# Hãy gõ đoạn chữ cần chèn.
+msgid "Type the text to insert."
+msgstr "삽입할 텍스트를 입력하세요."
+
+# Tới lúc
+msgid "Until"
+msgstr "종료 시각"
+
+# Tới khi tôi tắt
+msgid "Until I turn it off"
+msgstr "내가 끌 때까지"
+
+# Dùng phím và phím tắt của tôi
+msgid "Use my keys and shortcuts"
+msgstr "내 키와 단축키 사용"
+
+# Đã dùng trước đây
+msgid "Used before"
+msgstr "이전에 사용함"
+
+# Phiên bản {}
+msgid "Version {}"
+msgstr "버전 {}"
+
+# Giảm âm lượng
+msgid "Volume down"
+msgstr "볼륨 낮추기"
+
+# Tăng âm lượng
+msgid "Volume up"
+msgstr "볼륨 높이기"
+
+# Khi tôi bấm
+msgid "When I press"
+msgstr "누르는 키"
+
+# Windows không cho những thay đổi này có tác dụng ở màn hình khoá và trong chương trình chạy bằng quyền quản trị.
+msgid "Windows does not let any of this work on the lock screen or in programs run as administrator."
+msgstr "잠금 화면과 관리자 권한으로 실행한 프로그램에서는 Windows 제한으로 작동하지 않습니다."
+
+# Windows giữ riêng phím tắt này.
+msgid "Windows keeps this shortcut for itself."
+msgstr "이 단축키는 Windows 전용입니다."
+
+# dấu đô la
+msgid "a dollar sign"
+msgstr "달러 기호"
+
+# một số
+msgid "a number"
+msgstr "숫자"
+
+# mọi thứ trong ngoặc
+msgid "anything in brackets"
+msgstr "괄호 안의 모든 것"
+
+# lúc tạo file
+msgid "created"
+msgstr "만든 시각"
+
+# thứ trong tuần
+msgid "day of the week"
+msgstr "요일"
+
+# cuối tên
+msgid "end of the name"
+msgstr "이름의 끝"
+
+# mọi chương trình
+msgid "every program"
+msgstr "모든 프로그램"
+
+# nhóm thứ nhất của biểu thức
+msgid "first group of the expression"
+msgstr "정규식의 첫 번째 그룹"
+
+# giờ, phút, giây
+msgid "hours, minutes, seconds"
+msgstr "시, 분, 초"
+
+# lúc sửa file
+msgid "last changed"
+msgstr "마지막으로 수정한 시각"
+
+# có thể để trống
+msgid "may be empty"
+msgstr "비워 둘 수 있음"
+
+# tên tháng
+msgid "name of the month"
+msgstr "월 이름"
+
+# không làm gì
+msgid "nothing"
+msgstr "아무것도 안 함"
+
+# số đếm: 0, 1, 2...
+msgid "number: 0, 1, 2..."
+msgstr "번호: 0, 1, 2..."
+
+# số đếm: 001, 002, 003...
+msgid "number: 001, 002, 003..."
+msgstr "번호: 001, 002, 003..."
+
+# lúc chụp ảnh
+msgid "photo taken"
+msgstr "사진 촬영 시각"
+
+# bản portable
+msgid "portable version"
+msgstr "포터블 버전"
+
+# mã ngẫu nhiên (UUID)
+msgid "random id (UUID)"
+msgstr "임의 ID(UUID)"
+
+# thay bằng
+msgid "replace with"
+msgstr "바꿀 내용"
+
+# các dấu cách
+msgid "spaces"
+msgstr "공백"
+
+# đầu tên
+msgid "start of the name"
+msgstr "이름의 시작"
+
+# cả tên
+msgid "the whole name"
+msgstr "이름 전체"
+
+# hai phần quanh dấu gạch: $1 và $2
+msgid "two parts around a dash: $1 and $2"
+msgstr "하이픈 앞뒤 두 부분: $1과 $2"
+
+# năm, tháng, ngày
+msgid "year, month, day"
+msgstr "년, 월, 일"
+
+# {} giờ
+msgid "{} hours"
+msgstr "{}시간"
+
+# {} phút
+msgid "{} minutes"
+msgstr "{}분"
+
+# Bỏ qua {} mục thuộc kiểu chưa có ở đây.
+msgid "{} of a kind this app does not have are left out."
+msgstr "이 앱에 없는 종류 {}개는 제외됩니다."
+
+msgctxt "Giới thiệu"
+msgid "About"
+msgstr "정보"
+
+msgctxt "Phím"
+msgid "Keys"
+msgstr "키"
+
+msgctxt "Bỏ hết"
+msgid "None"
+msgstr "모두 해제"
+
+msgctxt "Xoá"
+msgid "Remove"
+msgstr "제거"

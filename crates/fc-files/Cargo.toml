@@ -10,10 +10,12 @@ fc-model.workspace = true
 fc-engine.workspace = true
 fc-tools.workspace = true
 anyhow.workspace = true
+serde = { version = "1", features = ["derive"] }
+fancy-regex = "0.13"
 
 [target.'cfg(windows)'.dependencies.windows]
 workspace = true
-features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_Threading", "Win32_Security"]
+features = ["Win32_Foundation", "Win32_Globalization", "Win32_Storage_FileSystem", "Win32_System_Threading", "Win32_Security"]
 
 [dev-dependencies]
 tempfile = "3"

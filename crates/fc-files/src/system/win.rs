@@ -47,6 +47,16 @@ unsafe extern "system" fn report(
     if seen.progress.is_canceled() { PROGRESS_CANCEL } else { PROGRESS_CONTINUE }
 }
 
+/// Tên tháng hay tên thứ theo ngôn ngữ của Windows; `format` là "MMMM", "MMM", "dddd" hoặc "ddd".
+pub fn date_name([year, month, day]: [u16; 3], format: &str) -> String {
+    use windows::Win32::Foundation::SYSTEMTIME;
+    use windows::Win32::Globalization::{ENUM_DATE_FORMATS_FLAGS, GetDateFormatEx};
+    let date = SYSTEMTIME { wYear: year, wMonth: month, wDay: day, ..Default::default() };
+    let mut buffer = [0u16; 80];
+    let length = unsafe { GetDateFormatEx(PCWSTR::null(), ENUM_DATE_FORMATS_FLAGS(0), Some(&date), &HSTRING::from(format), Some(&mut buffer), PCWSTR::null()) };
+    String::from_utf16_lossy(&buffer[..(length as usize).saturating_sub(1)])
+}
+
 /// Để Windows chép thì giữ được cả thuộc tính và các luồng phụ của file.
 pub fn copy_file(source: &Path, target: &Path, progress: &Progress) -> Result<()> {
     let size = source.metadata()?.len();

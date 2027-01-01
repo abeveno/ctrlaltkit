@@ -59,6 +59,12 @@ A tradução usa [Hy-MT3](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF). Não
 
 Selecione arquivos no Explorer, pressione `Ctrl + Alt + K` e digite o que você quer fazer. O atalho funciona enquanto a barra oculta estiver ativa.
 
+## Teclado, computador acordado e renomear
+
+- **Teclado** (*Configurações > Teclado*): mude o que uma tecla faz ou dê uma tarefa a um atalho: digitar um texto, abrir um programa ou site, executar um recurso do Ctrl-Alt-Kit. Dá para trazer o que você já tem no PowerToys.
+- **Computador acordado** (*Configurações > Manter acordado*): o computador não entra em suspensão pelo tempo que você escolher.
+- **Renomear vários arquivos**: clique com o botão direito, veja todos os nomes novos antes de mudar e desfaça se precisar.
+
 ## Capturar e gravar a tela
 
 Uma barra oculta aparece quando o ponteiro toca a borda superior da tela. `PrtSc` captura a tela inteira, `Ctrl + PrtSc` uma região, `Ctrl + Alt + PrtSc` uma janela com rolagem e `Ctrl + Shift + PrtSc` grava a tela.

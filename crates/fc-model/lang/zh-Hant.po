@@ -3608,9 +3608,6 @@ msgstr "比較兩個檔案..."
 msgid "Make a QR code..."
 msgstr "製作 QR 碼..."
 
-msgid "Asks github.com at most once a day. Nothing about you or your files is sent."
-msgstr "每天最多詢問 github.com 一次。不會傳送任何關於您或檔案的資訊。"
-
 msgid "Cannot check:"
 msgstr "無法檢查："
 
@@ -5276,9 +5273,6 @@ msgstr "到"
 msgid "wheel"
 msgstr "滾輪"
 
-msgid "with"
-msgstr "取代為"
-
 msgid "Camera RAW photos"
 msgstr "相機 RAW 相片"
 
@@ -5575,3 +5569,571 @@ msgstr "無法開啟 {app}。"
 
 msgid "{app} is not installed on this computer."
 msgstr "這台電腦尚未安裝 {app}。"
+
+#  giờ
+msgid " h"
+msgstr " 小時"
+
+# 1 giờ
+msgid "1 hour"
+msgstr "1 小時"
+
+# 1 phút
+msgid "1 minute"
+msgstr "1 分鐘"
+
+# 8 chữ số ngẫu nhiên
+msgid "8 random digits"
+msgstr "8 位隨機數字"
+
+# 8 chữ và số ngẫu nhiên
+msgid "8 random letters and digits"
+msgstr "8 位隨機字母和數字"
+
+# Phím tắt cần thêm một phím ngoài Ctrl, Alt, Shift và Win.
+msgid "A shortcut needs one more key besides Ctrl, Alt, Shift and Win."
+msgstr "快速鍵除 Ctrl、Alt、Shift 和 Win 外還需要一個按鍵。"
+
+# Giới thiệu, cập nhật
+msgid "About, updates"
+msgstr "關於與更新"
+
+# Hãy thêm Ctrl, Alt hoặc Win vào phím tắt.
+msgid "Add Ctrl, Alt or Win to the shortcut."
+msgstr "請在快速鍵中加上 Ctrl、Alt 或 Win。"
+
+# Thêm phím tắt...
+msgid "Add a shortcut..."
+msgstr "新增快速鍵..."
+
+# Hỏi github.com mỗi ngày một lần và khi bạn mở trang này. Không gửi thông tin nào về bạn hay file của bạn.
+msgid "Asks github.com once a day and when you open this page. Nothing about you or your files is sent."
+msgstr "每天一次以及開啟此頁面時向 github.com 查詢。不會傳送任何關於您或您檔案的資訊。"
+
+# Awake bên đó cũng đang bật nên lấy sang luôn.
+msgid "Awake is on there too and comes along."
+msgstr "那邊的 Awake 也開著，會一併帶過來。"
+
+# Hai phím giống nhau.
+msgid "Both keys are the same."
+msgstr "兩個按鍵相同。"
+
+# Lấy sang đây
+msgid "Bring them over"
+msgstr "匯入到這裡"
+
+# Trình duyệt: quay lại
+msgid "Browser: back"
+msgstr "瀏覽器：上一頁"
+
+# Trình duyệt: đi tới
+msgid "Browser: forward"
+msgstr "瀏覽器：下一頁"
+
+# Trình duyệt: trang chủ
+msgid "Browser: home page"
+msgstr "瀏覽器：首頁"
+
+# Trình duyệt: tải lại
+msgid "Browser: refresh"
+msgstr "瀏覽器：重新整理"
+
+# Trình duyệt: tìm kiếm
+msgid "Browser: search"
+msgstr "瀏覽器：搜尋"
+
+# Đổi một phím
+msgid "Change a key"
+msgstr "變更按鍵"
+
+# Đổi một phím...
+msgid "Change a key..."
+msgstr "變更按鍵..."
+
+# Đổi phím, phím tắt riêng
+msgid "Change keys and shortcuts"
+msgstr "變更按鍵和快速鍵"
+
+# Hãy chọn tính năng.
+msgid "Choose a feature."
+msgstr "請選擇功能。"
+
+# Chọn thư mục
+msgid "Choose a folder"
+msgstr "選擇資料夾"
+
+# Hãy chọn phím muốn đổi.
+msgid "Choose the key to change."
+msgstr "請選擇要變更的按鍵。"
+
+# Hãy chọn phím mới.
+msgid "Choose the new key."
+msgstr "請選擇新的按鍵。"
+
+# Hãy chọn thứ cần mở.
+msgid "Choose what to open."
+msgstr "請選擇要開啟的項目。"
+
+# Xoá danh sách
+msgid "Clear the list"
+msgstr "清空清單"
+
+# Bấm vào đây rồi bấm phím trên bàn phím.
+msgid "Click, then press the key on your keyboard."
+msgstr "按一下後，在鍵盤上按下該鍵。"
+
+# Gập máy, bấm nút nguồn hay chọn Ngủ thì máy vẫn ngủ. Có thể bật tắt ở menu của biểu tượng cạnh đồng hồ.
+msgid "Closing the lid, pressing the power button or choosing Sleep still works. You can also switch this in the menu of the icon next to the clock."
+msgstr "闔上上蓋、按電源鍵或選擇睡眠仍然有效。也可以在時鐘旁圖示的選單中切換。"
+
+# Chuyển đổi, chụp, quay, xem và quản lý file ngay từ menu chuột phải.
+msgid "Convert, capture, record, view and manage files from the right-click menu."
+msgstr "在右鍵選單中轉換、擷取、錄影、檢視與管理檔案。"
+
+# Ngày giờ
+msgid "Date and time"
+msgstr "日期和時間"
+
+# Thì
+msgid "Do this"
+msgstr "執行"
+
+# Thả file hoặc thư mục vào đây
+msgid "Drop files or folders here"
+msgstr "將檔案或資料夾拖到這裡"
+
+# Sửa phím tắt
+msgid "Edit the shortcut"
+msgstr "編輯快速鍵"
+
+# Mọi chỗ khớp
+msgid "Every match"
+msgstr "所有相符項目"
+
+# Chỉ phần đuôi
+msgid "Extension only"
+msgstr "僅副檔名"
+
+# Tính năng
+msgid "Feature"
+msgstr "功能"
+
+# Hoa chữ đầu câu
+msgid "First letter of a sentence"
+msgstr "句首字母大寫"
+
+# Thư mục
+msgid "Folders"
+msgstr "資料夾"
+
+# Trong
+msgid "For"
+msgstr "時長"
+
+# Có sẵn trong PowerToys: {keys} phím, {shortcuts} phím tắt.
+msgid "Found in PowerToys: {keys} keys, {shortcuts} shortcuts."
+msgstr "在 PowerToys 中找到：{keys} 個按鍵、{shortcuts} 個快速鍵。"
+
+# Phần mềm tự do theo giấy phép GPL v3.
+msgid "Free software under the GPL v3 license."
+msgstr "採用 GPL v3 授權的自由軟體。"
+
+# Chèn mã
+msgid "Insert a code"
+msgstr "插入代碼"
+
+# Cả bên trong thư mục
+msgid "Inside the folders too"
+msgstr "包括資料夾內的內容"
+
+# Giữ máy thức
+msgid "Keep awake"
+msgstr "保持喚醒"
+
+# Giữ máy thức: bật / tắt
+msgid "Keep awake: on / off"
+msgstr "保持喚醒：開 / 關"
+
+# Giữ máy không ngủ
+msgid "Keep the computer awake"
+msgstr "讓電腦保持喚醒"
+
+# Không để máy tự ngủ khi đang tải, chuyển đổi hay trình chiếu, mà không đụng tới cài đặt của Windows.
+msgid "Keep the computer from going to sleep while it downloads, converts or presents something, without touching the Windows settings."
+msgstr "在下載、轉換或簡報時防止電腦睡眠，且不更動 Windows 設定。"
+
+# Giữ cả màn hình sáng
+msgid "Keep the screen on too"
+msgstr "螢幕也保持開啟"
+
+# Bàn phím
+msgid "Keyboard"
+msgstr "鍵盤"
+
+# Keyboard Manager của PowerToys cũng đang chạy. Hãy tắt nó bên đó để chỉ một chương trình đổi phím.
+msgid "Keyboard Manager in PowerToys is running too. Turn it off there so only one program changes your keys."
+msgstr "PowerToys 的 Keyboard Manager 也在執行。請在那邊將其關閉，只讓一個程式變更按鍵。"
+
+# Bàn phím và chế độ ngủ
+msgid "Keyboard and sleep"
+msgstr "鍵盤與睡眠"
+
+# Bàn phím...
+msgid "Keyboard..."
+msgstr "鍵盤..."
+
+# {} trái
+msgid "Left {}"
+msgstr "左 {}"
+
+# Đang tìm bản mới...
+msgid "Looking for a new version..."
+msgstr "正在尋找新版本..."
+
+# Cho một phím làm việc khác, hoặc giao việc cho một phím tắt. Thay đổi có tác dụng ngay, trong mọi chương trình.
+msgid "Make a key do something else, or give a shortcut a job. Changes work right away, in every program."
+msgstr "讓某個按鍵做別的事，或為快速鍵指派工作。變更會立即在所有程式中生效。"
+
+# Phân biệt hoa thường
+msgid "Match upper and lower case"
+msgstr "區分大小寫"
+
+# Phím menu
+msgid "Menu key"
+msgstr "選單鍵"
+
+# Cả tên và đuôi
+msgid "Name and extension"
+msgstr "名稱和副檔名"
+
+# Chỉ phần tên
+msgid "Name only"
+msgstr "僅名稱"
+
+# Phím mới
+msgid "New key"
+msgstr "新按鍵"
+
+# Phím tắt mới
+msgid "New shortcut"
+msgstr "新快速鍵"
+
+# Bài tiếp theo
+msgid "Next track"
+msgstr "下一首"
+
+# Không còn phím nào cho ra: {}
+msgid "No key types these any more: {}"
+msgstr "已沒有按鍵能輸入：{}"
+
+# Đã thôi giữ máy thức.
+msgid "No longer keeping the computer awake."
+msgstr "已不再讓電腦保持喚醒。"
+
+# Không làm gì (tắt phím)
+msgid "Nothing (turn the key off)"
+msgstr "無動作（停用此鍵）"
+
+# Tắt
+msgid "Off"
+msgstr "關閉"
+
+# Chỉ trong
+msgid "Only in"
+msgstr "僅限於"
+
+# Mở chương trình, file hoặc trang web
+msgid "Open a program, file or web page"
+msgstr "開啟程式、檔案或網頁"
+
+# Chương trình đang mở
+msgid "Open programs"
+msgstr "已開啟的程式"
+
+# Mở máy tính bỏ túi
+msgid "Open the calculator"
+msgstr "開啟小算盤"
+
+# Mở chương trình email
+msgid "Open the mail program"
+msgstr "開啟郵件程式"
+
+# Phát / tạm dừng
+msgid "Play / pause"
+msgstr "播放 / 暫停"
+
+# Bấm phím hoặc phím tắt khác
+msgid "Press another key or shortcut"
+msgstr "按下另一個按鍵或快速鍵"
+
+# Bấm phím đi...
+msgid "Press it now..."
+msgstr "請按鍵..."
+
+# Bấm phím
+msgid "Press the key"
+msgstr "按鍵錄入"
+
+# Bài trước
+msgid "Previous track"
+msgstr "上一首"
+
+# Quyền riêng tư
+msgid "Privacy"
+msgstr "隱私權"
+
+# Trang dự án
+msgid "Project page"
+msgstr "專案頁面"
+
+# Biểu thức chính quy
+msgid "Regular expression"
+msgstr "規則運算式"
+
+# Đổi tên hàng loạt - Ctrl-Alt-Kit
+msgid "Rename many files - Ctrl-Alt-Kit"
+msgstr "批次重新命名 - Ctrl-Alt-Kit"
+
+# Báo lỗi
+msgid "Report a problem"
+msgstr "回報問題"
+
+# {} phải
+msgid "Right {}"
+msgstr "右 {}"
+
+# Chạy một tính năng của Ctrl-Alt-Kit
+msgid "Run a Ctrl-Alt-Kit feature"
+msgstr "執行 Ctrl-Alt-Kit 功能"
+
+# Thư mục thiết lập
+msgid "Settings folder"
+msgstr "設定資料夾"
+
+# Chỉ hiện mục sẽ đổi
+msgid "Show only what changes"
+msgstr "只顯示會變更的"
+
+# Ngủ
+msgid "Sleep"
+msgstr "睡眠"
+
+# Phím cách
+msgid "Space"
+msgstr "空白鍵"
+
+# Khởi đầu là bản Rust của
+msgid "Started as a Rust version of"
+msgstr "最初是以下專案的 Rust 版本："
+
+# Còn giữ máy thức {} nữa.
+msgid "Staying awake for another {}."
+msgstr "還會保持喚醒 {}。"
+
+# Đang giữ máy thức tới khi bạn tắt.
+msgid "Staying awake until you turn it off."
+msgstr "會保持喚醒，直到您關閉。"
+
+# Dừng nhạc
+msgid "Stop the music"
+msgstr "停止播放"
+
+# Máy ngủ theo cài đặt của Windows.
+msgid "The computer sleeps as set in Windows."
+msgstr "電腦依 Windows 的設定睡眠。"
+
+# Đã trả lại tên cũ.
+msgid "The old names are back."
+msgstr "已恢復原來的名稱。"
+
+# Biểu thức này không đúng:
+msgid "This expression is not valid:"
+msgstr "此運算式無效："
+
+# Biểu thức này chạy quá lâu với vài tên.
+msgid "This expression takes too long on some names."
+msgstr "此運算式處理某些名稱耗時過長。"
+
+# Phím này đã có trong danh sách.
+msgid "This key is already in the list."
+msgstr "此按鍵已在清單中。"
+
+# Phím tắt này được ưu tiên hơn phím của thanh chụp màn hình:
+msgid "This shortcut comes before the one of the capture toolbar:"
+msgstr "此快速鍵優先於擷取工具列的快速鍵："
+
+# Đổi \\n thành xuống dòng
+msgid "Turn \\n into line breaks"
+msgstr "將 \\n 轉為換行"
+
+# Gõ một đoạn chữ
+msgid "Type a text"
+msgstr "輸入一段文字"
+
+# Hãy gõ đoạn chữ cần chèn.
+msgid "Type the text to insert."
+msgstr "請輸入要插入的文字。"
+
+# Tới lúc
+msgid "Until"
+msgstr "直到"
+
+# Tới khi tôi tắt
+msgid "Until I turn it off"
+msgstr "直到我關閉"
+
+# Dùng phím và phím tắt của tôi
+msgid "Use my keys and shortcuts"
+msgstr "使用我的按鍵和快速鍵"
+
+# Đã dùng trước đây
+msgid "Used before"
+msgstr "以前用過"
+
+# Phiên bản {}
+msgid "Version {}"
+msgstr "版本 {}"
+
+# Giảm âm lượng
+msgid "Volume down"
+msgstr "降低音量"
+
+# Tăng âm lượng
+msgid "Volume up"
+msgstr "提高音量"
+
+# Khi tôi bấm
+msgid "When I press"
+msgstr "當我按下"
+
+# Windows không cho những thay đổi này có tác dụng ở màn hình khoá và trong chương trình chạy bằng quyền quản trị.
+msgid "Windows does not let any of this work on the lock screen or in programs run as administrator."
+msgstr "受 Windows 限制，在鎖定畫面和以系統管理員身分執行的程式中不起作用。"
+
+# Windows giữ riêng phím tắt này.
+msgid "Windows keeps this shortcut for itself."
+msgstr "此快速鍵由 Windows 保留。"
+
+# dấu đô la
+msgid "a dollar sign"
+msgstr "錢字號"
+
+# một số
+msgid "a number"
+msgstr "一個數字"
+
+# mọi thứ trong ngoặc
+msgid "anything in brackets"
+msgstr "括號中的任何內容"
+
+# lúc tạo file
+msgid "created"
+msgstr "建立時間"
+
+# thứ trong tuần
+msgid "day of the week"
+msgstr "星期"
+
+# cuối tên
+msgid "end of the name"
+msgstr "名稱結尾"
+
+# mọi chương trình
+msgid "every program"
+msgstr "所有程式"
+
+# nhóm thứ nhất của biểu thức
+msgid "first group of the expression"
+msgstr "運算式的第一個群組"
+
+# giờ, phút, giây
+msgid "hours, minutes, seconds"
+msgstr "時、分、秒"
+
+# lúc sửa file
+msgid "last changed"
+msgstr "修改時間"
+
+# có thể để trống
+msgid "may be empty"
+msgstr "可留空"
+
+# tên tháng
+msgid "name of the month"
+msgstr "月份名稱"
+
+# không làm gì
+msgid "nothing"
+msgstr "無動作"
+
+# số đếm: 0, 1, 2...
+msgid "number: 0, 1, 2..."
+msgstr "編號：0、1、2..."
+
+# số đếm: 001, 002, 003...
+msgid "number: 001, 002, 003..."
+msgstr "編號：001、002、003..."
+
+# lúc chụp ảnh
+msgid "photo taken"
+msgstr "拍攝時間"
+
+# bản portable
+msgid "portable version"
+msgstr "可攜版"
+
+# mã ngẫu nhiên (UUID)
+msgid "random id (UUID)"
+msgstr "隨機 ID（UUID）"
+
+# thay bằng
+msgid "replace with"
+msgstr "取代為"
+
+# các dấu cách
+msgid "spaces"
+msgstr "空格"
+
+# đầu tên
+msgid "start of the name"
+msgstr "名稱開頭"
+
+# cả tên
+msgid "the whole name"
+msgstr "整個名稱"
+
+# hai phần quanh dấu gạch: $1 và $2
+msgid "two parts around a dash: $1 and $2"
+msgstr "連字號前後兩部分：$1 和 $2"
+
+# năm, tháng, ngày
+msgid "year, month, day"
+msgstr "年、月、日"
+
+# {} giờ
+msgid "{} hours"
+msgstr "{} 小時"
+
+# {} phút
+msgid "{} minutes"
+msgstr "{} 分鐘"
+
+# Bỏ qua {} mục thuộc kiểu chưa có ở đây.
+msgid "{} of a kind this app does not have are left out."
+msgstr "有 {} 項屬於本應用程式沒有的類型，已略過。"
+
+msgctxt "Giới thiệu"
+msgid "About"
+msgstr "關於"
+
+msgctxt "Phím"
+msgid "Keys"
+msgstr "按鍵"
+
+msgctxt "Bỏ hết"
+msgid "None"
+msgstr "全不選"
+
+msgctxt "Xoá"
+msgid "Remove"
+msgstr "移除"

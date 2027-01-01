@@ -120,6 +120,8 @@ fn browse_and_convert() {
             let root: IExplorerCommand = factory.CreateInstance(None).unwrap();
             assert_eq!(root.GetState(&directory, true).unwrap(), ECS_ENABLED.0 as u32);
             find(children(&find(children(&root), &directory, "Folder tools")), &directory, "Find duplicate files...");
+            let rename = find(children(&root), &directory, "Rename...");
+            assert_eq!(rename.GetState(&directory, true).unwrap(), ECS_ENABLED.0 as u32);
 
             // Đổi ngôn ngữ trong thiết lập thì menu mở sau đó đổi theo, không cần khởi động lại Explorer.
             settings.language = "ja".into();
@@ -134,6 +136,7 @@ fn browse_and_convert() {
             let mixed = select(&[png.clone(), text.clone()]);
             assert_eq!(root.GetState(&mixed, true).unwrap(), ECS_ENABLED.0 as u32);
             let to_jpg = find(children(&root), &mixed, "To Jpg");
+            assert_eq!(find(children(&root), &mixed, "Rename...").GetState(&mixed, true).unwrap(), ECS_ENABLED.0 as u32);
             assert_eq!(to_jpg.GetState(&mixed, true).unwrap(), ECS_DISABLED.0 as u32);
 
             let images = select(&[png.clone(), second.clone()]);
@@ -163,7 +166,7 @@ fn browse_and_convert() {
                 assert_eq!(find(items, &selected, "Merge into one file...").GetState(&selected, true).unwrap(), merge.0 as u32);
             }
 
-            // Thứ đã ghim đứng đầu, rồi tới quy trình; cái nào không hợp với file đang chọn thì không có mặt.
+            // "View" đứng đầu, rồi thứ đã ghim, rồi quy trình; cái nào không hợp với file đang chọn thì không có mặt.
             settings.pin("loudness", true);
             settings.pin("strip-metadata", true);
             settings.save_file(&settings_path).unwrap();
@@ -172,14 +175,14 @@ fn browse_and_convert() {
                 root.GetState(selected, true).unwrap();
                 children(&root).iter().filter_map(|c| c.GetTitle(selected).ok().map(|t| take(t))).collect()
             };
-            assert_eq!(titles(&images)[..2], ["Remove EXIF and GPS...", "Product picture"]);
-            assert_eq!(titles(&select(&videos))[..2], ["Normalize loudness (-14 LUFS)...", "Vertical video"]);
+            assert_eq!(titles(&images)[..3], ["View", "Remove EXIF and GPS...", "Product picture"]);
+            assert_eq!(titles(&select(&videos))[..3], ["View", "Normalize loudness (-14 LUFS)...", "Vertical video"]);
             assert!(!titles(&mixed).contains(&"Product picture".to_owned()));
             for number in 0..4 {
                 settings.recipes.push(fc_model::Recipe { name: format!("R{number}"), ..settings.recipes[0].clone() });
             }
             settings.save_file(&settings_path).unwrap();
-            assert_eq!(titles(&images)[1], "Recipes");
+            assert_eq!(titles(&images)[2], "Recipes");
             let root: IExplorerCommand = factory.CreateInstance(None).unwrap();
             root.GetState(&images, true).unwrap();
             let recipe = find(children(&find(children(&root), &images, "Recipes")), &images, "R2");
