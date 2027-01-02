@@ -61,6 +61,9 @@ impl Task {
 
 pub fn run(id: &str, files: Vec<PathBuf>, given: Vec<(String, String)>) -> ExitCode {
     let Some(tool) = fc_model::tools::find(id) else { return ExitCode::from(2) };
+    if id == "table-edit" {
+        return super::sheet::run(files.into_iter().next());
+    }
     // Dịch và lồng tiếng từng file thì có màn hình duyệt lời; nhiều file thì làm thẳng một lượt.
     if let ("translate" | "dub", [file]) = (id, files.as_slice()) {
         return super::studio::run(tool, file.clone(), given);

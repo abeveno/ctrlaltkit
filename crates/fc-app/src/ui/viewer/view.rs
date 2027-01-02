@@ -495,10 +495,15 @@ pub fn clean_inside() {
     });
 }
 
+/// Một thư mục tạm chưa ai dùng, được dọn sau một ngày.
+pub fn inside_folder() -> PathBuf {
+    let name = fc_engine::platform::temporary_file("");
+    inside_root().join(name.file_name().unwrap_or_default())
+}
+
 /// Lấy riêng một file trong file nén ra thư mục tạm.
 pub fn extract_one(archive_path: &Path, member: &[String], password: &str) -> Result<PathBuf> {
-    let name = fc_engine::platform::temporary_file("");
-    let folder = inside_root().join(name.file_name().unwrap_or_default());
+    let folder = inside_folder();
     std::fs::create_dir_all(&folder)?;
     archive::unpack(archive_path, &[member.to_vec()], password, &folder, &Default::default())?;
     let path = member.iter().fold(folder, |path, part| path.join(part));

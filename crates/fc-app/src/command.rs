@@ -39,6 +39,8 @@ enum Takes {
     Anything,
     Pictures,
     Media,
+    /// Chỉ hiện khi không chọn file; có file thì đã có công cụ cùng việc.
+    Blank,
 }
 
 impl App {
@@ -56,7 +58,10 @@ impl App {
             ["--capture-now", "ruler"] => tr("Ruler", "Thước đo"),
             ["--recorder"] => tr("Screen recorder", "Quay màn hình"),
             ["--view"] => tr("Viewer", "Trình xem"),
+            ["--table"] => tr("Edit a CSV table", "Sửa bảng CSV"),
             ["--files"] => tr("File manager", "Quản lý file"),
+            ["--recover"] => tr("Recover deleted files", "Khôi phục file đã xoá"),
+            ["--ssh"] => tr("Terminal (SSH)", "Dòng lệnh (SSH)"),
             ["--edit"] => tr("Edit the picture", "Chỉnh sửa ảnh"),
             ["--cut"] => tr("Cut without re-encoding", "Cắt không nén lại"),
             ["--merge"] => tr("Merge without re-encoding", "Ghép không nén lại"),
@@ -94,7 +99,11 @@ const APPS: &[App] = &[
     app(&["--cut"], Takes::Media, "cat video doan trim lossless"),
     app(&["--merge"], Takes::Media, "ghep noi video join lossless"),
     app(&["--open"], Takes::Anything, "chuyen doi convert"),
-    app(&["--files"], Takes::Nothing, "hai cua so thu muc total commander explorer"),
+    app(&["--files"], Takes::Nothing, "hai cua so thu muc total commander explorer ftp sftp may chu server"),
+    #[cfg(windows)]
+    app(&["--recover"], Takes::Nothing, "cuu file lay lai phuc hoi mat du lieu xoa nham thung rac undelete recovery photorec recuva the nho usb format"),
+    app(&["--ssh"], Takes::Nothing, "ssh putty telnet serial com may chu server terminal dong lenh console"),
+    app(&["--table"], Takes::Blank, "csv tsv bang tinh du lieu excel table edit sua xem loc sap xep"),
     app(&["--recipes"], Takes::Nothing, "quy trinh tu dong workflow"),
     app(&["--watch-folders"], Takes::Nothing, "tu dong thu muc theo doi hot folder automation"),
     app(&["--components"], Takes::Nothing, "thanh phan mo hinh tai ai download"),
@@ -145,6 +154,7 @@ const WORDS: &[(&str, &str)] = &[
     ("loudness", "am luong to nho chuan volume normalize"),
     ("thumbnails", "khung hinh anh tu video frame screenshot"),
     ("compress-video", "nen giam dung luong video nhe shrink reduce smaller"),
+    ("telegram-video", "telegram 2gb 4gb premium bot chia phan video tele"),
     ("denoise", "loc on tap am noise"),
     ("pdf-merge", "gop ghep noi pdf join combine"),
     ("pdf-split", "tach chia trang pdf extract pages"),
@@ -155,6 +165,7 @@ const WORDS: &[(&str, &str)] = &[
     ("table-merge", "gop ghep excel bang csv combine"),
     ("table-dedupe", "trung lap excel bang csv duplicate"),
     ("table-split", "tach chia excel bang csv"),
+    ("table-edit", "sua xem csv tsv bang du lieu loc sap xep edit view sort filter"),
     ("table-chart", "bieu do do thi excel bang chart graph"),
     ("unpack", "giai nen bung unzip extract"),
     ("extract", "giai nen bung unzip mat khau password"),
@@ -192,6 +203,7 @@ const LOCAL: &[(&str, [&str; 5])] = &[
     ("loudness", ["volume suara keras pelan", "volume som alto baixo normalizar", "音量 大きく 調整", "음량 볼륨 크게 조절", "音量 调整 响度 調整"]),
     ("thumbnails", ["gambar dari video cuplikan bingkai", "imagem quadro miniatura capa", "サムネイル 静止画 画像", "썸네일 장면 캡처 이미지", "缩略图 封面 截图 縮圖 截圖"]),
     ("compress-video", ["kompres kecilkan ukuran video perkecil whatsapp", "comprimir reduzir diminuir tamanho video whatsapp", "圧縮 軽く 小さく 容量 サイズ 動画 line", "압축 줄이기 용량 크기 동영상 카카오톡 카톡", "压缩 缩小 减小 大小 视频 微信 壓縮 縮小 影片 line"]),
+    ("telegram-video", ["video telegram bagi pecah", "video telegram dividir partes", "テレグラム 動画 分割", "텔레그램 동영상 나누기", "电报 视频 分割 電報 影片"]),
     ("denoise", ["hilangkan bising derau", "remover ruido chiado", "ノイズ 除去 雑音", "잡음 제거 소음", "降噪 去噪 噪音 雜音"]),
     ("pdf-merge", ["gabung gabungkan satukan pdf", "juntar unir mesclar combinar pdf", "結合 まとめる 合体", "합치기 병합 묶기", "合并 拼接 合併"]),
     ("pdf-split", ["pisah pisahkan halaman pdf", "dividir separar paginas pdf", "分割 ページ 抽出", "나누기 분할 페이지 추출", "拆分 分割 页面 提取 頁面"]),
@@ -202,6 +214,7 @@ const LOCAL: &[(&str, [&str; 5])] = &[
     ("table-merge", ["gabung tabel excel", "juntar unir planilhas excel", "結合 表 エクセル", "합치기 표 엑셀", "合并 表格 excel 合併"]),
     ("table-dedupe", ["hapus baris ganda duplikat excel", "remover linhas duplicadas repetidas excel", "重複 行 削除 エクセル", "중복 행 제거 엑셀", "重复 行 删除 表格 重複 列 刪除"]),
     ("table-split", ["pisah tabel excel kolom", "dividir separar planilha coluna", "分割 表 エクセル", "나누기 표 엑셀 분할", "拆分 表格"]),
+    ("table-edit", ["sunting lihat tabel csv saring urutkan", "editar ver tabela csv filtrar ordenar", "表 編集 csv 並べ替え 絞り込み", "표 편집 csv 정렬 필터", "表格 编辑 排序 筛选 編輯 篩選"]),
     ("table-chart", ["grafik diagram excel", "grafico planilha excel", "グラフ 表 エクセル", "차트 그래프 엑셀", "图表 表格 圖表"]),
     ("unpack", ["ekstrak buka zip rar", "extrair descompactar zip rar", "解凍 展開", "압축 풀기 해제", "解压 解压缩 解壓縮"]),
     ("extract", ["ekstrak kata sandi zip rar", "extrair descompactar senha zip rar", "解凍 展開 パスワード", "압축 풀기 해제 암호 비밀번호", "解压 解压缩 密码 解壓縮 密碼"]),
@@ -227,6 +240,10 @@ const LOCAL: &[(&str, [&str; 5])] = &[
     ("--merge", ["gabung gabungkan video", "juntar unir videos", "結合 つなげる 動画", "합치기 이어붙이기 동영상", "合并 拼接 视频 合併 影片"]),
     ("--open", ["ubah konversi", "converter conversao", "変換", "변환", "转换 轉換"]),
     ("--files", ["pengelola berkas folder dua jendela", "gerenciador arquivos pastas duas janelas", "ファイル 管理 フォルダ 二画面", "파일 관리 탐색기 폴더", "文件管理 双窗口 檔案管理 雙窗格"]),
+    #[cfg(windows)]
+    ("--recover", ["pulihkan kembalikan file terhapus hilang", "recuperar restaurar arquivos apagados excluidos perdidos", "復元 削除 ファイル 復旧 消えた", "복구 삭제한 파일 되살리기 지워진", "恢复 删除 文件 找回 误删 復原 救援 刪除 檔案"]),
+    ("--ssh", ["terminal server jarak jauh ssh putty", "terminal servidor remoto ssh putty", "ターミナル サーバー 接続 ssh putty", "터미널 서버 원격 접속 ssh putty", "终端 服务器 远程 ssh putty 終端機 伺服器 遠端"]),
+    ("--table", ["tabel csv sunting data", "tabela csv editar dados", "csv 表 編集 データ", "csv 표 편집 데이터", "csv 表格 编辑 数据 編輯 資料"]),
     ("--recipes", ["resep otomatis alur kerja", "receita automatizar fluxo", "レシピ 自動 手順", "레시피 자동 작업", "流程 自动 自動"]),
     ("--watch-folders", ["pantau folder otomatis", "monitorar pasta automatico", "フォルダ 監視 自動", "폴더 감시 자동", "监视 文件夹 自动 監看 資料夾 自動"]),
     ("--components", ["unduh model ai komponen", "baixar modelo ia componentes", "ai モデル ダウンロード", "ai 모델 다운로드", "ai 模型 下载 下載"]),
@@ -511,6 +528,7 @@ fn entries_in(selection: &Selection, settings: &Settings, language: Language) ->
         // Không chọn gì thì cửa sổ đó tự hỏi file.
         _ if selection.files + selection.folders == 0 => true,
         Takes::Pictures => selection.folders == 0 && tools::find("crop-ratio").is_some_and(|t| t.accepts(selection)),
+        Takes::Blank => false,
         Takes::Media => selection.folders == 0 && fc_model::menu::can_cut(&selection.extensions),
     };
     let here = |a: &App| cfg!(windows) || !matches!(a.arguments[0], "--capture-now" | "--recorder" | "--capture-settings" | "--default-apps" | "--watch-folders" | "--typing" | "--keyboard" | "--awake" | "--keep-awake");

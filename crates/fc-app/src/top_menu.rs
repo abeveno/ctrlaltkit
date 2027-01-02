@@ -4,16 +4,18 @@
 //! chỉ chứa định danh và trỏ về thư mục đang chạy. Gói không ký, vì thế lần đăng ký đầu cần quyền quản trị.
 
 use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, bail};
 use windows::ApplicationModel::Package;
 use windows::Foundation::Uri;
 use windows::Management::Deployment::{AddPackageOptions, PackageManager};
-use windows::Win32::Foundation::{CloseHandle, ERROR_CANCELLED, WAIT_OBJECT_0};
+use windows::Win32::Foundation::{CloseHandle, ERROR_CANCELLED, ERROR_SUCCESS, HANDLE, WAIT_OBJECT_0};
+use windows::Win32::Storage::Packaging::Appx::GetPackageFullName;
 use windows::Win32::System::Threading::{GetExitCodeProcess, WaitForSingleObject};
 use windows::Win32::UI::Shell::{SEE_MASK_NOASYNC, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW, ShellExecuteExW};
 use windows::Win32::UI::WindowsAndMessaging::SW_HIDE;
-use windows::core::{HSTRING, PCWSTR, w};
+use windows::core::{HSTRING, PCWSTR, PWSTR, w};
 
 const NAME: &str = "FileConverterRust";
 const PUBLISHER: &str = "CN=FileConverterRust, OID.2.25.311729368913984317654407730594956997722=1";
@@ -21,6 +23,8 @@ const PACKAGE: &str = "FileConverterMenu.msix";
 /// Tăng mỗi khi gói đổi: 1.1 thêm mục cho thư mục, 1.2 đổi tên thành Ctrl-Alt-Kit.
 const VERSION: (u16, u16) = (1, 2);
 const FOLDERS: (u16, u16) = (1, 1);
+/// Chờ Windows gỡ gói lâu nhất chừng này.
+const PATIENCE: Duration = Duration::from_secs(20);
 
 fn folder() -> Result<PathBuf> {
     Ok(std::env::current_exe()?.parent().context("no program folder")?.to_owned())
@@ -125,13 +129,41 @@ pub fn install_package() -> std::result::Result<(), i32> {
     }
 }
 
+fn remove(package: &HSTRING) -> Result<()> {
+    let result = PackageManager::new()?.RemovePackageAsync(package)?.get()?;
+    result.ExtendedErrorCode()?.ok().with_context(|| result.ErrorText().unwrap_or_default().to_string())
+}
+
+/// Tiến trình chạy dưới tên gói này, kể cả khi Explorer chưa nạp hoặc đã nhả DLL của menu.
+pub fn owns(process: HANDLE) -> bool {
+    let mut name = [0; 128];
+    let mut length = name.len() as u32;
+    let found = unsafe { GetPackageFullName(process, &mut length, Some(PWSTR(name.as_mut_ptr()))) };
+    found == ERROR_SUCCESS && String::from_utf16_lossy(&name[..length as usize]).strip_prefix(NAME).is_some_and(|rest| rest.starts_with('_'))
+}
+
 /// Gỡ gói của người dùng hiện tại; không cần quyền quản trị.
 pub fn unregister() -> Result<()> {
     let _com = fc_engine::platform::ComGuard::multithreaded();
     for package in installed()? {
         let name = package.Id()?.FullName()?;
-        let result = PackageManager::new()?.RemovePackageAsync(&name)?.get()?;
-        result.ExtendedErrorCode()?.ok().with_context(|| result.ErrorText().unwrap_or_default().to_string())?;
+        // Windows chờ tiến trình đang chứa menu tự đóng, mà nó không đóng: việc gỡ từng treo một phút rưỡi.
+        // Nên phải tắt nó trước, và tắt tiếp nếu Explorer mở lại trong lúc đang gỡ.
+        crate::shell_menu::close_menu_host();
+        let (sender, removed) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _com = fc_engine::platform::ComGuard::multithreaded();
+            let _ = sender.send(remove(&name));
+        });
+        let start = Instant::now();
+        loop {
+            match removed.recv_timeout(Duration::from_millis(200)) {
+                Ok(result) => break result?,
+                Err(_) if start.elapsed() < PATIENCE => crate::shell_menu::close_menu_host(),
+                // Windows vẫn gỡ nốt ở dịch vụ của nó.
+                Err(_) => bail!("{}", fc_capture::tr("Windows is taking too long to remove the menu.", "Windows gỡ menu quá lâu.")),
+            }
+        }
     }
     Ok(())
 }

@@ -6305,3 +6305,1463 @@ msgstr "完整文字"
 # {} cũng đang chạy nên mỗi chữ sẽ bị sửa hai lần. Hãy thoát nó, hoặc tắt bộ gõ này.
 msgid "{} is running too, so every letter would be changed twice. Close it, or turn this one off."
 msgstr "{} 也在執行，每個字會被轉換兩次。請關閉它，或關閉本輸入法。"
+
+# 0: không hỏi thăm máy chủ
+msgid "0: never ask the server"
+msgstr "0：從不詢問伺服器"
+
+# File ảnh đĩa...
+msgid "A disk image file..."
+msgstr "磁碟映像檔..."
+
+# Tài khoản
+msgid "Account"
+msgstr "帳戶"
+
+# Thêm cổng
+msgid "Add a port"
+msgstr "新增連接埠"
+
+# Địa chỉ, tên đăng nhập và mật khẩu chỉ lưu trên máy này và được mã hoá.
+msgid "Addresses, user names and passwords are stored encrypted on this computer only."
+msgstr "位址、使用者名稱和密碼只會加密儲存在這台電腦上。"
+
+# Mọi loại
+msgid "All types"
+msgstr "所有類型"
+
+# Đọc cả chỗ đang có file, dùng khi ổ bị hỏng hoặc đã format
+msgid "Also read the space used by existing files, for a damaged or formatted drive"
+msgstr "同時讀取現有檔案占用的空間，適用於已損毀或已格式化的磁碟機"
+
+# Dùng cả khoá đang có trong Pageant hay ssh-agent
+msgid "Also use the keys in Pageant or ssh-agent"
+msgstr "同時使用 Pageant 或 ssh-agent 中的金鑰"
+
+# Ổ khác
+msgid "Another drive"
+msgstr "其他磁碟機"
+
+# Một chương trình khác đã sửa file này sau khi bạn mở nó ở đây.
+msgid "Another program changed this file after it was opened here."
+msgstr "此檔案在這裡開啟後，已被其他程式變更。"
+
+# Như bản gốc
+msgid "As the original"
+msgstr "與原始檔案相同"
+
+# Ít nhất 6 ký tự.
+msgid "At least 6 characters."
+msgstr "至少 6 個字元。"
+
+# Trung bình
+msgid "Average"
+msgstr "平均值"
+
+# Về danh sách
+msgid "Back to the list"
+msgstr "返回清單"
+
+# Trong khoảng
+msgid "Between"
+msgstr "介於"
+
+# Bảng CSV
+msgid "CSV table"
+msgstr "CSV 表格"
+
+# Đã huỷ
+msgid "Canceled"
+msgstr "已取消"
+
+# Viết Hoa Đầu Từ
+msgid "Capitalize Each Word"
+msgstr "每個單字首字母大寫"
+
+# Đổi mật khẩu chính...
+msgid "Change the master password..."
+msgstr "變更主密碼..."
+
+# Sửa máy chủ này
+msgid "Change the server's settings"
+msgstr "變更此伺服器的設定"
+
+# Hãy chọn UTF-8 trong menu định dạng rồi lưu lại.
+msgid "Choose UTF-8 in the format menu and save again."
+msgstr "請在格式選單中選擇 UTF-8，然後重新儲存。"
+
+# Chọn thư mục...
+msgid "Choose a folder..."
+msgstr "選擇資料夾..."
+
+# Chọn một máy chủ bên trái, hoặc thêm máy mới.
+msgid "Choose a server on the left, or add a new one."
+msgstr "請在左側選擇伺服器，或新增伺服器。"
+
+# Chọn hết đang hiện
+msgid "Choose all shown"
+msgstr "全選目前顯示的檔案"
+
+# Hãy chọn ổ khác. Ghi vào chính ổ đang cứu có thể đè mất file bạn cần.
+msgid "Choose another drive. Writing to the drive being recovered could destroy the files you want back."
+msgstr "請選擇其他磁碟機。將資料寫入正在還原的磁碟機，可能會破壞您想找回的檔案。"
+
+# Hãy chọn ít nhất một loại file.
+msgid "Choose at least one kind of file."
+msgstr "請至少選擇一種檔案類型。"
+
+# Hãy chọn chỗ lưu trước.
+msgid "Choose where to save first."
+msgstr "請先選擇儲存位置。"
+
+# Đã chọn:
+msgid "Chosen:"
+msgstr "已選取："
+
+# Dọn dẹp
+msgid "Clean up"
+msgstr "清理"
+
+# Xoá nội dung
+msgid "Clear the cells"
+msgstr "清除儲存格內容"
+
+# Bỏ lọc cột này
+msgid "Clear this filter"
+msgstr "清除此篩選"
+
+# Bấm vào một file để xem trước nội dung.
+msgid "Click a file to see what is inside before saving."
+msgstr "點選檔案即可在儲存前檢視內容。"
+
+# Đóng mọi kết nối?
+msgid "Close all connections?"
+msgstr "關閉所有連線？"
+
+# Đóng kết nối này?
+msgid "Close this connection?"
+msgstr "關閉此連線？"
+
+# Dấu phẩy  ,
+msgid "Comma  ,"
+msgstr "逗號  ,"
+
+# Lệnh còn đang chạy ở đó có thể bị dừng.
+msgid "Commands still running there may be stopped."
+msgstr "仍在伺服器上執行的命令可能會被中止。"
+
+# Nén dữ liệu (cho mạng chậm)
+msgid "Compress (for slow networks)"
+msgstr "壓縮資料（適合慢速網路）"
+
+# Nén lại cho vừa
+msgid "Compress until it fits"
+msgstr "壓縮到符合大小限制"
+
+# Nối
+msgid "Connect"
+msgstr "連線"
+
+# Nối lại
+msgid "Connect again"
+msgstr "重新連線"
+
+# Kiểu kết nối
+msgid "Connection"
+msgstr "連線類型"
+
+# Có chứa
+msgid "Contains"
+msgstr "包含"
+
+# Chép dạng JSON
+msgid "Copy as JSON"
+msgstr "複製為 JSON"
+
+# Chép dạng Markdown
+msgid "Copy as Markdown"
+msgstr "複製為 Markdown"
+
+# Chọn chữ là chép luôn, như PuTTY
+msgid "Copy as soon as text is selected, as in PuTTY"
+msgstr "選取文字後立即複製，與 PuTTY 相同"
+
+# Hãy chép những file này ra máy này trước, rồi mới lên máy chủ.
+msgid "Copy these files to this computer first, then to the server."
+msgstr "請先將這些檔案複製到這台電腦，再複製到伺服器。"
+
+# Không nối được tới
+msgid "Could not connect to"
+msgstr "無法連線到"
+
+# Không mở được cổng
+msgid "Could not open port"
+msgstr "無法開啟連接埠"
+
+# Đếm
+msgid "Count"
+msgstr "計數"
+
+# Chia thành nhiều phần, giữ chất lượng
+msgid "Cut into parts, same quality"
+msgstr "分割成多個部分，畫質不變"
+
+# Dữ liệu, chẵn lẻ, dừng
+msgid "Data, parity, stop"
+msgstr "資料位元、同位檢查、停止位元"
+
+# Quét sâu
+msgid "Deep scan"
+msgstr "深度掃描"
+
+# Quét sâu tìm file đã xoá: nhận ra file theo nội dung.
+msgid "Deep scan for deleted files: recognizes them by their content."
+msgstr "深度掃描已刪除的檔案：依內容辨識檔案。"
+
+# Xoá trên máy chủ
+msgid "Delete from the server"
+msgstr "從伺服器刪除"
+
+# Xoá cột
+msgid "Delete the columns"
+msgstr "刪除欄"
+
+# Xoá dòng trống
+msgid "Delete the empty rows"
+msgstr "刪除空白列"
+
+# Xoá dòng
+msgid "Delete the rows"
+msgstr "刪除列"
+
+# Xoá máy chủ này khỏi danh sách?
+msgid "Delete this server from the list?"
+msgstr "要從清單中刪除此伺服器嗎？"
+
+# Bỏ đi
+msgid "Discard them"
+msgstr "捨棄變更"
+
+# Ngắt
+msgid "Disconnect"
+msgstr "中斷連線"
+
+# Ảnh đĩa
+msgid "Disk images"
+msgstr "磁碟映像"
+
+# Không nối
+msgid "Do not connect"
+msgstr "不連線"
+
+# Không chứa
+msgid "Does not contain"
+msgstr "不包含"
+
+# Xong, xuống dưới hoặc sang phải
+msgid "Done, go down or right"
+msgstr "完成，並移到下方或右側"
+
+# Bấm đúp vào ô hoặc nhấn F2 để sửa
+msgid "Double-click a cell or press F2 to edit it"
+msgstr "按兩下儲存格或按 F2 即可編輯"
+
+# Nhân đôi dòng
+msgid "Duplicate the rows"
+msgstr "複製並插入列"
+
+# Nhân đôi tab
+msgid "Duplicate the tab"
+msgstr "複製分頁"
+
+# Mỗi dòng sẽ chạy ngay như một lệnh trên máy chủ.
+msgid "Each line runs at once as a command on the server."
+msgstr "每一行都會立即作為命令在伺服器上執行。"
+
+# Sửa bảng CSV
+msgid "Edit a CSV table"
+msgstr "編輯 CSV 表格"
+
+# Sửa ô
+msgid "Edit the cell"
+msgstr "編輯儲存格"
+
+# Sửa bảng
+msgid "Edit the table"
+msgstr "編輯表格"
+
+# Hoặc máy chủ vừa được cài lại, hoặc có người đứng giữa để đọc mật khẩu của bạn. Hãy hỏi chủ máy chủ trước khi tiếp tục.
+msgid "Either the server was installed again, or someone is standing between you and it to read your password. Ask its owner before going on."
+msgstr "可能是伺服器重新安裝過，也可能是有人從中攔截，企圖讀取您的密碼。繼續之前，請先詢問伺服器的擁有者。"
+
+# Bị mã hoá
+msgid "Encrypted"
+msgstr "已加密"
+
+# Hãy nhập một số hoặc ngày.
+msgid "Enter a number or a date."
+msgstr "請輸入數字或日期。"
+
+# Mọi loại PhotoRec biết
+msgid "Every type PhotoRec knows"
+msgstr "PhotoRec 支援的所有類型"
+
+# Người khác
+msgid "Everyone else"
+msgstr "其他人"
+
+# Mọi thứ, cả mật khẩu, đi qua mạng mà không mã hoá.
+msgid "Everything, the password too, crosses the network unencrypted."
+msgstr "所有內容（包括密碼）都會以未加密的方式經由網路傳輸。"
+
+# Excel chỉ chứa được 1.048.576 dòng.
+msgid "Excel holds at most 1,048,576 rows."
+msgstr "Excel 最多可容納 1,048,576 列。"
+
+# Xuất các dòng đang thấy
+msgid "Export the visible rows"
+msgstr "匯出可見的列"
+
+# FTP (không mã hoá)
+msgid "FTP (not encrypted)"
+msgstr "FTP（未加密）"
+
+# FTP qua TLS (có mã hoá)
+msgid "FTP over TLS (encrypted)"
+msgstr "FTP over TLS（加密）"
+
+# FTP qua TLS, kiểu cũ (cổng 990)
+msgid "FTP over TLS, old style (port 990)"
+msgstr "FTP over TLS，舊式（連接埠 990）"
+
+# Đang lấy
+msgid "Fetching"
+msgstr "正在下載"
+
+# Những file đã lưu vẫn còn.
+msgid "Files already saved are kept."
+msgstr "已儲存的檔案會保留。"
+
+# File được xếp vào thư mục theo loại. Tên là số vì tên cũ không còn.
+msgid "Files are sorted into folders by type. The names are numbers because the old names are gone."
+msgstr "檔案會依類型分到不同資料夾。由於原始檔名已遺失，檔案會以數字命名。"
+
+# Số file đã thấy:
+msgid "Files found:"
+msgstr "已找到檔案："
+
+# File trên máy chủ này
+msgid "Files on this server"
+msgstr "此伺服器上的檔案"
+
+# Số file đã lưu:
+msgid "Files saved:"
+msgstr "已儲存檔案："
+
+# Chép xuống dưới
+msgid "Fill down"
+msgstr "向下填滿"
+
+# Ô có chữ
+msgid "Filled cells"
+msgstr "非空白儲存格"
+
+# Lọc...
+msgid "Filter..."
+msgstr "篩選..."
+
+# Tìm giá trị
+msgid "Find a value"
+msgstr "尋找值"
+
+# Tìm và thay
+msgid "Find and replace"
+msgstr "尋找與取代"
+
+# Tìm, tiếp, lùi
+msgid "Find, next, previous"
+msgstr "尋找、下一個、上一個"
+
+# Xong. Số file đã thấy:
+msgid "Finished. Files found:"
+msgstr "已完成。找到檔案："
+
+# Lần đầu nối tới máy chủ này
+msgid "First time connecting to this server"
+msgstr "首次連線到此伺服器"
+
+# Vừa độ rộng
+msgid "Fit the width"
+msgstr "符合寬度"
+
+# Điều khiển luồng
+msgid "Flow control"
+msgstr "流量控制"
+
+# Hợp với Telegram, dưới 2 GB hoặc 4 GB...
+msgid "For Telegram, under 2 GB or 4 GB..."
+msgstr "適用於 Telegram，小於 2 GB 或 4 GB..."
+
+# Xoá các dòng đã trôi
+msgid "Forget the lines above"
+msgstr "清除上方的歷史內容"
+
+# Đi qua máy
+msgid "Go through"
+msgstr "經由伺服器"
+
+# Tới dòng
+msgid "Go to row"
+msgstr "移至列"
+
+# Tới dòng...
+msgid "Go to row..."
+msgstr "移至列..."
+
+# Còn nguyên
+msgid "Good"
+msgstr "完好"
+
+# Nhóm
+msgid "Group"
+msgstr "群組"
+
+# Ẩn file không cứu được
+msgid "Hide files that are lost"
+msgstr "隱藏無法還原的檔案"
+
+# Ổ lớn mất vài giờ. PhotoRec nhận ra file theo nội dung, kể cả sau khi format. Không còn tên cũ.
+msgid "Hours on a big drive. PhotoRec recognizes files by their content, also after formatting. Names are lost."
+msgstr "大容量磁碟機需要數小時。PhotoRec 依內容辨識檔案，格式化後也能使用。檔名會遺失。"
+
+# Tôi biết lý do, tin khoá mới
+msgid "I know why, trust the new key"
+msgstr "我知道原因，信任新金鑰"
+
+# Nếu chủ máy chủ có cho bạn dấu vân tay, hãy so xem có giống không. Từ lần sau ứng dụng tự so.
+msgid "If the server's owner gave you a fingerprint, check that it is the same. From next time the app compares it by itself."
+msgstr "如果伺服器擁有者曾提供指紋，請核對是否一致。下次起，應用程式會自動比對。"
+
+# Lấy từ PuTTY
+msgid "Import from PuTTY"
+msgstr "從 PuTTY 匯入"
+
+# Thêm cột bên trái
+msgid "Insert columns to the left"
+msgstr "在左側插入欄"
+
+# Thêm cột bên phải
+msgid "Insert columns to the right"
+msgstr "在右側插入欄"
+
+# Thêm dòng phía trên
+msgid "Insert rows above"
+msgstr "在上方插入列"
+
+# Thêm dòng phía dưới
+msgid "Insert rows below"
+msgstr "在下方插入列"
+
+# Thêm, xoá dòng
+msgid "Insert, delete rows"
+msgstr "插入、刪除列"
+
+# Trống
+msgid "Is empty"
+msgstr "為空白"
+
+# Đúng bằng
+msgid "Is exactly"
+msgstr "等於"
+
+# Không trống
+msgid "Is not empty"
+msgstr "不為空白"
+
+# Trên máy chủ đã có sẵn.
+msgid "It already exists on the server."
+msgstr "伺服器上已存在。"
+
+# Mỗi lần mở ứng dụng và cần tới tài khoản sẽ hỏi. Không ai lấy lại giúp bạn được.
+msgid "It is asked each time the app first needs the accounts. Nobody can recover it for you."
+msgstr "每次開啟應用程式後，首次用到帳戶時都會詢問。忘記後，任何人都無法幫您找回。"
+
+# Dấu vân tay khoá của nó
+msgid "Its key fingerprint"
+msgstr "其金鑰指紋"
+
+# Cố định các cột tới đây
+msgid "Keep the columns up to here in view"
+msgstr "凍結至此欄"
+
+# Giữ kết nối
+msgid "Keep the connection alive"
+msgstr "保持連線"
+
+# Giữ cấu trúc thư mục
+msgid "Keep the folders"
+msgstr "保留資料夾結構"
+
+# File khoá
+msgid "Key file"
+msgstr "金鑰檔案"
+
+# Phím tắt
+msgid "Keyboard shortcuts"
+msgstr "鍵盤快速鍵"
+
+# Lớn nhất
+msgid "Largest"
+msgstr "最大值"
+
+# Nhỏ hơn, trước
+msgid "Less than, before"
+msgstr "小於、早於"
+
+# Bỏ cố định cột
+msgid "Let all columns scroll"
+msgstr "取消凍結欄"
+
+# Cỡ chữ
+msgid "Letter size"
+msgstr "文字大小"
+
+# Số dòng giữ để cuộn lại
+msgid "Lines kept for scrolling back"
+msgstr "可往回捲動的行數"
+
+# Ổ trong máy
+msgid "Local drive"
+msgstr "本機磁碟機"
+
+# Tìm lại
+msgid "Look again"
+msgstr "重新尋找"
+
+# Mất
+msgid "Lost"
+msgstr "遺失"
+
+# Nhiều máy chủ nhỏ tự làm chứng chỉ. Chỉ tiếp tục nếu bạn biết máy chủ này.
+msgid "Many small servers make their own certificate. Continue only if you know this server."
+msgstr "許多小型伺服器使用自行簽發的憑證。只有在您認識此伺服器時才繼續。"
+
+# Mật khẩu chính
+msgid "Master password"
+msgstr "主密碼"
+
+# Cài đặt SSH khác
+msgid "More SSH settings"
+msgstr "更多 SSH 設定"
+
+# Lớn hơn, sau
+msgid "More than, after"
+msgstr "大於、晚於"
+
+# Dời sang trái
+msgid "Move left"
+msgstr "左移"
+
+# Dời sang phải
+msgid "Move right"
+msgstr "右移"
+
+# Dời dòng hoặc cột
+msgid "Move the rows or columns"
+msgstr "移動列或欄"
+
+# Tên hoặc thư mục
+msgid "Name or folder"
+msgstr "名稱或資料夾"
+
+# Xuống dòng trong ô
+msgid "New line inside the cell"
+msgstr "在儲存格內換行"
+
+# Mật khẩu mới
+msgid "New password"
+msgstr "新密碼"
+
+# Bảng mới
+msgid "New table"
+msgstr "新增表格"
+
+# Sau
+msgid "Next"
+msgstr "下一個"
+
+# Loại file này không xem trước được.
+msgid "No preview for this type of file."
+msgstr "此類檔案無法預覽。"
+
+# Không thấy cổng nối tiếp nào.
+msgid "No serial port found."
+msgstr "找不到序列埠。"
+
+# Chưa lưu máy chủ nào.
+msgid "No servers saved yet."
+msgstr "尚未儲存任何伺服器。"
+
+# Chưa nối tới máy chủ nào.
+msgid "Not connected to any server."
+msgstr "未連線到任何伺服器。"
+
+# Không đủ chỗ trống:
+msgid "Not enough free space:"
+msgstr "可用空間不足："
+
+# Không lưu được:
+msgid "Not saved:"
+msgstr "未能儲存："
+
+# Ghi chú
+msgid "Note"
+msgstr "備註"
+
+# Cột này không có gì để tách
+msgid "Nothing to split in this column"
+msgstr "此欄中沒有可分割的內容"
+
+# Thiết bị đời cũ: cho phép mã hoá yếu
+msgid "Old device: allow weak encryption"
+msgstr "舊裝置：允許弱加密"
+
+# Gõ lại lần nữa
+msgid "Once more"
+msgstr "再次輸入"
+
+# Một trong các giá trị
+msgid "One of these values"
+msgstr "下列值之一"
+
+# Chỉ máy chủ SSH mới có cửa sổ dòng lệnh.
+msgid "Only SSH servers have a terminal."
+msgstr "只有 SSH 伺服器才有終端機。"
+
+# Chỉ lần này
+msgid "Only this time"
+msgstr "僅此一次"
+
+# Mở thư mục
+msgid "Open folder"
+msgstr "開啟資料夾"
+
+# Đã bị ghi đè
+msgid "Overwritten"
+msgstr "已被覆寫"
+
+# Chủ sở hữu
+msgid "Owner"
+msgstr "擁有者"
+
+# Cụm mật khẩu của khoá
+msgid "Passphrase of the key"
+msgstr "金鑰的密碼片語"
+
+# Dán nhiều dòng?
+msgid "Paste several lines?"
+msgstr "要貼上多行內容嗎？"
+
+# Quyền truy cập
+msgid "Permissions"
+msgstr "權限"
+
+# Quyền truy cập...
+msgid "Permissions..."
+msgstr "權限..."
+
+# PhotoRec
+msgid "PhotoRec"
+msgstr "PhotoRec"
+
+# PhotoRec đang đọc ổ đĩa.
+msgid "PhotoRec is reading the drive."
+msgstr "PhotoRec 正在讀取磁碟機。"
+
+# Cổng
+msgid "Port"
+msgstr "連接埠"
+
+# Các cổng của máy này dẫn qua máy chủ
+msgid "Ports of this computer that lead through the server"
+msgstr "這台電腦上經由伺服器轉送的連接埠"
+
+# Bấm Enter để nối lại.
+msgid "Press Enter to connect again."
+msgstr "按 Enter 重新連線。"
+
+# Trước
+msgid "Previous"
+msgstr "上一個"
+
+# Bảo vệ
+msgid "Protection"
+msgstr "保護"
+
+# PuTTY không có phiên nào mà ở đây chưa có.
+msgid "PuTTY has no sessions that are not here yet."
+msgstr "PuTTY 中沒有尚未匯入的工作階段。"
+
+# Cất file cũ sang bên và lập danh sách mới
+msgid "Put the old file aside and start a new list"
+msgstr "保留舊檔案備份並建立新清單"
+
+# Nối nhanh
+msgid "Quick connect"
+msgstr "快速連線"
+
+# Quét nhanh
+msgid "Quick scan"
+msgstr "快速掃描"
+
+# Ngoặc kép quanh mọi ô
+msgid "Quotes around every cell"
+msgstr "所有儲存格加上引號"
+
+# TCP thô (không mã hoá)
+msgid "Raw TCP (not encrypted)"
+msgstr "原始 TCP（未加密）"
+
+# Đã đọc:
+msgid "Read so far:"
+msgstr "已讀取："
+
+# Đọc lại file bằng
+msgid "Read the file again with"
+msgstr "重新讀取檔案，使用"
+
+# Đang đọc danh mục file của ổ đĩa...
+msgid "Reading the list of files of the drive..."
+msgstr "正在讀取磁碟機的檔案清單..."
+
+# Cần quyền quản trị để đọc thẳng ổ đĩa này.
+msgid "Reading this drive directly needs administrator permission."
+msgstr "直接讀取此磁碟機需要系統管理員權限。"
+
+# Lý do
+msgid "Reason"
+msgstr "原因"
+
+# Khôi phục file đã xoá
+msgid "Recover deleted files"
+msgstr "還原已刪除的檔案"
+
+# Khôi phục file đã xoá - Ctrl-Alt-Kit
+msgid "Recover deleted files - Ctrl-Alt-Kit"
+msgstr "還原已刪除的檔案 - Ctrl-Alt-Kit"
+
+# File khôi phục
+msgid "Recovered files"
+msgstr "還原的檔案"
+
+# Nhớ lại (lưu có mã hoá)
+msgid "Remember it (stored encrypted)"
+msgstr "記住（加密儲存）"
+
+# Ổ tháo rời
+msgid "Removable drive"
+msgstr "卸除式磁碟機"
+
+# Bỏ dòng trùng
+msgid "Remove duplicate rows"
+msgstr "移除重複列"
+
+# Bỏ khoảng trắng thừa
+msgid "Remove extra spaces"
+msgstr "移除多餘空格"
+
+# Bỏ mật khẩu chính
+msgid "Remove the master password"
+msgstr "移除主密碼"
+
+# Đổi tên cột
+msgid "Rename the column"
+msgstr "重新命名欄"
+
+# Đổi tên cột...
+msgid "Rename the column..."
+msgstr "重新命名欄..."
+
+# Thay hết
+msgid "Replace all"
+msgstr "全部取代"
+
+# Chỉ thay trong vùng chọn
+msgid "Replace in the selection only"
+msgstr "僅在選取範圍內取代"
+
+# Thay bằng
+msgid "Replace with"
+msgstr "取代為"
+
+# Bấm chuột phải là dán, như PuTTY
+msgid "Right click pastes, as in PuTTY"
+msgstr "按右鍵貼上，與 PuTTY 相同"
+
+# Dòng
+msgid "Row"
+msgstr "列"
+
+# Dòng
+msgid "Rows"
+msgstr "列"
+
+# Chạy lệnh này
+msgid "Run this command"
+msgstr "執行此命令"
+
+# SSH / SFTP (có mã hoá)
+msgid "SSH / SFTP (encrypted)"
+msgstr "SSH / SFTP（加密）"
+
+# Hãy lưu hoặc hoàn tác chỗ đã sửa trước khi đọc lại file.
+msgid "Save or undo your changes before reading the file again."
+msgstr "請先儲存或復原變更，再重新讀取檔案。"
+
+# Ghi đè lên
+msgid "Save over it"
+msgstr "覆寫儲存"
+
+# Lưu chỗ đã sửa?
+msgid "Save the changes?"
+msgstr "要儲存變更嗎？"
+
+# Ghi lại vào file...
+msgid "Save the output to a file..."
+msgstr "將輸出儲存到檔案..."
+
+# Lưu vào
+msgid "Save to"
+msgstr "儲存到"
+
+# Lưu vào...
+msgid "Save to..."
+msgstr "儲存到..."
+
+# Lưu bằng
+msgid "Save with"
+msgstr "儲存時使用"
+
+# Đang lưu...
+msgid "Saving..."
+msgstr "正在儲存..."
+
+# Vài giây tới vài phút. Tìm file mới xoá, còn nguyên tên và thư mục. Nên thử trước.
+msgid "Seconds to minutes. Finds recently deleted files with their names and folders. Try this first."
+msgstr "需要幾秒到幾分鐘。可找到最近刪除的檔案，並保留檔名和資料夾。請先嘗試此方式。"
+
+# Chọn tất cả
+msgid "Select all"
+msgstr "全選"
+
+# Chọn hết
+msgid "Select everything"
+msgstr "全部選取"
+
+# Chọn thêm ô
+msgid "Select more cells"
+msgstr "擴大選取儲存格"
+
+# Chọn cả cột, cả dòng
+msgid "Select the column, the row"
+msgstr "選取整欄、整列"
+
+# Dấu chấm phẩy  ;
+msgid "Semicolon  ;"
+msgstr "分號  ;"
+
+# Gửi
+msgid "Send"
+msgstr "上傳"
+
+# Gửi Ctrl+V cho máy chủ (dán bằng Shift+Insert)
+msgid "Send Ctrl+V to the server (paste with Shift+Insert)"
+msgstr "將 Ctrl+V 傳送到伺服器（用 Shift+Insert 貼上）"
+
+# Gửi tín hiệu ngắt, dùng để vào bộ nạp của thiết bị
+msgid "Send a break signal, used to enter the boot loader of devices"
+msgstr "傳送 Break 訊號，用於進入裝置的開機載入程式"
+
+# Gửi trả file vừa sửa?
+msgid "Send the changed file back?"
+msgstr "要將變更後的檔案傳回伺服器嗎？"
+
+# Đang gửi
+msgid "Sending"
+msgstr "正在上傳"
+
+# Gửi bằng bot, tối đa 50 MB
+msgid "Sent by a bot, at most 50 MB"
+msgstr "由機器人傳送，最大 50 MB"
+
+# Cổng nối tiếp (COM)
+msgid "Serial port (COM)"
+msgstr "序列埠 (COM)"
+
+# Máy chủ
+msgid "Server"
+msgstr "伺服器"
+
+# Địa chỉ máy chủ
+msgid "Server address"
+msgstr "伺服器位址"
+
+# Máy chủ
+msgid "Servers"
+msgstr "伺服器"
+
+# Máy chủ và tài khoản...
+msgid "Servers and accounts..."
+msgstr "伺服器與帳戶..."
+
+# Máy chủ không có Thùng rác. Những mục này không lấy lại được:
+msgid "Servers have no Recycle Bin. These cannot be brought back:"
+msgstr "伺服器沒有資源回收筒。下列項目刪除後無法找回："
+
+# Máy chủ, bảng tính, file bị mất
+msgid "Servers, tables and lost files"
+msgstr "伺服器、表格與遺失的檔案"
+
+# Máy chủ: FTP, SFTP
+msgid "Servers: FTP, SFTP"
+msgstr "伺服器：FTP、SFTP"
+
+# Đã lấy số phiên:
+msgid "Sessions imported:"
+msgstr "已匯入工作階段："
+
+# Đặt
+msgid "Set"
+msgstr "設定"
+
+# Đặt mật khẩu chính...
+msgid "Set a master password..."
+msgstr "設定主密碼..."
+
+# Hiện
+msgid "Show"
+msgstr "顯示"
+
+# Bỏ lọc
+msgid "Show all rows"
+msgstr "顯示所有列"
+
+# Hiện trọn một dòng ở bên cạnh
+msgid "Show the whole row on the side"
+msgstr "在側邊顯示整列內容"
+
+# Hiện chữ đang gõ
+msgid "Show what I type"
+msgstr "顯示輸入內容"
+
+# Đã thôi đăng nhập.
+msgid "Signing in was canceled."
+msgstr "已取消登入。"
+
+# Xếp tăng dần (A → Z)
+msgid "Sort A to Z, small to large"
+msgstr "遞增：A 到 Z，從小到大"
+
+# Xếp giảm dần (Z → A)
+msgid "Sort Z to A, large to small"
+msgstr "遞減：Z 到 A，從大到小"
+
+# Xếp tăng dần
+msgid "Sort ascending"
+msgstr "遞增排序"
+
+# Xếp giảm dần
+msgid "Sort descending"
+msgstr "遞減排序"
+
+# Tách
+msgid "Split"
+msgstr "分割"
+
+# Tách thành nhiều cột
+msgid "Split into columns"
+msgstr "分割成多欄"
+
+# Tách thành nhiều cột...
+msgid "Split into columns..."
+msgstr "分割成多欄..."
+
+# Tách ở chỗ có chữ này:
+msgid "Split where this text appears:"
+msgstr "在出現此文字的位置分割："
+
+# Lập danh sách mới?
+msgid "Start a new list?"
+msgstr "要建立新清單嗎？"
+
+# Thư mục mở đầu
+msgid "Start folder"
+msgstr "起始資料夾"
+
+# Tình trạng
+msgid "State"
+msgstr "狀態"
+
+# Đang còn nối:
+msgid "Still connected:"
+msgstr "仍在連線："
+
+# Dừng và giữ file đã thấy
+msgid "Stop and keep what was found"
+msgstr "停止並保留已找到的檔案"
+
+# Thôi ghi lại
+msgid "Stop saving the output"
+msgstr "停止儲存輸出"
+
+# Ngừng dùng ổ bị mất file: mọi thứ ghi thêm vào đó đều có thể đè lên chúng. Công cụ này chỉ đọc ổ đó, không ghi gì.
+msgid "Stop using the drive that lost files: everything new written to it may replace them. This tool only reads that drive."
+msgstr "請停止使用遺失檔案的磁碟機：新寫入的任何內容都可能覆寫這些檔案。此工具只會讀取該磁碟機。"
+
+# Đã dừng. Số file đã thấy:
+msgid "Stopped. Files found:"
+msgstr "已停止。找到檔案："
+
+# Tổng
+msgid "Sum"
+msgstr "加總"
+
+# Dấu tab
+msgid "Tab"
+msgstr "定位字元"
+
+# Bảng
+msgid "Table"
+msgstr "表格"
+
+# Bảng CSV - Ctrl-Alt-Kit
+msgid "Table - Ctrl-Alt-Kit"
+msgstr "表格 - Ctrl-Alt-Kit"
+
+# Công cụ bảng tính...
+msgid "Table tools..."
+msgstr "表格工具..."
+
+# Bảng
+msgid "Tables"
+msgstr "表格"
+
+# Telegram Premium, tối đa 4 GB
+msgid "Telegram Premium, at most 4 GB"
+msgstr "Telegram Premium，最大 4 GB"
+
+# Telegram thường, tối đa 2 GB
+msgid "Telegram, at most 2 GB"
+msgstr "Telegram，最大 2 GB"
+
+# Telnet (không mã hoá)
+msgid "Telnet (not encrypted)"
+msgstr "Telnet（未加密）"
+
+# Dòng lệnh (SSH)
+msgid "Terminal (SSH)"
+msgstr "終端機 (SSH)"
+
+# Dòng lệnh - Ctrl-Alt-Kit
+msgid "Terminal - Ctrl-Alt-Kit"
+msgstr "終端機 - Ctrl-Alt-Kit"
+
+# Không đúng mật khẩu chính.
+msgid "That is not the master password."
+msgstr "主密碼不正確。"
+
+# Cụm mật khẩu đó không mở được khoá.
+msgid "That passphrase does not open the key."
+msgstr "該密碼片語無法解鎖此金鑰。"
+
+# Mật khẩu đó không đúng.
+msgid "That password was not accepted."
+msgstr "密碼未被接受。"
+
+# Tài khoản được mã hoá và chỉ mở được khi bạn đăng nhập máy này. Đặt mật khẩu chính thì người ngồi vào máy bạn cũng không mở được.
+msgid "The accounts are encrypted and open only while you are signed in to this computer. A master password protects them even from someone using your session."
+msgstr "帳戶已加密，只有在您登入這台電腦時才能開啟。設定主密碼後，即使有人使用您已登入的電腦，也無法開啟這些帳戶。"
+
+# Tài khoản được mã hoá và chỉ mở được bằng mật khẩu chính của bạn.
+msgid "The accounts are encrypted and open only with your master password."
+msgstr "帳戶已加密，只能用您的主密碼開啟。"
+
+# Phần đầu của ổ này bị hỏng. Hãy dùng quét sâu.
+msgid "The boot sector of this drive is damaged. Use the deep scan."
+msgstr "此磁碟機的開機磁區已損毀。請使用深度掃描。"
+
+# Đã ngắt kết nối.
+msgid "The connection is closed."
+msgstr "連線已關閉。"
+
+# Mất kết nối.
+msgid "The connection was lost."
+msgstr "連線已中斷。"
+
+# Đã ngừng nối vì máy chủ không được tin.
+msgid "The connection was stopped because the server is not trusted."
+msgstr "由於伺服器不受信任，連線已中止。"
+
+# Nội dung không giống loại file này, có lẽ đã bị ghi đè.
+msgid "The content does not look like this type of file. It was probably overwritten."
+msgstr "內容不像此類檔案，可能已被覆寫。"
+
+# Quét sâu cần
+msgid "The deep scan needs"
+msgstr "深度掃描需要"
+
+# File về chưa đủ.
+msgid "The file arrived incomplete."
+msgstr "收到的檔案不完整。"
+
+# File đã đổi trên đĩa nên được đọc lại.
+msgid "The file changed on disk and was read again."
+msgstr "磁碟上的檔案已變更，已重新讀取。"
+
+# File đã thay đổi
+msgid "The file has changed"
+msgstr "檔案已變更"
+
+# File trên máy chủ đang dở dang. Hãy gửi lại.
+msgid "The file on the server is now incomplete. Send it again."
+msgstr "伺服器上的檔案目前不完整。請重新上傳。"
+
+# Bộ lọc đang giấu dòng đó.
+msgid "The filter hides that row."
+msgstr "該列已被篩選隱藏。"
+
+# Bốn mục đầu làm trên các ô đang chọn.
+msgid "The first four act on the selected cells."
+msgstr "前四項套用於所選儲存格。"
+
+# Dòng đầu là tên cột
+msgid "The first row holds the column names"
+msgstr "第一列為欄名"
+
+# Chìa khoá của kho tài khoản không có trong Keychain của máy này.
+msgid "The key of the saved accounts is not in the Keychain of this Mac."
+msgstr "此 Mac 的鑰匙圈中沒有已儲存帳戶的金鑰。"
+
+# Đã bỏ mật khẩu chính.
+msgid "The master password is removed."
+msgstr "主密碼已移除。"
+
+# Đã đặt mật khẩu chính. Nếu quên thì không lấy lại được.
+msgid "The master password is set. It cannot be recovered if you forget it."
+msgstr "主密碼已設定。如果忘記，將無法找回。"
+
+# Dấu vân tay khoá mới
+msgid "The new key fingerprint"
+msgstr "新金鑰指紋"
+
+# File cũ được giữ cạnh file mới, thêm đuôi .old.
+msgid "The old file is kept next to the new one with the ending .old."
+msgstr "舊檔案會保留在新檔案旁邊，副檔名為 .old。"
+
+# Không đọc được biểu thức:
+msgid "The pattern cannot be read:"
+msgstr "無法辨識此運算式："
+
+# Kho tài khoản đang khoá
+msgid "The saved accounts are locked"
+msgstr "已儲存的帳戶已鎖定"
+
+# Kho tài khoản đang khoá.
+msgid "The saved accounts are locked."
+msgstr "已儲存的帳戶已鎖定。"
+
+# Kho tài khoản này thuộc về tài khoản Windows hay máy khác nên không mở được ở đây.
+msgid "The saved accounts belong to another Windows account or computer and cannot be opened here."
+msgstr "已儲存的帳戶屬於其他 Windows 帳戶或電腦，無法在此開啟。"
+
+# Kho tài khoản thuộc về tài khoản Windows hay máy khác, hoặc file bị hỏng. Bạn vẫn nối nhanh được.
+msgid "The saved accounts belong to another Windows account or computer, or the file is damaged. You can still use quick connect."
+msgstr "已儲存的帳戶屬於其他 Windows 帳戶或電腦，或檔案已損毀。您仍可使用快速連線。"
+
+# File kho tài khoản bị hỏng.
+msgid "The saved accounts file is damaged."
+msgstr "儲存帳戶的檔案已損毀。"
+
+# Kho tài khoản do một phiên bản mới hơn ghi ra.
+msgid "The saved accounts were written by a newer version."
+msgstr "已儲存的帳戶是由較新版本寫入。"
+
+# Không lập được kết nối mã hoá.
+msgid "The secure connection could not be set up."
+msgstr "無法建立安全連線。"
+
+# Máy chủ đã ngắt kết nối.
+msgid "The server closed the connection."
+msgstr "伺服器已關閉連線。"
+
+# Máy chủ không chấp nhận đăng nhập.
+msgid "The server did not accept the sign-in."
+msgstr "伺服器未接受登入。"
+
+# Máy chủ nhận chưa đủ file.
+msgid "The server did not receive the whole file."
+msgstr "伺服器未收到完整檔案。"
+
+# Máy chủ không cho mở dòng lệnh.
+msgid "The server does not allow a command line."
+msgstr "伺服器不允許使用命令列。"
+
+# Máy chủ còn đang làm việc trước.
+msgid "The server is still busy with the last request."
+msgstr "伺服器仍在處理上一個要求。"
+
+# Máy chủ trung gian không còn trong danh sách.
+msgid "The server to go through is no longer saved."
+msgstr "用作中繼的伺服器已不在清單中。"
+
+# Các máy chủ trung gian nối vòng vào nhau.
+msgid "The servers to go through form a loop."
+msgstr "中繼伺服器形成了循環。"
+
+# Bảng có chỗ sửa chưa lưu.
+msgid "The table has changes that are not saved yet."
+msgstr "表格有尚未儲存的變更。"
+
+# Không bao giờ xoá thư mục gốc của máy chủ.
+msgid "The top folder of a server is never deleted."
+msgstr "絕不會刪除伺服器的根資料夾。"
+
+# Hai lần gõ chưa giống nhau.
+msgid "The two are not the same."
+msgstr "兩次輸入不一致。"
+
+# Không hiểu địa chỉ này.
+msgid "This address is not understood."
+msgstr "無法辨識此位址。"
+
+# Kết nối này được mã hoá.
+msgid "This connection is encrypted."
+msgstr "此連線已加密。"
+
+# Kết nối này không mã hoá.
+msgid "This connection is not encrypted."
+msgstr "此連線未加密。"
+
+# Ổ này không còn ghi đủ chỗ nằm của file, nên có phần có thể sai.
+msgid "This drive no longer records where the whole file was, so parts may be wrong."
+msgstr "此磁碟機不再記錄整個檔案的位置，因此部分內容可能有誤。"
+
+# File này trên 2 GB, quá lớn để sửa dạng bảng.
+msgid "This file is over 2 GB, too large to edit as a table."
+msgstr "此檔案超過 2 GB，太大而無法以表格形式編輯。"
+
+# Đây là ổ SSD tự xoá sạch dữ liệu đã bỏ. File xoá từ vài phút trước thường đã mất hẳn.
+msgid "This is an SSD that wipes deleted data by itself. Files deleted more than a few minutes ago are often gone for good."
+msgstr "這是會自動清除已刪除資料的 SSD。幾分鐘前刪除的檔案往往已永久遺失。"
+
+# Không đọc được file khoá:
+msgid "This key file cannot be read:"
+msgstr "無法讀取此金鑰檔案："
+
+# Kiểu kết nối này không có dòng lệnh.
+msgid "This kind of connection has no command line."
+msgstr "此類連線沒有命令列。"
+
+# Kiểu kết nối này không có file để xem.
+msgid "This kind of connection has no files to show."
+msgstr "此類連線沒有可顯示的檔案。"
+
+# Tên này không dùng được trên máy chủ.
+msgid "This name cannot be used on the server."
+msgstr "此名稱無法在伺服器上使用。"
+
+# Máy chủ này không đổi quyền được.
+msgid "This server cannot change permissions."
+msgstr "此伺服器無法變更權限。"
+
+# Máy chủ này không cho biết quyền.
+msgid "This server does not tell the permissions."
+msgstr "此伺服器不提供權限資訊。"
+
+# Máy chủ này không còn trong danh sách.
+msgid "This server is no longer in the list."
+msgstr "此伺服器已不在清單中。"
+
+# Máy chủ này cho gõ lệnh nhưng không cho xem file (chưa bật SFTP).
+msgid "This server lets you type commands but does not share files (SFTP is off)."
+msgstr "此伺服器允許輸入命令，但不分享檔案（SFTP 未啟用）。"
+
+# Chứng chỉ của máy chủ này không được tin cậy
+msgid "This server's certificate is not trusted"
+msgstr "此伺服器的憑證不受信任"
+
+# Việc này làm với file trên máy này. Hãy chép về trước (F5).
+msgid "This works with files on this computer. Copy them here first (F5)."
+msgstr "此功能僅適用於這台電腦上的檔案。請先複製到這台電腦 (F5)。"
+
+# Tới mép khối dữ liệu
+msgid "To the edge of the data"
+msgstr "跳到資料區域邊緣"
+
+# Quá nhiều thư mục lồng nhau.
+msgid "Too many folders inside each other."
+msgstr "資料夾巢狀層數過多。"
+
+# Tin và nhớ
+msgid "Trust and remember"
+msgstr "信任並記住"
+
+# Hãy gõ thư mục trên máy chủ, bắt đầu bằng /.
+msgid "Type a folder on the server, starting with /."
+msgstr "請輸入伺服器上的資料夾，以 / 開頭。"
+
+# Hãy gõ địa chỉ máy chủ trước.
+msgid "Type the server's address first."
+msgstr "請先輸入伺服器位址。"
+
+# Hoàn tác, làm lại
+msgid "Undo, redo"
+msgstr "復原、重做"
+
+# Mở khoá
+msgid "Unlock"
+msgstr "解鎖"
+
+# Tên đăng nhập
+msgid "User name"
+msgstr "使用者名稱"
+
+# Video
+msgid "Videos"
+msgstr "影片"
+
+# Xem, sửa bảng...
+msgid "View and edit the table..."
+msgstr "檢視與編輯表格..."
+
+# Cảnh báo: khoá của máy chủ đã thay đổi
+msgid "Warning: the server's key has changed"
+msgstr "警告：伺服器的金鑰已變更"
+
+# Cần tìm loại nào
+msgid "What to look for"
+msgstr "要尋找的內容"
+
+# Khi quá cỡ
+msgid "When it is too large"
+msgstr "檔案太大時"
+
+# Chỗ để file cứu được
+msgid "Where to put the recovered files"
+msgstr "還原檔案的儲存位置"
+
+# File bị mất nằm ở đâu?
+msgid "Where were the files?"
+msgstr "檔案原本在哪裡？"
+
+# Khớp cả ô
+msgid "Whole cell"
+msgstr "符合整個儲存格"
+
+# Windows sẽ hỏi quyền quản trị, vì phải đọc thẳng từ ổ đĩa.
+msgid "Windows will ask for administrator permission, needed to read a drive directly."
+msgstr "Windows 會要求系統管理員權限，直接讀取磁碟機需要此權限。"
+
+# Ghi vào mọi ô đang chọn
+msgid "Write into every selected cell"
+msgstr "寫入所有選取的儲存格"
+
+# Sai mật khẩu chính.
+msgid "Wrong master password."
+msgstr "主密碼錯誤。"
+
+# Sai cụm mật khẩu của khoá.
+msgid "Wrong passphrase for the key."
+msgstr "金鑰的密碼片語錯誤。"
+
+# Bạn vừa lưu bản sao của file này. Gửi đi sẽ thay bản trên máy chủ.
+msgid "You saved your copy of this file. Sending it replaces the one on the server."
+msgstr "您已儲存此檔案的副本。上傳後會取代伺服器上的檔案。"
+
+# đã hợp với Telegram sẵn rồi
+msgid "already right for Telegram"
+msgstr "已符合 Telegram 的要求"
+
+# ô đã đổi
+msgid "cells changed"
+msgstr "個儲存格已變更"
+
+# cột đã thêm
+msgid "columns added"
+msgstr "欄已新增"
+
+# nối thẳng
+msgid "connect directly"
+msgstr "直接連線"
+
+# file đã xoá
+msgid "deleted files found"
+msgstr "個已刪除的檔案"
+
+# dòng trống đã xoá
+msgid "empty rows deleted"
+msgstr "個空白列已刪除"
+
+# trống: proxy SOCKS5
+msgid "empty: SOCKS5 proxy"
+msgstr "留空：SOCKS5 Proxy"
+
+# trống: hỏi lúc nối
+msgid "empty: ask when connecting"
+msgstr "留空：連線時詢問"
+
+# trống: mở shell
+msgid "empty: open the shell"
+msgstr "留空：開啟 shell"
+
+# đã thấy:
+msgid "found:"
+msgstr "已找到："
+
+# còn trống:
+msgid "free:"
+msgstr "可用："
+
+# không có chữ
+msgid "has no letter"
+msgstr "不包含字元"
+
+# ở dòng
+msgid "in row"
+msgstr "位於列"
+
+# ô khớp
+msgid "matching cells"
+msgstr "個相符的儲存格"
+
+# không có
+msgid "none"
+msgstr "無"
+
+# đọc
+msgid "read"
+msgstr "讀取"
+
+# chạy hoặc vào
+msgid "run or enter"
+msgstr "執行或進入"
+
+# đang hiện:
+msgid "shown:"
+msgstr "已顯示："
+
+# máy chủ không trả lời kịp
+msgid "the server did not answer in time"
+msgstr "伺服器未及時回應"
+
+# không rõ định dạng
+msgid "unknown format"
+msgstr "未知格式"
+
+# ghi
+msgid "write"
+msgstr "寫入"
+
+# Windows gỡ menu quá lâu.
+msgid "Windows is taking too long to remove the menu."
+msgstr "Windows 移除選單花費太久時間。"

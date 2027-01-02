@@ -6321,3 +6321,1463 @@ msgstr "전체 문구"
 # {} cũng đang chạy nên mỗi chữ sẽ bị sửa hai lần. Hãy thoát nó, hoặc tắt bộ gõ này.
 msgid "{} is running too, so every letter would be changed twice. Close it, or turn this one off."
 msgstr "{}도 실행 중이라 글자가 두 번 바뀝니다. 그 프로그램을 닫거나 이 입력기를 끄세요."
+
+# 0: không hỏi thăm máy chủ
+msgid "0: never ask the server"
+msgstr "0: 서버에 확인하지 않음"
+
+# File ảnh đĩa...
+msgid "A disk image file..."
+msgstr "디스크 이미지 파일..."
+
+# Tài khoản
+msgid "Account"
+msgstr "계정"
+
+# Thêm cổng
+msgid "Add a port"
+msgstr "포트 추가"
+
+# Địa chỉ, tên đăng nhập và mật khẩu chỉ lưu trên máy này và được mã hoá.
+msgid "Addresses, user names and passwords are stored encrypted on this computer only."
+msgstr "주소, 사용자 이름, 암호는 암호화되어 이 컴퓨터에만 저장됩니다."
+
+# Mọi loại
+msgid "All types"
+msgstr "모든 형식"
+
+# Đọc cả chỗ đang có file, dùng khi ổ bị hỏng hoặc đã format
+msgid "Also read the space used by existing files, for a damaged or formatted drive"
+msgstr "기존 파일이 사용하는 공간도 읽기(손상되었거나 포맷한 드라이브용)"
+
+# Dùng cả khoá đang có trong Pageant hay ssh-agent
+msgid "Also use the keys in Pageant or ssh-agent"
+msgstr "Pageant 또는 ssh-agent의 키도 사용"
+
+# Ổ khác
+msgid "Another drive"
+msgstr "다른 드라이브"
+
+# Một chương trình khác đã sửa file này sau khi bạn mở nó ở đây.
+msgid "Another program changed this file after it was opened here."
+msgstr "여기서 연 뒤에 다른 프로그램이 이 파일을 변경했습니다."
+
+# Như bản gốc
+msgid "As the original"
+msgstr "원본과 동일"
+
+# Ít nhất 6 ký tự.
+msgid "At least 6 characters."
+msgstr "6자 이상이어야 합니다."
+
+# Trung bình
+msgid "Average"
+msgstr "평균"
+
+# Về danh sách
+msgid "Back to the list"
+msgstr "목록으로 돌아가기"
+
+# Trong khoảng
+msgid "Between"
+msgstr "범위 내"
+
+# Bảng CSV
+msgid "CSV table"
+msgstr "CSV 표"
+
+# Đã huỷ
+msgid "Canceled"
+msgstr "취소됨"
+
+# Viết Hoa Đầu Từ
+msgid "Capitalize Each Word"
+msgstr "단어 첫 글자를 대문자로"
+
+# Đổi mật khẩu chính...
+msgid "Change the master password..."
+msgstr "마스터 암호 변경..."
+
+# Sửa máy chủ này
+msgid "Change the server's settings"
+msgstr "서버 설정 변경"
+
+# Hãy chọn UTF-8 trong menu định dạng rồi lưu lại.
+msgid "Choose UTF-8 in the format menu and save again."
+msgstr "형식 메뉴에서 UTF-8을 선택하고 다시 저장하세요."
+
+# Chọn thư mục...
+msgid "Choose a folder..."
+msgstr "폴더 선택..."
+
+# Chọn một máy chủ bên trái, hoặc thêm máy mới.
+msgid "Choose a server on the left, or add a new one."
+msgstr "왼쪽에서 서버를 선택하거나 새로 추가하세요."
+
+# Chọn hết đang hiện
+msgid "Choose all shown"
+msgstr "표시된 항목 모두 선택"
+
+# Hãy chọn ổ khác. Ghi vào chính ổ đang cứu có thể đè mất file bạn cần.
+msgid "Choose another drive. Writing to the drive being recovered could destroy the files you want back."
+msgstr "다른 드라이브를 선택하세요. 복구 중인 드라이브에 쓰면 되찾으려는 파일이 손상될 수 있습니다."
+
+# Hãy chọn ít nhất một loại file.
+msgid "Choose at least one kind of file."
+msgstr "파일 형식을 하나 이상 선택하세요."
+
+# Hãy chọn chỗ lưu trước.
+msgid "Choose where to save first."
+msgstr "먼저 저장할 위치를 선택하세요."
+
+# Đã chọn:
+msgid "Chosen:"
+msgstr "선택됨:"
+
+# Dọn dẹp
+msgid "Clean up"
+msgstr "정리"
+
+# Xoá nội dung
+msgid "Clear the cells"
+msgstr "셀 내용 지우기"
+
+# Bỏ lọc cột này
+msgid "Clear this filter"
+msgstr "이 필터 해제"
+
+# Bấm vào một file để xem trước nội dung.
+msgid "Click a file to see what is inside before saving."
+msgstr "파일을 클릭하면 저장하기 전에 내용을 볼 수 있습니다."
+
+# Đóng mọi kết nối?
+msgid "Close all connections?"
+msgstr "모든 연결을 닫을까요?"
+
+# Đóng kết nối này?
+msgid "Close this connection?"
+msgstr "이 연결을 닫을까요?"
+
+# Dấu phẩy  ,
+msgid "Comma  ,"
+msgstr "쉼표  ,"
+
+# Lệnh còn đang chạy ở đó có thể bị dừng.
+msgid "Commands still running there may be stopped."
+msgstr "아직 실행 중인 명령이 중단될 수 있습니다."
+
+# Nén dữ liệu (cho mạng chậm)
+msgid "Compress (for slow networks)"
+msgstr "압축(느린 네트워크용)"
+
+# Nén lại cho vừa
+msgid "Compress until it fits"
+msgstr "크기에 맞게 압축"
+
+# Nối
+msgid "Connect"
+msgstr "연결"
+
+# Nối lại
+msgid "Connect again"
+msgstr "다시 연결"
+
+# Kiểu kết nối
+msgid "Connection"
+msgstr "연결 방식"
+
+# Có chứa
+msgid "Contains"
+msgstr "포함"
+
+# Chép dạng JSON
+msgid "Copy as JSON"
+msgstr "JSON으로 복사"
+
+# Chép dạng Markdown
+msgid "Copy as Markdown"
+msgstr "Markdown으로 복사"
+
+# Chọn chữ là chép luôn, như PuTTY
+msgid "Copy as soon as text is selected, as in PuTTY"
+msgstr "PuTTY처럼 텍스트를 선택하면 바로 복사"
+
+# Hãy chép những file này ra máy này trước, rồi mới lên máy chủ.
+msgid "Copy these files to this computer first, then to the server."
+msgstr "먼저 이 파일을 이 컴퓨터로 복사한 다음 서버로 복사하세요."
+
+# Không nối được tới
+msgid "Could not connect to"
+msgstr "연결 실패"
+
+# Không mở được cổng
+msgid "Could not open port"
+msgstr "열 수 없는 포트"
+
+# Đếm
+msgid "Count"
+msgstr "개수 세기"
+
+# Chia thành nhiều phần, giữ chất lượng
+msgid "Cut into parts, same quality"
+msgstr "여러 부분으로 나누기(화질 유지)"
+
+# Dữ liệu, chẵn lẻ, dừng
+msgid "Data, parity, stop"
+msgstr "데이터, 패리티, 정지"
+
+# Quét sâu
+msgid "Deep scan"
+msgstr "정밀 스캔"
+
+# Quét sâu tìm file đã xoá: nhận ra file theo nội dung.
+msgid "Deep scan for deleted files: recognizes them by their content."
+msgstr "삭제된 파일 정밀 스캔: 내용으로 파일을 알아냅니다."
+
+# Xoá trên máy chủ
+msgid "Delete from the server"
+msgstr "서버에서 삭제"
+
+# Xoá cột
+msgid "Delete the columns"
+msgstr "열 삭제"
+
+# Xoá dòng trống
+msgid "Delete the empty rows"
+msgstr "빈 행 삭제"
+
+# Xoá dòng
+msgid "Delete the rows"
+msgstr "행 삭제"
+
+# Xoá máy chủ này khỏi danh sách?
+msgid "Delete this server from the list?"
+msgstr "이 서버를 목록에서 삭제할까요?"
+
+# Bỏ đi
+msgid "Discard them"
+msgstr "버리기"
+
+# Ngắt
+msgid "Disconnect"
+msgstr "연결 끊기"
+
+# Ảnh đĩa
+msgid "Disk images"
+msgstr "디스크 이미지"
+
+# Không nối
+msgid "Do not connect"
+msgstr "연결 안 함"
+
+# Không chứa
+msgid "Does not contain"
+msgstr "포함하지 않음"
+
+# Xong, xuống dưới hoặc sang phải
+msgid "Done, go down or right"
+msgstr "완료하고 아래 또는 오른쪽으로 이동"
+
+# Bấm đúp vào ô hoặc nhấn F2 để sửa
+msgid "Double-click a cell or press F2 to edit it"
+msgstr "셀을 두 번 클릭하거나 F2를 눌러 편집"
+
+# Nhân đôi dòng
+msgid "Duplicate the rows"
+msgstr "행 복제"
+
+# Nhân đôi tab
+msgid "Duplicate the tab"
+msgstr "탭 복제"
+
+# Mỗi dòng sẽ chạy ngay như một lệnh trên máy chủ.
+msgid "Each line runs at once as a command on the server."
+msgstr "각 줄이 서버에서 명령으로 바로 실행됩니다."
+
+# Sửa bảng CSV
+msgid "Edit a CSV table"
+msgstr "CSV 표 편집"
+
+# Sửa ô
+msgid "Edit the cell"
+msgstr "셀 편집"
+
+# Sửa bảng
+msgid "Edit the table"
+msgstr "표 편집"
+
+# Hoặc máy chủ vừa được cài lại, hoặc có người đứng giữa để đọc mật khẩu của bạn. Hãy hỏi chủ máy chủ trước khi tiếp tục.
+msgid "Either the server was installed again, or someone is standing between you and it to read your password. Ask its owner before going on."
+msgstr "서버가 다시 설치되었거나, 누군가 중간에서 암호를 읽으려는 것일 수 있습니다. 계속하기 전에 서버 관리자에게 확인하세요."
+
+# Bị mã hoá
+msgid "Encrypted"
+msgstr "암호화됨"
+
+# Hãy nhập một số hoặc ngày.
+msgid "Enter a number or a date."
+msgstr "숫자나 날짜를 입력하세요."
+
+# Mọi loại PhotoRec biết
+msgid "Every type PhotoRec knows"
+msgstr "PhotoRec이 아는 모든 형식"
+
+# Người khác
+msgid "Everyone else"
+msgstr "기타 사용자"
+
+# Mọi thứ, cả mật khẩu, đi qua mạng mà không mã hoá.
+msgid "Everything, the password too, crosses the network unencrypted."
+msgstr "암호를 포함한 모든 내용이 암호화되지 않은 채 네트워크로 전송됩니다."
+
+# Excel chỉ chứa được 1.048.576 dòng.
+msgid "Excel holds at most 1,048,576 rows."
+msgstr "Excel에는 최대 1,048,576개 행만 담을 수 있습니다."
+
+# Xuất các dòng đang thấy
+msgid "Export the visible rows"
+msgstr "표시된 행 내보내기"
+
+# FTP (không mã hoá)
+msgid "FTP (not encrypted)"
+msgstr "FTP(암호화 안 됨)"
+
+# FTP qua TLS (có mã hoá)
+msgid "FTP over TLS (encrypted)"
+msgstr "FTP over TLS(암호화됨)"
+
+# FTP qua TLS, kiểu cũ (cổng 990)
+msgid "FTP over TLS, old style (port 990)"
+msgstr "FTP over TLS, 이전 방식(포트 990)"
+
+# Đang lấy
+msgid "Fetching"
+msgstr "가져오는 중"
+
+# Những file đã lưu vẫn còn.
+msgid "Files already saved are kept."
+msgstr "이미 저장된 파일은 그대로 남습니다."
+
+# File được xếp vào thư mục theo loại. Tên là số vì tên cũ không còn.
+msgid "Files are sorted into folders by type. The names are numbers because the old names are gone."
+msgstr "파일은 형식별 폴더로 정리됩니다. 원래 이름이 사라졌으므로 이름은 번호로 표시됩니다."
+
+# Số file đã thấy:
+msgid "Files found:"
+msgstr "찾은 파일:"
+
+# File trên máy chủ này
+msgid "Files on this server"
+msgstr "이 서버의 파일"
+
+# Số file đã lưu:
+msgid "Files saved:"
+msgstr "저장한 파일:"
+
+# Chép xuống dưới
+msgid "Fill down"
+msgstr "아래로 채우기"
+
+# Ô có chữ
+msgid "Filled cells"
+msgstr "값이 있는 셀"
+
+# Lọc...
+msgid "Filter..."
+msgstr "필터..."
+
+# Tìm giá trị
+msgid "Find a value"
+msgstr "값 찾기"
+
+# Tìm và thay
+msgid "Find and replace"
+msgstr "찾기 및 바꾸기"
+
+# Tìm, tiếp, lùi
+msgid "Find, next, previous"
+msgstr "찾기, 다음, 이전"
+
+# Xong. Số file đã thấy:
+msgid "Finished. Files found:"
+msgstr "완료했습니다. 찾은 파일:"
+
+# Lần đầu nối tới máy chủ này
+msgid "First time connecting to this server"
+msgstr "이 서버에 처음 연결"
+
+# Vừa độ rộng
+msgid "Fit the width"
+msgstr "너비에 맞춤"
+
+# Điều khiển luồng
+msgid "Flow control"
+msgstr "흐름 제어"
+
+# Hợp với Telegram, dưới 2 GB hoặc 4 GB...
+msgid "For Telegram, under 2 GB or 4 GB..."
+msgstr "Telegram용, 2 GB 또는 4 GB 미만..."
+
+# Xoá các dòng đã trôi
+msgid "Forget the lines above"
+msgstr "위로 지나간 줄 지우기"
+
+# Đi qua máy
+msgid "Go through"
+msgstr "경유 서버"
+
+# Tới dòng
+msgid "Go to row"
+msgstr "행으로 이동"
+
+# Tới dòng...
+msgid "Go to row..."
+msgstr "행으로 이동..."
+
+# Còn nguyên
+msgid "Good"
+msgstr "양호"
+
+# Nhóm
+msgid "Group"
+msgstr "그룹"
+
+# Ẩn file không cứu được
+msgid "Hide files that are lost"
+msgstr "복구할 수 없는 파일 숨기기"
+
+# Ổ lớn mất vài giờ. PhotoRec nhận ra file theo nội dung, kể cả sau khi format. Không còn tên cũ.
+msgid "Hours on a big drive. PhotoRec recognizes files by their content, also after formatting. Names are lost."
+msgstr "큰 드라이브는 몇 시간이 걸립니다. PhotoRec은 포맷한 뒤에도 내용으로 파일을 알아냅니다. 이름은 사라집니다."
+
+# Tôi biết lý do, tin khoá mới
+msgid "I know why, trust the new key"
+msgstr "이유를 알고 있으므로 새 키 신뢰"
+
+# Nếu chủ máy chủ có cho bạn dấu vân tay, hãy so xem có giống không. Từ lần sau ứng dụng tự so.
+msgid "If the server's owner gave you a fingerprint, check that it is the same. From next time the app compares it by itself."
+msgstr "서버 관리자에게 받은 지문이 있으면 같은지 확인하세요. 다음부터는 앱이 자동으로 비교합니다."
+
+# Lấy từ PuTTY
+msgid "Import from PuTTY"
+msgstr "PuTTY에서 가져오기"
+
+# Thêm cột bên trái
+msgid "Insert columns to the left"
+msgstr "왼쪽에 열 삽입"
+
+# Thêm cột bên phải
+msgid "Insert columns to the right"
+msgstr "오른쪽에 열 삽입"
+
+# Thêm dòng phía trên
+msgid "Insert rows above"
+msgstr "위에 행 삽입"
+
+# Thêm dòng phía dưới
+msgid "Insert rows below"
+msgstr "아래에 행 삽입"
+
+# Thêm, xoá dòng
+msgid "Insert, delete rows"
+msgstr "행 삽입, 삭제"
+
+# Trống
+msgid "Is empty"
+msgstr "비어 있음"
+
+# Đúng bằng
+msgid "Is exactly"
+msgstr "정확히 일치"
+
+# Không trống
+msgid "Is not empty"
+msgstr "비어 있지 않음"
+
+# Trên máy chủ đã có sẵn.
+msgid "It already exists on the server."
+msgstr "서버에 이미 있습니다."
+
+# Mỗi lần mở ứng dụng và cần tới tài khoản sẽ hỏi. Không ai lấy lại giúp bạn được.
+msgid "It is asked each time the app first needs the accounts. Nobody can recover it for you."
+msgstr "앱을 열고 계정이 처음 필요할 때마다 묻습니다. 잊으면 아무도 복구할 수 없습니다."
+
+# Dấu vân tay khoá của nó
+msgid "Its key fingerprint"
+msgstr "키 지문"
+
+# Cố định các cột tới đây
+msgid "Keep the columns up to here in view"
+msgstr "이 열까지 고정"
+
+# Giữ kết nối
+msgid "Keep the connection alive"
+msgstr "연결 유지"
+
+# Giữ cấu trúc thư mục
+msgid "Keep the folders"
+msgstr "폴더 구조 유지"
+
+# File khoá
+msgid "Key file"
+msgstr "키 파일"
+
+# Phím tắt
+msgid "Keyboard shortcuts"
+msgstr "키보드 단축키"
+
+# Lớn nhất
+msgid "Largest"
+msgstr "최댓값"
+
+# Nhỏ hơn, trước
+msgid "Less than, before"
+msgstr "보다 작음, 이전"
+
+# Bỏ cố định cột
+msgid "Let all columns scroll"
+msgstr "열 고정 해제"
+
+# Cỡ chữ
+msgid "Letter size"
+msgstr "글자 크기"
+
+# Số dòng giữ để cuộn lại
+msgid "Lines kept for scrolling back"
+msgstr "스크롤용으로 보관할 줄 수"
+
+# Ổ trong máy
+msgid "Local drive"
+msgstr "로컬 드라이브"
+
+# Tìm lại
+msgid "Look again"
+msgstr "다시 찾기"
+
+# Mất
+msgid "Lost"
+msgstr "손실"
+
+# Nhiều máy chủ nhỏ tự làm chứng chỉ. Chỉ tiếp tục nếu bạn biết máy chủ này.
+msgid "Many small servers make their own certificate. Continue only if you know this server."
+msgstr "작은 서버는 직접 만든 인증서를 쓰는 경우가 많습니다. 아는 서버일 때만 계속하세요."
+
+# Mật khẩu chính
+msgid "Master password"
+msgstr "마스터 암호"
+
+# Cài đặt SSH khác
+msgid "More SSH settings"
+msgstr "추가 SSH 설정"
+
+# Lớn hơn, sau
+msgid "More than, after"
+msgstr "보다 큼, 이후"
+
+# Dời sang trái
+msgid "Move left"
+msgstr "왼쪽으로 이동"
+
+# Dời sang phải
+msgid "Move right"
+msgstr "오른쪽으로 이동"
+
+# Dời dòng hoặc cột
+msgid "Move the rows or columns"
+msgstr "행 또는 열 이동"
+
+# Tên hoặc thư mục
+msgid "Name or folder"
+msgstr "이름 또는 폴더"
+
+# Xuống dòng trong ô
+msgid "New line inside the cell"
+msgstr "셀 안에서 줄 바꿈"
+
+# Mật khẩu mới
+msgid "New password"
+msgstr "새 암호"
+
+# Bảng mới
+msgid "New table"
+msgstr "새 표"
+
+# Sau
+msgid "Next"
+msgstr "다음"
+
+# Loại file này không xem trước được.
+msgid "No preview for this type of file."
+msgstr "이 형식의 파일은 미리 볼 수 없습니다."
+
+# Không thấy cổng nối tiếp nào.
+msgid "No serial port found."
+msgstr "직렬 포트를 찾을 수 없습니다."
+
+# Chưa lưu máy chủ nào.
+msgid "No servers saved yet."
+msgstr "아직 저장된 서버가 없습니다."
+
+# Chưa nối tới máy chủ nào.
+msgid "Not connected to any server."
+msgstr "연결된 서버가 없습니다."
+
+# Không đủ chỗ trống:
+msgid "Not enough free space:"
+msgstr "디스크 공간이 부족합니다:"
+
+# Không lưu được:
+msgid "Not saved:"
+msgstr "저장하지 못한 파일:"
+
+# Ghi chú
+msgid "Note"
+msgstr "메모"
+
+# Cột này không có gì để tách
+msgid "Nothing to split in this column"
+msgstr "이 열에는 나눌 내용이 없습니다"
+
+# Thiết bị đời cũ: cho phép mã hoá yếu
+msgid "Old device: allow weak encryption"
+msgstr "오래된 장치: 약한 암호화 허용"
+
+# Gõ lại lần nữa
+msgid "Once more"
+msgstr "다시 입력"
+
+# Một trong các giá trị
+msgid "One of these values"
+msgstr "다음 값 중 하나"
+
+# Chỉ máy chủ SSH mới có cửa sổ dòng lệnh.
+msgid "Only SSH servers have a terminal."
+msgstr "터미널은 SSH 서버에서만 사용할 수 있습니다."
+
+# Chỉ lần này
+msgid "Only this time"
+msgstr "이번만"
+
+# Mở thư mục
+msgid "Open folder"
+msgstr "폴더 열기"
+
+# Đã bị ghi đè
+msgid "Overwritten"
+msgstr "덮어써짐"
+
+# Chủ sở hữu
+msgid "Owner"
+msgstr "소유자"
+
+# Cụm mật khẩu của khoá
+msgid "Passphrase of the key"
+msgstr "키의 암호 구문"
+
+# Dán nhiều dòng?
+msgid "Paste several lines?"
+msgstr "여러 줄을 붙여넣을까요?"
+
+# Quyền truy cập
+msgid "Permissions"
+msgstr "권한"
+
+# Quyền truy cập...
+msgid "Permissions..."
+msgstr "권한..."
+
+# PhotoRec
+msgid "PhotoRec"
+msgstr "PhotoRec"
+
+# PhotoRec đang đọc ổ đĩa.
+msgid "PhotoRec is reading the drive."
+msgstr "PhotoRec이 드라이브를 읽고 있습니다."
+
+# Cổng
+msgid "Port"
+msgstr "포트"
+
+# Các cổng của máy này dẫn qua máy chủ
+msgid "Ports of this computer that lead through the server"
+msgstr "서버를 통해 전달되는 이 컴퓨터의 포트"
+
+# Bấm Enter để nối lại.
+msgid "Press Enter to connect again."
+msgstr "Enter를 누르면 다시 연결합니다."
+
+# Trước
+msgid "Previous"
+msgstr "이전"
+
+# Bảo vệ
+msgid "Protection"
+msgstr "보호"
+
+# PuTTY không có phiên nào mà ở đây chưa có.
+msgid "PuTTY has no sessions that are not here yet."
+msgstr "PuTTY에 아직 가져오지 않은 세션이 없습니다."
+
+# Cất file cũ sang bên và lập danh sách mới
+msgid "Put the old file aside and start a new list"
+msgstr "이전 파일은 따로 두고 새 목록 만들기"
+
+# Nối nhanh
+msgid "Quick connect"
+msgstr "빠른 연결"
+
+# Quét nhanh
+msgid "Quick scan"
+msgstr "빠른 스캔"
+
+# Ngoặc kép quanh mọi ô
+msgid "Quotes around every cell"
+msgstr "모든 셀을 따옴표로 묶기"
+
+# TCP thô (không mã hoá)
+msgid "Raw TCP (not encrypted)"
+msgstr "Raw TCP(암호화 안 됨)"
+
+# Đã đọc:
+msgid "Read so far:"
+msgstr "지금까지 읽음:"
+
+# Đọc lại file bằng
+msgid "Read the file again with"
+msgstr "다음 형식으로 파일 다시 읽기"
+
+# Đang đọc danh mục file của ổ đĩa...
+msgid "Reading the list of files of the drive..."
+msgstr "드라이브의 파일 목록을 읽는 중..."
+
+# Cần quyền quản trị để đọc thẳng ổ đĩa này.
+msgid "Reading this drive directly needs administrator permission."
+msgstr "이 드라이브를 직접 읽으려면 관리자 권한이 필요합니다."
+
+# Lý do
+msgid "Reason"
+msgstr "이유"
+
+# Khôi phục file đã xoá
+msgid "Recover deleted files"
+msgstr "삭제된 파일 복구"
+
+# Khôi phục file đã xoá - Ctrl-Alt-Kit
+msgid "Recover deleted files - Ctrl-Alt-Kit"
+msgstr "삭제된 파일 복구 - Ctrl-Alt-Kit"
+
+# File khôi phục
+msgid "Recovered files"
+msgstr "복구한 파일"
+
+# Nhớ lại (lưu có mã hoá)
+msgid "Remember it (stored encrypted)"
+msgstr "기억하기(암호화하여 저장)"
+
+# Ổ tháo rời
+msgid "Removable drive"
+msgstr "이동식 드라이브"
+
+# Bỏ dòng trùng
+msgid "Remove duplicate rows"
+msgstr "중복 행 제거"
+
+# Bỏ khoảng trắng thừa
+msgid "Remove extra spaces"
+msgstr "불필요한 공백 제거"
+
+# Bỏ mật khẩu chính
+msgid "Remove the master password"
+msgstr "마스터 암호 제거"
+
+# Đổi tên cột
+msgid "Rename the column"
+msgstr "열 이름 바꾸기"
+
+# Đổi tên cột...
+msgid "Rename the column..."
+msgstr "열 이름 바꾸기..."
+
+# Thay hết
+msgid "Replace all"
+msgstr "모두 바꾸기"
+
+# Chỉ thay trong vùng chọn
+msgid "Replace in the selection only"
+msgstr "선택 영역에서만 바꾸기"
+
+# Thay bằng
+msgid "Replace with"
+msgstr "바꿀 내용"
+
+# Bấm chuột phải là dán, như PuTTY
+msgid "Right click pastes, as in PuTTY"
+msgstr "PuTTY처럼 마우스 오른쪽 클릭으로 붙여넣기"
+
+# Dòng
+msgid "Row"
+msgstr "행"
+
+# Dòng
+msgid "Rows"
+msgstr "행"
+
+# Chạy lệnh này
+msgid "Run this command"
+msgstr "이 명령 실행"
+
+# SSH / SFTP (có mã hoá)
+msgid "SSH / SFTP (encrypted)"
+msgstr "SSH / SFTP(암호화됨)"
+
+# Hãy lưu hoặc hoàn tác chỗ đã sửa trước khi đọc lại file.
+msgid "Save or undo your changes before reading the file again."
+msgstr "파일을 다시 읽기 전에 변경 내용을 저장하거나 취소하세요."
+
+# Ghi đè lên
+msgid "Save over it"
+msgstr "덮어쓰기"
+
+# Lưu chỗ đã sửa?
+msgid "Save the changes?"
+msgstr "변경 내용을 저장할까요?"
+
+# Ghi lại vào file...
+msgid "Save the output to a file..."
+msgstr "출력을 파일로 저장..."
+
+# Lưu vào
+msgid "Save to"
+msgstr "저장 위치"
+
+# Lưu vào...
+msgid "Save to..."
+msgstr "다음 위치에 저장..."
+
+# Lưu bằng
+msgid "Save with"
+msgstr "저장 형식"
+
+# Đang lưu...
+msgid "Saving..."
+msgstr "저장 중..."
+
+# Vài giây tới vài phút. Tìm file mới xoá, còn nguyên tên và thư mục. Nên thử trước.
+msgid "Seconds to minutes. Finds recently deleted files with their names and folders. Try this first."
+msgstr "몇 초에서 몇 분이 걸립니다. 최근 삭제한 파일을 이름과 폴더까지 찾습니다. 먼저 이 방법을 사용해 보세요."
+
+# Chọn tất cả
+msgid "Select all"
+msgstr "모두 선택"
+
+# Chọn hết
+msgid "Select everything"
+msgstr "전체 선택"
+
+# Chọn thêm ô
+msgid "Select more cells"
+msgstr "셀 더 선택"
+
+# Chọn cả cột, cả dòng
+msgid "Select the column, the row"
+msgstr "열 전체, 행 전체 선택"
+
+# Dấu chấm phẩy  ;
+msgid "Semicolon  ;"
+msgstr "세미콜론  ;"
+
+# Gửi
+msgid "Send"
+msgstr "보내기"
+
+# Gửi Ctrl+V cho máy chủ (dán bằng Shift+Insert)
+msgid "Send Ctrl+V to the server (paste with Shift+Insert)"
+msgstr "Ctrl+V를 서버로 보내기(붙여넣기는 Shift+Insert)"
+
+# Gửi tín hiệu ngắt, dùng để vào bộ nạp của thiết bị
+msgid "Send a break signal, used to enter the boot loader of devices"
+msgstr "브레이크 신호 보내기(장치의 부트 로더에 들어갈 때 사용)"
+
+# Gửi trả file vừa sửa?
+msgid "Send the changed file back?"
+msgstr "변경한 파일을 다시 보낼까요?"
+
+# Đang gửi
+msgid "Sending"
+msgstr "보내는 중"
+
+# Gửi bằng bot, tối đa 50 MB
+msgid "Sent by a bot, at most 50 MB"
+msgstr "봇으로 보내기, 최대 50 MB"
+
+# Cổng nối tiếp (COM)
+msgid "Serial port (COM)"
+msgstr "직렬 포트(COM)"
+
+# Máy chủ
+msgid "Server"
+msgstr "서버"
+
+# Địa chỉ máy chủ
+msgid "Server address"
+msgstr "서버 주소"
+
+# Máy chủ
+msgid "Servers"
+msgstr "서버"
+
+# Máy chủ và tài khoản...
+msgid "Servers and accounts..."
+msgstr "서버 및 계정..."
+
+# Máy chủ không có Thùng rác. Những mục này không lấy lại được:
+msgid "Servers have no Recycle Bin. These cannot be brought back:"
+msgstr "서버에는 휴지통이 없습니다. 다음 항목은 되돌릴 수 없습니다:"
+
+# Máy chủ, bảng tính, file bị mất
+msgid "Servers, tables and lost files"
+msgstr "서버, 표, 잃어버린 파일"
+
+# Máy chủ: FTP, SFTP
+msgid "Servers: FTP, SFTP"
+msgstr "서버: FTP, SFTP"
+
+# Đã lấy số phiên:
+msgid "Sessions imported:"
+msgstr "가져온 세션:"
+
+# Đặt
+msgid "Set"
+msgstr "설정"
+
+# Đặt mật khẩu chính...
+msgid "Set a master password..."
+msgstr "마스터 암호 설정..."
+
+# Hiện
+msgid "Show"
+msgstr "표시"
+
+# Bỏ lọc
+msgid "Show all rows"
+msgstr "모든 행 표시"
+
+# Hiện trọn một dòng ở bên cạnh
+msgid "Show the whole row on the side"
+msgstr "행 전체를 옆에 표시"
+
+# Hiện chữ đang gõ
+msgid "Show what I type"
+msgstr "입력하는 글자 표시"
+
+# Đã thôi đăng nhập.
+msgid "Signing in was canceled."
+msgstr "로그인을 취소했습니다."
+
+# Xếp tăng dần (A → Z)
+msgid "Sort A to Z, small to large"
+msgstr "오름차순 정렬(A → Z, 작은 값부터)"
+
+# Xếp giảm dần (Z → A)
+msgid "Sort Z to A, large to small"
+msgstr "내림차순 정렬(Z → A, 큰 값부터)"
+
+# Xếp tăng dần
+msgid "Sort ascending"
+msgstr "오름차순 정렬"
+
+# Xếp giảm dần
+msgid "Sort descending"
+msgstr "내림차순 정렬"
+
+# Tách
+msgid "Split"
+msgstr "나누기"
+
+# Tách thành nhiều cột
+msgid "Split into columns"
+msgstr "여러 열로 나누기"
+
+# Tách thành nhiều cột...
+msgid "Split into columns..."
+msgstr "여러 열로 나누기..."
+
+# Tách ở chỗ có chữ này:
+msgid "Split where this text appears:"
+msgstr "다음 텍스트가 있는 곳에서 나누기:"
+
+# Lập danh sách mới?
+msgid "Start a new list?"
+msgstr "새 목록을 만들까요?"
+
+# Thư mục mở đầu
+msgid "Start folder"
+msgstr "시작 폴더"
+
+# Tình trạng
+msgid "State"
+msgstr "상태"
+
+# Đang còn nối:
+msgid "Still connected:"
+msgstr "아직 연결됨:"
+
+# Dừng và giữ file đã thấy
+msgid "Stop and keep what was found"
+msgstr "중지하고 찾은 파일 유지"
+
+# Thôi ghi lại
+msgid "Stop saving the output"
+msgstr "출력 저장 중지"
+
+# Ngừng dùng ổ bị mất file: mọi thứ ghi thêm vào đó đều có thể đè lên chúng. Công cụ này chỉ đọc ổ đó, không ghi gì.
+msgid "Stop using the drive that lost files: everything new written to it may replace them. This tool only reads that drive."
+msgstr "파일을 잃은 드라이브를 더 이상 사용하지 마세요. 새로 쓰는 모든 내용이 파일을 덮어쓸 수 있습니다. 이 도구는 해당 드라이브를 읽기만 합니다."
+
+# Đã dừng. Số file đã thấy:
+msgid "Stopped. Files found:"
+msgstr "중지했습니다. 찾은 파일:"
+
+# Tổng
+msgid "Sum"
+msgstr "합계"
+
+# Dấu tab
+msgid "Tab"
+msgstr "탭"
+
+# Bảng
+msgid "Table"
+msgstr "표"
+
+# Bảng CSV - Ctrl-Alt-Kit
+msgid "Table - Ctrl-Alt-Kit"
+msgstr "표 - Ctrl-Alt-Kit"
+
+# Công cụ bảng tính...
+msgid "Table tools..."
+msgstr "표 도구..."
+
+# Bảng
+msgid "Tables"
+msgstr "표"
+
+# Telegram Premium, tối đa 4 GB
+msgid "Telegram Premium, at most 4 GB"
+msgstr "Telegram Premium, 최대 4 GB"
+
+# Telegram thường, tối đa 2 GB
+msgid "Telegram, at most 2 GB"
+msgstr "Telegram, 최대 2 GB"
+
+# Telnet (không mã hoá)
+msgid "Telnet (not encrypted)"
+msgstr "Telnet(암호화 안 됨)"
+
+# Dòng lệnh (SSH)
+msgid "Terminal (SSH)"
+msgstr "터미널(SSH)"
+
+# Dòng lệnh - Ctrl-Alt-Kit
+msgid "Terminal - Ctrl-Alt-Kit"
+msgstr "터미널 - Ctrl-Alt-Kit"
+
+# Không đúng mật khẩu chính.
+msgid "That is not the master password."
+msgstr "마스터 암호가 아닙니다."
+
+# Cụm mật khẩu đó không mở được khoá.
+msgid "That passphrase does not open the key."
+msgstr "이 암호 구문으로는 키를 열 수 없습니다."
+
+# Mật khẩu đó không đúng.
+msgid "That password was not accepted."
+msgstr "암호가 맞지 않습니다."
+
+# Tài khoản được mã hoá và chỉ mở được khi bạn đăng nhập máy này. Đặt mật khẩu chính thì người ngồi vào máy bạn cũng không mở được.
+msgid "The accounts are encrypted and open only while you are signed in to this computer. A master password protects them even from someone using your session."
+msgstr "계정은 암호화되며 이 컴퓨터에 로그인한 동안에만 열립니다. 마스터 암호를 설정하면 로그인된 컴퓨터를 다른 사람이 사용해도 계정이 보호됩니다."
+
+# Tài khoản được mã hoá và chỉ mở được bằng mật khẩu chính của bạn.
+msgid "The accounts are encrypted and open only with your master password."
+msgstr "계정은 암호화되며 마스터 암호로만 열 수 있습니다."
+
+# Phần đầu của ổ này bị hỏng. Hãy dùng quét sâu.
+msgid "The boot sector of this drive is damaged. Use the deep scan."
+msgstr "이 드라이브의 부트 섹터가 손상되었습니다. 정밀 스캔을 사용하세요."
+
+# Đã ngắt kết nối.
+msgid "The connection is closed."
+msgstr "연결이 닫혔습니다."
+
+# Mất kết nối.
+msgid "The connection was lost."
+msgstr "연결이 끊어졌습니다."
+
+# Đã ngừng nối vì máy chủ không được tin.
+msgid "The connection was stopped because the server is not trusted."
+msgstr "서버를 신뢰할 수 없어 연결을 중단했습니다."
+
+# Nội dung không giống loại file này, có lẽ đã bị ghi đè.
+msgid "The content does not look like this type of file. It was probably overwritten."
+msgstr "내용이 이 형식의 파일로 보이지 않습니다. 덮어써진 것 같습니다."
+
+# Quét sâu cần
+msgid "The deep scan needs"
+msgstr "정밀 스캔에 필요"
+
+# File về chưa đủ.
+msgid "The file arrived incomplete."
+msgstr "파일을 끝까지 받지 못했습니다."
+
+# File đã đổi trên đĩa nên được đọc lại.
+msgid "The file changed on disk and was read again."
+msgstr "디스크의 파일이 변경되어 다시 읽었습니다."
+
+# File đã thay đổi
+msgid "The file has changed"
+msgstr "파일이 변경되었습니다"
+
+# File trên máy chủ đang dở dang. Hãy gửi lại.
+msgid "The file on the server is now incomplete. Send it again."
+msgstr "서버의 파일이 불완전한 상태입니다. 다시 보내세요."
+
+# Bộ lọc đang giấu dòng đó.
+msgid "The filter hides that row."
+msgstr "해당 행은 필터로 숨겨져 있습니다."
+
+# Bốn mục đầu làm trên các ô đang chọn.
+msgid "The first four act on the selected cells."
+msgstr "처음 네 항목은 선택한 셀에 적용됩니다."
+
+# Dòng đầu là tên cột
+msgid "The first row holds the column names"
+msgstr "첫 번째 행이 열 이름"
+
+# Chìa khoá của kho tài khoản không có trong Keychain của máy này.
+msgid "The key of the saved accounts is not in the Keychain of this Mac."
+msgstr "이 Mac의 키체인에 저장된 계정의 키가 없습니다."
+
+# Đã bỏ mật khẩu chính.
+msgid "The master password is removed."
+msgstr "마스터 암호를 제거했습니다."
+
+# Đã đặt mật khẩu chính. Nếu quên thì không lấy lại được.
+msgid "The master password is set. It cannot be recovered if you forget it."
+msgstr "마스터 암호를 설정했습니다. 잊으면 복구할 수 없습니다."
+
+# Dấu vân tay khoá mới
+msgid "The new key fingerprint"
+msgstr "새 키 지문"
+
+# File cũ được giữ cạnh file mới, thêm đuôi .old.
+msgid "The old file is kept next to the new one with the ending .old."
+msgstr "이전 파일은 끝에 .old를 붙여 새 파일 옆에 보관합니다."
+
+# Không đọc được biểu thức:
+msgid "The pattern cannot be read:"
+msgstr "정규식이 올바르지 않습니다:"
+
+# Kho tài khoản đang khoá
+msgid "The saved accounts are locked"
+msgstr "저장된 계정이 잠겨 있습니다"
+
+# Kho tài khoản đang khoá.
+msgid "The saved accounts are locked."
+msgstr "저장된 계정이 잠겨 있습니다."
+
+# Kho tài khoản này thuộc về tài khoản Windows hay máy khác nên không mở được ở đây.
+msgid "The saved accounts belong to another Windows account or computer and cannot be opened here."
+msgstr "저장된 계정은 다른 Windows 계정이나 컴퓨터의 것이므로 여기서 열 수 없습니다."
+
+# Kho tài khoản thuộc về tài khoản Windows hay máy khác, hoặc file bị hỏng. Bạn vẫn nối nhanh được.
+msgid "The saved accounts belong to another Windows account or computer, or the file is damaged. You can still use quick connect."
+msgstr "저장된 계정이 다른 Windows 계정이나 컴퓨터의 것이거나 파일이 손상되었습니다. 빠른 연결은 계속 사용할 수 있습니다."
+
+# File kho tài khoản bị hỏng.
+msgid "The saved accounts file is damaged."
+msgstr "저장된 계정 파일이 손상되었습니다."
+
+# Kho tài khoản do một phiên bản mới hơn ghi ra.
+msgid "The saved accounts were written by a newer version."
+msgstr "저장된 계정은 더 새로운 버전에서 작성되었습니다."
+
+# Không lập được kết nối mã hoá.
+msgid "The secure connection could not be set up."
+msgstr "보안 연결을 설정할 수 없습니다."
+
+# Máy chủ đã ngắt kết nối.
+msgid "The server closed the connection."
+msgstr "서버가 연결을 끊었습니다."
+
+# Máy chủ không chấp nhận đăng nhập.
+msgid "The server did not accept the sign-in."
+msgstr "서버가 로그인을 거부했습니다."
+
+# Máy chủ nhận chưa đủ file.
+msgid "The server did not receive the whole file."
+msgstr "서버가 파일을 끝까지 받지 못했습니다."
+
+# Máy chủ không cho mở dòng lệnh.
+msgid "The server does not allow a command line."
+msgstr "서버가 명령줄을 허용하지 않습니다."
+
+# Máy chủ còn đang làm việc trước.
+msgid "The server is still busy with the last request."
+msgstr "서버가 아직 이전 요청을 처리하고 있습니다."
+
+# Máy chủ trung gian không còn trong danh sách.
+msgid "The server to go through is no longer saved."
+msgstr "경유 서버가 더 이상 저장되어 있지 않습니다."
+
+# Các máy chủ trung gian nối vòng vào nhau.
+msgid "The servers to go through form a loop."
+msgstr "경유 서버가 서로 순환하도록 설정되어 있습니다."
+
+# Bảng có chỗ sửa chưa lưu.
+msgid "The table has changes that are not saved yet."
+msgstr "표에 아직 저장하지 않은 변경 내용이 있습니다."
+
+# Không bao giờ xoá thư mục gốc của máy chủ.
+msgid "The top folder of a server is never deleted."
+msgstr "서버의 최상위 폴더는 절대 삭제하지 않습니다."
+
+# Hai lần gõ chưa giống nhau.
+msgid "The two are not the same."
+msgstr "두 입력이 일치하지 않습니다."
+
+# Không hiểu địa chỉ này.
+msgid "This address is not understood."
+msgstr "이 주소를 인식할 수 없습니다."
+
+# Kết nối này được mã hoá.
+msgid "This connection is encrypted."
+msgstr "이 연결은 암호화되어 있습니다."
+
+# Kết nối này không mã hoá.
+msgid "This connection is not encrypted."
+msgstr "이 연결은 암호화되어 있지 않습니다."
+
+# Ổ này không còn ghi đủ chỗ nằm của file, nên có phần có thể sai.
+msgid "This drive no longer records where the whole file was, so parts may be wrong."
+msgstr "드라이브에 파일 전체의 위치 기록이 남아 있지 않아 일부가 잘못되었을 수 있습니다."
+
+# File này trên 2 GB, quá lớn để sửa dạng bảng.
+msgid "This file is over 2 GB, too large to edit as a table."
+msgstr "이 파일은 2 GB가 넘어 표로 편집하기에는 너무 큽니다."
+
+# Đây là ổ SSD tự xoá sạch dữ liệu đã bỏ. File xoá từ vài phút trước thường đã mất hẳn.
+msgid "This is an SSD that wipes deleted data by itself. Files deleted more than a few minutes ago are often gone for good."
+msgstr "삭제된 데이터를 스스로 지우는 SSD입니다. 몇 분 이상 지난 파일은 완전히 사라진 경우가 많습니다."
+
+# Không đọc được file khoá:
+msgid "This key file cannot be read:"
+msgstr "키 파일을 읽을 수 없음:"
+
+# Kiểu kết nối này không có dòng lệnh.
+msgid "This kind of connection has no command line."
+msgstr "이 연결 방식에는 명령줄이 없습니다."
+
+# Kiểu kết nối này không có file để xem.
+msgid "This kind of connection has no files to show."
+msgstr "이 연결 방식에는 표시할 파일이 없습니다."
+
+# Tên này không dùng được trên máy chủ.
+msgid "This name cannot be used on the server."
+msgstr "이 이름은 서버에서 사용할 수 없습니다."
+
+# Máy chủ này không đổi quyền được.
+msgid "This server cannot change permissions."
+msgstr "이 서버에서는 권한을 변경할 수 없습니다."
+
+# Máy chủ này không cho biết quyền.
+msgid "This server does not tell the permissions."
+msgstr "이 서버는 권한 정보를 알려 주지 않습니다."
+
+# Máy chủ này không còn trong danh sách.
+msgid "This server is no longer in the list."
+msgstr "이 서버는 더 이상 목록에 없습니다."
+
+# Máy chủ này cho gõ lệnh nhưng không cho xem file (chưa bật SFTP).
+msgid "This server lets you type commands but does not share files (SFTP is off)."
+msgstr "이 서버에서는 명령을 입력할 수 있지만 파일은 공유되지 않습니다(SFTP가 꺼져 있음)."
+
+# Chứng chỉ của máy chủ này không được tin cậy
+msgid "This server's certificate is not trusted"
+msgstr "이 서버의 인증서를 신뢰할 수 없습니다"
+
+# Việc này làm với file trên máy này. Hãy chép về trước (F5).
+msgid "This works with files on this computer. Copy them here first (F5)."
+msgstr "이 기능은 이 컴퓨터의 파일에만 사용할 수 있습니다. 먼저 여기로 복사하세요(F5)."
+
+# Tới mép khối dữ liệu
+msgid "To the edge of the data"
+msgstr "데이터 끝으로 이동"
+
+# Quá nhiều thư mục lồng nhau.
+msgid "Too many folders inside each other."
+msgstr "폴더가 너무 깊이 중첩되어 있습니다."
+
+# Tin và nhớ
+msgid "Trust and remember"
+msgstr "신뢰하고 기억"
+
+# Hãy gõ thư mục trên máy chủ, bắt đầu bằng /.
+msgid "Type a folder on the server, starting with /."
+msgstr "서버의 폴더를 /로 시작하여 입력하세요."
+
+# Hãy gõ địa chỉ máy chủ trước.
+msgid "Type the server's address first."
+msgstr "먼저 서버 주소를 입력하세요."
+
+# Hoàn tác, làm lại
+msgid "Undo, redo"
+msgstr "실행 취소, 다시 실행"
+
+# Mở khoá
+msgid "Unlock"
+msgstr "잠금 해제"
+
+# Tên đăng nhập
+msgid "User name"
+msgstr "사용자 이름"
+
+# Video
+msgid "Videos"
+msgstr "비디오"
+
+# Xem, sửa bảng...
+msgid "View and edit the table..."
+msgstr "표 보기, 편집..."
+
+# Cảnh báo: khoá của máy chủ đã thay đổi
+msgid "Warning: the server's key has changed"
+msgstr "경고: 서버의 키가 변경되었습니다"
+
+# Cần tìm loại nào
+msgid "What to look for"
+msgstr "찾을 형식"
+
+# Khi quá cỡ
+msgid "When it is too large"
+msgstr "너무 클 때"
+
+# Chỗ để file cứu được
+msgid "Where to put the recovered files"
+msgstr "복구한 파일을 저장할 위치"
+
+# File bị mất nằm ở đâu?
+msgid "Where were the files?"
+msgstr "파일이 어디에 있었나요?"
+
+# Khớp cả ô
+msgid "Whole cell"
+msgstr "셀 전체 일치"
+
+# Windows sẽ hỏi quyền quản trị, vì phải đọc thẳng từ ổ đĩa.
+msgid "Windows will ask for administrator permission, needed to read a drive directly."
+msgstr "드라이브를 직접 읽는 데 필요하므로 Windows에서 관리자 권한을 요청합니다."
+
+# Ghi vào mọi ô đang chọn
+msgid "Write into every selected cell"
+msgstr "선택한 모든 셀에 입력"
+
+# Sai mật khẩu chính.
+msgid "Wrong master password."
+msgstr "마스터 암호가 틀렸습니다."
+
+# Sai cụm mật khẩu của khoá.
+msgid "Wrong passphrase for the key."
+msgstr "키의 암호 구문이 틀렸습니다."
+
+# Bạn vừa lưu bản sao của file này. Gửi đi sẽ thay bản trên máy chủ.
+msgid "You saved your copy of this file. Sending it replaces the one on the server."
+msgstr "이 파일의 사본을 저장했습니다. 보내면 서버의 파일이 바뀝니다."
+
+# đã hợp với Telegram sẵn rồi
+msgid "already right for Telegram"
+msgstr "이미 Telegram에 적합함"
+
+# ô đã đổi
+msgid "cells changed"
+msgstr "개 셀 변경됨"
+
+# cột đã thêm
+msgid "columns added"
+msgstr "개 열 추가됨"
+
+# nối thẳng
+msgid "connect directly"
+msgstr "직접 연결"
+
+# file đã xoá
+msgid "deleted files found"
+msgstr "개 삭제된 파일 찾음"
+
+# dòng trống đã xoá
+msgid "empty rows deleted"
+msgstr "개 빈 행 삭제됨"
+
+# trống: proxy SOCKS5
+msgid "empty: SOCKS5 proxy"
+msgstr "비우면: SOCKS5 프록시"
+
+# trống: hỏi lúc nối
+msgid "empty: ask when connecting"
+msgstr "비우면: 연결할 때 묻기"
+
+# trống: mở shell
+msgid "empty: open the shell"
+msgstr "비우면: 셸 열기"
+
+# đã thấy:
+msgid "found:"
+msgstr "찾음:"
+
+# còn trống:
+msgid "free:"
+msgstr "남은 공간:"
+
+# không có chữ
+msgid "has no letter"
+msgstr "미지원 문자"
+
+# ở dòng
+msgid "in row"
+msgstr "행"
+
+# ô khớp
+msgid "matching cells"
+msgstr "개 셀 일치"
+
+# không có
+msgid "none"
+msgstr "없음"
+
+# đọc
+msgid "read"
+msgstr "읽기"
+
+# chạy hoặc vào
+msgid "run or enter"
+msgstr "실행·접근"
+
+# đang hiện:
+msgid "shown:"
+msgstr "표시 중:"
+
+# máy chủ không trả lời kịp
+msgid "the server did not answer in time"
+msgstr "서버가 제시간에 응답하지 않았습니다"
+
+# không rõ định dạng
+msgid "unknown format"
+msgstr "알 수 없는 형식"
+
+# ghi
+msgid "write"
+msgstr "쓰기"
+
+# Windows gỡ menu quá lâu.
+msgid "Windows is taking too long to remove the menu."
+msgstr "Windows에서 메뉴를 제거하는 데 너무 오래 걸립니다."

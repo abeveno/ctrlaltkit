@@ -14,6 +14,7 @@ use fc_files::extract::list_inside;
 use fc_files::list::{self, Item, matches, sort};
 use fc_files::system::{Drive, DriveKind, Watch};
 use fc_files::{Progress, transfer};
+use fc_remote::files;
 use fc_tools::archive::{self, Listing};
 use fc_tools::output::readable_size;
 use fc_view::Kind;
@@ -21,6 +22,7 @@ use fc_view::kind::by_name;
 use serde::{Deserialize, Serialize};
 
 use super::{Command, Look};
+use crate::ui::remote::Accounts;
 use crate::ui::tools::{finished, work};
 use crate::ui::viewer::date;
 use crate::ui::viewer::scroll::{BAR, Scroller};
@@ -33,6 +35,8 @@ pub const MARKED: Color32 = Color32::from_rgb(0xe8, 0x7a, 0x3c);
 pub enum Place {
     Folder(PathBuf),
     Archive { file: PathBuf, inside: Vec<String> },
+    /// Thư mục trên một máy chủ. Đường dẫn trống: nơi máy chủ đưa tới khi đăng nhập.
+    Remote { server: String, path: String },
 }
 
 impl Place {
@@ -40,6 +44,15 @@ impl Place {
         match self {
             Place::Folder(folder) => folder.clone(),
             Place::Archive { file, inside } => inside.iter().fold(file.clone(), |path, part| path.join(part)),
+            Place::Remote { path, .. } => PathBuf::from(path),
+        }
+    }
+
+    /// Một thư mục khác cùng nơi với nó: cùng máy chủ, hay cùng máy này.
+    pub fn at(&self, path: &Path) -> Place {
+        match self {
+            Place::Remote { server, .. } => Place::Remote { server: server.clone(), path: files::remote(path) },
+            _ => Place::Folder(path.to_owned()),
         }
     }
 
@@ -48,12 +61,17 @@ impl Place {
         let path = self.path();
         match self {
             Place::Archive { file, inside } if !inside.is_empty() => Some((Place::Archive { file: file.clone(), inside: inside[..inside.len() - 1].to_vec() }, path)),
+            Place::Remote { server, path: text } if text.len() > 1 => Some((Place::Remote { server: server.clone(), path: files::split(text).0.to_owned() }, path)),
+            Place::Remote { .. } => None,
             _ => Some((Place::Folder(path.parent()?.to_owned()), path)),
         }
     }
 
-    fn name(&self) -> String {
+    fn name(&self, accounts: &Accounts) -> String {
         let path = self.path();
+        if let Place::Remote { server, path } = self {
+            return if path.len() > 1 { files::split(path).1.to_owned() } else { accounts.title(server) };
+        }
         path.file_name().map_or_else(|| path.display().to_string(), |n| n.to_string_lossy().into_owned())
     }
 }
@@ -87,6 +105,7 @@ struct Loaded {
 
 pub struct Tab {
     pub place: Place,
+    accounts: Arc<Accounts>,
     items: Vec<Item>,
     /// Những mục đang hiện (đã lọc), theo thứ tự.
     shown: Vec<usize>,
@@ -112,7 +131,7 @@ pub struct Tab {
     sizing: Option<JoinHandle<Result<Vec<(PathBuf, u64)>>>>,
 }
 
-fn load(place: Place, listing: Option<Arc<Listing>>, password: &str) -> Result<Loaded> {
+fn load(place: Place, listing: Option<Arc<Listing>>, password: &str, accounts: &Arc<Accounts>) -> Result<Loaded> {
     let _com = fc_engine::platform::ComGuard::multithreaded();
     Ok(match &place {
         Place::Folder(folder) => Loaded { items: fc_files::list(folder)?, listing: None, free: fc_tools::system::free_space(folder), place },
@@ -126,13 +145,31 @@ fn load(place: Place, listing: Option<Arc<Listing>>, password: &str) -> Result<L
             }
             Loaded { items: list_inside(file, &listing, inside), listing: Some(listing), free: None, place }
         }
+        Place::Remote { server, path } => {
+            let mut lease = accounts.lease(server)?;
+            let result = (|| -> Result<Loaded> {
+                let start = accounts.known(server).map(|s| s.folder.trim().to_owned()).unwrap_or_default();
+                let path = match (path.is_empty(), start.starts_with('/')) {
+                    (false, _) => path.clone(),
+                    (true, true) => start,
+                    (true, false) => lease.home()?,
+                };
+                let path = if path.len() > 1 { path.trim_end_matches('/').to_owned() } else { path };
+                let items = lease.list(&path)?;
+                let free = lease.free_space(&path);
+                Ok(Loaded { items, listing: None, free, place: Place::Remote { server: server.clone(), path } })
+            })();
+            lease.doubt = result.is_err();
+            result?
+        }
     })
 }
 
 impl Tab {
-    pub fn new(context: &egui::Context, place: Place, order: Order, reversed: bool) -> Tab {
+    pub fn new(context: &egui::Context, place: Place, order: Order, reversed: bool, accounts: &Arc<Accounts>) -> Tab {
         let mut tab = Tab {
             place: place.clone(),
+            accounts: accounts.clone(),
             items: Vec::new(),
             shown: Vec::new(),
             cursor: 0,
@@ -162,10 +199,10 @@ impl Tab {
     fn load(&mut self, context: &egui::Context, place: Place) {
         let same = matches!((&self.place, &place), (Place::Archive { file: a, .. }, Place::Archive { file: b, .. }) if a == b);
         let listing = self.listing.clone().filter(|_| same && !self.again);
-        let password = self.password.clone();
+        let (password, accounts) = (self.password.clone(), self.accounts.clone());
         self.since = Instant::now();
         // Danh sách cũ vẫn hiện cho tới khi danh sách mới sẵn sàng.
-        self.loading = Some(work(context, move || load(place, listing, &password)));
+        self.loading = Some(work(context, move || load(place, listing, &password, &accounts)));
         self.again = false;
     }
 
@@ -329,6 +366,12 @@ impl Tab {
         }
         let folders: Vec<PathBuf> = if all { self.items.iter().cloned().collect() } else { self.chosen() }.into_iter().filter(|i| i.folder && !i.link).map(|i| i.path).collect();
         if !folders.is_empty() {
+            if let Place::Remote { server, .. } = &self.place {
+                let (server, accounts) = (server.clone(), self.accounts.clone());
+                let items: Vec<Item> = self.items.iter().filter(|i| folders.contains(&i.path)).cloned().collect();
+                self.sizing = Some(work(context, move || Ok(fc_remote::transfer::sizes(&mut *accounts.lease(&server)?, &items))));
+                return;
+            }
             self.sizing = Some(work(context, move || Ok(folders.into_iter().map(|f| (transfer::size_of(&f, &Progress::default()), f)).map(|(s, f)| (f, s)).collect())));
         }
     }
@@ -349,6 +392,13 @@ impl Tab {
         if let Some((place, from)) = self.place.parent() {
             self.go(context, place, Some(from));
         }
+    }
+
+    /// Rời máy chủ, về thư mục gần nhất đã xem trên máy này.
+    pub fn leave(&mut self, context: &egui::Context, home: PathBuf) {
+        let last = self.back.iter().rev().find(|p| matches!(p, Place::Folder(_))).cloned();
+        self.loading = None;
+        self.load(context, last.unwrap_or(Place::Folder(home)));
     }
 
     pub fn step(&mut self, context: &egui::Context, forward: bool) {
@@ -375,6 +425,7 @@ impl PopIfSame for Vec<Place> {
 
 pub struct Pane {
     pub tabs: Vec<Tab>,
+    accounts: Arc<Accounts>,
     pub active: usize,
     /// Chữ đang gõ để nhảy tới tên.
     quick: Option<(String, Instant)>,
@@ -390,11 +441,15 @@ pub struct Pane {
 pub struct Happened {
     pub focused: bool,
     pub command: Option<Command>,
-    pub dropped: Option<Vec<PathBuf>>,
+    pub dropped: Option<Dragged>,
 }
 
-/// Những mục đang được kéo.
-pub struct Dragged(pub Vec<PathBuf>);
+/// Những mục đang được kéo, và nơi chúng đang ở.
+#[derive(Clone)]
+pub struct Dragged {
+    pub from: Place,
+    pub items: Vec<Item>,
+}
 
 fn sign(item: &Item) -> &'static str {
     if item.folder {
@@ -415,9 +470,9 @@ const ROW: f32 = 22.0;
 const CELL: egui::Vec2 = vec2(132.0, 140.0);
 
 impl Pane {
-    pub fn new(context: &egui::Context, places: Vec<Place>, active: usize, order: Order, reversed: bool) -> Pane {
-        let tabs: Vec<Tab> = places.into_iter().map(|p| Tab::new(context, p, order, reversed)).collect();
-        Pane { active: active.min(tabs.len().saturating_sub(1)), tabs, quick: None, typing: None, anchor: 0, visible: 20, columns: 1 }
+    pub fn new(context: &egui::Context, places: Vec<Place>, active: usize, order: Order, reversed: bool, accounts: &Arc<Accounts>) -> Pane {
+        let tabs: Vec<Tab> = places.into_iter().map(|p| Tab::new(context, p, order, reversed, accounts)).collect();
+        Pane { active: active.min(tabs.len().saturating_sub(1)), tabs, accounts: accounts.clone(), quick: None, typing: None, anchor: 0, visible: 20, columns: 1 }
     }
 
     pub fn tab(&mut self) -> &mut Tab {
@@ -428,11 +483,19 @@ impl Pane {
         &self.tabs[self.active]
     }
 
-    /// Thư mục đang xem; `None` khi đang ở trong file nén.
+    /// Thư mục đang xem trên máy này; `None` khi đang ở trong file nén hay trên máy chủ.
     pub fn folder(&self) -> Option<&Path> {
         match &self.here().place {
             Place::Folder(folder) => Some(folder),
-            Place::Archive { .. } => None,
+            Place::Archive { .. } | Place::Remote { .. } => None,
+        }
+    }
+
+    /// Máy chủ đang xem.
+    pub fn server(&self) -> Option<&str> {
+        match &self.here().place {
+            Place::Remote { server, .. } => Some(server),
+            _ => None,
         }
     }
 
@@ -585,7 +648,11 @@ impl Pane {
             context.request_repaint_after(Duration::from_millis(100));
         }
         if let Some(error) = &tab.error {
-            painter.text(area.center(), Align2::CENTER_CENTER, error, FontId::proportional(15.0), FAILURE);
+            // Lỗi của máy chủ có khi dài mấy câu.
+            let galley = painter.layout(error.clone(), FontId::proportional(15.0), FAILURE, area.width() - 40.0);
+            let frame = Rect::from_center_size(area.center(), galley.size() + vec2(24.0, 16.0));
+            painter.rect_filled(frame, 4.0, ui.visuals().window_fill);
+            painter.galley(frame.min + vec2(12.0, 8.0), galley, FAILURE);
         }
         happened
     }
@@ -593,7 +660,7 @@ impl Pane {
     fn drives(&mut self, ui: &mut egui::Ui, drives: &[Drive], happened: &mut Happened) {
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing.x = 3.0;
-            let here = self.here().place.path();
+            let here = self.folder().map_or_else(PathBuf::new, Path::to_owned);
             for drive in drives {
                 let sign = match drive.kind {
                     DriveKind::Fixed => "🖴",
@@ -603,11 +670,25 @@ impl Pane {
                 };
                 let response = ui.selectable_label(here.starts_with(&drive.path) && drives.len() > 1, format!("{sign} {}", drive.name));
                 if response.clicked() {
-                    happened.command = Some(Command::Go(drive.path.clone()));
+                    happened.command = Some(Command::Drive(drive.path.clone()));
                     happened.focused = true;
                 }
                 if !drive.label.is_empty() {
                     response.on_hover_text(&drive.label);
+                }
+            }
+            let server = self.server().map(str::to_owned);
+            if ui.selectable_label(server.is_some(), "🌐").on_hover_text(format!("{} (Ctrl+F)", tr("Servers: FTP, SFTP", "Máy chủ: FTP, SFTP"))).clicked() {
+                happened.command = Some(Command::Servers);
+                happened.focused = true;
+            }
+            if let Some(server) = server.and_then(|id| self.accounts.known(&id)) {
+                let sign = if server.protocol.is_open() { "🔓" } else { "🔒" };
+                let about = if server.protocol.is_open() { tr("This connection is not encrypted.", "Kết nối này không mã hoá.") } else { tr("This connection is encrypted.", "Kết nối này được mã hoá.") };
+                ui.label(format!("{sign} {}", server.title())).on_hover_text(format!("{}\n{about}", server.address()));
+                if ui.small_button(tr("Disconnect", "Ngắt")).clicked() {
+                    happened.command = Some(Command::Disconnect);
+                    happened.focused = true;
                 }
             }
             if let Some(free) = self.here().free {
@@ -621,7 +702,7 @@ impl Pane {
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing.x = 2.0;
             for (index, tab) in self.tabs.iter().enumerate() {
-                let response = ui.selectable_label(index == self.active, tab.place.name()).on_hover_text(tab.place.path().display().to_string());
+                let response = ui.selectable_label(index == self.active, tab.place.name(&self.accounts)).on_hover_text(tab.place.path().display().to_string());
                 if response.clicked() {
                     open = Some(index);
                 }
@@ -648,7 +729,7 @@ impl Pane {
 
     pub fn add_tab(&mut self, context: &egui::Context) {
         let tab = self.here();
-        let new = Tab::new(context, tab.place.clone(), tab.order, tab.reversed);
+        let new = Tab::new(context, tab.place.clone(), tab.order, tab.reversed, &self.accounts);
         self.tabs.insert(self.active + 1, new);
         self.active += 1;
     }
@@ -905,9 +986,11 @@ impl Pane {
         }
         if let Some(dragged) = response.dnd_release_payload::<Dragged>() {
             // Thả vào thư mục nào trong danh sách thì vào thư mục đó.
-            let into = row.and_then(|r| self.here().at(r)).filter(|i| i.folder && !dragged.0.contains(&i.path)).map(|i| i.path.clone());
-            if into.is_some() || self.folder().is_some_and(|f| dragged.0.iter().any(|d| d.parent() != Some(f))) {
-                happened.dropped = Some(dragged.0.clone());
+            let here = &self.here().place;
+            let same = std::mem::discriminant(here) == std::mem::discriminant(&dragged.from);
+            let into = row.and_then(|r| self.here().at(r)).filter(|i| i.folder && !(same && dragged.items.iter().any(|d| d.path == i.path))).map(|i| i.path.clone());
+            if into.is_some() || *here != dragged.from {
+                happened.dropped = Some(Dragged::clone(&dragged));
                 happened.command = into.map(Command::Into);
             }
             return;
@@ -935,11 +1018,11 @@ impl Pane {
         if response.double_clicked() && modifiers.is_none() {
             happened.command = Some(Command::Open);
         }
-        if response.drag_started_by(egui::PointerButton::Primary) && matches!(tab.place, Place::Folder(_)) {
-            let item = tab.current().map(|i| i.path.clone());
-            let chosen = if item.as_ref().is_some_and(|i| tab.marked.contains(i)) { tab.chosen().into_iter().map(|i| i.path).collect() } else { item.into_iter().collect::<Vec<_>>() };
+        if response.drag_started_by(egui::PointerButton::Primary) && matches!(tab.place, Place::Folder(_) | Place::Remote { .. }) {
+            let item = tab.current().cloned();
+            let chosen = if item.as_ref().is_some_and(|i| tab.marked.contains(&i.path)) { tab.chosen() } else { item.into_iter().collect::<Vec<_>>() };
             if !chosen.is_empty() {
-                response.dnd_set_drag_payload(Dragged(chosen));
+                response.dnd_set_drag_payload(Dragged { from: tab.place.clone(), items: chosen });
             }
         }
     }

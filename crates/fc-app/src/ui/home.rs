@@ -377,6 +377,22 @@ impl Home {
                 }
             });
         });
+        ui.horizontal(|ui| {
+            ui.strong(tr("Servers, tables and lost files", "Máy chủ, bảng tính, file bị mất"));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                #[cfg(windows)]
+                if ui.button(tr("Recover deleted files", "Khôi phục file đã xoá")).clicked() {
+                    result = Some(launch(["--recover"]));
+                }
+                if ui.button(tr("CSV table", "Bảng CSV")).clicked() {
+                    let tables: Vec<PathBuf> = self.files.iter().filter(|f| ["csv", "tsv", "tab"].contains(&paths::extension_of(f).as_str())).take(1).cloned().collect();
+                    result = Some(launch_with(&["--table"], &tables));
+                }
+                if ui.button(tr("Terminal (SSH)", "Dòng lệnh (SSH)")).clicked() {
+                    result = Some(launch(["--ssh"]));
+                }
+            });
+        });
         if let Some(result) = result {
             self.error = result.err().map(|e| format!("{e:#}"));
         }

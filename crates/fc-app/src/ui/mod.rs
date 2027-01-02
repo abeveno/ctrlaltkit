@@ -27,7 +27,12 @@ pub mod rename;
 #[cfg(windows)]
 pub mod recorder;
 mod settings;
+#[cfg(windows)]
+pub mod recover;
+pub mod remote;
+pub mod sheet;
 mod studio;
+pub mod terminal;
 pub mod tools;
 mod update;
 pub mod video;
@@ -174,7 +179,7 @@ fn open_viewport(title: &str, mut viewport: egui::ViewportBuilder, centered: boo
             let app = create(&creation.egui_ctx);
             #[cfg(feature = "screenshots")]
             let app = Box::new(screenshots::Watched(app));
-            Ok(app)
+            Ok(Box::new(Leaving(app)))
         }),
     );
     match result {
@@ -185,6 +190,45 @@ fn open_viewport(title: &str, mut viewport: egui::ViewportBuilder, centered: boo
         }
     }
 }
+
+/// Ẩn cửa sổ ngay khi người dùng đóng. eframe chỉ bỏ cửa sổ sau khi vẽ nốt một khung hình và dọn xong card đồ hoạ
+/// lẫn dữ liệu đang mở; lúc dọn chậm thì cửa sổ đứng đó vài giây như bị treo.
+struct Leaving(Box<dyn eframe::App>);
+
+impl eframe::App for Leaving {
+    fn update(&mut self, context: &egui::Context, frame: &mut eframe::Frame) {
+        self.0.update(context, frame);
+        // Cửa sổ còn điều muốn hỏi (chưa lưu, đang chép) thì đã xin ở lại trong khung hình này.
+        if leaves(context) {
+            hide(frame);
+        }
+    }
+
+    fn raw_input_hook(&mut self, context: &egui::Context, input: &mut egui::RawInput) {
+        self.0.raw_input_hook(context, input);
+    }
+
+    fn on_exit(&mut self, gl: Option<&eframe::glow::Context>) {
+        self.0.on_exit(gl);
+    }
+}
+
+fn leaves(context: &egui::Context) -> bool {
+    context.input(|i| i.viewport().close_requested()) && !context.viewport(|v| v.commands.contains(&egui::ViewportCommand::CancelClose))
+}
+
+#[cfg(windows)]
+fn hide(frame: &eframe::Frame) {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::WindowsAndMessaging::{SW_HIDE, ShowWindow};
+    if let Ok(RawWindowHandle::Win32(window)) = frame.window_handle().map(|h| h.as_raw()) {
+        let _ = unsafe { ShowWindow(HWND(window.hwnd.get() as *mut _), SW_HIDE) };
+    }
+}
+
+#[cfg(not(windows))]
+fn hide(_frame: &eframe::Frame) {}
 
 #[cfg(feature = "screenshots")]
 mod screenshots {
@@ -243,6 +287,9 @@ mod screenshots {
 
         fn on_exit(&mut self, gl: Option<&eframe::glow::Context>) {
             self.0.on_exit(gl);
+            // Giả một lần dọn chậm, để thử rằng cửa sổ vẫn mất ngay.
+            let slow = std::env::var("FC_SLOW_EXIT").ok().and_then(|s| s.parse().ok()).unwrap_or(0);
+            std::thread::sleep(std::time::Duration::from_millis(slow));
         }
     }
 }
@@ -395,6 +442,28 @@ fn title_bar(ui: &mut egui::Ui, title: &str, buttons: impl FnOnce(&mut egui::Ui)
     ui.add_space(4.0);
 }
 
+/// Như `hold_keys`, cho `id` là một ô có thật đã vẽ trong khung hình này. Xin tiêu điểm làm mất khoá phím, nên phải đặt lại ngay sau đó.
+pub(crate) fn take_keys(context: &egui::Context, id: egui::Id) {
+    context.memory_mut(|m| {
+        m.request_focus(id);
+        m.set_focus_lock_filter(id, egui::EventFilter { tab: true, horizontal_arrows: true, vertical_arrows: true, escape: true });
+    });
+}
+
+/// Giữ bàn phím cho `id`, kể cả Tab, Esc và các phím mũi tên mà egui vốn dùng để chuyển giữa các nút.
+pub(crate) fn hold_keys(context: &egui::Context, id: egui::Id) {
+    // egui bỏ tiêu điểm của `id` không thuộc ô nào được vẽ trong khung hình, nên phải khai như một ô không có diện tích.
+    context.check_for_id_clash(id, egui::Rect::ZERO, "keys");
+    context.memory_mut(|m| {
+        m.interested_in_focus(id, egui::LayerId::background());
+    });
+    take_keys(context, id);
+    // egui chỉ nhận việc giữ phím từ khung hình thứ hai, nên phải vẽ thêm một lần kẻo phím Tab kế tiếp đi lạc.
+    if !context.memory(|m| m.had_focus_last_frame(id)) {
+        context.request_repaint();
+    }
+}
+
 fn primary_button(text: &str) -> egui::Button<'_> {
     egui::Button::new(egui::RichText::new(text).color(egui::Color32::WHITE)).fill(ACCENT)
 }
@@ -418,4 +487,52 @@ fn file_name(path: &Path) -> String {
 
 fn settings_button(ui: &mut egui::Ui) -> bool {
     ui.button(t(T::Settings)).clicked()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn held_keys_never_reach_the_buttons() {
+        let list = egui::Id::new("list");
+        never_leaves(list, |context| hold_keys(context, list));
+        let cell = egui::Id::new("cell");
+        never_leaves(cell, |context| {
+            egui::TopBottomPanel::bottom("cell").show(context, |ui| ui.add(egui::TextEdit::multiline(&mut String::new()).id(cell)));
+            take_keys(context, cell);
+        });
+    }
+
+    #[test]
+    fn closing_waits_for_questions() {
+        let close = || {
+            let mut input = egui::RawInput::default();
+            input.viewports.entry(egui::ViewportId::ROOT).or_default().events.push(egui::ViewportEvent::Close);
+            input
+        };
+        let context = egui::Context::default();
+        let _ = context.run(egui::RawInput::default(), |context| assert!(!leaves(context)));
+        let _ = context.run(close(), |context| {
+            assert!(leaves(context));
+            context.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            assert!(!leaves(context));
+        });
+        let _ = context.run(egui::RawInput::default(), |context| assert!(!leaves(context)));
+    }
+
+    fn never_leaves(list: egui::Id, hold: impl Fn(&egui::Context)) {
+        let context = egui::Context::default();
+        // Bấm Tab ở khung hình thứ mấy cũng không được chuyển sang nút.
+        for frame in 0..12 {
+            let pressed = frame >= 2;
+            let key = egui::Event::Key { key: [egui::Key::Tab, egui::Key::ArrowUp, egui::Key::Escape][frame % 3], physical_key: None, pressed, repeat: false, modifiers: Default::default() };
+            let input = egui::RawInput { events: vec![key], ..Default::default() };
+            let _ = context.run(input, |context| {
+                hold(context);
+                egui::CentralPanel::default().show(context, |ui| (ui.button("a"), ui.button("b")));
+                assert_eq!(context.memory(|m| m.focused()), Some(list), "{frame}");
+            });
+        }
+    }
 }

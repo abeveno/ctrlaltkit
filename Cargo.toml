@@ -1,9 +1,10 @@
 [workspace]
 resolver = "3"
 members = ["crates/*"]
+exclude = ["vendor"]
 
 [workspace.package]
-version = "0.19.0"
+version = "0.20.0"
 edition = "2024"
 rust-version = "1.87"
 license = "GPL-3.0-or-later"
@@ -19,11 +20,18 @@ fc-view = { path = "crates/fc-view" }
 fc-files = { path = "crates/fc-files" }
 fc-keys = { path = "crates/fc-keys" }
 fc-typing = { path = "crates/fc-typing" }
+fc-csv = { path = "crates/fc-csv" }
+fc-remote = { path = "crates/fc-remote" }
+fc-recover = { path = "crates/fc-recover" }
 sea-g2p = { path = "crates/sea-g2p" }
 tinyasr = { path = "crates/tinyasr" }
 anyhow = "1"
 windows = "0.61"
 windows-core = "0.61"
+
+# Bản 0.2.2 cần Rust 1.88; bản trong vendor chỉ viết lại một dòng cho Rust 1.87.
+[patch.crates-io]
+pageant = { path = "vendor/pageant" }
 
 [profile.release]
 opt-level = 3

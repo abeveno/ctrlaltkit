@@ -2,6 +2,23 @@
 
 **English** · [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.20.0
+
+Servers in the file manager, an SSH terminal, recovery of deleted files, a CSV editor and video for Telegram.
+
+- **FTP and SFTP in the file manager**: press `Ctrl + F`, pick a server, and it opens in a pane like a folder. Copy both ways, rename, delete, create folders, change permissions, and edit a file in your own editor: the app offers to send it back when you save. FTP over TLS is supported.
+- **Saved servers, encrypted**: addresses, user names and passwords are encrypted for your Windows account, with a master password on top if you want one. The app warns when a server's key or certificate is not the one it knows.
+- **Terminal** in the style of PuTTY: SSH, Telnet, raw TCP and serial (COM) ports, in tabs. Keys made by PuTTY or OpenSSH, Pageant, a server to go through, port forwarding, five colour schemes, search, and saving the output to a file. It can import your PuTTY sessions.
+- **Recover deleted files** from NTFS, FAT and exFAT drives, memory cards and disk images. The *quick scan* finds recently deleted files with their names and folders, and shows them before you save. The *deep scan* uses [PhotoRec](https://www.cgsecurity.org/wiki/PhotoRec), a 27 MB download, to recognize files by their content, also on a formatted drive. The drive being recovered is only read.
+- **CSV editor**: opens big files, detects the separator and the encoding, and writes the file back the same way. Filter by column, sort, find and replace with regular expressions, move and split columns, remove duplicate rows, sums for the selected cells, undo.
+- **Video for Telegram**: an MP4 that plays inside the chat and stays under 2 GB, 4 GB (Premium) or 50 MB (bots), by compressing or by cutting into parts without losing quality.
+- In the file manager, `Ctrl + F` now opens the servers; search is `Alt + F7`.
+- Windows disappear the moment you close them; cleaning up goes on behind.
+- Removing the right-click menu no longer hangs for a minute and a half when the Windows 11 menu had just been used. Uninstalling waits for it, so it is quick again too.
+- Command line: `--files sftp://user@host/folder`, `--ssh`, `--recover`, `--table`.
+
+Recovery is for Windows only and asks for administrator permission to read a drive. Files deleted from an SSD are often gone within minutes, and no program can bring them back.
+
 ## 0.19.0
 
 A typing tool for Vietnamese, Korean, Japanese, Chinese and Portuguese, and a right-click menu that shows everything again.

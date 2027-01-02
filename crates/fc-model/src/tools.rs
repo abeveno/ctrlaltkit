@@ -17,6 +17,7 @@ const OFFICE: &[&str] = &["doc", "docx", "odt", "rtf", "ppt", "pptx", "odp"];
 const TEXT: &[&str] = &["txt", "md", "srt"];
 const SUBTITLES: &[&str] = &["srt", "vtt"];
 const BOOK: &[&str] = &["azw", "azw3", "epub", "fb2", "fbz", "htm", "html", "mobi", "prc", "xhtml"];
+const CSV: &[&str] = &["csv", "tsv", "tab"];
 const TABLE: &[&str] = &["xlsx", "xlsm", "xlsb", "xls", "ods", "csv", "tsv"];
 /// Gồm cả phần đầu của file nén bị chia nhỏ (`.001`, `.r00`, `.z01`).
 const ARCHIVE: &[&str] = &[
@@ -71,6 +72,7 @@ pub const TOOLS: &[Tool] = &[
     tool("thumbnails", "Extract frames for a thumbnail...", "Trích khung hình làm thumbnail...", &[VIDEO]),
     tool("proxy", "Make an editing proxy...", "Tạo proxy để dựng...", &[VIDEO]),
     tool("compress-video", "Compress to send in a chat...", "Nén để gửi Zalo...", &[VIDEO]),
+    tool("telegram-video", "For Telegram, under 2 GB or 4 GB...", "Hợp với Telegram, dưới 2 GB hoặc 4 GB...", &[VIDEO]),
     tool("denoise", "Reduce noise...", "Lọc ồn...", &[AUDIO, VIDEO]),
     Tool { at_least: 2, ..tool("pdf-merge", "Merge into one PDF...", "Gộp thành một PDF...", &[PDF, OFFICE, PICTURE]) },
     tool("pdf-split", "Split into PDFs...", "Tách thành nhiều PDF...", &[PDF, OFFICE]),
@@ -78,6 +80,7 @@ pub const TOOLS: &[Tool] = &[
     tool("spelling", "Check the spelling...", "Soi chính tả...", &[PDF, OFFICE, TEXT, BOOK]),
     tool("read-aloud", "Read aloud to an audio file...", "Đọc thành giọng nói...", &[PDF, OFFICE, TEXT, BOOK]),
     tool("audiobook", "Make an audiobook with an AI voice...", "Tạo audiobook bằng giọng AI...", &[PDF, OFFICE, &["txt", "md"], BOOK]),
+    Tool { at_most: 1, ..tool("table-edit", "View and edit the table...", "Xem, sửa bảng...", &[CSV]) },
     Tool { at_least: 2, ..tool("table-merge", "Merge the tables...", "Gộp nhiều bảng...", &[TABLE]) },
     tool("table-dedupe", "Remove duplicate rows...", "Lọc dòng trùng...", &[TABLE]),
     tool("table-split", "Split by column...", "Tách theo cột...", &[TABLE]),
@@ -109,7 +112,7 @@ const WINDOWS_ONLY: &[&str] = &["ocr", "read-aloud"];
 /// Công cụ làm từng file một và cho ra cùng loại file, nên nối tiếp được trong quy trình.
 const CHAINED: &[&str] = &[
     "crop-ratio", "add-logo", "compress-image", "remove-background", "upscale", "strip-metadata", "cut-silence", "vertical", "burn-subtitles", "loudness", "denoise",
-    "proxy", "compress-video", "pdf-compress",
+    "proxy", "compress-video", "telegram-video", "pdf-compress",
 ];
 /// Như trên, nhưng kết quả là âm thanh.
 const CHAINED_TO_SOUND: &[&str] = &["extract-audio", "vocals", "read-aloud", "audiobook"];

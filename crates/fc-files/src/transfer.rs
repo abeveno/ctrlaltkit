@@ -38,11 +38,11 @@ impl Progress {
         self.current.lock().unwrap_or_else(|e| e.into_inner()).clone()
     }
 
-    pub(crate) fn start(&self, path: &Path) {
+    pub fn start(&self, path: &Path) {
         *self.current.lock().unwrap_or_else(|e| e.into_inner()) = path.to_owned();
     }
 
-    pub(crate) fn add(&self, bytes: u64) {
+    pub fn add(&self, bytes: u64) {
         self.done.fetch_add(bytes, Ordering::Relaxed);
     }
 

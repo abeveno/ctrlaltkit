@@ -313,6 +313,21 @@ fn write(sheets: &[Sheet], target: PathBuf, convert: bool, separator: u8) -> Res
     draft.keep()
 }
 
+/// Ghi một bảng chữ thành file Excel, thay file cũ nếu có; số được nhận ra khi không mất gì.
+pub fn save_workbook(name: &str, rows: Vec<Vec<String>>, path: &Path) -> Result<()> {
+    if rows.len() > MAXIMUM_ROWS {
+        bail!(tr("Excel holds at most 1,048,576 rows.", "Excel chỉ chứa được 1.048.576 dòng."));
+    }
+    let rows: Vec<Vec<Cell>> = rows.into_iter().map(|r| r.into_iter().map(|c| if c.is_empty() { Cell::Empty } else { Cell::Text(c) }).collect()).collect();
+    let draft = Draft::new(path.to_owned());
+    let mut book = Workbook::new();
+    let page = book.add_worksheet();
+    page.set_name(sheet_name(name, &mut HashSet::new()))?;
+    fill_sheet(page, &rows, true)?;
+    book.save(&draft.temporary)?;
+    std::fs::rename(&draft.temporary, path).with_context(|| format!("cannot write {}", path.display()))
+}
+
 fn format_field() -> Field {
     Field::choice("format", tr("Result", "Kết quả"), &[("same", tr("Same kind as the original", "Cùng loại với file gốc")), ("xlsx", "Excel (.xlsx)"), ("csv", "CSV")], "same")
 }

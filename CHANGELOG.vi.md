@@ -2,6 +2,23 @@
 
 [English](CHANGELOG.md) · **Tiếng Việt**
 
+## 0.20.0
+
+Máy chủ ngay trong trình quản lý file, dòng lệnh SSH, khôi phục file đã xoá, trình sửa CSV và video cho Telegram.
+
+- **FTP và SFTP trong trình quản lý file**: bấm `Ctrl + F`, chọn máy chủ, nó mở ra trong một bên cửa sổ như một thư mục. Chép hai chiều, đổi tên, xoá, tạo thư mục, đổi quyền, và sửa file bằng trình soạn thảo của bạn: lưu xong ứng dụng hỏi có gửi trả lên không. Có FTP qua TLS.
+- **Tài khoản được mã hoá**: địa chỉ, tên đăng nhập và mật khẩu mã hoá theo tài khoản Windows của bạn, thêm được một mật khẩu chính. Ứng dụng cảnh báo khi khoá hoặc chứng chỉ của máy chủ khác với lần trước.
+- **Dòng lệnh** kiểu PuTTY: SSH, Telnet, TCP thô và cổng COM, mở nhiều thẻ. Dùng được khoá của PuTTY và OpenSSH, Pageant, đi qua máy chủ trung gian, chuyển tiếp cổng, năm bộ màu, tìm chữ, lưu nội dung ra file. Nhập được các phiên của PuTTY.
+- **Khôi phục file đã xoá** từ ổ NTFS, FAT, exFAT, thẻ nhớ và file ảnh đĩa. *Quét nhanh* tìm file mới xoá, còn nguyên tên và thư mục, xem trước được rồi mới lưu. *Quét sâu* dùng [PhotoRec](https://www.cgsecurity.org/wiki/PhotoRec), tải thêm 27 MB, nhận ra file theo nội dung, kể cả trên ổ đã format. Ổ đang cứu chỉ bị đọc, không bị ghi.
+- **Trình sửa CSV**: mở được file lớn, tự nhận dấu ngăn cột và bảng mã, lưu lại đúng kiểu cũ. Lọc theo cột, sắp xếp, tìm và thay bằng biểu thức chính quy, chuyển và tách cột, bỏ dòng trùng, tính tổng các ô đang chọn, hoàn tác.
+- **Video cho Telegram**: file MP4 xem được ngay trong khung chat và nằm dưới 2 GB, 4 GB (Premium) hoặc 50 MB (bot), bằng cách nén lại hoặc chia phần mà không giảm chất lượng.
+- Trong trình quản lý file, `Ctrl + F` nay mở danh sách máy chủ; tìm file là `Alt + F7`.
+- Cửa sổ biến mất ngay khi bấm đóng, phần dọn dẹp làm tiếp phía sau.
+- Gỡ menu chuột phải không còn treo một phút rưỡi khi menu của Windows 11 vừa được dùng, nên gỡ cài đặt cũng nhanh trở lại.
+- Dòng lệnh: `--files sftp://ten@may-chu/thu-muc`, `--ssh`, `--recover`, `--table`.
+
+Khôi phục file chỉ có trên Windows và cần quyền quản trị để đọc ổ đĩa. File xoá khỏi ổ SSD thường mất hẳn sau vài phút, không chương trình nào lấy lại được.
+
 ## 0.19.0
 
 Bộ gõ cho tiếng Việt, Hàn, Nhật, Trung, Bồ Đào Nha, và menu chuột phải hiện đủ mục trở lại.

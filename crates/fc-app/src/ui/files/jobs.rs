@@ -71,7 +71,14 @@ impl Job {
         // Câu hỏi đang treo được trả lời bằng việc đóng đầu nhận.
         self.questions = channel().1;
         if let Some(thread) = self.thread.take() {
-            let _ = thread.join();
+            // Máy chủ không trả lời thì không bắt cửa sổ chờ mãi.
+            let since = Instant::now();
+            while !thread.is_finished() && since.elapsed().as_secs() < 8 {
+                std::thread::sleep(std::time::Duration::from_millis(15));
+            }
+            if thread.is_finished() {
+                let _ = thread.join();
+            }
         }
     }
 }

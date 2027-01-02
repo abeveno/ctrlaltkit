@@ -10,7 +10,7 @@ use windows::Win32::System::Diagnostics::ToolHelp::{
     TH32CS_SNAPMODULE, TH32CS_SNAPPROCESS,
 };
 use windows::Win32::System::Threading::{
-    OpenProcess, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE, TerminateProcess, WaitForSingleObject,
+    OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE, TerminateProcess, WaitForSingleObject,
 };
 use windows::Win32::UI::Shell::{SHCNE_ASSOCCHANGED, SHCNF_IDLIST, SHChangeNotify};
 
@@ -103,12 +103,21 @@ pub fn unregister() -> Result<()> {
 
 /// Menu cấp đầu của Windows 11 chạy trong một `dllhost.exe` riêng và sống rất lâu, nên sau khi cài đè nó vẫn hiện menu
 /// của bản cũ. Tắt nó đi: Windows mở lại với DLL mới ở lần bấm chuột phải sau. Tiến trình đó chỉ chứa menu này.
-fn close_menu_host() {
+pub fn close_menu_host() {
     menu_hosts().into_iter().for_each(stop);
 }
 
 fn menu_hosts() -> Vec<u32> {
-    processes_named("dllhost.exe").into_iter().filter(|&id| has_module(id, DLL_NAME)).collect()
+    processes_named("dllhost.exe").into_iter().filter(|&id| has_module(id, DLL_NAME) || is_packaged(id)).collect()
+}
+
+fn is_packaged(process: u32) -> bool {
+    unsafe {
+        let Ok(process) = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, process) else { return false };
+        let ours = top_menu::owns(process);
+        let _ = CloseHandle(process);
+        ours
+    }
 }
 
 fn stop(process: u32) {
@@ -175,5 +184,6 @@ mod tests {
         assert!(processes_named(&name.to_uppercase()).contains(&std::process::id()));
         assert!(has_module(std::process::id(), "KERNEL32.dll"));
         assert!(!has_module(std::process::id(), DLL_NAME));
+        assert!(!is_packaged(std::process::id()));
     }
 }

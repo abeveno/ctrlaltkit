@@ -50,6 +50,11 @@ fn of_code_page(code_page: u32) -> &'static encoding_rs::Encoding {
     }
 }
 
+/// Bảng mã của các file cũ ở nước này.
+pub fn local_encoding() -> &'static encoding_rs::Encoding {
+    of_code_page(code_page())
+}
+
 /// Tên trong ZIP cũ của Nhật, Trung, Hàn. `None` khi giao diện không phải các tiếng đó hoặc chữ không hợp bảng mã.
 pub fn east_asian_name(raw: &[u8]) -> Option<String> {
     let page = own_code_page().filter(|p| matches!(p, 932 | 936 | 949 | 950))?;

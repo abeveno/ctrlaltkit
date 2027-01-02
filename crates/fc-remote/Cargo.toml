@@ -1,0 +1,40 @@
+[package]
+name = "fc-remote"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+fc-model.workspace = true
+fc-files.workspace = true
+fc-tools.workspace = true
+fc-engine.workspace = true
+anyhow.workspace = true
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+chacha20poly1305 = "0.10"
+argon2 = "0.5"
+zeroize = "1"
+sha2 = "0.10"
+russh = { version = "0.63.1", default-features = false, features = ["ring", "flate2", "rsa"] }
+russh-sftp = "4"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "sync", "time", "io-util", "macros"] }
+# "deprecated" chỉ để nối tới máy chủ FTPS kiểu cũ (mã hoá ngay từ đầu, cổng 990).
+suppaftp = { version = "9", default-features = false, features = ["rustls-ring", "deprecated"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-platform-verifier = "0.6"
+serialport = { version = "4.10", default-features = false }
+
+[target.'cfg(windows)'.dependencies.windows]
+workspace = true
+features = ["Win32_Foundation", "Win32_Security_Cryptography", "Win32_System_Registry"]
+
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = "3"
+
+[dev-dependencies]
+tempfile = "3"
+rcgen = { version = "0.14", default-features = false, features = ["ring", "pem"] }
+rand = "0.10"

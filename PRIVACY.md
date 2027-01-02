@@ -8,7 +8,8 @@ It connects to the internet only for these things:
 |---|---|---|
 | At most once a day, and when you open *Settings > About*, to see whether there is a new version. Turn the daily check off in *Settings > About* | api.github.com | A plain request |
 | When you press *Update now* | github.com | A plain request for the new version |
-| When you download a component in *Settings > Components*, *Settings > Typing* or a tool | The address shown there (GitHub, Codeberg, Hugging Face, PyPI, NuGet) | A plain request for the file |
+| When you download a component in *Settings > Components*, *Settings > Typing* or a tool | The address shown there (GitHub, Codeberg, Hugging Face, PyPI, NuGet, cgsecurity.org) | A plain request for the file |
+| When you connect to a server in the file manager or the terminal | The server you entered | Your sign-in, and the files and commands you send |
 | When you click a photo's place on the map | openstreetmap.org, in your browser | The coordinates of that place |
 | When you use *Google Drive*, *Zalo* or *Telegram* | Those programs or folders on your computer | The files you chose |
 
@@ -20,5 +21,11 @@ encrypted, so do not put passwords there.
 
 The typing tool stores two things in the same place: whether it was on or off in each program, and, for Japanese and Chinese, the words you picked from the list
 instead of its first suggestion, so they come first next time (`Typing-*.txt`). Delete those files to forget them.
+
+Servers you save are stored in `Servers.json`: names, addresses, user names and passwords are encrypted with a key that Windows opens only for your account on this computer, and with your
+master password if you set one. Passwords are saved only if you ask. `KnownServers.txt` lists the keys of servers you trusted, as OpenSSH does, and is not encrypted. FTP without TLS, Telnet and raw TCP send
+everything, your password too, unencrypted over the network; the app says so where you choose them. Saving the output of the terminal to a file is off until you turn it on.
+
+Recovering files only reads the drive. What it finds stays in memory until you choose where to save it; the deep scan writes straight to the folder you choose.
 
 Your settings, the tools you use most and unfinished work stay in `%LOCALAPPDATA%\FileConverterRust`, or next to the program in the portable version.

@@ -6257,3 +6257,1463 @@ msgstr "texto inteiro"
 # {} cũng đang chạy nên mỗi chữ sẽ bị sửa hai lần. Hãy thoát nó, hoặc tắt bộ gõ này.
 msgid "{} is running too, so every letter would be changed twice. Close it, or turn this one off."
 msgstr "{} também está em execução, então cada letra seria alterada duas vezes. Feche-o ou desligue esta ferramenta."
+
+# 0: không hỏi thăm máy chủ
+msgid "0: never ask the server"
+msgstr "0: nunca consultar o servidor"
+
+# File ảnh đĩa...
+msgid "A disk image file..."
+msgstr "Um arquivo de imagem de disco..."
+
+# Tài khoản
+msgid "Account"
+msgstr "Conta"
+
+# Thêm cổng
+msgid "Add a port"
+msgstr "Adicionar uma porta"
+
+# Địa chỉ, tên đăng nhập và mật khẩu chỉ lưu trên máy này và được mã hoá.
+msgid "Addresses, user names and passwords are stored encrypted on this computer only."
+msgstr "Endereços, nomes de usuário e senhas ficam guardados somente neste computador, criptografados."
+
+# Mọi loại
+msgid "All types"
+msgstr "Todos os tipos"
+
+# Đọc cả chỗ đang có file, dùng khi ổ bị hỏng hoặc đã format
+msgid "Also read the space used by existing files, for a damaged or formatted drive"
+msgstr "Ler também o espaço usado pelos arquivos existentes, para unidades danificadas ou formatadas"
+
+# Dùng cả khoá đang có trong Pageant hay ssh-agent
+msgid "Also use the keys in Pageant or ssh-agent"
+msgstr "Usar também as chaves do Pageant ou do ssh-agent"
+
+# Ổ khác
+msgid "Another drive"
+msgstr "Outra unidade"
+
+# Một chương trình khác đã sửa file này sau khi bạn mở nó ở đây.
+msgid "Another program changed this file after it was opened here."
+msgstr "Outro programa alterou este arquivo depois que ele foi aberto aqui."
+
+# Như bản gốc
+msgid "As the original"
+msgstr "Como o original"
+
+# Ít nhất 6 ký tự.
+msgid "At least 6 characters."
+msgstr "Pelo menos 6 caracteres."
+
+# Trung bình
+msgid "Average"
+msgstr "Média"
+
+# Về danh sách
+msgid "Back to the list"
+msgstr "Voltar à lista"
+
+# Trong khoảng
+msgid "Between"
+msgstr "Entre"
+
+# Bảng CSV
+msgid "CSV table"
+msgstr "Tabela CSV"
+
+# Đã huỷ
+msgid "Canceled"
+msgstr "Cancelado"
+
+# Viết Hoa Đầu Từ
+msgid "Capitalize Each Word"
+msgstr "Iniciais Maiúsculas em Cada Palavra"
+
+# Đổi mật khẩu chính...
+msgid "Change the master password..."
+msgstr "Alterar a senha mestra..."
+
+# Sửa máy chủ này
+msgid "Change the server's settings"
+msgstr "Alterar as configurações do servidor"
+
+# Hãy chọn UTF-8 trong menu định dạng rồi lưu lại.
+msgid "Choose UTF-8 in the format menu and save again."
+msgstr "Escolha UTF-8 no menu de formato e salve novamente."
+
+# Chọn thư mục...
+msgid "Choose a folder..."
+msgstr "Escolher uma pasta..."
+
+# Chọn một máy chủ bên trái, hoặc thêm máy mới.
+msgid "Choose a server on the left, or add a new one."
+msgstr "Escolha um servidor à esquerda ou adicione um novo."
+
+# Chọn hết đang hiện
+msgid "Choose all shown"
+msgstr "Selecionar todos os exibidos"
+
+# Hãy chọn ổ khác. Ghi vào chính ổ đang cứu có thể đè mất file bạn cần.
+msgid "Choose another drive. Writing to the drive being recovered could destroy the files you want back."
+msgstr "Escolha outra unidade. Gravar na unidade em recuperação pode destruir os arquivos que você quer de volta."
+
+# Hãy chọn ít nhất một loại file.
+msgid "Choose at least one kind of file."
+msgstr "Escolha pelo menos um tipo de arquivo."
+
+# Hãy chọn chỗ lưu trước.
+msgid "Choose where to save first."
+msgstr "Escolha primeiro onde salvar."
+
+# Đã chọn:
+msgid "Chosen:"
+msgstr "Selecionados:"
+
+# Dọn dẹp
+msgid "Clean up"
+msgstr "Limpeza"
+
+# Xoá nội dung
+msgid "Clear the cells"
+msgstr "Limpar as células"
+
+# Bỏ lọc cột này
+msgid "Clear this filter"
+msgstr "Limpar este filtro"
+
+# Bấm vào một file để xem trước nội dung.
+msgid "Click a file to see what is inside before saving."
+msgstr "Clique em um arquivo para ver o conteúdo antes de salvar."
+
+# Đóng mọi kết nối?
+msgid "Close all connections?"
+msgstr "Fechar todas as conexões?"
+
+# Đóng kết nối này?
+msgid "Close this connection?"
+msgstr "Fechar esta conexão?"
+
+# Dấu phẩy  ,
+msgid "Comma  ,"
+msgstr "Vírgula  ,"
+
+# Lệnh còn đang chạy ở đó có thể bị dừng.
+msgid "Commands still running there may be stopped."
+msgstr "Os comandos ainda em execução lá podem ser interrompidos."
+
+# Nén dữ liệu (cho mạng chậm)
+msgid "Compress (for slow networks)"
+msgstr "Compactar (para redes lentas)"
+
+# Nén lại cho vừa
+msgid "Compress until it fits"
+msgstr "Comprimir até caber"
+
+# Nối
+msgid "Connect"
+msgstr "Conectar"
+
+# Nối lại
+msgid "Connect again"
+msgstr "Conectar novamente"
+
+# Kiểu kết nối
+msgid "Connection"
+msgstr "Conexão"
+
+# Có chứa
+msgid "Contains"
+msgstr "Contém"
+
+# Chép dạng JSON
+msgid "Copy as JSON"
+msgstr "Copiar como JSON"
+
+# Chép dạng Markdown
+msgid "Copy as Markdown"
+msgstr "Copiar como Markdown"
+
+# Chọn chữ là chép luôn, như PuTTY
+msgid "Copy as soon as text is selected, as in PuTTY"
+msgstr "Copiar assim que o texto for selecionado, como no PuTTY"
+
+# Hãy chép những file này ra máy này trước, rồi mới lên máy chủ.
+msgid "Copy these files to this computer first, then to the server."
+msgstr "Copie estes arquivos primeiro para este computador e depois para o servidor."
+
+# Không nối được tới
+msgid "Could not connect to"
+msgstr "Não foi possível conectar a"
+
+# Không mở được cổng
+msgid "Could not open port"
+msgstr "Não foi possível abrir a porta"
+
+# Đếm
+msgid "Count"
+msgstr "Contar"
+
+# Chia thành nhiều phần, giữ chất lượng
+msgid "Cut into parts, same quality"
+msgstr "Dividir em partes, mesma qualidade"
+
+# Dữ liệu, chẵn lẻ, dừng
+msgid "Data, parity, stop"
+msgstr "Dados, paridade, parada"
+
+# Quét sâu
+msgid "Deep scan"
+msgstr "Varredura profunda"
+
+# Quét sâu tìm file đã xoá: nhận ra file theo nội dung.
+msgid "Deep scan for deleted files: recognizes them by their content."
+msgstr "Varredura profunda de arquivos excluídos: reconhece-os pelo conteúdo."
+
+# Xoá trên máy chủ
+msgid "Delete from the server"
+msgstr "Excluir do servidor"
+
+# Xoá cột
+msgid "Delete the columns"
+msgstr "Excluir as colunas"
+
+# Xoá dòng trống
+msgid "Delete the empty rows"
+msgstr "Excluir as linhas vazias"
+
+# Xoá dòng
+msgid "Delete the rows"
+msgstr "Excluir as linhas"
+
+# Xoá máy chủ này khỏi danh sách?
+msgid "Delete this server from the list?"
+msgstr "Excluir este servidor da lista?"
+
+# Bỏ đi
+msgid "Discard them"
+msgstr "Descartar"
+
+# Ngắt
+msgid "Disconnect"
+msgstr "Desconectar"
+
+# Ảnh đĩa
+msgid "Disk images"
+msgstr "Imagens de disco"
+
+# Không nối
+msgid "Do not connect"
+msgstr "Não conectar"
+
+# Không chứa
+msgid "Does not contain"
+msgstr "Não contém"
+
+# Xong, xuống dưới hoặc sang phải
+msgid "Done, go down or right"
+msgstr "Concluir, ir para baixo ou para a direita"
+
+# Bấm đúp vào ô hoặc nhấn F2 để sửa
+msgid "Double-click a cell or press F2 to edit it"
+msgstr "Clique duas vezes em uma célula ou pressione F2 para editá-la"
+
+# Nhân đôi dòng
+msgid "Duplicate the rows"
+msgstr "Duplicar as linhas"
+
+# Nhân đôi tab
+msgid "Duplicate the tab"
+msgstr "Duplicar a guia"
+
+# Mỗi dòng sẽ chạy ngay như một lệnh trên máy chủ.
+msgid "Each line runs at once as a command on the server."
+msgstr "Cada linha é executada imediatamente como um comando no servidor."
+
+# Sửa bảng CSV
+msgid "Edit a CSV table"
+msgstr "Editar uma tabela CSV"
+
+# Sửa ô
+msgid "Edit the cell"
+msgstr "Editar a célula"
+
+# Sửa bảng
+msgid "Edit the table"
+msgstr "Editar a tabela"
+
+# Hoặc máy chủ vừa được cài lại, hoặc có người đứng giữa để đọc mật khẩu của bạn. Hãy hỏi chủ máy chủ trước khi tiếp tục.
+msgid "Either the server was installed again, or someone is standing between you and it to read your password. Ask its owner before going on."
+msgstr "Ou o servidor foi reinstalado, ou alguém está entre você e ele para ler sua senha. Pergunte ao dono do servidor antes de continuar."
+
+# Bị mã hoá
+msgid "Encrypted"
+msgstr "Criptografado"
+
+# Hãy nhập một số hoặc ngày.
+msgid "Enter a number or a date."
+msgstr "Digite um número ou uma data."
+
+# Mọi loại PhotoRec biết
+msgid "Every type PhotoRec knows"
+msgstr "Todos os tipos que o PhotoRec conhece"
+
+# Người khác
+msgid "Everyone else"
+msgstr "Outros"
+
+# Mọi thứ, cả mật khẩu, đi qua mạng mà không mã hoá.
+msgid "Everything, the password too, crosses the network unencrypted."
+msgstr "Tudo, inclusive a senha, passa pela rede sem criptografia."
+
+# Excel chỉ chứa được 1.048.576 dòng.
+msgid "Excel holds at most 1,048,576 rows."
+msgstr "O Excel comporta no máximo 1.048.576 linhas."
+
+# Xuất các dòng đang thấy
+msgid "Export the visible rows"
+msgstr "Exportar as linhas visíveis"
+
+# FTP (không mã hoá)
+msgid "FTP (not encrypted)"
+msgstr "FTP (sem criptografia)"
+
+# FTP qua TLS (có mã hoá)
+msgid "FTP over TLS (encrypted)"
+msgstr "FTP sobre TLS (criptografado)"
+
+# FTP qua TLS, kiểu cũ (cổng 990)
+msgid "FTP over TLS, old style (port 990)"
+msgstr "FTP sobre TLS, modo antigo (porta 990)"
+
+# Đang lấy
+msgid "Fetching"
+msgstr "Baixando"
+
+# Những file đã lưu vẫn còn.
+msgid "Files already saved are kept."
+msgstr "Os arquivos já salvos são mantidos."
+
+# File được xếp vào thư mục theo loại. Tên là số vì tên cũ không còn.
+msgid "Files are sorted into folders by type. The names are numbers because the old names are gone."
+msgstr "Os arquivos são separados em pastas por tipo. Os nomes são números porque os nomes antigos se perderam."
+
+# Số file đã thấy:
+msgid "Files found:"
+msgstr "Arquivos encontrados:"
+
+# File trên máy chủ này
+msgid "Files on this server"
+msgstr "Arquivos neste servidor"
+
+# Số file đã lưu:
+msgid "Files saved:"
+msgstr "Arquivos salvos:"
+
+# Chép xuống dưới
+msgid "Fill down"
+msgstr "Preencher para baixo"
+
+# Ô có chữ
+msgid "Filled cells"
+msgstr "Células preenchidas"
+
+# Lọc...
+msgid "Filter..."
+msgstr "Filtrar..."
+
+# Tìm giá trị
+msgid "Find a value"
+msgstr "Encontrar um valor"
+
+# Tìm và thay
+msgid "Find and replace"
+msgstr "Encontrar e substituir"
+
+# Tìm, tiếp, lùi
+msgid "Find, next, previous"
+msgstr "Encontrar, próximo, anterior"
+
+# Xong. Số file đã thấy:
+msgid "Finished. Files found:"
+msgstr "Concluído. Arquivos encontrados:"
+
+# Lần đầu nối tới máy chủ này
+msgid "First time connecting to this server"
+msgstr "Primeira conexão com este servidor"
+
+# Vừa độ rộng
+msgid "Fit the width"
+msgstr "Ajustar à largura"
+
+# Điều khiển luồng
+msgid "Flow control"
+msgstr "Controle de fluxo"
+
+# Hợp với Telegram, dưới 2 GB hoặc 4 GB...
+msgid "For Telegram, under 2 GB or 4 GB..."
+msgstr "Para o Telegram, menos de 2 GB ou 4 GB..."
+
+# Xoá các dòng đã trôi
+msgid "Forget the lines above"
+msgstr "Limpar as linhas acima"
+
+# Đi qua máy
+msgid "Go through"
+msgstr "Passar por"
+
+# Tới dòng
+msgid "Go to row"
+msgstr "Ir para a linha"
+
+# Tới dòng...
+msgid "Go to row..."
+msgstr "Ir para a linha..."
+
+# Còn nguyên
+msgid "Good"
+msgstr "Intacto"
+
+# Nhóm
+msgid "Group"
+msgstr "Grupo"
+
+# Ẩn file không cứu được
+msgid "Hide files that are lost"
+msgstr "Ocultar arquivos perdidos"
+
+# Ổ lớn mất vài giờ. PhotoRec nhận ra file theo nội dung, kể cả sau khi format. Không còn tên cũ.
+msgid "Hours on a big drive. PhotoRec recognizes files by their content, also after formatting. Names are lost."
+msgstr "Leva horas em uma unidade grande. O PhotoRec reconhece os arquivos pelo conteúdo, mesmo após a formatação. Os nomes se perdem."
+
+# Tôi biết lý do, tin khoá mới
+msgid "I know why, trust the new key"
+msgstr "Eu sei o motivo, confiar na nova chave"
+
+# Nếu chủ máy chủ có cho bạn dấu vân tay, hãy so xem có giống không. Từ lần sau ứng dụng tự so.
+msgid "If the server's owner gave you a fingerprint, check that it is the same. From next time the app compares it by itself."
+msgstr "Se o dono do servidor lhe deu uma impressão digital, confira se é a mesma. Da próxima vez, o aplicativo compara sozinho."
+
+# Lấy từ PuTTY
+msgid "Import from PuTTY"
+msgstr "Importar do PuTTY"
+
+# Thêm cột bên trái
+msgid "Insert columns to the left"
+msgstr "Inserir colunas à esquerda"
+
+# Thêm cột bên phải
+msgid "Insert columns to the right"
+msgstr "Inserir colunas à direita"
+
+# Thêm dòng phía trên
+msgid "Insert rows above"
+msgstr "Inserir linhas acima"
+
+# Thêm dòng phía dưới
+msgid "Insert rows below"
+msgstr "Inserir linhas abaixo"
+
+# Thêm, xoá dòng
+msgid "Insert, delete rows"
+msgstr "Inserir, excluir linhas"
+
+# Trống
+msgid "Is empty"
+msgstr "Está vazio"
+
+# Đúng bằng
+msgid "Is exactly"
+msgstr "É exatamente"
+
+# Không trống
+msgid "Is not empty"
+msgstr "Não está vazio"
+
+# Trên máy chủ đã có sẵn.
+msgid "It already exists on the server."
+msgstr "Já existe no servidor."
+
+# Mỗi lần mở ứng dụng và cần tới tài khoản sẽ hỏi. Không ai lấy lại giúp bạn được.
+msgid "It is asked each time the app first needs the accounts. Nobody can recover it for you."
+msgstr "Ela é pedida sempre que o aplicativo precisa das contas pela primeira vez. Ninguém pode recuperá-la para você."
+
+# Dấu vân tay khoá của nó
+msgid "Its key fingerprint"
+msgstr "Impressão digital da chave"
+
+# Cố định các cột tới đây
+msgid "Keep the columns up to here in view"
+msgstr "Congelar as colunas até aqui"
+
+# Giữ kết nối
+msgid "Keep the connection alive"
+msgstr "Manter a conexão ativa"
+
+# Giữ cấu trúc thư mục
+msgid "Keep the folders"
+msgstr "Manter as pastas"
+
+# File khoá
+msgid "Key file"
+msgstr "Arquivo de chave"
+
+# Phím tắt
+msgid "Keyboard shortcuts"
+msgstr "Atalhos de teclado"
+
+# Lớn nhất
+msgid "Largest"
+msgstr "Maior"
+
+# Nhỏ hơn, trước
+msgid "Less than, before"
+msgstr "Menor que, antes de"
+
+# Bỏ cố định cột
+msgid "Let all columns scroll"
+msgstr "Descongelar as colunas"
+
+# Cỡ chữ
+msgid "Letter size"
+msgstr "Tamanho da letra"
+
+# Số dòng giữ để cuộn lại
+msgid "Lines kept for scrolling back"
+msgstr "Linhas guardadas para rolar de volta"
+
+# Ổ trong máy
+msgid "Local drive"
+msgstr "Unidade local"
+
+# Tìm lại
+msgid "Look again"
+msgstr "Procurar novamente"
+
+# Mất
+msgid "Lost"
+msgstr "Perda de"
+
+# Nhiều máy chủ nhỏ tự làm chứng chỉ. Chỉ tiếp tục nếu bạn biết máy chủ này.
+msgid "Many small servers make their own certificate. Continue only if you know this server."
+msgstr "Muitos servidores pequenos criam o próprio certificado. Continue somente se você conhece este servidor."
+
+# Mật khẩu chính
+msgid "Master password"
+msgstr "Senha mestra"
+
+# Cài đặt SSH khác
+msgid "More SSH settings"
+msgstr "Mais configurações de SSH"
+
+# Lớn hơn, sau
+msgid "More than, after"
+msgstr "Maior que, depois de"
+
+# Dời sang trái
+msgid "Move left"
+msgstr "Mover para a esquerda"
+
+# Dời sang phải
+msgid "Move right"
+msgstr "Mover para a direita"
+
+# Dời dòng hoặc cột
+msgid "Move the rows or columns"
+msgstr "Mover as linhas ou colunas"
+
+# Tên hoặc thư mục
+msgid "Name or folder"
+msgstr "Nome ou pasta"
+
+# Xuống dòng trong ô
+msgid "New line inside the cell"
+msgstr "Nova linha dentro da célula"
+
+# Mật khẩu mới
+msgid "New password"
+msgstr "Nova senha"
+
+# Bảng mới
+msgid "New table"
+msgstr "Nova tabela"
+
+# Sau
+msgid "Next"
+msgstr "Próximo"
+
+# Loại file này không xem trước được.
+msgid "No preview for this type of file."
+msgstr "Não há pré-visualização para este tipo de arquivo."
+
+# Không thấy cổng nối tiếp nào.
+msgid "No serial port found."
+msgstr "Nenhuma porta serial encontrada."
+
+# Chưa lưu máy chủ nào.
+msgid "No servers saved yet."
+msgstr "Nenhum servidor salvo ainda."
+
+# Chưa nối tới máy chủ nào.
+msgid "Not connected to any server."
+msgstr "Não conectado a nenhum servidor."
+
+# Không đủ chỗ trống:
+msgid "Not enough free space:"
+msgstr "Espaço livre insuficiente:"
+
+# Không lưu được:
+msgid "Not saved:"
+msgstr "Não salvos:"
+
+# Ghi chú
+msgid "Note"
+msgstr "Observação"
+
+# Cột này không có gì để tách
+msgid "Nothing to split in this column"
+msgstr "Nada para dividir nesta coluna"
+
+# Thiết bị đời cũ: cho phép mã hoá yếu
+msgid "Old device: allow weak encryption"
+msgstr "Dispositivo antigo: permitir criptografia fraca"
+
+# Gõ lại lần nữa
+msgid "Once more"
+msgstr "Digite novamente"
+
+# Một trong các giá trị
+msgid "One of these values"
+msgstr "Um destes valores"
+
+# Chỉ máy chủ SSH mới có cửa sổ dòng lệnh.
+msgid "Only SSH servers have a terminal."
+msgstr "Somente servidores SSH têm terminal."
+
+# Chỉ lần này
+msgid "Only this time"
+msgstr "Só desta vez"
+
+# Mở thư mục
+msgid "Open folder"
+msgstr "Abrir pasta"
+
+# Đã bị ghi đè
+msgid "Overwritten"
+msgstr "Sobrescrito"
+
+# Chủ sở hữu
+msgid "Owner"
+msgstr "Proprietário"
+
+# Cụm mật khẩu của khoá
+msgid "Passphrase of the key"
+msgstr "Frase secreta da chave"
+
+# Dán nhiều dòng?
+msgid "Paste several lines?"
+msgstr "Colar várias linhas?"
+
+# Quyền truy cập
+msgid "Permissions"
+msgstr "Permissões"
+
+# Quyền truy cập...
+msgid "Permissions..."
+msgstr "Permissões..."
+
+# PhotoRec
+msgid "PhotoRec"
+msgstr "PhotoRec"
+
+# PhotoRec đang đọc ổ đĩa.
+msgid "PhotoRec is reading the drive."
+msgstr "O PhotoRec está lendo a unidade."
+
+# Cổng
+msgid "Port"
+msgstr "Porta"
+
+# Các cổng của máy này dẫn qua máy chủ
+msgid "Ports of this computer that lead through the server"
+msgstr "Portas deste computador que passam pelo servidor"
+
+# Bấm Enter để nối lại.
+msgid "Press Enter to connect again."
+msgstr "Pressione Enter para conectar novamente."
+
+# Trước
+msgid "Previous"
+msgstr "Anterior"
+
+# Bảo vệ
+msgid "Protection"
+msgstr "Proteção"
+
+# PuTTY không có phiên nào mà ở đây chưa có.
+msgid "PuTTY has no sessions that are not here yet."
+msgstr "O PuTTY não tem sessões que ainda não estejam aqui."
+
+# Cất file cũ sang bên và lập danh sách mới
+msgid "Put the old file aside and start a new list"
+msgstr "Guardar o arquivo antigo à parte e começar uma nova lista"
+
+# Nối nhanh
+msgid "Quick connect"
+msgstr "Conexão rápida"
+
+# Quét nhanh
+msgid "Quick scan"
+msgstr "Varredura rápida"
+
+# Ngoặc kép quanh mọi ô
+msgid "Quotes around every cell"
+msgstr "Aspas em todas as células"
+
+# TCP thô (không mã hoá)
+msgid "Raw TCP (not encrypted)"
+msgstr "TCP bruto (sem criptografia)"
+
+# Đã đọc:
+msgid "Read so far:"
+msgstr "Lido até agora:"
+
+# Đọc lại file bằng
+msgid "Read the file again with"
+msgstr "Ler o arquivo novamente com"
+
+# Đang đọc danh mục file của ổ đĩa...
+msgid "Reading the list of files of the drive..."
+msgstr "Lendo a lista de arquivos da unidade..."
+
+# Cần quyền quản trị để đọc thẳng ổ đĩa này.
+msgid "Reading this drive directly needs administrator permission."
+msgstr "Ler esta unidade diretamente exige permissão de administrador."
+
+# Lý do
+msgid "Reason"
+msgstr "Motivo"
+
+# Khôi phục file đã xoá
+msgid "Recover deleted files"
+msgstr "Recuperar arquivos excluídos"
+
+# Khôi phục file đã xoá - Ctrl-Alt-Kit
+msgid "Recover deleted files - Ctrl-Alt-Kit"
+msgstr "Recuperar arquivos excluídos - Ctrl-Alt-Kit"
+
+# File khôi phục
+msgid "Recovered files"
+msgstr "Arquivos recuperados"
+
+# Nhớ lại (lưu có mã hoá)
+msgid "Remember it (stored encrypted)"
+msgstr "Lembrar (guardada com criptografia)"
+
+# Ổ tháo rời
+msgid "Removable drive"
+msgstr "Unidade removível"
+
+# Bỏ dòng trùng
+msgid "Remove duplicate rows"
+msgstr "Remover linhas duplicadas"
+
+# Bỏ khoảng trắng thừa
+msgid "Remove extra spaces"
+msgstr "Remover espaços extras"
+
+# Bỏ mật khẩu chính
+msgid "Remove the master password"
+msgstr "Remover a senha mestra"
+
+# Đổi tên cột
+msgid "Rename the column"
+msgstr "Renomear a coluna"
+
+# Đổi tên cột...
+msgid "Rename the column..."
+msgstr "Renomear a coluna..."
+
+# Thay hết
+msgid "Replace all"
+msgstr "Substituir tudo"
+
+# Chỉ thay trong vùng chọn
+msgid "Replace in the selection only"
+msgstr "Substituir somente na seleção"
+
+# Thay bằng
+msgid "Replace with"
+msgstr "Substituir por"
+
+# Bấm chuột phải là dán, như PuTTY
+msgid "Right click pastes, as in PuTTY"
+msgstr "Clique direito cola, como no PuTTY"
+
+# Dòng
+msgid "Row"
+msgstr "Linha"
+
+# Dòng
+msgid "Rows"
+msgstr "Linhas"
+
+# Chạy lệnh này
+msgid "Run this command"
+msgstr "Executar este comando"
+
+# SSH / SFTP (có mã hoá)
+msgid "SSH / SFTP (encrypted)"
+msgstr "SSH / SFTP (criptografado)"
+
+# Hãy lưu hoặc hoàn tác chỗ đã sửa trước khi đọc lại file.
+msgid "Save or undo your changes before reading the file again."
+msgstr "Salve ou desfaça suas alterações antes de ler o arquivo novamente."
+
+# Ghi đè lên
+msgid "Save over it"
+msgstr "Salvar por cima"
+
+# Lưu chỗ đã sửa?
+msgid "Save the changes?"
+msgstr "Salvar as alterações?"
+
+# Ghi lại vào file...
+msgid "Save the output to a file..."
+msgstr "Salvar a saída em um arquivo..."
+
+# Lưu vào
+msgid "Save to"
+msgstr "Salvar em"
+
+# Lưu vào...
+msgid "Save to..."
+msgstr "Salvar em..."
+
+# Lưu bằng
+msgid "Save with"
+msgstr "Salvar com"
+
+# Đang lưu...
+msgid "Saving..."
+msgstr "Salvando..."
+
+# Vài giây tới vài phút. Tìm file mới xoá, còn nguyên tên và thư mục. Nên thử trước.
+msgid "Seconds to minutes. Finds recently deleted files with their names and folders. Try this first."
+msgstr "De segundos a minutos. Encontra arquivos excluídos recentemente, com nomes e pastas. Tente esta primeiro."
+
+# Chọn tất cả
+msgid "Select all"
+msgstr "Selecionar tudo"
+
+# Chọn hết
+msgid "Select everything"
+msgstr "Selecionar tudo"
+
+# Chọn thêm ô
+msgid "Select more cells"
+msgstr "Selecionar mais células"
+
+# Chọn cả cột, cả dòng
+msgid "Select the column, the row"
+msgstr "Selecionar a coluna, a linha"
+
+# Dấu chấm phẩy  ;
+msgid "Semicolon  ;"
+msgstr "Ponto e vírgula  ;"
+
+# Gửi
+msgid "Send"
+msgstr "Enviar"
+
+# Gửi Ctrl+V cho máy chủ (dán bằng Shift+Insert)
+msgid "Send Ctrl+V to the server (paste with Shift+Insert)"
+msgstr "Enviar Ctrl+V ao servidor (cole com Shift+Insert)"
+
+# Gửi tín hiệu ngắt, dùng để vào bộ nạp của thiết bị
+msgid "Send a break signal, used to enter the boot loader of devices"
+msgstr "Enviar um sinal de break, usado para entrar no boot loader de dispositivos"
+
+# Gửi trả file vừa sửa?
+msgid "Send the changed file back?"
+msgstr "Enviar de volta o arquivo alterado?"
+
+# Đang gửi
+msgid "Sending"
+msgstr "Enviando"
+
+# Gửi bằng bot, tối đa 50 MB
+msgid "Sent by a bot, at most 50 MB"
+msgstr "Enviado por um bot, no máximo 50 MB"
+
+# Cổng nối tiếp (COM)
+msgid "Serial port (COM)"
+msgstr "Porta serial (COM)"
+
+# Máy chủ
+msgid "Server"
+msgstr "Servidor"
+
+# Địa chỉ máy chủ
+msgid "Server address"
+msgstr "Endereço do servidor"
+
+# Máy chủ
+msgid "Servers"
+msgstr "Servidores"
+
+# Máy chủ và tài khoản...
+msgid "Servers and accounts..."
+msgstr "Servidores e contas..."
+
+# Máy chủ không có Thùng rác. Những mục này không lấy lại được:
+msgid "Servers have no Recycle Bin. These cannot be brought back:"
+msgstr "Servidores não têm Lixeira. Estes itens não podem ser recuperados:"
+
+# Máy chủ, bảng tính, file bị mất
+msgid "Servers, tables and lost files"
+msgstr "Servidores, tabelas e arquivos perdidos"
+
+# Máy chủ: FTP, SFTP
+msgid "Servers: FTP, SFTP"
+msgstr "Servidores: FTP, SFTP"
+
+# Đã lấy số phiên:
+msgid "Sessions imported:"
+msgstr "Sessões importadas:"
+
+# Đặt
+msgid "Set"
+msgstr "Definir"
+
+# Đặt mật khẩu chính...
+msgid "Set a master password..."
+msgstr "Definir uma senha mestra..."
+
+# Hiện
+msgid "Show"
+msgstr "Mostrar"
+
+# Bỏ lọc
+msgid "Show all rows"
+msgstr "Mostrar todas as linhas"
+
+# Hiện trọn một dòng ở bên cạnh
+msgid "Show the whole row on the side"
+msgstr "Mostrar a linha inteira ao lado"
+
+# Hiện chữ đang gõ
+msgid "Show what I type"
+msgstr "Mostrar o que eu digito"
+
+# Đã thôi đăng nhập.
+msgid "Signing in was canceled."
+msgstr "O login foi cancelado."
+
+# Xếp tăng dần (A → Z)
+msgid "Sort A to Z, small to large"
+msgstr "Ordenar de A a Z, do menor ao maior"
+
+# Xếp giảm dần (Z → A)
+msgid "Sort Z to A, large to small"
+msgstr "Ordenar de Z a A, do maior ao menor"
+
+# Xếp tăng dần
+msgid "Sort ascending"
+msgstr "Ordem crescente"
+
+# Xếp giảm dần
+msgid "Sort descending"
+msgstr "Ordem decrescente"
+
+# Tách
+msgid "Split"
+msgstr "Dividir"
+
+# Tách thành nhiều cột
+msgid "Split into columns"
+msgstr "Dividir em colunas"
+
+# Tách thành nhiều cột...
+msgid "Split into columns..."
+msgstr "Dividir em colunas..."
+
+# Tách ở chỗ có chữ này:
+msgid "Split where this text appears:"
+msgstr "Dividir onde este texto aparece:"
+
+# Lập danh sách mới?
+msgid "Start a new list?"
+msgstr "Começar uma nova lista?"
+
+# Thư mục mở đầu
+msgid "Start folder"
+msgstr "Pasta inicial"
+
+# Tình trạng
+msgid "State"
+msgstr "Estado"
+
+# Đang còn nối:
+msgid "Still connected:"
+msgstr "Ainda conectados:"
+
+# Dừng và giữ file đã thấy
+msgid "Stop and keep what was found"
+msgstr "Parar e manter o que foi encontrado"
+
+# Thôi ghi lại
+msgid "Stop saving the output"
+msgstr "Parar de salvar a saída"
+
+# Ngừng dùng ổ bị mất file: mọi thứ ghi thêm vào đó đều có thể đè lên chúng. Công cụ này chỉ đọc ổ đó, không ghi gì.
+msgid "Stop using the drive that lost files: everything new written to it may replace them. This tool only reads that drive."
+msgstr "Pare de usar a unidade que perdeu os arquivos: tudo o que for gravado nela pode substituí-los. Esta ferramenta apenas lê a unidade."
+
+# Đã dừng. Số file đã thấy:
+msgid "Stopped. Files found:"
+msgstr "Parado. Arquivos encontrados:"
+
+# Tổng
+msgid "Sum"
+msgstr "Soma"
+
+# Dấu tab
+msgid "Tab"
+msgstr "Tabulação"
+
+# Bảng
+msgid "Table"
+msgstr "Tabela"
+
+# Bảng CSV - Ctrl-Alt-Kit
+msgid "Table - Ctrl-Alt-Kit"
+msgstr "Tabela - Ctrl-Alt-Kit"
+
+# Công cụ bảng tính...
+msgid "Table tools..."
+msgstr "Ferramentas de tabela..."
+
+# Bảng
+msgid "Tables"
+msgstr "Tabelas"
+
+# Telegram Premium, tối đa 4 GB
+msgid "Telegram Premium, at most 4 GB"
+msgstr "Telegram Premium, no máximo 4 GB"
+
+# Telegram thường, tối đa 2 GB
+msgid "Telegram, at most 2 GB"
+msgstr "Telegram, no máximo 2 GB"
+
+# Telnet (không mã hoá)
+msgid "Telnet (not encrypted)"
+msgstr "Telnet (sem criptografia)"
+
+# Dòng lệnh (SSH)
+msgid "Terminal (SSH)"
+msgstr "Terminal (SSH)"
+
+# Dòng lệnh - Ctrl-Alt-Kit
+msgid "Terminal - Ctrl-Alt-Kit"
+msgstr "Terminal - Ctrl-Alt-Kit"
+
+# Không đúng mật khẩu chính.
+msgid "That is not the master password."
+msgstr "Essa não é a senha mestra."
+
+# Cụm mật khẩu đó không mở được khoá.
+msgid "That passphrase does not open the key."
+msgstr "Essa frase secreta não abre a chave."
+
+# Mật khẩu đó không đúng.
+msgid "That password was not accepted."
+msgstr "Essa senha não foi aceita."
+
+# Tài khoản được mã hoá và chỉ mở được khi bạn đăng nhập máy này. Đặt mật khẩu chính thì người ngồi vào máy bạn cũng không mở được.
+msgid "The accounts are encrypted and open only while you are signed in to this computer. A master password protects them even from someone using your session."
+msgstr "As contas são criptografadas e só abrem enquanto você está conectado a este computador. Uma senha mestra as protege até de quem usar a sua sessão."
+
+# Tài khoản được mã hoá và chỉ mở được bằng mật khẩu chính của bạn.
+msgid "The accounts are encrypted and open only with your master password."
+msgstr "As contas são criptografadas e só abrem com a sua senha mestra."
+
+# Phần đầu của ổ này bị hỏng. Hãy dùng quét sâu.
+msgid "The boot sector of this drive is damaged. Use the deep scan."
+msgstr "O setor de inicialização desta unidade está danificado. Use a varredura profunda."
+
+# Đã ngắt kết nối.
+msgid "The connection is closed."
+msgstr "A conexão está encerrada."
+
+# Mất kết nối.
+msgid "The connection was lost."
+msgstr "A conexão foi perdida."
+
+# Đã ngừng nối vì máy chủ không được tin.
+msgid "The connection was stopped because the server is not trusted."
+msgstr "A conexão foi interrompida porque o servidor não é confiável."
+
+# Nội dung không giống loại file này, có lẽ đã bị ghi đè.
+msgid "The content does not look like this type of file. It was probably overwritten."
+msgstr "O conteúdo não parece ser deste tipo de arquivo. Provavelmente foi sobrescrito."
+
+# Quét sâu cần
+msgid "The deep scan needs"
+msgstr "A varredura profunda precisa de"
+
+# File về chưa đủ.
+msgid "The file arrived incomplete."
+msgstr "O arquivo chegou incompleto."
+
+# File đã đổi trên đĩa nên được đọc lại.
+msgid "The file changed on disk and was read again."
+msgstr "O arquivo mudou no disco e foi lido novamente."
+
+# File đã thay đổi
+msgid "The file has changed"
+msgstr "O arquivo foi alterado"
+
+# File trên máy chủ đang dở dang. Hãy gửi lại.
+msgid "The file on the server is now incomplete. Send it again."
+msgstr "O arquivo no servidor ficou incompleto. Envie-o novamente."
+
+# Bộ lọc đang giấu dòng đó.
+msgid "The filter hides that row."
+msgstr "O filtro está ocultando essa linha."
+
+# Bốn mục đầu làm trên các ô đang chọn.
+msgid "The first four act on the selected cells."
+msgstr "Os quatro primeiros agem nas células selecionadas."
+
+# Dòng đầu là tên cột
+msgid "The first row holds the column names"
+msgstr "A primeira linha contém os nomes das colunas"
+
+# Chìa khoá của kho tài khoản không có trong Keychain của máy này.
+msgid "The key of the saved accounts is not in the Keychain of this Mac."
+msgstr "A chave das contas salvas não está no Keychain deste Mac."
+
+# Đã bỏ mật khẩu chính.
+msgid "The master password is removed."
+msgstr "A senha mestra foi removida."
+
+# Đã đặt mật khẩu chính. Nếu quên thì không lấy lại được.
+msgid "The master password is set. It cannot be recovered if you forget it."
+msgstr "A senha mestra foi definida. Ela não pode ser recuperada se você a esquecer."
+
+# Dấu vân tay khoá mới
+msgid "The new key fingerprint"
+msgstr "Impressão digital da nova chave"
+
+# File cũ được giữ cạnh file mới, thêm đuôi .old.
+msgid "The old file is kept next to the new one with the ending .old."
+msgstr "O arquivo antigo fica ao lado do novo com a terminação .old."
+
+# Không đọc được biểu thức:
+msgid "The pattern cannot be read:"
+msgstr "Não foi possível ler o padrão:"
+
+# Kho tài khoản đang khoá
+msgid "The saved accounts are locked"
+msgstr "As contas salvas estão bloqueadas"
+
+# Kho tài khoản đang khoá.
+msgid "The saved accounts are locked."
+msgstr "As contas salvas estão bloqueadas."
+
+# Kho tài khoản này thuộc về tài khoản Windows hay máy khác nên không mở được ở đây.
+msgid "The saved accounts belong to another Windows account or computer and cannot be opened here."
+msgstr "As contas salvas pertencem a outra conta do Windows ou a outro computador e não podem ser abertas aqui."
+
+# Kho tài khoản thuộc về tài khoản Windows hay máy khác, hoặc file bị hỏng. Bạn vẫn nối nhanh được.
+msgid "The saved accounts belong to another Windows account or computer, or the file is damaged. You can still use quick connect."
+msgstr "As contas salvas pertencem a outra conta do Windows ou a outro computador, ou o arquivo está danificado. Você ainda pode usar a conexão rápida."
+
+# File kho tài khoản bị hỏng.
+msgid "The saved accounts file is damaged."
+msgstr "O arquivo das contas salvas está danificado."
+
+# Kho tài khoản do một phiên bản mới hơn ghi ra.
+msgid "The saved accounts were written by a newer version."
+msgstr "As contas salvas foram gravadas por uma versão mais recente."
+
+# Không lập được kết nối mã hoá.
+msgid "The secure connection could not be set up."
+msgstr "Não foi possível estabelecer a conexão segura."
+
+# Máy chủ đã ngắt kết nối.
+msgid "The server closed the connection."
+msgstr "O servidor encerrou a conexão."
+
+# Máy chủ không chấp nhận đăng nhập.
+msgid "The server did not accept the sign-in."
+msgstr "O servidor não aceitou o login."
+
+# Máy chủ nhận chưa đủ file.
+msgid "The server did not receive the whole file."
+msgstr "O servidor não recebeu o arquivo inteiro."
+
+# Máy chủ không cho mở dòng lệnh.
+msgid "The server does not allow a command line."
+msgstr "O servidor não permite linha de comando."
+
+# Máy chủ còn đang làm việc trước.
+msgid "The server is still busy with the last request."
+msgstr "O servidor ainda está ocupado com a última solicitação."
+
+# Máy chủ trung gian không còn trong danh sách.
+msgid "The server to go through is no longer saved."
+msgstr "O servidor intermediário não está mais salvo."
+
+# Các máy chủ trung gian nối vòng vào nhau.
+msgid "The servers to go through form a loop."
+msgstr "Os servidores intermediários formam um ciclo."
+
+# Bảng có chỗ sửa chưa lưu.
+msgid "The table has changes that are not saved yet."
+msgstr "A tabela tem alterações que ainda não foram salvas."
+
+# Không bao giờ xoá thư mục gốc của máy chủ.
+msgid "The top folder of a server is never deleted."
+msgstr "A pasta raiz de um servidor nunca é excluída."
+
+# Hai lần gõ chưa giống nhau.
+msgid "The two are not the same."
+msgstr "As duas não são iguais."
+
+# Không hiểu địa chỉ này.
+msgid "This address is not understood."
+msgstr "Não foi possível entender este endereço."
+
+# Kết nối này được mã hoá.
+msgid "This connection is encrypted."
+msgstr "Esta conexão é criptografada."
+
+# Kết nối này không mã hoá.
+msgid "This connection is not encrypted."
+msgstr "Esta conexão não é criptografada."
+
+# Ổ này không còn ghi đủ chỗ nằm của file, nên có phần có thể sai.
+msgid "This drive no longer records where the whole file was, so parts may be wrong."
+msgstr "Esta unidade não registra mais onde estava o arquivo inteiro, então algumas partes podem estar erradas."
+
+# File này trên 2 GB, quá lớn để sửa dạng bảng.
+msgid "This file is over 2 GB, too large to edit as a table."
+msgstr "Este arquivo tem mais de 2 GB, grande demais para editar como tabela."
+
+# Đây là ổ SSD tự xoá sạch dữ liệu đã bỏ. File xoá từ vài phút trước thường đã mất hẳn.
+msgid "This is an SSD that wipes deleted data by itself. Files deleted more than a few minutes ago are often gone for good."
+msgstr "Este é um SSD que apaga sozinho os dados excluídos. Arquivos excluídos há mais de alguns minutos geralmente se perderam de vez."
+
+# Không đọc được file khoá:
+msgid "This key file cannot be read:"
+msgstr "Não foi possível ler este arquivo de chave:"
+
+# Kiểu kết nối này không có dòng lệnh.
+msgid "This kind of connection has no command line."
+msgstr "Este tipo de conexão não tem linha de comando."
+
+# Kiểu kết nối này không có file để xem.
+msgid "This kind of connection has no files to show."
+msgstr "Este tipo de conexão não tem arquivos para mostrar."
+
+# Tên này không dùng được trên máy chủ.
+msgid "This name cannot be used on the server."
+msgstr "Este nome não pode ser usado no servidor."
+
+# Máy chủ này không đổi quyền được.
+msgid "This server cannot change permissions."
+msgstr "Este servidor não pode alterar permissões."
+
+# Máy chủ này không cho biết quyền.
+msgid "This server does not tell the permissions."
+msgstr "Este servidor não informa as permissões."
+
+# Máy chủ này không còn trong danh sách.
+msgid "This server is no longer in the list."
+msgstr "Este servidor não está mais na lista."
+
+# Máy chủ này cho gõ lệnh nhưng không cho xem file (chưa bật SFTP).
+msgid "This server lets you type commands but does not share files (SFTP is off)."
+msgstr "Este servidor permite digitar comandos, mas não compartilha arquivos (o SFTP está desativado)."
+
+# Chứng chỉ của máy chủ này không được tin cậy
+msgid "This server's certificate is not trusted"
+msgstr "O certificado deste servidor não é confiável"
+
+# Việc này làm với file trên máy này. Hãy chép về trước (F5).
+msgid "This works with files on this computer. Copy them here first (F5)."
+msgstr "Isto funciona com arquivos deste computador. Copie-os para cá primeiro (F5)."
+
+# Tới mép khối dữ liệu
+msgid "To the edge of the data"
+msgstr "Até a borda dos dados"
+
+# Quá nhiều thư mục lồng nhau.
+msgid "Too many folders inside each other."
+msgstr "Há pastas demais umas dentro das outras."
+
+# Tin và nhớ
+msgid "Trust and remember"
+msgstr "Confiar e lembrar"
+
+# Hãy gõ thư mục trên máy chủ, bắt đầu bằng /.
+msgid "Type a folder on the server, starting with /."
+msgstr "Digite uma pasta do servidor, começando com /."
+
+# Hãy gõ địa chỉ máy chủ trước.
+msgid "Type the server's address first."
+msgstr "Digite primeiro o endereço do servidor."
+
+# Hoàn tác, làm lại
+msgid "Undo, redo"
+msgstr "Desfazer, refazer"
+
+# Mở khoá
+msgid "Unlock"
+msgstr "Desbloquear"
+
+# Tên đăng nhập
+msgid "User name"
+msgstr "Nome de usuário"
+
+# Video
+msgid "Videos"
+msgstr "Vídeos"
+
+# Xem, sửa bảng...
+msgid "View and edit the table..."
+msgstr "Ver e editar a tabela..."
+
+# Cảnh báo: khoá của máy chủ đã thay đổi
+msgid "Warning: the server's key has changed"
+msgstr "Aviso: a chave do servidor mudou"
+
+# Cần tìm loại nào
+msgid "What to look for"
+msgstr "O que procurar"
+
+# Khi quá cỡ
+msgid "When it is too large"
+msgstr "Quando for grande demais"
+
+# Chỗ để file cứu được
+msgid "Where to put the recovered files"
+msgstr "Onde colocar os arquivos recuperados"
+
+# File bị mất nằm ở đâu?
+msgid "Where were the files?"
+msgstr "Onde estavam os arquivos?"
+
+# Khớp cả ô
+msgid "Whole cell"
+msgstr "Célula inteira"
+
+# Windows sẽ hỏi quyền quản trị, vì phải đọc thẳng từ ổ đĩa.
+msgid "Windows will ask for administrator permission, needed to read a drive directly."
+msgstr "O Windows pedirá permissão de administrador, necessária para ler uma unidade diretamente."
+
+# Ghi vào mọi ô đang chọn
+msgid "Write into every selected cell"
+msgstr "Escrever em todas as células selecionadas"
+
+# Sai mật khẩu chính.
+msgid "Wrong master password."
+msgstr "Senha mestra incorreta."
+
+# Sai cụm mật khẩu của khoá.
+msgid "Wrong passphrase for the key."
+msgstr "Frase secreta da chave incorreta."
+
+# Bạn vừa lưu bản sao của file này. Gửi đi sẽ thay bản trên máy chủ.
+msgid "You saved your copy of this file. Sending it replaces the one on the server."
+msgstr "Você salvou sua cópia deste arquivo. Enviá-la substitui a que está no servidor."
+
+# đã hợp với Telegram sẵn rồi
+msgid "already right for Telegram"
+msgstr "já está adequado para o Telegram"
+
+# ô đã đổi
+msgid "cells changed"
+msgstr "células alteradas"
+
+# cột đã thêm
+msgid "columns added"
+msgstr "colunas adicionadas"
+
+# nối thẳng
+msgid "connect directly"
+msgstr "conectar diretamente"
+
+# file đã xoá
+msgid "deleted files found"
+msgstr "arquivos excluídos encontrados"
+
+# dòng trống đã xoá
+msgid "empty rows deleted"
+msgstr "linhas vazias excluídas"
+
+# trống: proxy SOCKS5
+msgid "empty: SOCKS5 proxy"
+msgstr "vazio: proxy SOCKS5"
+
+# trống: hỏi lúc nối
+msgid "empty: ask when connecting"
+msgstr "vazio: perguntar ao conectar"
+
+# trống: mở shell
+msgid "empty: open the shell"
+msgstr "vazio: abrir o shell"
+
+# đã thấy:
+msgid "found:"
+msgstr "encontrados:"
+
+# còn trống:
+msgid "free:"
+msgstr "livre:"
+
+# không có chữ
+msgid "has no letter"
+msgstr "não tem a letra"
+
+# ở dòng
+msgid "in row"
+msgstr "na linha"
+
+# ô khớp
+msgid "matching cells"
+msgstr "células correspondentes"
+
+# không có
+msgid "none"
+msgstr "nenhum"
+
+# đọc
+msgid "read"
+msgstr "ler"
+
+# chạy hoặc vào
+msgid "run or enter"
+msgstr "executar ou entrar"
+
+# đang hiện:
+msgid "shown:"
+msgstr "exibidos:"
+
+# máy chủ không trả lời kịp
+msgid "the server did not answer in time"
+msgstr "o servidor não respondeu a tempo"
+
+# không rõ định dạng
+msgid "unknown format"
+msgstr "formato desconhecido"
+
+# ghi
+msgid "write"
+msgstr "gravar"
+
+# Windows gỡ menu quá lâu.
+msgid "Windows is taking too long to remove the menu."
+msgstr "O Windows está demorando demais para remover o menu."

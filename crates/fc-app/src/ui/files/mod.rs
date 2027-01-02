@@ -2,11 +2,13 @@
 
 mod jobs;
 mod pane;
+mod remote;
 mod search;
 mod sync;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
@@ -25,6 +27,8 @@ use serde::{Deserialize, Serialize};
 use super::editor::canvas::Icons;
 use super::home::launch_with;
 use super::paste::PasteKey;
+use super::remote::accounts::{self, Wants};
+use super::remote::Accounts;
 use super::tools::{finished, open, work};
 use super::viewer::thumbs::Thumbs;
 use super::viewer::view::{View, clean_inside, extract_one};
@@ -33,7 +37,7 @@ use super::{FAILURE, SUCCESS, file_name, fonts, primary_button, show_in_folder};
 use crate::launch::{composed, is_video, launch};
 use crate::selection::{Asked, open_command};
 use jobs::Job;
-use pane::{Happened, Order, Pane, Place};
+use pane::{Dragged, Happened, Order, Pane, Place};
 
 /// Cách bày, được nhớ lại cho lần sau.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -102,6 +106,14 @@ pub enum Command {
     Sizes,
     Sort(Order),
     Go(PathBuf),
+    /// Tới ổ đĩa hay thư mục trên máy này, dù đang ở đâu.
+    Drive(PathBuf),
+    /// Danh sách máy chủ.
+    Servers,
+    Connect(String),
+    Disconnect,
+    /// Quyền đọc, ghi, chạy của file trên máy chủ.
+    Permissions,
     Terminal,
     Explorer,
     #[cfg(windows)]
@@ -116,10 +128,15 @@ pub enum Command {
 enum Source {
     Files(Vec<PathBuf>),
     Archive { file: PathBuf, members: Vec<Vec<String>>, password: String },
+    Remote { server: String, items: Vec<Item> },
 }
 
 enum Dialog {
-    Transfer { source: Source, moving: bool, target: String, count: usize },
+    /// `to`: máy chủ nhận, nếu không phải máy này.
+    Transfer { source: Source, moving: bool, target: String, count: usize, to: Option<String> },
+    Servers(accounts::Editor),
+    /// Tạo thư mục, đổi tên, xoá, đổi quyền trên máy chủ.
+    Remote(remote::Dialog),
     NewFolder(String),
     Delete { paths: Vec<PathBuf>, forever: bool },
     Rename { path: PathBuf, text: String },
@@ -146,6 +163,14 @@ fn home() -> PathBuf {
 /// Thư mục gần nhất còn tồn tại.
 fn existing(path: &Path) -> PathBuf {
     path.ancestors().find(|p| p.is_dir()).map_or_else(home, Path::to_owned)
+}
+
+/// "server:mã" của tài khoản đã lưu, hoặc "sftp://ai@đâu/thư mục".
+fn address(accounts: &Accounts, text: &str) -> Option<String> {
+    if !text.starts_with("server:") && !(text.contains("://") && fc_remote::Server::parse(text).is_some_and(|s| s.protocol.has_files())) {
+        return None;
+    }
+    accounts.from_link(text)
 }
 
 struct Manager {
@@ -175,6 +200,10 @@ struct Manager {
     allow_close: bool,
     title: String,
     asked: Asked,
+    accounts: Arc<Accounts>,
+    /// Việc ngắn trên máy chủ: tạo thư mục, đổi tên, xem quyền.
+    small: Option<JoinHandle<Result<remote::Small>>>,
+    edits: Arc<Mutex<Vec<remote::Edited>>>,
 }
 
 fn item_button(ui: &mut egui::Ui, text: &str, key: &str) -> bool {
@@ -188,7 +217,7 @@ fn item_button(ui: &mut egui::Ui, text: &str, key: &str) -> bool {
 /// Menu chuột phải của một khung.
 fn context_menu(ui: &mut egui::Ui, pane: &Pane) -> Option<Command> {
     let chosen = pane.here().chosen();
-    let real = pane.folder().is_some();
+    let (real, far) = (pane.folder().is_some(), pane.server().is_some());
     let mut command = None;
     let mut entry = |ui: &mut egui::Ui, text: &str, key: &str, value: Command| {
         if item_button(ui, text, key) {
@@ -198,6 +227,9 @@ fn context_menu(ui: &mut egui::Ui, pane: &Pane) -> Option<Command> {
     if !chosen.is_empty() {
         entry(ui, tr("Open", "Mở"), "Enter", Command::Open);
         entry(ui, tr("View", "Xem"), "F3", Command::View);
+        if far {
+            entry(ui, tr("Edit", "Sửa"), "F4", Command::Edit);
+        }
         if real {
             entry(ui, tr("Edit", "Sửa"), "F4", Command::Edit);
             let files: Vec<PathBuf> = chosen.iter().map(|i| i.path.clone()).collect();
@@ -205,6 +237,13 @@ fn context_menu(ui: &mut egui::Ui, pane: &Pane) -> Option<Command> {
         }
         ui.separator();
         entry(ui, tr("Copy to the other side", "Chép sang khung kia"), "F5", Command::Copy);
+        if far {
+            entry(ui, tr("Move to the other side", "Chuyển sang khung kia"), "F6", Command::Move);
+            entry(ui, tr("Rename", "Đổi tên"), "F2", Command::Rename);
+            entry(ui, tr("Permissions...", "Quyền truy cập..."), "", Command::Permissions);
+            entry(ui, tr("Delete for good", "Xoá hẳn"), "F8", Command::Delete);
+            entry(ui, tr("Copy as path", "Chép đường dẫn"), "", Command::CopyPaths);
+        }
         if real {
             entry(ui, tr("Move to the other side", "Chuyển sang khung kia"), "F6", Command::Move);
             entry(ui, tr("Rename", "Đổi tên"), "F2", Command::Rename);
@@ -214,6 +253,12 @@ fn context_menu(ui: &mut egui::Ui, pane: &Pane) -> Option<Command> {
             entry(ui, tr("Cut", "Cắt"), "Ctrl+X", Command::CutToClipboard);
             entry(ui, tr("Copy as path", "Chép đường dẫn"), "", Command::CopyPaths);
         }
+    }
+    if far {
+        entry(ui, tr("Paste", "Dán"), "Ctrl+V", Command::Paste);
+        entry(ui, tr("New folder", "Thư mục mới"), "F7", Command::NewFolder);
+        entry(ui, tr("Open a terminal here", "Mở cửa sổ dòng lệnh ở đây"), "", Command::Terminal);
+        entry(ui, tr("Disconnect", "Ngắt"), "", Command::Disconnect);
     }
     if real {
         entry(ui, tr("Paste", "Dán"), "Ctrl+V", Command::Paste);
@@ -232,16 +277,22 @@ impl Manager {
         let text = look_path().and_then(|p| std::fs::read_to_string(p).ok());
         let mut look: Look = text.and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
         look.split = look.split.clamp(0.15, 0.85);
+        let accounts = Accounts::open(context);
         let fallback = look.tabs.clone();
         let mut panes = [0, 1].map(|side| {
             let mut places = fallback[side].clone();
-            places.iter_mut().for_each(|p| *p = Place::Folder(existing(&p.path())));
+            // Máy chủ thì không tự nối lại: nó có thể hỏi mật khẩu ngay khi vừa mở cửa sổ.
+            places.iter_mut().for_each(|p| *p = Place::Folder(if matches!(p, Place::Remote { .. }) { home() } else { existing(&p.path()) }));
             if places.is_empty() {
                 places.push(Place::Folder(home()));
             }
-            Pane::new(context, places, look.active[side], look.order, look.reversed)
+            Pane::new(context, places, look.active[side], look.order, look.reversed, &accounts)
         });
         for (pane, place) in panes.iter_mut().zip(places) {
+            if let Some(server) = place.to_str().and_then(|p| address(&accounts, p)) {
+                pane.tab().go(context, Place::Remote { server, path: String::new() }, None);
+                continue;
+            }
             let (folder, file) = if place.is_dir() { (place, None) } else { (existing(&place), Some(place).filter(|p| p.exists())) };
             if let Some(file) = &file {
                 pane.tab().select(file);
@@ -271,6 +322,9 @@ impl Manager {
             allow_close: false,
             title: String::new(),
             asked: Asked::new(context),
+            accounts,
+            small: None,
+            edits: Arc::default(),
         }
     }
 
@@ -306,6 +360,10 @@ impl Manager {
     /// Đường dẫn của những mục được chọn; `None` và báo lỗi nếu đang ở trong file nén.
     fn chosen_paths(&mut self) -> Option<Vec<PathBuf>> {
         if self.pane().folder().is_none() {
+            if self.pane().server().is_some() {
+                self.tell(tr("This works with files on this computer. Copy them here first (F5).", "Việc này làm với file trên máy này. Hãy chép về trước (F5)."), true);
+                return None;
+            }
             self.tell(tr("Files inside an archive cannot be changed here. Copy them out first (F5).", "Không sửa được file ngay trong file nén. Hãy chép ra trước (F5)."), true);
             return None;
         }
@@ -330,6 +388,7 @@ impl Manager {
                 self.pane().tab().go(context, Place::Archive { file, inside }, None);
             }
             Place::Archive { .. } => self.extract_to_view(context, &item),
+            Place::Remote { .. } => {}
             Place::Folder(_) if item.folder => self.pane().tab().go(context, Place::Folder(item.path), None),
             // Sách EPUB, CBZ cũng là file nén nhưng người ta muốn đọc chứ không muốn mở ruột ra.
             Place::Folder(_) if by_name(&item.path) == Some(Kind::Archive) => self.pane().tab().go(context, Place::Archive { file: item.path, inside: Vec::new() }, None),
@@ -345,10 +404,11 @@ impl Manager {
         }
     }
 
-    fn transfer(&mut self, moving: bool, given: Option<Vec<PathBuf>>, into: Option<PathBuf>) {
+    fn transfer(&mut self, context: &egui::Context, moving: bool, given: Option<Source>, into: Option<Place>) {
         let tab = self.panes[self.active].here();
         let source = match (&tab.place, given) {
-            (_, Some(files)) => Source::Files(transfer::outermost(&files)),
+            (_, Some(source)) => source,
+            (Place::Remote { server, .. }, None) => Source::Remote { server: server.clone(), items: tab.chosen() },
             (Place::Folder(_), None) => Source::Files(tab.chosen().into_iter().map(|i| i.path).collect()),
             (Place::Archive { file, .. }, None) => {
                 if moving {
@@ -361,11 +421,22 @@ impl Manager {
         let count = match &source {
             Source::Files(files) => files.len(),
             Source::Archive { members, .. } => members.len(),
+            Source::Remote { items, .. } => items.len(),
         };
         if count == 0 {
             return;
         }
-        let Some(folder) = into.or_else(|| self.other().folder().map(Path::to_owned)) else {
+        let place = into.unwrap_or_else(|| self.other().here().place.clone());
+        if let Place::Remote { server, path } = place {
+            if matches!(source, Source::Archive { .. }) {
+                self.start_remote(context, source, moving, "/", count, Some(server));
+                return;
+            }
+            let target = format!("{}/", path.trim_end_matches('/'));
+            self.dialog = Some(Dialog::Transfer { source, moving, target, count, to: Some(server) });
+            return;
+        }
+        let Place::Folder(folder) = place else {
             self.tell(tr("Files cannot be put into an archive here. Use Pack instead.", "Không bỏ được file vào file nén ở đây. Hãy dùng Nén."), true);
             return;
         };
@@ -374,23 +445,17 @@ impl Manager {
         if !target.ends_with(end) {
             target += end;
         }
-        self.dialog = Some(Dialog::Transfer { source, moving, target, count });
+        self.dialog = Some(Dialog::Transfer { source, moving, target, count, to: None });
     }
 
     /// Hiểu đường dẫn đích: kết thúc bằng dấu gạch, hoặc là thư mục có sẵn, thì là thư mục; còn lại là tên mới của một mục.
-    fn start_transfer(&mut self, context: &egui::Context, source: Source, moving: bool, target: &str, count: usize) {
+    fn start_transfer(&mut self, context: &egui::Context, source: Source, moving: bool, target: &str, count: usize, to: Option<String>) {
         let target = target.trim().trim_matches('"');
-        let base = self.pane().folder().map(Path::to_owned).unwrap_or_default();
-        let path = base.join(target);
-        if target.is_empty() || !path.is_absolute() {
-            self.tell(tr("Type the target folder.", "Hãy gõ thư mục đích."), true);
+        if to.is_some() || matches!(source, Source::Remote { .. }) {
+            self.start_remote(context, source, moving, target, count, to);
             return;
         }
-        let folder = target.ends_with(['\\', '/']) || count > 1 || path.is_dir();
-        let (folder, name) = match (folder, path.parent()) {
-            (false, Some(parent)) => (parent.to_owned(), path.file_name().map(|n| n.to_string_lossy().into_owned())),
-            _ => (path, None),
-        };
+        let Some((folder, name)) = self.local_target(target, count) else { return };
         let verb = if moving { tr("Moving to", "Đang chuyển tới") } else { tr("Copying to", "Đang chép tới") };
         let title = format!("{verb} {}", folder.display());
         self.pane().tab().clear_marks();
@@ -401,7 +466,23 @@ impl Manager {
             Source::Files(files) if moving => fc_files::move_to(&files, &folder, name.as_deref(), progress, ask),
             Source::Files(files) => fc_files::copy(&files, &folder, name.as_deref(), progress, ask),
             Source::Archive { file, members, password } => extract(&file, &members, &password, &folder, progress, ask),
+            Source::Remote { .. } => transfer::Report::default(),
         });
+    }
+
+    /// Thư mục đích trên máy này, và tên mới nếu chỉ chép một mục.
+    fn local_target(&mut self, target: &str, count: usize) -> Option<(PathBuf, Option<String>)> {
+        let base = self.pane().folder().map(Path::to_owned).unwrap_or_default();
+        let path = base.join(target);
+        if target.is_empty() || !path.is_absolute() {
+            self.tell(tr("Type the target folder.", "Hãy gõ thư mục đích."), true);
+            return None;
+        }
+        let folder = target.ends_with(['\\', '/']) || count > 1 || path.is_dir();
+        Some(match (folder, path.parent()) {
+            (false, Some(parent)) => (parent.to_owned(), path.file_name().map(|n| n.to_string_lossy().into_owned())),
+            _ => (path, None),
+        })
     }
 
     fn paste(&mut self, context: &egui::Context) {
@@ -420,10 +501,13 @@ impl Manager {
         }
         let moving = !self.cut.is_empty() && self.cut == files;
         self.cut.clear();
-        self.start_transfer(context, Source::Files(files), moving, &format!("{}{}", folder.display(), std::path::MAIN_SEPARATOR), 2);
+        self.start_transfer(context, Source::Files(files), moving, &format!("{}{}", folder.display(), std::path::MAIN_SEPARATOR), 2, None);
     }
 
     fn run(&mut self, context: &egui::Context, command: Command) {
+        if self.run_remote(context, &command) {
+            return;
+        }
         match command {
             Command::Open => self.open(context),
             Command::View => {
@@ -456,8 +540,8 @@ impl Manager {
                     self.report(result);
                 }
             }
-            Command::Copy => self.transfer(false, None, None),
-            Command::Move => self.transfer(true, None, None),
+            Command::Copy => self.transfer(context, false, None, None),
+            Command::Move => self.transfer(context, true, None, None),
             Command::Into(_) => {}
             Command::NewFolder => {
                 if self.pane().folder().is_some() {
@@ -506,7 +590,7 @@ impl Manager {
                         let stem = file.file_stem().unwrap_or_default().to_string_lossy().into_owned();
                         let Some(folder) = self.other().folder().map(|f| f.join(stem)) else { return };
                         let target = format!("{}{}", folder.display(), std::path::MAIN_SEPARATOR);
-                        self.dialog = Some(Dialog::Transfer { source: Source::Archive { file, members: Vec::new(), password: String::new() }, moving: false, target, count: 2 });
+                        self.dialog = Some(Dialog::Transfer { source: Source::Archive { file, members: Vec::new(), password: String::new() }, moving: false, target, count: 2, to: None });
                     }
                     (Some(_), true) => self.report(launch_with(&["--tool", "unpack"], &archives)),
                     _ => self.tell(tr("Choose an archive first.", "Hãy chọn một file nén trước."), true),
@@ -570,6 +654,11 @@ impl Manager {
                 tab.arrange(hidden);
             }
             Command::Go(path) => self.go(context, path),
+            Command::Drive(path) => self.pane().tab().go(context, Place::Folder(path), None),
+            Command::Servers => self.dialog = Some(Dialog::Servers(accounts::Editor::new(&self.accounts, Wants::Files))),
+            Command::Connect(server) => self.connect(context, server),
+            Command::Disconnect => self.disconnect(context),
+            Command::Permissions => {}
             Command::Terminal => {
                 if let Some(folder) = self.pane().folder().map(Path::to_owned) {
                     self.report(open_terminal(&folder));
@@ -599,6 +688,10 @@ impl Manager {
     fn go(&mut self, context: &egui::Context, path: PathBuf) {
         // Đường dẫn gõ vào có thể chứa biến như %APPDATA%.
         let text = path.display().to_string();
+        if let Some(server) = address(&self.accounts, &text) {
+            self.connect(context, server);
+            return;
+        }
         let expanded = text.split('%').enumerate().map(|(i, part)| if i % 2 == 1 { std::env::var(part).unwrap_or_else(|_| format!("%{part}%")) } else { part.to_owned() }).collect::<String>();
         let path = if text.matches('%').count() % 2 == 0 { PathBuf::from(expanded) } else { path };
         // Các phần của đường dẫn bên trong một file nén.
@@ -638,7 +731,7 @@ impl Manager {
             (alt, Key::F5, Command::Pack),
             (alt, Key::F9, Command::Unpack),
             (alt, Key::F7, Command::Search),
-            (command, Key::F, Command::Search),
+            (command, Key::F, Command::Servers),
             (alt, Key::ArrowLeft, Command::Back),
             (alt, Key::ArrowRight, Command::Forward),
             (alt, Key::ArrowUp, Command::Up),
@@ -698,6 +791,7 @@ impl Manager {
         if let Some(Ok(drives)) = finished(&mut self.finding) {
             self.drives = drives;
         }
+        self.poll_remote(context);
         match finished(&mut self.opening) {
             Some(Ok(path)) => self.report(launch([Path::new("--view"), &path])),
             Some(Err(error)) => self.report(Err(error)),
@@ -781,6 +875,21 @@ impl Manager {
                 entry(ui, tr("Show in Explorer", "Hiện trong Explorer"), "", Command::Explorer);
                 entry(ui, tr("Refresh", "Làm mới"), "Ctrl+R", Command::Refresh);
             });
+            ui.menu_button(tr("Servers", "Máy chủ"), |ui| {
+                entry(ui, tr("Servers and accounts...", "Máy chủ và tài khoản..."), "Ctrl+F", Command::Servers);
+                let far = self.panes[self.active].server().is_some();
+                if far {
+                    entry(ui, tr("Permissions...", "Quyền truy cập..."), "", Command::Permissions);
+                    entry(ui, tr("Disconnect", "Ngắt"), "", Command::Disconnect);
+                }
+                let saved: Vec<_> = self.accounts.saved().into_iter().filter(|s| s.protocol.has_files()).collect();
+                if !saved.is_empty() {
+                    ui.separator();
+                }
+                for server in saved.into_iter().take(20) {
+                    entry(ui, &server.title(), "", Command::Connect(server.id.clone()));
+                }
+            });
             ui.menu_button(tr("View", "Xem"), |ui| {
                 let (mut thumbnails, mut hidden) = (self.look.thumbnails, self.look.hidden);
                 if ui.checkbox(&mut thumbnails, format!("{}  (Ctrl+Shift+F1)", tr("Thumbnails", "Ảnh thu nhỏ"))).clicked() {
@@ -806,7 +915,7 @@ impl Manager {
                 for (index, folder) in self.look.favorites.iter().enumerate() {
                     ui.horizontal(|ui| {
                         if ui.button(folder.display().to_string()).clicked() {
-                            command.set(Some(Command::Go(folder.clone())));
+                            command.set(Some(Command::Drive(folder.clone())));
                             ui.close_menu();
                         }
                         if ui.small_button("×").on_hover_text(tr("Remove from the list", "Bỏ khỏi danh sách")).clicked() {
@@ -977,6 +1086,14 @@ impl Manager {
                 }
                 return;
             }
+            Dialog::Servers(editor) => {
+                match editor.show(context, &self.accounts) {
+                    Some(accounts::Chosen::Connect(server)) => self.connect(context, server),
+                    Some(accounts::Chosen::Close) => {}
+                    None => self.dialog = Some(dialog),
+                }
+                return;
+            }
             Dialog::Sync(sync) => {
                 match sync.show(context) {
                     Some(sync::Done::Start(work)) => {
@@ -990,6 +1107,13 @@ impl Manager {
             }
             _ => {}
         }
+        let mut dialog = match dialog {
+            Dialog::Remote(inside) => {
+                self.dialog = self.remote_dialog(context, inside).map(Dialog::Remote);
+                return;
+            }
+            dialog => dialog,
+        };
         let (mut accept, mut cancel) = (false, context.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)));
         let enter = context.input(|i| i.key_pressed(Key::Enter));
         egui::Modal::new(egui::Id::new("dialog")).show(context, |ui| {
@@ -1032,14 +1156,16 @@ impl Manager {
                 }
             };
             match &mut dialog {
-                Dialog::Transfer { source, target, count, .. } => {
+                Dialog::Transfer { source, target, count, to, .. } => {
                     match source {
                         Source::Files(files) => name_list(ui, &mut files.iter().map(|f| file_name(f)), *count),
                         Source::Archive { file, members, .. } if members.is_empty() => name_list(ui, &mut std::iter::once(file_name(file)), 1),
                         Source::Archive { members, .. } => name_list(ui, &mut members.iter().filter_map(|m| m.last().cloned()), *count),
+                        Source::Remote { items, .. } => name_list(ui, &mut items.iter().map(|i| i.name.clone()), *count),
                     }
                     ui.add_space(4.0);
-                    ui.label(tr("To", "Tới"));
+                    let server = to.as_ref().map(|id| format!(" {}", self.accounts.title(id))).unwrap_or_default();
+                    ui.label(format!("{}{server}", tr("To", "Tới")));
                     field(ui, target, false);
                 }
                 Dialog::NewFolder(text) => {
@@ -1088,7 +1214,7 @@ impl Manager {
             return;
         }
         match dialog {
-            Dialog::Transfer { source, moving, target, count } => self.start_transfer(context, source, moving, &target, count),
+            Dialog::Transfer { source, moving, target, count, to } => self.start_transfer(context, source, moving, &target, count, to),
             Dialog::NewFolder(text) => {
                 let Some(folder) = self.pane().folder().map(Path::to_owned) else { return };
                 match fc_files::create_folder(&folder, &text) {
@@ -1115,6 +1241,7 @@ impl Manager {
                 self.start(context, tr("Deleting", "Đang xoá").to_owned(), move |progress, _| fc_files::delete(&paths, forever, progress));
             }
             Dialog::Busy => {
+                self.accounts.close();
                 self.jobs.iter_mut().for_each(Job::stop);
                 self.jobs.clear();
                 self.allow_close = true;
@@ -1145,15 +1272,23 @@ impl Manager {
 }
 
 #[cfg(windows)]
-fn edit_text(path: &Path) -> Result<()> {
+fn edit_plain(path: &Path) -> Result<()> {
     std::process::Command::new("notepad.exe").arg(path).spawn()?;
     Ok(())
 }
 
 #[cfg(not(windows))]
-fn edit_text(path: &Path) -> Result<()> {
+fn edit_plain(path: &Path) -> Result<()> {
     std::process::Command::new("/usr/bin/open").arg("-t").arg(path).spawn()?;
     Ok(())
+}
+
+/// Bảng CSV có trình sửa riêng, còn lại mở bằng trình sửa chữ của máy.
+fn edit_text(path: &Path) -> Result<()> {
+    if matches!(fc_model::paths::extension_of(path).as_str(), "csv" | "tsv" | "tab") {
+        return launch([Path::new("--table"), path]);
+    }
+    edit_plain(path)
 }
 
 /// Windows Terminal nếu có, không thì PowerShell.
@@ -1191,6 +1326,7 @@ fn key_list(ui: &mut egui::Ui) {
         ("Shift+Delete", tr("Delete for good", "Xoá hẳn")),
         ("Alt+F5  Alt+F9", tr("Pack, unpack", "Nén, giải nén")),
         ("Alt+F7", tr("Find files", "Tìm file")),
+        ("Ctrl+F", tr("Servers: FTP, SFTP", "Máy chủ: FTP, SFTP")),
         ("Alt+←  Alt+→", tr("Back, forward", "Lùi, tới")),
         ("Ctrl+T  Ctrl+W", tr("New tab, close the tab", "Tab mới, đóng tab")),
         ("Ctrl+L", tr("Type a path", "Gõ đường dẫn")),
@@ -1223,20 +1359,16 @@ impl eframe::App for Manager {
         }
         let dropped: Vec<PathBuf> = context.input(|i| i.raw.dropped_files.iter().filter_map(|f| f.path.as_deref().map(composed)).collect());
         if !dropped.is_empty() {
-            let into = self.pane().folder().map(Path::to_owned);
-            self.transfer(false, Some(dropped), into);
+            let into = self.pane().here().place.clone();
+            self.transfer(context, false, Some(Source::Files(transfer::outermost(&dropped))), Some(into));
         }
-        let asking = self.jobs.iter().any(|j| j.question.is_some());
+        let asking = self.accounts.is_asking() || self.jobs.iter().any(|j| j.question.is_some());
         // Tab là của trình này chứ không phải để egui chuyển giữa các nút.
         let list = egui::Id::new("list");
         let idle = self.dialog.is_none() && !asking;
         let typing = context.memory(|m| m.focused().is_some_and(|f| f != list));
         if idle && !typing {
-            context.memory_mut(|m| {
-                m.interested_in_focus(list, egui::LayerId::background());
-                m.request_focus(list);
-                m.set_focus_lock_filter(list, egui::EventFilter { tab: true, horizontal_arrows: true, vertical_arrows: true, escape: true });
-            });
+            super::hold_keys(context, list);
         }
         let keys = idle && !typing && !context.memory(|m| m.any_popup_open());
         if keys {
@@ -1283,13 +1415,18 @@ impl eframe::App for Manager {
             }
         });
         for (side, happened) in happened.into_iter().enumerate() {
-            if let Some(files) = happened.dropped {
+            if let Some(Dragged { from, items }) = happened.dropped {
+                let here = &self.panes[side].here().place;
                 let into = match happened.command {
-                    Some(Command::Into(folder)) => Some(folder),
-                    _ => self.panes[side].folder().map(Path::to_owned),
+                    Some(Command::Into(folder)) => here.at(&folder),
+                    _ => here.clone(),
+                };
+                let source = match from {
+                    Place::Remote { server, .. } => Source::Remote { server, items },
+                    _ => Source::Files(items.into_iter().map(|i| i.path).collect()),
                 };
                 let moving = context.input(|i| i.modifiers.shift);
-                self.transfer(moving, Some(files), into);
+                self.transfer(context, moving, Some(source), Some(into));
                 continue;
             }
             if happened.focused || happened.command.is_some() {
@@ -1297,10 +1434,10 @@ impl eframe::App for Manager {
             }
             command = happened.command.or(command);
         }
-        if let Some(dragged) = egui::DragAndDrop::payload::<pane::Dragged>(context) {
+        if let Some(dragged) = egui::DragAndDrop::payload::<Dragged>(context) {
             if let Some(at) = context.pointer_latest_pos() {
-                let text = match &dragged.0[..] {
-                    [one] => file_name(one),
+                let text = match &dragged.items[..] {
+                    [one] => one.name.clone(),
                     many => format!("{} {}", many.len(), tr("items", "mục")),
                 };
                 let painter = context.layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::new("dragged")));
@@ -1310,7 +1447,7 @@ impl eframe::App for Manager {
         if let Some(command) = command {
             self.run(context, command);
         }
-        if !self.question(context) {
+        if !self.accounts.clone().show(context) && !self.question(context) {
             self.dialogs(context);
         }
         self.look.tabs = [0, 1].map(|i| self.panes[i].tabs.iter().map(|t| t.place.clone()).collect());
@@ -1322,6 +1459,7 @@ impl eframe::App for Manager {
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        self.accounts.close();
         self.jobs.iter_mut().for_each(Job::stop);
     }
 }

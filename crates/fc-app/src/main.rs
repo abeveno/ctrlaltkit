@@ -116,7 +116,11 @@ fn main() -> ExitCode {
         }
         Action::Command { files, ask } => ui::command::run(files.into_iter().map(absolute).collect(), ask),
         Action::View(files) => ui::viewer::run(files.into_iter().map(absolute).collect()),
+        Action::Table(file) => ui::sheet::run(file.map(absolute)),
         Action::Files(places) => ui::files::run(places.into_iter().map(absolute).collect()),
+        #[cfg(windows)]
+        Action::Recover { source, deep } => ui::recover::run(source, deep),
+        Action::Ssh(link) => ui::terminal::run(link),
         Action::EditVideo(file) => ui::video::run(absolute(file)),
         Action::Cut { files, segments, mode, merge } if options.no_window => report_files(cut_without_window(&files[0], segments, mode, merge)),
         Action::Cut { files, segments, .. } => ui::cutter::run(files.into_iter().chain(segments).map(absolute).collect()),
@@ -233,6 +237,10 @@ fn main() -> ExitCode {
 
 /// Cửa sổ nhận file có thể đang chạy ở thư mục khác.
 fn absolute(path: std::path::PathBuf) -> std::path::PathBuf {
+    // Địa chỉ máy chủ cho trình quản lý file, không phải đường dẫn.
+    if path.to_str().is_some_and(|p| p.starts_with("server:") || p.contains("://")) {
+        return path;
+    }
     std::path::absolute(&path).unwrap_or(path)
 }
 

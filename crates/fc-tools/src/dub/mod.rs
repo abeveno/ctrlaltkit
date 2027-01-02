@@ -500,7 +500,8 @@ mod tests {
         let of = |tool: &str, changes: &[(&str, &str)]| {
             let fields = fields(tool, &[]);
             let mut values = Values::defaults(&fields);
-            changes.iter().for_each(|(k, v)| values.set(&fields, k, v).unwrap());
+            // Đặt thẳng: danh sách tiếng được đưa ra tuỳ máy đã tải giọng nào và giao diện tiếng gì.
+            changes.iter().for_each(|(k, v)| drop(values.0.insert((*k).into(), (*v).into())));
             components(tool, &values)
         };
         assert_eq!(of("translate", &[("language", "en")]), ["tinyasr-en", "translate"]);

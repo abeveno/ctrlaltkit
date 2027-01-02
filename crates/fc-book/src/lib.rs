@@ -23,7 +23,7 @@ use std::path::Path;
 
 use anyhow::{Context, Result};
 
-pub use encoding::{composed, decode, east_asian_name};
+pub use encoding::{local_encoding, composed, decode, east_asian_name};
 pub use model::{latin_language, Book, Chapter, Entry, Meta, Resource, parse_internal};
 pub use spoken::{Paragraph, Section};
 

@@ -19,6 +19,9 @@ mod names {
     pub const INDIC: &str = "Nirmala.ttc";
     pub const BURMESE: &str = "mmrtext.ttf";
     pub const ETHIOPIC: &str = "ebrima.ttf";
+    /// Font đều chữ cho cửa sổ dòng lệnh, và số thứ tự bản đậm trong file của nó.
+    pub const FIXED: &str = "consola.ttf";
+    pub const FIXED_BOLD: (&str, u32) = ("consolab.ttf", 0);
     pub const TIBETAN: &str = "himalaya.ttf";
     /// Trong ba file này, font thứ hai là bản "UI", có đường chân chữ khớp với Segoe UI.
     pub const SECOND: &[&str] = &[JAPANESE, SIMPLIFIED, TRADITIONAL];
@@ -35,6 +38,8 @@ mod names {
     pub const TRADITIONAL: &str = "STHeiti Light.ttc";
     pub const THAI: &str = "ThonburiUI.ttc";
     pub const INDIC: &str = "Kohinoor.ttc";
+    pub const FIXED: &str = "Menlo.ttc";
+    pub const FIXED_BOLD: (&str, u32) = ("Menlo.ttc", 1);
     pub const SECOND: &[&str] = &[];
 }
 
@@ -45,12 +50,18 @@ pub fn bold() -> FontFamily {
     FontFamily::Name("bold".into())
 }
 
+/// Họ font đều chữ nét đậm; chỉ có trong cửa sổ dùng `install_for_terminal`.
+pub fn fixed_bold() -> FontFamily {
+    FontFamily::Name("fixed-bold".into())
+}
+
 pub struct Fonts {
     definitions: FontDefinitions,
     /// Theo thứ tự đã nạp; font không có trên máy cũng nằm đây để khỏi tìm lại.
     loaded: Vec<&'static str>,
     language: Option<&'static str>,
     bold: bool,
+    terminal: bool,
 }
 
 #[cfg(windows)]
@@ -98,7 +109,7 @@ fn language_font(language: Language) -> Option<&'static str> {
 
 impl Fonts {
     pub fn install(context: &egui::Context) -> Self {
-        let mut fonts = Fonts { definitions: FontDefinitions::default(), loaded: Vec::new(), language: language_font(lang::current()), bold: false };
+        let mut fonts = Fonts { definitions: FontDefinitions::default(), loaded: Vec::new(), language: language_font(lang::current()), bold: false, terminal: false };
         fonts.load(MAIN);
         if let Some(name) = fonts.language {
             fonts.load(name);
@@ -114,6 +125,20 @@ impl Fonts {
         // Không đi qua `load`: font đậm chỉ dùng cho họ riêng của nó.
         if let Some(data) = read(BOLD) {
             fonts.definitions.font_data.insert(BOLD.to_owned(), Arc::new(FontData::from_owned(data)));
+        }
+        fonts.apply(context);
+        fonts
+    }
+
+    pub fn install_for_terminal(context: &egui::Context) -> Self {
+        let mut fonts = Fonts::install(context);
+        fonts.terminal = true;
+        for (key, name, index) in [("fixed", FIXED, 0), ("fixed-bold", FIXED_BOLD.0, FIXED_BOLD.1)] {
+            if let Some(data) = read(name) {
+                let mut data = FontData::from_owned(data);
+                data.index = index;
+                fonts.definitions.font_data.insert(key.to_owned(), Arc::new(data));
+            }
         }
         fonts.apply(context);
         fonts
@@ -149,6 +174,13 @@ impl Fonts {
                 list.insert(0, BOLD.to_owned());
             }
             families.insert(bold(), list);
+        }
+        if self.terminal {
+            let list = families[&FontFamily::Monospace].clone();
+            for (key, family) in [("fixed", FontFamily::Monospace), ("fixed-bold", fixed_bold())] {
+                let first = self.definitions.font_data.contains_key(key).then(|| key.to_owned());
+                families.insert(family, first.into_iter().chain(list.clone()).collect());
+            }
         }
         self.definitions.families = families;
         context.set_fonts(self.definitions.clone());

@@ -203,7 +203,7 @@ struct Viewer {
 }
 
 /// Một mục menu kèm phím tắt viết ở bên phải.
-fn item(ui: &mut egui::Ui, enabled: bool, text: &str, key: &str) -> bool {
+pub fn item(ui: &mut egui::Ui, enabled: bool, text: &str, key: &str) -> bool {
     let clicked = ui.add_enabled(enabled, egui::Button::new(text).shortcut_text(key)).clicked();
     if clicked {
         ui.close_menu();
@@ -680,6 +680,10 @@ impl Viewer {
     /// Mở trong trình chỉnh sửa ảnh. Trình đó mở thẳng được vài định dạng; còn lại thì gửi ảnh đang thấy.
     fn edit_outside(&mut self) {
         let Some(path) = self.view.path.clone() else { return };
+        if matches!(self.view.body, Body::Table(_)) && matches!(fc_model::paths::extension_of(&path).as_str(), "csv" | "tsv" | "tab") {
+            self.report(launch([Path::new("--table"), &path]), "");
+            return;
+        }
         let plain = matches!(fc_model::paths::extension_of(&path).as_str(), "png" | "jpg" | "jpeg" | "webp" | "bmp" | "tif" | "tiff");
         let result = if plain && !self.view.is_changed() && matches!(self.view.body, Body::Picture(_)) {
             launch([Path::new("--edit"), &path])
@@ -716,6 +720,10 @@ impl Viewer {
                     self.view.path.as_deref().inspect(|p| self.open_elsewhere(p));
                 }
                 if item(ui, picture, tr("Open in the image editor", "Mở trong trình chỉnh sửa ảnh"), "E") {
+                    self.edit_outside();
+                }
+                let table = self.view.path.clone().filter(|p| matches!(fc_model::paths::extension_of(p).as_str(), "csv" | "tsv" | "tab"));
+                if item(ui, table.is_some(), tr("Edit the table", "Sửa bảng"), "E") {
                     self.edit_outside();
                 }
                 if item(ui, has, tr("Show in folder", "Mở thư mục"), "") {
@@ -933,6 +941,9 @@ impl Viewer {
                     self.edit_outside();
                 }
             });
+            if self.view.path.as_deref().is_some_and(|p| matches!(fc_model::paths::extension_of(p).as_str(), "csv" | "tsv" | "tab")) && ui.button(tr("Edit the table", "Sửa bảng")).clicked() {
+                self.edit_outside();
+            }
             if let Body::Pages(paper) = &mut self.view.body {
                 if paper.names.len() > 1 {
                     ui.separator();

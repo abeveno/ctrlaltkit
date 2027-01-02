@@ -44,7 +44,9 @@ O idioma segue o do Windows; mude em *Configurações > Aplicativo > Idioma*.
 | Vídeo | Converter, extrair o som para MP3, legendas\*, traduzir legendas\*, dublar\*, separar a voz\*, cortar silêncios, passar para vertical, comprimir até um tamanho |
 | Áudio | Converter, transcrever\*, reduzir ruído, normalizar o volume |
 | PDF, Word | Juntar, dividir, comprimir, OCR, ler em voz alta, audiolivro\*, ortografia |
-| Excel, CSV | Juntar, remover linhas repetidas, dividir por coluna, gráfico rápido |
+| Excel, CSV | Ver e editar CSV, juntar, remover linhas repetidas, dividir por coluna, gráfico rápido |
+| Servidores | FTP e SFTP no gerenciador de arquivos, terminal SSH no estilo do PuTTY; contas guardadas com criptografia |
+| Arquivos excluídos | Recuperar de unidades NTFS, FAT, exFAT e cartões de memória (Windows) |
 | Compactados | Extrair ZIP, RAR, 7Z, TAR, ISO e outros, também com senha |
 | Pastas | Achar arquivos duplicados, ver o que ocupa espaço, organizar |
 

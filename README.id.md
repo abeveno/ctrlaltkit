@@ -44,7 +44,9 @@ Bahasa aplikasi mengikuti Windows; ubah di *Pengaturan > Aplikasi > Bahasa*.
 | Video | Ubah format, ambil suara ke MP3, subtitle\*, terjemahkan subtitle\*, sulih suara\*, pisahkan vokal\*, buang jeda, jadikan vertikal, kompres ke ukuran tertentu |
 | Audio | Ubah format, transkrip\*, kurangi derau, ratakan volume |
 | PDF, Word | Gabung, pisah, kompres, OCR, bacakan, buku audio\* |
-| Excel, CSV | Gabung, hapus baris ganda, pisah per kolom, grafik cepat |
+| Excel, CSV | Lihat dan edit CSV, gabung, hapus baris ganda, pisah per kolom, grafik cepat |
+| Server | FTP dan SFTP di pengelola file, terminal SSH bergaya PuTTY; akun disimpan terenkripsi |
+| File terhapus | Pulihkan dari drive NTFS, FAT, exFAT dan kartu memori (Windows) |
 | Arsip | Ekstrak ZIP, RAR, 7Z, TAR, ISO, dan lainnya, juga yang berkata sandi |
 | Folder | Cari file ganda, lihat apa yang memakan ruang, rapikan file |
 

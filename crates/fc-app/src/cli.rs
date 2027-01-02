@@ -18,7 +18,11 @@ Usage:
                                                        open that part of the right-click menu at the mouse pointer
   CtrlAltKit.exe --settings                            edit presets
   CtrlAltKit.exe --view <files or folder>              open the viewer
+  CtrlAltKit.exe --table [file.csv]                    view and edit a CSV or TSV table
   CtrlAltKit.exe --files [left] [right]                open the two-pane file manager
+  CtrlAltKit.exe --files sftp://<user>@<host>          open a server in it (sftp, ftp, ftps, ftpes)
+  CtrlAltKit.exe --ssh [<user>@<host>]                 open a terminal on a server (ssh, telnet://, raw://)
+  CtrlAltKit.exe --recover [E: or disk image] [--deep] bring deleted files back
   CtrlAltKit.exe --capture                             show the capture toolbar
   CtrlAltKit.exe --capture-now <mode>                  capture once (region, object, active-window,
                                                      full-screen, scrolling, freehand, fixed, text...)
@@ -105,8 +109,15 @@ pub enum Action {
     /// Trả lại mọi loại file đã nhận, khi gỡ cài đặt.
     ForgetFileTypes,
     View(Vec<PathBuf>),
+    /// Sửa bảng CSV; không có file thì bắt đầu bảng trống.
+    Table(Option<PathBuf>),
     /// Thư mục (hoặc file cần chỉ vào) của khung trái và khung phải.
     Files(Vec<PathBuf>),
+    /// Cửa sổ dòng lệnh: "server:mã" của tài khoản đã lưu, địa chỉ, hoặc danh sách máy chủ.
+    Ssh(Option<String>),
+    /// Khôi phục file đã xoá; có ổ đĩa ("E:") hoặc file ảnh đĩa thì quét luôn.
+    #[cfg(windows)]
+    Recover { source: Option<PathBuf>, deep: bool },
     Convert { preset: String, files: Vec<PathBuf>, folder: Option<PathBuf> },
     ListPresets,
     Capture { background: bool },
@@ -158,6 +169,8 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
     let mut background = false;
     let mut start_at = None;
     let mut top_level = false;
+    #[cfg(windows)]
+    let mut deep = false;
     let mut segments = None;
     let mut output = None;
     let mut folder = None;
@@ -218,7 +231,13 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
             // Ghi lại kết quả để chương trình gọi nó đọc.
             "report" => report = Some(PathBuf::from(value()?)),
             "view" => action = Some(Action::View(Vec::new())),
+            "table" => action = Some(Action::Table(None)),
             "files" => action = Some(Action::Files(Vec::new())),
+            "ssh" => action = Some(Action::Ssh(None)),
+            #[cfg(windows)]
+            "recover" => action = Some(Action::Recover { source: None, deep: false }),
+            #[cfg(windows)]
+            "deep" => deep = true,
             "edit" | "edit-captured" => action = Some(Action::Edit { files: Vec::new(), captured: option == "edit-captured", title: String::new() }),
             "cut" => action = Some(Action::Cut { files: Vec::new(), segments: None, mode: cut_mode, merge: false }),
             "merge" => action = Some(Action::Merge { files: Vec::new(), output: None }),
@@ -276,7 +295,11 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
         (Some(Action::Menu { .. }), _) if files.is_empty() => bail!("no input file"),
         (Some(Action::Menu { group, .. }), _) => Action::Menu { group, files },
         (Some(Action::View(_)), _) => Action::View(files),
+        (Some(Action::Table(_)), _) => Action::Table(files.into_iter().next()),
         (Some(Action::Files(_)), _) => Action::Files(files),
+        #[cfg(windows)]
+        (Some(Action::Recover { .. }), _) => Action::Recover { source: files.into_iter().next(), deep },
+        (Some(Action::Ssh(_)), _) => Action::Ssh(files.into_iter().next().map(|f| f.to_string_lossy().into_owned())),
         (Some(Action::Rename(_)), _) => Action::Rename(files),
         (Some(Action::Edit { captured, .. }), _) => Action::Edit { files, captured, title },
         (Some(Action::Cut { .. }), _) if no_window && files.len() != 1 => bail!("--cut --no-window needs exactly one file"),
@@ -345,6 +368,12 @@ mod tests {
         assert_eq!(run(&["--menu", "tools", "a.wav"]).unwrap().action, Action::Menu { group: Group::Tools, files: vec!["a.wav".into()] });
         assert!(run(&["--menu", "tools"]).is_err() && run(&["--menu", "x", "a.wav"]).is_err());
         assert_eq!(run(&["--files"]).unwrap().action, Action::Files(vec![]));
+        assert_eq!(run(&["--table"]).unwrap().action, Action::Table(None));
+        assert_eq!(run(&["--table", "a.csv"]).unwrap().action, Action::Table(Some("a.csv".into())));
+        assert_eq!(run(&["--ssh"]).unwrap().action, Action::Ssh(None));
+        assert_eq!(run(&["--ssh", "a@b.vn"]).unwrap().action, Action::Ssh(Some("a@b.vn".into())));
+        #[cfg(windows)]
+        assert_eq!(run(&["--recover", "E:", "--deep"]).unwrap().action, Action::Recover { source: Some("E:".into()), deep: true });
         assert_eq!(run(&["--default-apps"]).unwrap().action, Action::DefaultApps);
         assert_eq!(run(&["--rename", "a.wav"]).unwrap().action, Action::Rename(vec!["a.wav".into()]));
         assert_eq!(run(&["--keep-awake", "Toggle"]).unwrap().action, Action::KeepAwake("toggle".into()));

@@ -15,6 +15,8 @@ use fc_model::paths::extension_of;
 use crate::output::{self, Draft, beside, readable_size, size_of};
 use crate::{Control, Field, Report, Values};
 
+mod telegram;
+
 pub fn fields(id: &str) -> Vec<Field> {
     match id {
         "extract-audio" => vec![
@@ -71,6 +73,7 @@ pub fn fields(id: &str) -> Vec<Field> {
             Field::choice("height", tr("Height", "Chiều cao"), &[("540", "540"), ("720", "720"), ("1080", "1080"), ("0", tr("Same", "Như gốc"))], "720"),
             Field::choice("codec", tr("Codec", "Kiểu nén"), &[("h264", "H.264 (.mp4)"), ("prores", "ProRes Proxy (.mov)"), ("dnxhr", "DNxHR LB (.mov)")], "h264"),
         ],
+        "telegram-video" => telegram::fields(),
         "compress-video" => vec![
             Field::number("size", tr("At most", "Tối đa"), (1.0, 4000.0, 1.0), "MB", 25.0),
             Field::choice(
@@ -102,6 +105,7 @@ pub fn run(id: &str, files: &[PathBuf], values: &Values, control: &Control) -> R
             "thumbnails" => job.thumbnails(&media),
             "proxy" => job.proxy(&media),
             "compress-video" => job.compress(&media),
+            "telegram-video" => job.telegram(&media),
             _ => job.denoise(&media),
         });
         control.check()?;
@@ -468,10 +472,16 @@ impl Job<'_> {
         if media.size as f64 <= limit && extension_of(&media.path) == "mp4" && video.codec == "h264" {
             return Ok(Report { notes: vec![format!("{name}: {} ({})", tr("already small enough", "đã đủ nhỏ"), readable_size(media.size))], ..Report::default() });
         }
+        self.squeeze(media, limit, self.values.text("height"), 128.0, beside(&media.path, &format!("_{}MB", self.values.number("size")), "mp4"))
+    }
+
+    /// Nén hai lượt cho vừa `limit` byte. `best_sound`: tốc độ tiếng cao nhất, kbit/s.
+    fn squeeze(&self, media: &Media, limit: f64, height_choice: &str, best_sound: f64, target: PathBuf) -> Result<Report> {
+        let video = media.video().context(tr("There is no picture.", "File không có hình."))?;
         let audio = media.audio().next();
         // Chừa 3% cho phần vỏ file.
         let total = limit * 8.0 * 0.97 / media.duration.max(0.1) / 1000.0;
-        let sound = if audio.is_none() { 0.0 } else { (total * 0.15).clamp(32.0, 128.0).round() };
+        let sound = if audio.is_none() { 0.0 } else { (total * 0.15).clamp(32.0, best_sound).round() };
         let picture = total - sound;
         if picture < 60.0 {
             bail!(
@@ -486,7 +496,7 @@ impl Job<'_> {
         let fps = media.fps().clamp(1.0, 30.0);
         // Dưới mức này H.264 bắt đầu vỡ khối; hạ cỡ hình thì đẹp hơn.
         let enough = |side: u32| picture * 1000.0 >= side as f64 * side as f64 * long * fps * 0.045;
-        let side = match self.values.text("height") {
+        let side = match height_choice {
             "auto" => [1080, 720, 540, 480, 360].into_iter().find(|s| enough(*s)).unwrap_or(240),
             chosen => chosen.parse().unwrap_or(720),
         }
@@ -503,7 +513,7 @@ impl Job<'_> {
         if media.fps() > 31.0 {
             filter += ",fps=30";
         }
-        let draft = Draft::new(beside(&media.path, &format!("_{}MB", self.values.number("size")), "mp4"));
+        let draft = Draft::new(target);
         let log = temporary_file("2pass");
         let _logs = [TemporaryFile(with_suffix(&log, "-0.log")), TemporaryFile(with_suffix(&log, "-0.log.mbtree"))];
         let mut rate = picture;
@@ -535,6 +545,11 @@ impl Job<'_> {
             rate *= limit / size * 0.95;
         }
         let path = draft.keep()?;
+        self.told(media, path)
+    }
+
+    /// Báo cáo cỡ file trước và sau.
+    fn told(&self, media: &Media, path: PathBuf) -> Result<Report> {
         let written = Media::open(&path)?;
         let size = written.video().map(|v| v.display_size()).unwrap_or_default();
         let note = format!("{}: {} → {}, {}x{}", output::name(&path), readable_size(media.size), readable_size(size_of(&path)), size.0, size.1);

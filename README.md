@@ -7,9 +7,9 @@
 Convert, capture and record from the Windows Explorer right-click menu. Ctrl-Alt-Kit is a native toolbox written in Rust: a
 rewrite of [Tichau/FileConverter](https://github.com/Tichau/FileConverter), plus tools for each file type, screen capture and
 recording in the style of FastStone Capture, lossless video cutting in the style of LosslessCut, a viewer for almost any file,
-a two-pane file manager, and a typing tool for several languages, key remapping, shortcuts, keep-awake and batch renaming in the style of PowerToys.
+a two-pane file manager with FTP and SFTP, an SSH terminal, a CSV editor, recovery of deleted files, and a typing tool for several languages, key remapping, shortcuts, keep-awake and batch renaming in the style of PowerToys.
 
-Everything runs on your computer. Files are sent nowhere, except by the "Google Drive" tool. The app asks
+Everything runs on your computer. Files are sent nowhere, except by the "Google Drive" tool and to the servers you connect to. The app asks
 github.com at most once a day whether there is a new version; turn it off in *Settings > About*. The [privacy page](PRIVACY.md) lists every
 connection.
 
@@ -102,8 +102,50 @@ Ctrl-Alt-Kit. (Windows only.)
 | Alt + F5, Alt + F9 | Pack, unpack |
 | Ctrl + M, Ctrl + Q, Alt + F7 | Rename many files, quick view, find |
 
-Archives open like folders; to change a file inside one, copy it out first. There is no FTP, and files cannot be dragged out to Explorer
+Archives open like folders; to change a file inside one, copy it out first. Files cannot be dragged out to Explorer
 yet (use Ctrl + C and Ctrl + V).
+
+### FTP and SFTP
+
+Press `Ctrl + F` or click the globe next to the drives. Pick a saved server, or type an address such as `sftp://user@example.com/folder`. The server opens in a pane like a folder: copy with F5,
+rename, create folders, delete, change permissions. F4 opens a file in your editor and offers to send it back when you save.
+
+- Kinds of connection: SFTP (SSH), FTP over TLS, and plain FTP, which is not encrypted.
+- Accounts are encrypted for your Windows account. Add a master password with *Protection*. Nobody can recover it if you forget it.
+- Deleting on a server is for good; servers have no Recycle Bin.
+- Comparing, packing, renaming many files and searching work only on files on this computer.
+
+## Terminal (SSH)
+
+*Terminal (SSH)* in the main window, or `CtrlAltKit.exe --ssh user@example.com`. It uses the same saved servers as the file manager.
+
+- SSH, Telnet, raw TCP and serial (COM) ports, each in a tab. *Files on this server* opens the same server in the file manager.
+- Sign in with a password, a PuTTY (`.ppk`) or OpenSSH key, Pageant or ssh-agent. Go through another server, and lead ports of your computer through the server.
+- As in PuTTY, selecting copies and right-click pastes; turn either off in *Settings*. Pasting several lines asks first.
+- *Import from PuTTY* brings your saved sessions over. PuTTY does not store passwords, so there are none to bring.
+
+## Recover deleted files
+
+*Recover deleted files* in the main window (Windows only). **Stop using the drive first**: new files may be written over the lost ones, so the app refuses to save to the same drive.
+
+| | Quick scan | Deep scan |
+|---|---|---|
+| Finds | Deleted files on NTFS, FAT and exFAT | Files by their content, also on a formatted or damaged drive |
+| Names and folders | Kept | Lost |
+| Time | Seconds to minutes | Hours on a big drive |
+| Needs | Nothing | [PhotoRec](https://www.cgsecurity.org/wiki/PhotoRec) 7.2, a 27 MB download |
+
+*Good* means no other file uses the space now; click a file to look inside before you save it. SSDs often wipe deleted data within minutes, and then nothing can bring it back.
+Reading a drive needs administrator permission. Disk images (`.dd`, `.img`) do not.
+
+## Edit CSV files
+
+Right-click a CSV or TSV file and pick *View and edit the table...*. The separator and the encoding are detected, and saving keeps them, with every cell you did not touch left exactly as it was: no lost
+leading zeros, no changed dates.
+
+- Filter a column from its arrow, sort, and find and replace with regular expressions. The sum and average of the selected cells are shown at the bottom.
+- Insert, delete, move, rename and split columns; remove duplicate or empty rows; change upper and lower case. Everything can be undone.
+- Save as another separator or encoding, or export to Excel, JSON, Markdown or HTML. F1 lists the keys.
 
 ## Rename many files
 
@@ -170,12 +212,12 @@ Making a PDF from a book uses Microsoft Edge.
 | Right-click | What you can do |
 |---|---|
 | Pictures | Remove the background\*, upscale\*, erase objects\*, crop to 1:1, 4:5, 9:16, 16:9, add a logo, compress to a size in KB, OCR, remove EXIF and GPS |
-| Video | Extract the sound (MP3, M4A, WAV, FLAC or the original sound untouched), subtitles as a file or burned into the picture\*, transcripts\*, translated subtitles\*, dubbing with several voices\*, separate vocals\*, cut silence, turn landscape into portrait, normalize loudness, extract frames, make proxies, compress to a size, remove noise |
+| Video | Fit for Telegram (under 2 GB, 4 GB or 50 MB, compressed or in parts), extract the sound (MP3, M4A, WAV, FLAC or the original sound untouched), subtitles as a file or burned into the picture\*, transcripts\*, translated subtitles\*, dubbing with several voices\*, separate vocals\*, cut silence, turn landscape into portrait, normalize loudness, extract frames, make proxies, compress to a size, remove noise |
 | Audio | Transcripts\*, subtitles\*, translation\*, dubbing\*, separate vocals\*, remove noise, cut silence, normalize loudness, trim |
 | Subtitles (SRT, VTT) | Translate into another language\* |
 | PDF, Word | Merge, split, compress, make scans searchable, check spelling, read aloud, make an audiobook\* |
 | E-books | Make an audiobook with chapters and a cover\*, check spelling, read aloud |
-| Excel, CSV | Merge, remove duplicate rows, split by a column, quick charts |
+| Excel, CSV | View and edit CSV, merge, remove duplicate rows, split by a column, quick charts |
 | Archives | Extract ZIP, RAR, 7Z, TAR, GZ, BZ2, XZ, ZST, ISO, CAB and more, with passwords and split parts; test for damage |
 | Folders | Find duplicates, see what takes up space, sort files by date or type, create a project folder tree, list files |
 | Any file | Compress to ZIP, 7Z or TAR.GZ, copy a Google Drive link, QR code, lock with a password, compare two files, send to the chat app of your country (WhatsApp, LINE, KakaoTalk, WeChat, Zalo) or Telegram |
@@ -199,6 +241,7 @@ That page lists the ones that fit the language of the app, and any you already d
 | Translation, large | 4.8 GB | [Hy-MT3 7B](https://huggingface.co/tencent/Hy-MT3-7B-GGUF), for a graphics card with 8 GB |
 | Speaker recognition | 79 MB | [Nemotron 3 Diarization](https://huggingface.co/onnx-community/Nemotron-3-Diarization-ONNX), up to 8 speakers |
 | Voice likeness | 70 MB | VieNeu-TTS v3 Turbo, Vietnamese only |
+| Deep scan for deleted files (not AI) | 27 MB | [PhotoRec](https://www.cgsecurity.org/wiki/PhotoRec) 7.2 |
 
 ### Translate and dub
 
@@ -260,6 +303,11 @@ CtrlAltKit.exe --command photo.jpg
 CtrlAltKit.exe --default-apps
 CtrlAltKit.exe --watch-folders
 CtrlAltKit.exe --files C:\left D:\right
+CtrlAltKit.exe --files C:\site sftp://user@example.com/www
+CtrlAltKit.exe --ssh user@example.com:22
+CtrlAltKit.exe --table sales.csv
+CtrlAltKit.exe --recover E:
+CtrlAltKit.exe --tool telegram-video --option account=free --no-window film.mkv
 CtrlAltKit.exe --rename C:\photos
 CtrlAltKit.exe --keep-awake 90
 CtrlAltKit.exe --help
@@ -291,6 +339,9 @@ setup program and the portable zip to `release\`.
 | `fc-cut` | Lossless cutting and merging |
 | `fc-view` | Opens any file for the viewer: picture decoders, pages, text, tables |
 | `fc-files` | Copying, moving, comparing, renaming and searching for the file manager |
+| `fc-remote` | SFTP, FTP, SSH, Telnet and serial connections, and the encrypted list of servers |
+| `fc-recover` | Finds deleted files on NTFS, FAT and exFAT; runs PhotoRec |
+| `fc-csv` | Reads, edits and writes CSV files without changing what was not touched |
 | `fc-keys` | The keyboard hook: typing, changed keys, shortcuts; keep-awake (Win32) |
 | `fc-typing` | The core of the typing tool: Telex, VNI, Hangul, romaji, pinyin, zhuyin, dictionaries |
 | `fc-tools` | Tools by file type and the AI components |
@@ -303,6 +354,10 @@ Some internal names still say `FileConverter`, so that new versions install over
 
 GPL v3, like the original project by Adrien Allard. The default presets come from the original project. `crates/sea-g2p` and
 `crates/tinyasr` are Apache-2.0 and keep their own licences. The AI components are downloaded from their authors under the licence shown in *Settings > Components*.
+
+SSH comes from [russh](https://github.com/Eugeny/russh) and the terminal screen from [alacritty_terminal](https://github.com/alacritty/alacritty) (both Apache-2.0). `vendor/pageant` is russh's Pageant library (Apache-2.0) with one line changed.
+PhotoRec by Christophe Grenier is GPL-2.0 or later; it is downloaded from its author and runs as a separate program. The two small disk images in `crates/fc-recover/images` are Brian Carrier's
+[Digital Forensics Tool Testing](https://dftt.sourceforge.net) images (GPL).
 
 The typing dictionaries come from their original publishers: Japanese from [Mozc](https://github.com/google/mozc) (BSD-3-Clause, with data from IPAdic and ICOT, see
 [its notice](https://github.com/google/mozc/blob/35102abb61974c3688ba8db6aea47c0798918fa4/src/data/dictionary_oss/README.txt)), Simplified Chinese from [rime-ice](https://github.com/iDvel/rime-ice) (GPL-3.0), Traditional Chinese from

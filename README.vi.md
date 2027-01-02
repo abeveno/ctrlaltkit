@@ -7,7 +7,7 @@
 Bộ công cụ trong menu chuột phải của Windows Explorer: bấm phải vào file hoặc thư mục, chọn việc cần làm. Gồm chuyển đổi và
 nén file (viết lại bằng Rust từ [Tichau/FileConverter](https://github.com/Tichau/FileConverter)), công cụ theo từng loại
 file, chụp và quay màn hình kiểu FastStone Capture, cắt ghép video không mã hoá lại kiểu LosslessCut, trình xem cho hầu hết mọi loại file, trình
-quản lý file hai khung, cùng bộ gõ cho nhiều thứ tiếng, đổi phím, phím tắt, giữ máy thức và đổi tên hàng loạt kiểu PowerToys.
+quản lý file hai khung có FTP và SFTP, dòng lệnh SSH, trình sửa CSV, khôi phục file đã xoá, cùng bộ gõ cho nhiều thứ tiếng, đổi phím, phím tắt, giữ máy thức và đổi tên hàng loạt kiểu PowerToys.
 
 Trước bản 0.4.0 ứng dụng tên là File Converter (Rust). Bản mới cài đè lên bản cũ và giữ nguyên thiết lập. Vài tên bên trong
 vẫn như cũ để cài đè được: `FileConverterShell.dll`, `FileConverterMenu.msix`, thư mục `%LOCALAPPDATA%\FileConverterRust`.
@@ -105,8 +105,50 @@ Bấm *Quản lý file* ở cửa sổ chính, hoặc bấm phải vào thư m�
 | Alt + F5, Alt + F9 | Nén, giải nén |
 | Ctrl + M, Ctrl + Q, Alt + F7 | Đổi tên hàng loạt, xem nhanh, tìm file |
 
-File nén mở ra như thư mục; muốn sửa file bên trong thì chép ra trước. Chưa có FTP, và chưa kéo file ra Explorer được (dùng Ctrl + C,
+File nén mở ra như thư mục; muốn sửa file bên trong thì chép ra trước. Chưa kéo file ra Explorer được (dùng Ctrl + C,
 Ctrl + V).
+
+### FTP và SFTP
+
+Bấm `Ctrl + F` hoặc hình quả địa cầu cạnh các ổ đĩa. Chọn máy chủ đã lưu, hoặc gõ địa chỉ như `sftp://ten@example.com/thu-muc`. Máy chủ mở ra trong một bên như thư mục: chép bằng F5, đổi tên, tạo
+thư mục, xoá, đổi quyền. F4 mở file bằng trình soạn thảo của bạn, lưu xong ứng dụng hỏi có gửi trả lên không.
+
+- Kiểu kết nối: SFTP (SSH), FTP qua TLS, và FTP thường (không mã hoá).
+- Tài khoản mã hoá theo tài khoản Windows của bạn. Nút *Bảo vệ* đặt thêm mật khẩu chính; quên thì không ai lấy lại được.
+- Xoá trên máy chủ là mất hẳn, vì máy chủ không có Thùng rác.
+- So sánh, nén, đổi tên hàng loạt và tìm kiếm chỉ dùng được với file trên máy này.
+
+## Dòng lệnh SSH
+
+Nút *Dòng lệnh (SSH)* ở cửa sổ chính, hoặc `CtrlAltKit.exe --ssh ten@example.com`. Dùng chung danh sách máy chủ với trình quản lý file.
+
+- SSH, Telnet, TCP thô và cổng COM, mỗi kết nối một thẻ. Nút *File trên máy chủ này* mở đúng máy chủ đó trong trình quản lý file.
+- Đăng nhập bằng mật khẩu, khoá của PuTTY (`.ppk`) hay OpenSSH, Pageant hoặc ssh-agent. Đi qua được máy chủ trung gian, và chuyển tiếp cổng.
+- Như PuTTY: bôi đen là chép, bấm phải là dán; tắt được trong *Cài đặt*. Dán nhiều dòng thì hỏi trước.
+- *Lấy từ PuTTY* chép các phiên đã lưu sang. PuTTY không lưu mật khẩu nên không có mật khẩu để chép.
+
+## Khôi phục file đã xoá
+
+Nút *Khôi phục file đã xoá* ở cửa sổ chính (chỉ có trên Windows). **Ngừng dùng ổ đó trước**: file mới có thể ghi đè lên file bị mất, nên ứng dụng không cho lưu vào chính ổ đang cứu.
+
+| | Quét nhanh | Quét sâu |
+|---|---|---|
+| Tìm được | File đã xoá trên NTFS, FAT, exFAT | File nhận ra theo nội dung, cả trên ổ đã format hoặc bị hỏng |
+| Tên và thư mục | Còn | Mất |
+| Thời gian | Vài giây tới vài phút | Ổ lớn mất vài giờ |
+| Cần | Không cần gì | [PhotoRec](https://www.cgsecurity.org/wiki/PhotoRec) 7.2, tải 27 MB |
+
+*Còn nguyên* nghĩa là chỗ đó hiện chưa file nào dùng; bấm vào file để xem nội dung trước khi lưu. Ổ SSD thường tự xoá sạch dữ liệu đã bỏ sau vài phút, khi đó không gì lấy lại được.
+Đọc ổ đĩa cần quyền quản trị. File ảnh đĩa (`.dd`, `.img`) thì không.
+
+## Sửa file CSV
+
+Bấm phải vào file CSV hoặc TSV rồi chọn *Xem, sửa bảng...*. Ứng dụng tự nhận dấu ngăn cột và bảng mã, lưu lại đúng như cũ, và ô nào bạn không đụng tới thì giữ nguyên từng chữ: không mất số 0 ở đầu,
+không đổi kiểu ngày.
+
+- Lọc theo cột bằng mũi tên ở đầu cột, sắp xếp, tìm và thay bằng biểu thức chính quy. Tổng và trung bình của các ô đang chọn hiện ở dưới.
+- Chèn, xoá, di chuyển, đổi tên, tách cột; bỏ dòng trùng hoặc dòng trống; đổi chữ hoa chữ thường. Việc nào cũng hoàn tác được.
+- Lưu sang dấu ngăn hoặc bảng mã khác, hay xuất ra Excel, JSON, Markdown, HTML. Xem các phím tắt trong menu *Xem*.
 
 ## Đổi tên hàng loạt
 
@@ -173,12 +215,12 @@ nút "Công cụ" ở màn hình chính sau khi kéo thả file hoặc thư mụ
 | Bấm phải vào | Có thể làm |
 |---|---|
 | Ảnh | Tách nền\*, phóng nét\*, xoá vật thể\*, cắt khung 1:1, 4:5, 9:16, 16:9 (cắt bớt hoặc thêm nền mờ), đóng logo, nén về đúng số KB, lấy chữ (OCR), xoá EXIF và GPS |
-| Video | Tách nhạc, tiếng ra MP3, M4A, WAV, FLAC hoặc giữ nguyên tiếng gốc, tạo phụ đề SRT\*, gắn phụ đề thẳng vào hình\*, chép lời\*, dịch phụ đề\*, lồng tiếng nhiều nhân vật\*, tách lời và nhạc\*, cắt khoảng lặng, đổi ngang sang dọc, chuẩn âm lượng -14 LUFS, trích khung hình làm thumbnail, tạo proxy, nén để gửi Zalo, lọc ồn |
+| Video | Tách nhạc, tiếng ra MP3, M4A, WAV, FLAC hoặc giữ nguyên tiếng gốc, tạo phụ đề SRT\*, gắn phụ đề thẳng vào hình\*, chép lời\*, dịch phụ đề\*, lồng tiếng nhiều nhân vật\*, tách lời và nhạc\*, cắt khoảng lặng, đổi ngang sang dọc, chuẩn âm lượng -14 LUFS, trích khung hình làm thumbnail, tạo proxy, nén để gửi Zalo, làm video hợp với Telegram (dưới 2 GB, 4 GB hoặc 50 MB), lọc ồn |
 | Âm thanh | Chép lời\*, phụ đề\*, dịch\*, lồng tiếng\*, tách lời và nhạc\*, lọc ồn, cắt khoảng lặng, chuẩn âm lượng, cắt đoạn |
 | Phụ đề (SRT, VTT) | Dịch sang tiếng khác\* |
 | PDF, Word | Gộp (kèm được ảnh), tách, nén, OCR bản scan thành PDF tìm được chữ, soi chính tả, đọc thành giọng nói, tạo audiobook\* |
 | Sách điện tử | Tạo audiobook có chương và bìa\*, soi chính tả, đọc thành giọng nói |
-| Excel, CSV | Gộp nhiều file, lọc dòng trùng, tách theo cột, vẽ nhanh biểu đồ (ảnh PNG và Excel sửa được) |
+| Excel, CSV | Xem và sửa CSV, gộp nhiều file, lọc dòng trùng, tách theo cột, vẽ nhanh biểu đồ (ảnh PNG và Excel sửa được) |
 | File nén | Giải nén ngay, giải nén có tuỳ chọn (chọn file, mật khẩu, nơi giải nén), kiểm tra file nén có hỏng không |
 | Thư mục | Tìm file trùng, xem gì chiếm ổ, xếp file theo ngày hoặc loại, tạo cây thư mục dự án, xuất danh sách file |
 | File bất kỳ | Nén thành ZIP, 7Z, TAR.GZ, đưa lên Google Drive và copy link, tạo mã QR, đặt mật khẩu, so sánh hai file, gửi vào Zalo hoặc Telegram |
@@ -355,6 +397,11 @@ CtrlAltKit.exe --command anh.jpg
 CtrlAltKit.exe --default-apps
 CtrlAltKit.exe --watch-folders
 CtrlAltKit.exe --files C:\trai D:\phai
+CtrlAltKit.exe --files C:\web sftp://ten@example.com/www
+CtrlAltKit.exe --ssh ten@example.com:22
+CtrlAltKit.exe --table ban-hang.csv
+CtrlAltKit.exe --recover E:
+CtrlAltKit.exe --tool telegram-video --option account=free --no-window phim.mkv
 CtrlAltKit.exe --rename C:\anh
 CtrlAltKit.exe --keep-awake 90
 CtrlAltKit.exe --help
@@ -373,6 +420,9 @@ CtrlAltKit.exe --help
 | `fc-cut` | Cắt, ghép, sửa track không mã hoá lại; đọc file bằng ffmpeg |
 | `fc-view` | Mở mọi loại file cho trình xem: ảnh, trang, chữ, bảng |
 | `fc-files` | Chép, chuyển, so sánh, đổi tên và tìm file cho trình quản lý file |
+| `fc-remote` | Kết nối SFTP, FTP, SSH, Telnet, cổng COM, và kho máy chủ có mã hoá |
+| `fc-recover` | Tìm file đã xoá trên NTFS, FAT, exFAT; chạy PhotoRec |
+| `fc-csv` | Đọc, sửa, ghi CSV mà không đổi chỗ chưa đụng tới |
 | `fc-keys` | Bắt phím: bộ gõ, đổi phím, phím tắt; giữ máy thức (Win32) |
 | `fc-typing` | Phần lõi của bộ gõ: Telex, VNI, Hangul, romaji, bính âm, chú âm, đọc từ điển |
 | `fc-tools` | Công cụ theo loại file: ảnh, video, tài liệu, bảng tính, thư mục, file nén, gửi và khoá; thành phần AI tải thêm |
@@ -388,7 +438,7 @@ CtrlAltKit.exe --help
 | Word, Excel, PowerPoint | Microsoft Office đã cài trên máy; DOCX thành sách thì không cần |
 | Sách điện tử | Rust; dàn trang PDF bằng Microsoft Edge |
 
-Trừ bản portable, thiết lập nằm ở `%LOCALAPPDATA%\FileConverterRust\Settings.user.xml` (phần chụp và quay ở `Capture.json`, phần công cụ ở `Tools.json`, trình xem ở `View.json`, quản lý file ở `Files.json`, bàn phím và giữ máy thức ở `Keys.json`, đổi tên ở `Rename.json` cùng thư mục). Lần đầu chạy, thiết lập của bản .NET được đọc
+Trừ bản portable, thiết lập nằm ở `%LOCALAPPDATA%\FileConverterRust\Settings.user.xml` (phần chụp và quay ở `Capture.json`, phần công cụ ở `Tools.json`, trình xem ở `View.json`, quản lý file ở `Files.json`, bàn phím và giữ máy thức ở `Keys.json`, đổi tên ở `Rename.json`, máy chủ ở `Servers.json` và `KnownServers.txt`, dòng lệnh ở `Terminal.json` cùng thư mục). Lần đầu chạy, thiết lập của bản .NET được đọc
 sang nếu có; file của bản .NET không bao giờ bị sửa.
 
 Ứng dụng từng tên là File Converter (Rust) rồi RightKit. Vài mã bên trong (`FileConverterShell.dll`, thư mục `FileConverterRust`) giữ tên
@@ -418,6 +468,10 @@ cargo build --features fc-app/screenshots          # cửa sổ tự lưu khung 
 
 GPL v3, theo dự án gốc của Adrien Allard. Preset mặc định lấy từ dự án gốc. `crates/sea-g2p` và `crates/tinyasr` theo Apache-2.0 và giữ giấy phép riêng. Các
 thành phần AI tải từ tác giả của chúng, giấy phép ghi trong *Cài đặt > Thành phần*.
+
+Phần SSH dùng [russh](https://github.com/Eugeny/russh), màn hình dòng lệnh dùng [alacritty_terminal](https://github.com/alacritty/alacritty) (đều Apache-2.0). `vendor/pageant` là thư viện Pageant của russh (Apache-2.0), chỉ sửa một dòng.
+PhotoRec của Christophe Grenier theo GPL-2.0 trở lên, tải từ trang của tác giả và chạy như một chương trình riêng. Hai ảnh đĩa nhỏ trong `crates/fc-recover/images` là của Brian Carrier,
+[Digital Forensics Tool Testing](https://dftt.sourceforge.net) (GPL).
 
 Từ điển của bộ gõ tải từ nơi phát hành gốc: tiếng Nhật từ [Mozc](https://github.com/google/mozc) (BSD-3-Clause; có dữ liệu của IPAdic và ICOT, xem
 [thông báo của Mozc](https://github.com/google/mozc/blob/35102abb61974c3688ba8db6aea47c0798918fa4/src/data/dictionary_oss/README.txt)), Trung giản thể từ [rime-ice](https://github.com/iDvel/rime-ice) (GPL-3.0), Trung phồn thể từ
