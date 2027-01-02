@@ -2,6 +2,7 @@
 
 use std::cell::RefCell;
 use std::ffi::OsString;
+use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use fc_model::lang::{self, tr};
@@ -15,7 +16,8 @@ use windows::Win32::UI::Shell::{
 };
 use windows::core::{Error, GUID, HRESULT, HSTRING, PWSTR, Ref, Result, implement};
 
-use crate::{LiveObject, guard, selection};
+use crate::selection::{self, Cache};
+use crate::{LiveObject, guard};
 
 /// Windows chỉ mở được menu con của mục gốc: mục con mà lại có mục con nữa thì hiện ra trống. Vì vậy mọi thứ nằm trong một cấp,
 /// nhóm nào không đủ chỗ thì ứng dụng mở bằng menu riêng của nó.
@@ -28,15 +30,17 @@ enum Kind {
 #[implement(IExplorerCommand)]
 struct Command {
     kind: Kind,
+    /// Chung cho mục gốc và các mục con của nó.
+    cache: Arc<Cache>,
     _live: LiveObject,
 }
 
-fn command(kind: Kind) -> IExplorerCommand {
-    Command { kind, _live: LiveObject::new() }.into()
+fn command(kind: Kind, cache: Arc<Cache>) -> IExplorerCommand {
+    Command { kind, cache, _live: LiveObject::new() }.into()
 }
 
 pub fn root() -> IExplorerCommand {
-    command(Kind::Root { selection: RefCell::new(None) })
+    command(Kind::Root { selection: RefCell::new(None) }, Arc::default())
 }
 
 fn title(entry: &Entry, selection: Option<&Selection>) -> String {
@@ -117,7 +121,7 @@ impl IExplorerCommand_Impl for Command_Impl {
 
     fn GetState(&self, items: Ref<'_, IShellItemArray>, _slow: windows::core::BOOL) -> Result<u32> {
         guard(|| {
-            let selection = items.as_ref().map(|items| selection::paths(items).map(|files| Selection::of(&files))).transpose()?;
+            let selection = items.as_ref().map(|items| self.cache.read(items, matches!(self.kind, Kind::Root { .. }))).transpose()?;
             match (&self.kind, selection) {
                 (Kind::Entry { .. }, None) => Ok(ECS_ENABLED.0 as u32),
                 (Kind::Entry { entry, .. }, Some(selection)) => Ok(state(entry, &selection)),
@@ -170,7 +174,7 @@ impl IExplorerCommand_Impl for Command_Impl {
             lang::set(&settings.language);
             let selection = selection.borrow().clone();
             let entries = menu::explorer(&settings, selection.as_ref());
-            let commands = entries.into_iter().map(|entry| command(Kind::Entry { title: title(&entry, selection.as_ref()), entry })).collect();
+            let commands = entries.into_iter().map(|entry| command(Kind::Entry { title: title(&entry, selection.as_ref()), entry }, Arc::clone(&self.cache))).collect();
             Ok(Enumerator::create(commands, 0))
         })
     }
