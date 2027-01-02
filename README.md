@@ -38,17 +38,34 @@ See what is new in the [changelog](CHANGELOG.md).
 - From 0.16.0 on, *Update now* (in *Settings > About*, and in the main window when there is a new version) downloads, checks and installs the next version and keeps your settings.
 - Silent install: `setup.exe /S`, with `/D=C:\folder` last to change the folder.
 
-### macOS (preview)
+### Linux
 
-A version for Macs with an Apple chip (M1 or later, macOS 12 or later) is being made on the `macos` branch. GitHub Actions builds
-`CtrlAltKit-<version>-macos-arm64.dmg`; there is no published release yet.
+Two files with the same app, for 64-bit Intel/AMD computers with glibc 2.39 or later (Bazzite, Fedora 40, Ubuntu 24.04, Debian 13 and later):
+
+| File | For |
+|---|---|
+| `CtrlAltKit-<version>-linux-x86_64.AppImage` | A single file: make it executable and double-click it |
+| `CtrlAltKit-<version>-linux-x86_64.tar.gz` | Unpack it and run `./install.sh`. It installs into `~/.local` without an administrator password, which suits read-only systems such as Bazzite. `./install.sh --remove` uninstalls it |
+
+- Ctrl-Alt-Kit appears in the right-click menu of Dolphin (KDE), and under *Scripts* in Files (GNOME). For the AppImage, turn this on at the
+  bottom of the main window.
+- ffmpeg, the transcription program and the unpacking program are included. Office files to PDF need LibreOffice; books to PDF need Chrome,
+  Chromium, Edge or Brave. Flatpak versions work. Reading text in pictures needs Tesseract: `brew install tesseract tesseract-lang`.
+- *New capture* uses the screenshot window of KDE or GNOME. Server passwords are kept in KWallet or GNOME Keyring.
+- Not available yet: screen recording, the capture toolbar, pinned pictures, VPN, uninstaller, file recovery, typing tools, key remapping,
+  keep awake, watched folders, default apps, Google Drive, and chat apps other than Telegram.
+
+### macOS
+
+For Macs with an Apple chip (M1 or later, macOS 12 or later): `CtrlAltKit-<version>-macos-arm64.dmg`. GitHub Actions builds it and tries it on
+GitHub's Macs; nobody has reported using it on their own Mac yet.
 
 - Drag the app into *Applications* and open it. It is not signed by Apple, so the first time macOS refuses: go to
   *System Settings > Privacy & Security* and click *Open Anyway*.
-- Turn on *Finder context menu* at the bottom of the main window. It adds *Quick Actions > Ctrl-Alt-Kit*, which opens the app with
-  the selected files.
-- Not there yet: OCR, reading aloud with a system voice, Excel, PowerPoint and old Word files to PDF, writing JPEG XL,
-  screen capture and recording. Making a PDF from a book or a Word file needs Google Chrome or Microsoft Edge.
+- Turn on *Finder context menu* at the bottom of the main window to get *Quick Actions > Ctrl-Alt-Kit*, which opens the app with the
+  selected files.
+- Not available: OCR, reading aloud with system voices, Excel, PowerPoint and old Word files to PDF, writing JPEG XL, screen capture and
+  recording, and the Windows-only parts listed under Linux. Books or Word files to PDF need Google Chrome or Microsoft Edge.
 
 ## Languages
 
@@ -357,12 +374,13 @@ cargo test --workspace
 powershell -ExecutionPolicy Bypass -File scripts\package.ps1
 ```
 
-On a Mac: `scripts/whisper-mac.sh` builds the speech program, `scripts/package-mac.sh` makes the `.dmg` and `scripts/try.sh` tries it;
-[macos.yml](.github/workflows/macos.yml) shows how they fit together.
+On a Mac, `scripts/whisper-mac.sh` builds the speech program and `scripts/package-mac.sh` makes the `.dmg`. On Linux, `scripts/whisper-linux.sh`,
+`scripts/bsdtar-linux.sh` and `scripts/package-linux.sh` make the AppImage and the `.tar.gz`. `scripts/try.sh` tries both; [macos.yml](.github/workflows/macos.yml)
+and [linux.yml](.github/workflows/linux.yml) show how they fit together.
 
 [windows.yml](.github/workflows/windows.yml) builds the Windows packages on GitHub, and [docs/signing.md](docs/signing.md) explains how they will be signed.
 
-The Windows script needs Rust 1.87, [NSIS](https://nsis.sourceforge.io) 3, the Windows SDK (`makeappx.exe`) and `ffmpeg.exe` in PATH. It writes the
+The Windows script needs Rust 1.95, [NSIS](https://nsis.sourceforge.io) 3, the Windows SDK (`makeappx.exe`) and `ffmpeg.exe` in PATH. It writes the
 setup program and the portable zip to `release\`.
 
 | Crate | Role |

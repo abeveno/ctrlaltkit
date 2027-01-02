@@ -42,17 +42,33 @@ Mọi việc chạy trên máy bạn; [trang quyền riêng tư](PRIVACY.md) (ti
 - Cài im lặng: `setup.exe /S`, thêm `/D=C:\thư mục` ở cuối để đổi nơi cài. Gỡ im lặng: `Uninstall.exe /S` (giữ lại thiết lập, xoá mô hình AI đã tải).
 - Các file chưa có chữ ký số nên SmartScreen có thể cảnh báo khi tải từ mạng về.
 
-### macOS (đang thử)
+### Linux
 
-Bản cho máy Mac chip Apple (M1 trở lên, macOS 12 trở lên) đang làm trên nhánh `macos`. GitHub Actions tạo ra
-`CtrlAltKit-<phiên bản>-macos-arm64.dmg`; chưa có bản phát hành.
+Hai file, cùng một ứng dụng, cho máy 64 bit Intel/AMD có glibc 2.39 trở lên (Bazzite, Fedora 40, Ubuntu 24.04, Debian 13 trở lên):
+
+| File | Dành cho |
+|---|---|
+| `CtrlAltKit-<phiên bản>-linux-x86_64.AppImage` | Một file duy nhất: cho quyền chạy rồi bấm đúp |
+| `CtrlAltKit-<phiên bản>-linux-x86_64.tar.gz` | Giải nén, chạy `./install.sh`. Cài vào `~/.local`, không cần mật khẩu quản trị, hợp với hệ điều hành chỉ đọc như Bazzite. Gỡ bằng `./install.sh --remove` |
+
+- Mục Ctrl-Alt-Kit có trong menu chuột phải của Dolphin (KDE), và trong mục *Tập lệnh* của Files (GNOME). Với AppImage, bật ở cuối cửa sổ chính.
+- ffmpeg, phần chép lời và phần giải nén đã có sẵn trong gói. Chuyển file Office sang PDF cần LibreOffice; chuyển sách sang PDF cần Chrome,
+  Chromium, Edge hoặc Brave. Bản Flatpak dùng được. Đọc chữ trong ảnh cần Tesseract: `brew install tesseract tesseract-lang`.
+- Nút *Chụp mới* dùng hộp chụp màn hình của KDE hoặc GNOME. Mật khẩu máy chủ nằm trong KWallet hoặc GNOME Keyring.
+- Chưa có: quay màn hình, thanh chụp, ghim ảnh, VPN, gỡ ứng dụng, khôi phục file, bộ gõ, đổi phím, giữ máy thức, thư mục tự làm việc, đặt làm
+  ứng dụng mặc định, Google Drive và các ứng dụng chat trừ Telegram.
+
+### macOS
+
+Bản cho máy Mac chip Apple (M1 trở lên, macOS 12 trở lên): `CtrlAltKit-<phiên bản>-macos-arm64.dmg`. GitHub Actions dịch và thử nó trên máy Mac
+của GitHub; chưa ai báo đã dùng trên máy Mac của mình.
 
 - Kéo ứng dụng vào *Applications* rồi mở. Ứng dụng chưa có chữ ký của Apple nên lần đầu macOS không cho mở: vào
   *Cài đặt hệ thống > Quyền riêng tư & Bảo mật*, bấm *Vẫn mở*.
 - Bật *Menu chuột phải trong Finder* ở cuối cửa sổ chính để có mục *Tác vụ nhanh > Ctrl-Alt-Kit*; mục này mở ứng dụng với các file
   đang chọn.
 - Chưa có: OCR, đọc bằng giọng của hệ thống, chuyển Excel, PowerPoint và Word đời cũ sang PDF, ghi JPEG XL, chụp và quay
-  màn hình. Chuyển sách hay file Word thành PDF cần Google Chrome hoặc Microsoft Edge.
+  màn hình, và các phần chỉ dành cho Windows nêu ở mục Linux. Chuyển sách hay file Word thành PDF cần Google Chrome hoặc Microsoft Edge.
 
 ## Ngôn ngữ
 
