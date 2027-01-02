@@ -2,6 +2,29 @@
 
 [English](CHANGELOG.md) · **Tiếng Việt**
 
+## 0.22.0
+
+Bản cho Linux, một đợt rà soát toàn bộ ứng dụng tìm lỗ hổng bảo mật và lỗi mất dữ liệu, và Windows, Linux, macOS nay cùng một số phiên bản.
+
+- **Linux**: file AppImage và `.tar.gz` cho máy Intel/AMD 64-bit, làm với Bazzite trong đầu: cài không cần mật khẩu quản trị, tự thêm vào menu chuột phải của Dolphin và GNOME Files. Có chuyển đổi, các công cụ, trình xem, trình quản lý file kèm máy chủ, dòng lệnh SSH, trình sửa CSV, văn bản và cắt video. Quay màn hình, thanh công cụ chụp, VPN, gỡ ứng dụng, khôi phục file, bộ gõ và bàn phím chưa có trên Linux.
+- **File từ người lạ**
+  - Ảnh SVG, sách điện tử và trang web không còn kéo được file trên máy hay trong mạng của bạn, việc có thể làm lộ đăng nhập Windows.
+  - Danh sách phát đội lốt video bị từ chối, cũng vì lý do đó.
+  - Word, Excel và PowerPoint không bao giờ chạy macro của tài liệu đang chuyển đổi. Tài liệu có mật khẩu thì báo lỗi thay vì treo.
+  - File PDF, MOBI, EPUB, Excel, biểu tượng, DICOM và file nén bị hỏng hoặc cố ý phá không còn làm đầy bộ nhớ, đầy ổ đĩa hay làm ứng dụng thoát đột ngột.
+  - File giải nén giữ dấu "tải từ mạng về" ở mọi loại file nén.
+- **VPN**: file `.ovpn` cố ý soạn sẵn có thể giấu lệnh khỏi bước kiểm tra, nay đã chặn. Ứng dụng từ chối dịch vụ VPN không phải của nó, và chỉ nhận khoá nằm trong thư mục của chính hồ sơ đó.
+- **Quyền quản trị**: PhotoRec được kiểm tra và chép vào thư mục được bảo vệ trước khi chạy bằng quyền quản trị, và ứng dụng chỉ nạp thư viện Windows từ thư mục Windows.
+- **Máy chủ**: chứng chỉ FTPS bị đổi nay có cảnh báo đỏ. Mật khẩu gõ cho máy chủ này không bao giờ gửi sang máy chủ khác. Dán nhiều dòng vào dòng lệnh thì hỏi trước. Máy chủ im lặng hoặc gửi dồn dập không còn làm ứng dụng kẹt.
+- **Không mất dữ liệu**
+  - Chuyển file lên máy chủ chỉ xoá bản của bạn sau khi máy chủ xác nhận đủ dung lượng.
+  - Khi đóng có nhắc về file trên máy chủ đã sửa mà chưa gửi trả, và các đoạn cắt video chưa lưu.
+  - Trình sửa CSV giữ hộ bảng chưa lưu phòng khi ứng dụng tắt đột ngột, và cũng như trình soạn thảo, cảnh báo trước khi lưu đè lên file mà nó không đọc được trọn vẹn.
+  - Đổi tên hàng loạt bị ngắt giữa chừng thì lần sau tên cũ được trả lại.
+  - File cài đặt bị hỏng được giữ lại bên cạnh file mới, và hai cửa sổ không còn ghi đè cài đặt của nhau.
+- **Quay màn hình** dừng được ngay lúc đang đếm ngược, và quay tiếp khi độ phân giải màn hình thay đổi.
+- Bộ gõ không can thiệp vào ô mật khẩu, trừ trong trình duyệt và ứng dụng làm theo kiểu trình duyệt, nơi nó không nhìn thấy các ô đó.
+
 ## 0.21.0
 
 Trình gỡ ứng dụng, VPN cho OpenVPN, WireGuard và Surfshark, và trình soạn thảo văn bản, mã kiểu Notepad++.

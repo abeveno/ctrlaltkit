@@ -2,6 +2,29 @@
 
 **English** · [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.22.0
+
+A version for Linux, a review of the whole app for security holes and lost data, and the same version number on Windows, Linux and macOS.
+
+- **Linux**: an AppImage and a `.tar.gz` for 64-bit Intel/AMD computers, made with Bazzite in mind: it installs without an administrator password and adds itself to the right-click menu of Dolphin and GNOME Files. Converting, the tools, the viewer, the file manager with servers, the terminal, the CSV, text and video editors are included. Screen recording, the capture toolbar, VPN, uninstaller, file recovery, typing and keyboard tools are not available on Linux yet.
+- **Files from strangers**
+  - Pictures (SVG), e-books and web pages can no longer load files from your computer or your network, which could give away your Windows sign-in.
+  - A playlist posing as a video is refused, for the same reason.
+  - Word, Excel and PowerPoint never run the macros of a document they convert. Documents with a password give an error instead of hanging.
+  - Damaged or hostile PDF, MOBI, EPUB, Excel, icon, DICOM and archive files no longer fill the memory or the disk, and no longer crash the app.
+  - Unpacked files keep the "downloaded from the internet" mark in every archive type.
+- **VPN**: a prepared `.ovpn` file could hide commands from the check; this is closed. The app refuses a VPN service that is not its own, and accepts keys only from the profile's own folder.
+- **Administrator rights**: PhotoRec is checked and copied to a protected folder before it runs as administrator, and the app loads Windows libraries only from the Windows folder.
+- **Servers**: a changed FTPS certificate now gives a red warning. A password typed for one server is never sent to another. Pasting several lines into the terminal asks first. Silent or flooding servers no longer block the app.
+- **Nothing is lost**
+  - Moving a file to a server deletes your copy only after the server confirms the size.
+  - Closing warns about files you edited on a server and have not sent back, and about unsaved segments in the video cutter.
+  - The CSV editor keeps a copy of an unsaved table in case the app stops, and, like the text editor, warns before saving over a file it could not read completely.
+  - An interrupted batch rename is put back the next time.
+  - Damaged settings are kept beside the new ones, and two windows no longer overwrite each other's settings.
+- **Recording** can be stopped during the countdown, and goes on when the screen resolution changes.
+- The typing tool does nothing in password boxes, except in browsers and apps built like one, where it cannot see them.
+
 ## 0.21.0
 
 An uninstaller, a VPN client for OpenVPN, WireGuard and Surfshark, and a text and code editor in the style of Notepad++.

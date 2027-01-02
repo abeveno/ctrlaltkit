@@ -38,4 +38,7 @@ The text editor keeps unsaved text in the `Notepad` folder, not encrypted, so it
 
 Recovering files only reads the drive. What it finds stays in memory until you choose where to save it; the deep scan writes straight to the folder you choose.
 
-Your settings, the tools you use most and unfinished work stay in `%LOCALAPPDATA%\FileConverterRust`, or next to the program in the portable version.
+The CSV editor keeps a copy of an unsaved table, not encrypted, until you save or discard it.
+
+Your settings, the tools you use most and unfinished work stay in `%LOCALAPPDATA%\FileConverterRust`, or next to the program in the portable version. On Linux they are in `~/.local/share/ctrl-alt-kit`, and on a Mac
+in `~/Library/Application Support/Ctrl-Alt-Kit`. There the key that opens your saved servers is kept in KWallet or GNOME Keyring, and in the macOS Keychain.
