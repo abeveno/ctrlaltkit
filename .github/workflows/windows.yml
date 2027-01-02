@@ -25,11 +25,11 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - name: Rust
         run: |
-          rustup toolchain install 1.87.0 --profile minimal
-          rustup default 1.87.0
+          rustup toolchain install 1.95.0 --profile minimal
+          rustup default 1.95.0
       # Các crate không cần ffmpeg, Office hay màn hình.
       - run: cargo test --locked -p fc-model -p fc-book -p fc-app -p fc-shell
 
@@ -41,12 +41,12 @@ jobs:
       # Để SignPath đọc được file đã dựng.
       actions: read
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Rust
         run: |
-          rustup toolchain install 1.87.0 --profile minimal
-          rustup default 1.87.0
+          rustup toolchain install 1.95.0 --profile minimal
+          rustup default 1.95.0
 
       - name: ffmpeg
         run: |
@@ -57,7 +57,7 @@ jobs:
           "FFMPEG=$exe" >> $env:GITHUB_ENV
 
       - name: NSIS
-        run: choco install nsis -y --no-progress
+        run: choco install nsis --version 3.11 -y --no-progress
 
       - name: Build
         run: scripts\package.ps1 -Only Build -Ffmpeg $env:FFMPEG
@@ -65,7 +65,7 @@ jobs:
       - name: Programs to sign
         id: programs
         if: vars.SIGNPATH_ORGANIZATION_ID != '' && github.ref_type == 'tag'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: programs-unsigned
           path: |
@@ -96,7 +96,7 @@ jobs:
       - name: Installer to sign
         id: installer
         if: steps.programs.outputs.artifact-id
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: installer-unsigned
           path: release/*-setup.exe
@@ -118,7 +118,7 @@ jobs:
       - name: Checksums
         run: Get-ChildItem release\*.exe, release\*.zip | Get-FileHash | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Tee-Object release\SHA256SUMS.txt
 
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: CtrlAltKit-windows-x64
           path: |
