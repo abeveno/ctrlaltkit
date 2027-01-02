@@ -250,7 +250,7 @@ pub fn parse(text: &str) -> Vec<Line> {
 
 /// `01:02:03,500`, hoặc `02:03.500` của VTT.
 fn time(text: &str) -> Option<f64> {
-    text.trim().replace(',', ".").split(':').try_fold(0.0, |total, part| Some(total * 60.0 + part.parse::<f64>().ok()?))
+    text.trim().replace(',', ".").split(':').try_fold(0.0, |total, part| Some(total * 60.0 + part.parse::<f64>().ok().filter(|n| n.is_finite())?))
 }
 
 fn without_tags(line: &str) -> String {

@@ -45,6 +45,8 @@ struct Copier<'a> {
     known: HashMap<ObjectId, ObjectId>,
     /// Trang không được chọn: liên kết tới chúng thành rỗng, không kéo cả tài liệu theo.
     foreign: Vec<ObjectId>,
+    /// Đã cấp số mới nhưng chưa chép: số cũ, số mới.
+    waiting: Vec<(ObjectId, ObjectId)>,
 }
 
 impl Copier<'_> {
@@ -57,12 +59,13 @@ impl Copier<'_> {
                 if let Some(known) = self.known.get(id) {
                     return Object::Reference(*known);
                 }
-                let Ok(object) = self.source.get_object(*id) else { return Object::Null };
+                if self.source.get_object(*id).is_err() {
+                    return Object::Null;
+                }
                 let new = self.target.new_object_id();
-                // Ghi trước khi đi sâu, vì các đối tượng có thể trỏ vòng.
                 self.known.insert(*id, new);
-                let copy = self.copy(object);
-                self.target.objects.insert(new, copy);
+                // Chép sau chứ không đi sâu ngay: chuỗi tham chiếu dài làm tràn ngăn xếp.
+                self.waiting.push((*id, new));
                 Object::Reference(new)
             }
             Object::Array(items) => Object::Array(items.iter().map(|o| self.copy(o)).collect()),
@@ -80,6 +83,14 @@ impl Copier<'_> {
         let mut copy = Dictionary::new();
         dictionary.iter().for_each(|(key, value)| copy.set(key.clone(), self.copy(value)));
         copy
+    }
+
+    /// Chép mọi đối tượng đã được nhắc tới, kể cả những cái chúng nhắc tới.
+    fn finish(&mut self) {
+        while let Some((old, new)) = self.waiting.pop() {
+            let copy = self.source.get_object(old).map_or(Object::Null, |object| self.copy(object));
+            self.target.objects.insert(new, copy);
+        }
     }
 }
 
@@ -99,7 +110,7 @@ impl Builder {
     pub fn add(&mut self, source: &Document, pages: &[ObjectId], title: Option<String>) -> Result<()> {
         let mut foreign: Vec<ObjectId> = source.page_iter().filter(|p| !pages.contains(p)).collect();
         foreign.sort();
-        let mut copier = Copier { source, target: &mut self.document, known: HashMap::new(), foreign };
+        let mut copier = Copier { source, target: &mut self.document, known: HashMap::new(), foreign, waiting: Vec::new() };
         // Cấp số cho mọi trang trước để liên kết giữa các trang được chọn vẫn chạy.
         let ids: Vec<ObjectId> = pages.iter().map(|page| *copier.known.entry(*page).or_insert_with(|| copier.target.new_object_id())).collect();
         for (page, id) in pages.iter().zip(&ids) {
@@ -118,6 +129,7 @@ impl Builder {
             let mut copy = copier.dictionary(&content);
             copy.set("Parent", self.pages_id);
             copier.target.objects.insert(*id, Object::Dictionary(copy));
+            copier.finish();
         }
         // Ô điền của biểu mẫu: chỉ giữ những ô nằm trên trang đã chép.
         let form = source.catalog().ok().and_then(|c| c.get_deref(b"AcroForm", source).ok()).and_then(|f| f.as_dict().ok());
@@ -140,6 +152,7 @@ impl Builder {
                     form.remove(b"Fields");
                     form.remove(b"XFA");
                     self.form = Some(copier.dictionary(&form));
+                    copier.finish();
                 }
             }
         }
@@ -317,7 +330,7 @@ fn recompress(document: &Document, stream: &Stream, limit: f64, quality: u8) -> 
     if value(b"BitsPerComponent")?.as_i64().ok()? != 8 || stream.content.len() < 20_000 {
         return None;
     }
-    let (width, height) = (value(b"Width")?.as_i64().ok()? as u32, value(b"Height")?.as_i64().ok()? as u32);
+    let (width, height) = (u32::try_from(value(b"Width")?.as_i64().ok()?).ok()?, u32::try_from(value(b"Height")?.as_i64().ok()?).ok()?);
     let channels = match value(b"ColorSpace")? {
         Object::Name(name) if name == b"DeviceRGB" || name == b"CalRGB" => 3,
         Object::Name(name) if name == b"DeviceGray" || name == b"CalGray" => 1,
@@ -340,8 +353,9 @@ fn recompress(document: &Document, stream: &Stream, limit: f64, quality: u8) -> 
             image
         }
         [b"FlateDecode"] | [b"LZWDecode"] => {
-            let mut raw = stream.decompressed_content().ok()?;
-            let size = width as usize * height as usize * channels as usize;
+            let size = usize::try_from(width as u64 * height as u64).ok()?.checked_mul(channels as usize).filter(|s| *s <= 1 << 30)?;
+            // Thêm một byte đầu mỗi dòng cho kiểu nén của PNG, và một ít đệm ở cuối.
+            let mut raw = stream.decompressed_content_with_limit(size + height as usize + (64 << 10)).ok()?;
             if raw.len() < size {
                 return None;
             }
@@ -545,6 +559,20 @@ mod tests {
         let rendered = fc_engine::platform::ComGuard::multithreaded();
         assert_eq!(fc_engine::pdf::Document::open(&path).unwrap().page_count().unwrap(), 5);
         drop(rendered);
+    }
+
+    #[test]
+    fn a_long_chain_is_copied() {
+        let mut document = sample(1);
+        let mut last = document.add_object(Object::Null);
+        for _ in 0..100_000 {
+            last = document.add_object(dictionary! { "Next" => last });
+        }
+        let page = page_ids(&document)[0];
+        document.get_dictionary_mut(page).unwrap().set("PieceInfo", last);
+        let mut builder = Builder::default();
+        builder.add(&document, &[page], None).unwrap();
+        assert!(builder.document.objects.len() > 100_000);
     }
 
     #[test]

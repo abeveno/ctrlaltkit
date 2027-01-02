@@ -320,8 +320,7 @@ fn gather(project: &mut Project, dubbing: bool, values: &Values, work: &Work, sh
             lines.into_iter().map(|l| Line { start: l.start, end: l.end, text: l.text, ..Line::default() }).collect()
         }
     };
-    // Phụ đề lấy từ nơi khác có thể dài hơn file.
-    project.lines.retain(|l| l.start < project.duration && l.end > l.start);
+    fit(&mut project.lines, project.duration);
 
     if several {
         settle(&mut project.lines, |start, end| turns.who(start, end));
@@ -350,6 +349,14 @@ fn gather(project: &mut Project, dubbing: bool, values: &Values, work: &Work, sh
     }
     name_people(project);
     Ok(())
+}
+
+/// Phụ đề lấy từ nơi khác có thể dài hơn file; giờ kết thúc viết sai hàng nghìn giờ thì đọc quãng tiếng ấy là hết bộ nhớ.
+fn fit(lines: &mut Vec<Line>, duration: f64) {
+    lines.retain_mut(|line| {
+        (line.start, line.end) = (line.start.max(0.0), line.end.min(duration));
+        line.start < duration && line.end > line.start
+    });
 }
 
 /// Câu không rõ ai nói thì cho là của người vừa nói trước đó.
@@ -512,6 +519,14 @@ mod tests {
         let subtitles = fields("translate", &[PathBuf::from("a.srt")]);
         assert_eq!(components("translate", &Values::defaults(&subtitles)), ["translate"]);
         assert!(!subtitles.iter().any(|f| ["source", "language", "burn", "people"].contains(&f.key)));
+    }
+
+    #[test]
+    fn lines_stay_inside_the_file() {
+        let line = |start: f64, end: f64| Line { start, end, ..Line::default() };
+        let mut lines = vec![line(1.0, 2.0), line(3.0, 9e12), line(20.0, 21.0), line(4.0, 4.0), line(-5.0, 1.0)];
+        fit(&mut lines, 10.0);
+        assert_eq!(lines, [line(1.0, 2.0), line(3.0, 10.0), line(0.0, 1.0)]);
     }
 
     #[test]

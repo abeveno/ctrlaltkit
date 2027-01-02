@@ -102,6 +102,8 @@ fn remove_background(file: &Path, model: &mut Model, color: Option<Rgba<u8>>, tr
         for (x, y, _) in result.enumerate_pixels().filter(|(.., p)| p[3] > 12) {
             (left, top, right, bottom) = (left.min(x), top.min(y), right.max(x + 1), bottom.max(y + 1));
         }
+        // Vật thể nằm trong phần vốn đã trong suốt thì không còn gì để cắt theo.
+        ensure!(left < right, tr("No clear subject was found in this picture.", "Không thấy vật thể nào rõ ràng trong ảnh này."));
         result = effects::crop(&result, left, top, right - left, bottom - top);
     }
     let Some(color) = color else { return save(&mut picture, result.into(), file, "_nobg", "png") };
@@ -170,8 +172,8 @@ const FACTOR: u32 = 4;
 fn enlarge(file: &Path, model: &mut Model, scale: u32, control: &Control, progress: &dyn Fn(f64)) -> Result<Report> {
     let mut picture = picture::decode(file)?;
     let image = picture.image.to_rgba8();
-    let (width, height) = (image.width() * scale, image.height() * scale);
-    if width as u64 * height as u64 > 250_000_000 {
+    let (width, height) = (image.width() as u64 * scale as u64, image.height() as u64 * scale as u64);
+    if width * height > 250_000_000 {
         bail!("{} ({width}x{height})", tr("The result would be too large.", "Ảnh ra sẽ quá lớn."));
     }
     let transparent = picture.image.color().has_alpha();

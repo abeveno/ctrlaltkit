@@ -8,9 +8,9 @@ use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Mutex, PoisonError};
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, Instant, SystemTime};
 
 use anyhow::{Context, Result, anyhow, bail};
 use fc_capture::tr;
@@ -349,6 +349,9 @@ struct Look {
     locked: bool,
 }
 
+/// Phần đã bung ra được đọc để xem trước một file TAR.
+const LOOKED: u64 = 2 << 30;
+
 /// Xem nhanh bên trong để biết có cần mật khẩu không và có gì để chọn. Không mở được thì thôi: lúc giải nén sẽ báo.
 fn look(path: &Path) -> Look {
     let mut names = Vec::new();
@@ -363,9 +366,14 @@ fn look(path: &Path) -> Look {
         },
         // Muốn biết tên trong TAR phải đọc từ đầu tới cuối, nên chỉ làm với file nhỏ.
         Ok(Kind::Tar(codec)) if size_of(path) < 60 << 20 => {
+            // File nén nhỏ vẫn có thể bung ra hàng TB. Quá cỡ hay quá lâu thì coi như không xem trước được.
+            let start = Instant::now();
             let read = || -> Result<Vec<String>> {
                 let mut names = Vec::new();
-                for entry in tar::Archive::new(decoder(codec, stream(path)?)?).entries()? {
+                for entry in tar::Archive::new(decoder(codec, stream(path)?)?.take(LOOKED)).entries()? {
+                    if start.elapsed() > Duration::from_secs(3) {
+                        bail!("too slow");
+                    }
                     let entry = entry?;
                     if entry.header().entry_type().is_file() {
                         names.push(String::from_utf8_lossy(&entry.path_bytes()).into_owned());
@@ -445,18 +453,64 @@ struct Target<'a> {
     bytes: AtomicU64,
     /// Liên kết không được tạo ra.
     links: Mutex<Vec<String>>,
-    /// Dấu "tải từ mạng về" của file nén, để Windows vẫn cảnh báo khi chạy file bên trong.
+    /// Dấu "tải từ mạng về" của file nén, để hệ điều hành vẫn cảnh báo khi chạy file bên trong.
     zone: Option<Vec<u8>>,
     finished: Mutex<HashSet<String>>,
     errors: Mutex<Vec<String>>,
     broken: Mutex<Vec<String>>,
+    /// Đã dừng vì ổ đĩa sắp đầy.
+    full: AtomicBool,
+}
+
+/// Luôn chừa lại chừng này, vì ổ hệ thống đầy hẳn thì cả máy trục trặc.
+const SPARE: u64 = 256 << 20;
+
+/// Dấu "tải từ mạng về" mà Windows và macOS gắn cho file.
+fn mark_of(path: &Path) -> Option<Vec<u8>> {
+    #[cfg(windows)]
+    {
+        let mut stream = path.as_os_str().to_owned();
+        stream.push(":Zone.Identifier");
+        fs::read(stream).ok().filter(|z| z.len() < 64 << 10)
+    }
+    #[cfg(target_os = "macos")]
+    {
+        use std::os::unix::ffi::OsStrExt;
+        let path = std::ffi::CString::new(path.as_os_str().as_bytes()).ok()?;
+        let mut mark = vec![0u8; 4096];
+        let length = unsafe { libc::getxattr(path.as_ptr(), c"com.apple.quarantine".as_ptr(), mark.as_mut_ptr().cast(), mark.len(), 0, 0) };
+        mark.truncate(usize::try_from(length).ok().filter(|l| *l > 0)?);
+        Some(mark)
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        let _ = path;
+        None
+    }
+}
+
+fn put_mark(path: &Path, mark: &[u8]) {
+    #[cfg(windows)]
+    {
+        let mut stream = path.as_os_str().to_owned();
+        stream.push(":Zone.Identifier");
+        let _ = fs::write(stream, mark);
+    }
+    #[cfg(target_os = "macos")]
+    {
+        use std::os::unix::ffi::OsStrExt;
+        if let Ok(path) = std::ffi::CString::new(path.as_os_str().as_bytes()) {
+            unsafe { libc::setxattr(path.as_ptr(), c"com.apple.quarantine".as_ptr(), mark.as_ptr().cast(), mark.len(), 0, 0) };
+        }
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
+    let _ = (path, mark);
 }
 
 impl<'a> Target<'a> {
     fn new(folder: Option<PathBuf>, archive: &Path, values: &Values, share: (f64, f64), control: &'a Control) -> Target<'a> {
-        let mut stream = archive.as_os_str().to_owned();
-        stream.push(":Zone.Identifier");
         Target {
+            zone: folder.as_ref().and_then(|_| mark_of(archive)),
             folder,
             only: values.list("only").iter().map(|n| clean_path(n)).collect(),
             control,
@@ -466,10 +520,10 @@ impl<'a> Target<'a> {
             files: AtomicUsize::new(0),
             bytes: AtomicU64::new(0),
             links: Mutex::default(),
-            zone: fs::read(stream).ok().filter(|z| z.len() < 64 << 10),
             finished: Mutex::default(),
             errors: Mutex::default(),
             broken: Mutex::default(),
+            full: AtomicBool::new(false),
         }
     }
 
@@ -497,6 +551,16 @@ impl<'a> Target<'a> {
         self.finished.lock().unwrap_or_else(PoisonError::into_inner).insert(name.to_owned());
     }
 
+    /// File nén loại này không nói trước sẽ bung ra bao nhiêu, nên phải canh chỗ trống trong lúc ghi.
+    fn watch_room(&self) -> io::Result<()> {
+        let free = self.folder.as_ref().and_then(|f| system::free_space(f));
+        if free.is_some_and(|f| f < SPARE) {
+            self.full.store(true, Ordering::Relaxed);
+            return Err(io::Error::other(tr("Not enough free space.", "Ổ đĩa không đủ chỗ.")));
+        }
+        Ok(())
+    }
+
     fn stopped(&self) -> io::Result<()> {
         if self.control.is_canceled() { Err(io::Error::other("canceled")) } else { Ok(()) }
     }
@@ -509,11 +573,23 @@ struct Writer<'a> {
     open: Option<(PathBuf, File)>,
     modified: Option<SystemTime>,
     size: u64,
+    /// Số byte sẽ còn ghi trước khi nhìn lại chỗ trống.
+    unwatched: usize,
 }
 
 impl<'a> Writer<'a> {
     fn new(target: &'a Target<'a>) -> Writer<'a> {
-        Writer { target, open: None, modified: None, size: 0 }
+        Writer { target, open: None, modified: None, size: 0, unwatched: 0 }
+    }
+
+    /// Như `data`, cho loại file nén không biết trước sẽ bung ra bao nhiêu.
+    fn watched(&mut self, bytes: &[u8]) -> io::Result<()> {
+        self.unwatched += bytes.len();
+        if self.unwatched > 32 << 20 {
+            self.unwatched = 0;
+            self.target.watch_room()?;
+        }
+        self.data(bytes)
     }
 
     /// Trả `false` nếu không cần nội dung của mục này.
@@ -568,10 +644,8 @@ impl<'a> Writer<'a> {
                 let _ = file.set_modified(modified);
             }
             drop(file);
-            if let Some(zone) = &self.target.zone {
-                let mut stream = path.into_os_string();
-                stream.push(":Zone.Identifier");
-                let _ = fs::write(stream, zone);
+            if let Some(mark) = &self.target.zone {
+                put_mark(&path, mark);
             }
         }
         self.target.files.fetch_add(1, Ordering::Relaxed);
@@ -858,7 +932,7 @@ fn read_stream(path: &Path, tar: bool, codec: Codec, target: &Target) -> Result<
             if count == 0 {
                 break;
             }
-            writer.data(&buffer[..count])?;
+            writer.watched(&buffer[..count])?;
             advance();
         }
         return Ok(writer.end()?);
@@ -894,7 +968,7 @@ fn read_stream(path: &Path, tar: bool, codec: Codec, target: &Target) -> Result<
                     if count == 0 {
                         break;
                     }
-                    writer.data(&buffer[..count])?;
+                    writer.watched(&buffer[..count])?;
                     advance();
                 }
                 writer.end()?;
@@ -904,6 +978,9 @@ fn read_stream(path: &Path, tar: bool, codec: Codec, target: &Target) -> Result<
     };
     let Err(error) = result() else { return Ok(()) };
     target.control.check()?;
+    if target.full.load(Ordering::Relaxed) {
+        return Err(error);
+    }
     if target.files.load(Ordering::Relaxed) == 0 {
         return Err(error.context(damaged()));
     }
@@ -936,20 +1013,47 @@ fn read_with_system(path: &Path, target: &Target) -> Result<()> {
         if let Some(status) = child.try_wait()? {
             break status;
         }
-        if target.control.is_canceled() {
+        if target.control.is_canceled() || target.watch_room().is_err() {
             let _ = child.kill();
         }
         std::thread::sleep(Duration::from_millis(50));
     };
     let log = reader.join().unwrap_or_default();
     target.control.check()?;
+    if target.full.load(Ordering::Relaxed) {
+        bail!(tr("Not enough free space.", "Ổ đĩa không đủ chỗ."));
+    }
     if !status.success() {
         bail!("{}", system_failure(&log));
     }
     if let Some(folder) = &target.folder {
+        make_safe(folder, target)?;
         let (found, _) = crate::folder::walk(folder, true, target.control)?;
         target.files.store(found.len(), Ordering::Relaxed);
         target.bytes.store(found.iter().map(|f| f.size).sum(), Ordering::Relaxed);
+    }
+    Ok(())
+}
+
+/// `tar` của hệ điều hành tạo cả liên kết và không gắn dấu "tải từ mạng về", nên làm nốt cho giống các loại khác.
+fn make_safe(folder: &Path, target: &Target) -> Result<()> {
+    let mut waiting = vec![folder.to_owned()];
+    while let Some(inside) = waiting.pop() {
+        target.control.check()?;
+        for entry in fs::read_dir(&inside)?.flatten() {
+            let (path, kind) = (entry.path(), entry.file_type()?);
+            if kind.is_dir() {
+                waiting.push(path);
+            } else if kind.is_file() {
+                if let Some(mark) = &target.zone {
+                    put_mark(&path, mark);
+                }
+            } else {
+                // Trên Windows, liên kết tới thư mục phải xoá như một thư mục.
+                fs::remove_file(&path).or_else(|_| fs::remove_dir(&path)).with_context(|| path.display().to_string())?;
+                target.skip_link(path.strip_prefix(folder).unwrap_or(&path).to_string_lossy().into_owned());
+            }
+        }
     }
     Ok(())
 }
@@ -1401,6 +1505,63 @@ mod tests {
         assert_eq!(report.files, [inside.join("xấu")]);
         assert_eq!(tree(&report.files[0]).iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>(), ["A (2).txt", "a.txt", "gốc.txt", "ngoài.txt"]);
         assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 1);
+    }
+
+    /// File giao cho `tar` của hệ điều hành cũng phải mất liên kết và giữ dấu "tải từ mạng về".
+    #[test]
+    fn what_the_system_unpacks_is_made_safe() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("lạ.cpio");
+        let mut bytes = Vec::new();
+        for (name, mode, data) in [("a.exe", 0o100644, "x"), ("lien-ket", 0o120777, "C:/Windows"), ("TRAILER!!!", 0, "")] {
+            let fields = [0, mode, 0, 0, 1, 0, data.len(), 0, 0, 0, 0, name.len() + 1, 0];
+            bytes.extend(b"070701");
+            bytes.extend(fields.map(|f| format!("{f:08X}")).concat().into_bytes());
+            for part in [[name.as_bytes(), b"\0"].concat(), data.as_bytes().to_vec()] {
+                bytes.extend(part);
+                bytes.resize(bytes.len().next_multiple_of(4), 0);
+            }
+        }
+        fs::write(&path, bytes).unwrap();
+        assert!(matches!(kind_of(&path).unwrap(), Kind::System));
+        if cfg!(windows) {
+            put_mark(&path, b"[ZoneTransfer]\r\nZoneId=3\r\n");
+        }
+        // Windows không cho tạo liên kết nếu không có quyền, nên `tar` có thể báo lỗi ở chỗ đó.
+        let out = tempfile::tempdir().unwrap();
+        let control = Control::default();
+        let target = Target::new(Some(out.path().to_owned()), &path, &Values::default(), (0.0, 1.0), &control);
+        let result = read_with_system(&path, &target);
+        assert!(out.path().join("lien-ket").symlink_metadata().is_err(), "{result:?}");
+        // Chạy thẳng bước làm sạch, kể cả khi `tar` đã dừng giữa chừng.
+        make_safe(out.path(), &target).unwrap();
+        assert!(out.path().join("a.exe").is_file());
+        assert_eq!(mark_of(&out.path().join("a.exe")).is_some(), cfg!(windows));
+    }
+
+    #[test]
+    fn previews_of_huge_archives_stop() {
+        struct Zeros(u64);
+        impl Read for Zeros {
+            fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+                let count = (buffer.len() as u64).min(self.0) as usize;
+                buffer[..count].fill(0);
+                self.0 -= count as u64;
+                Ok(count)
+            }
+        }
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("to.tar.zst");
+        let mut builder = tar::Builder::new(zstd::Encoder::new(File::create(&path).unwrap(), 1).unwrap());
+        for name in ["a", "b"] {
+            let mut header = tar::Header::new_gnu();
+            header.set_size(LOOKED);
+            header.set_mode(0o644);
+            builder.append_data(&mut header, name, Zeros(LOOKED)).unwrap();
+        }
+        builder.into_inner().unwrap().finish().unwrap();
+        assert!(size_of(&path) < 60 << 20);
+        assert!(look(&path).names.is_empty());
     }
 
     #[test]
