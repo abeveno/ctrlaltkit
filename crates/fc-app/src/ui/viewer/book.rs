@@ -352,7 +352,7 @@ impl BookView {
             let texture = self.pictures.entry(*resource).or_insert_with(|| {
                 let data = &self.book.resources.get(*resource)?;
                 let image = if data.media_type == "image/svg+xml" {
-                    fc_engine::image_io::draw_svg(&data.data, &Default::default(), 1.0).ok()?.image.into_rgba8()
+                    fc_engine::image_io::draw_svg(&data.data, &fc_engine::image_io::svg_options(None), 1.0).ok()?.image.into_rgba8()
                 } else {
                     image::load_from_memory(&data.data).ok()?.into_rgba8()
                 };

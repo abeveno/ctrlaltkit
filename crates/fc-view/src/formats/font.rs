@@ -3,7 +3,7 @@
 use std::fmt::Write;
 
 use anyhow::{Result, bail};
-use resvg::usvg::{self, fontdb};
+use resvg::usvg::fontdb;
 use ttf_parser::{Face, GlyphId, OutlineBuilder, PlatformId};
 
 use super::Vector;
@@ -135,7 +135,7 @@ pub fn open(data: Vec<u8>) -> Result<Opened> {
     if sources.is_empty() {
         bail!("not a font");
     }
-    let mut options = usvg::Options::default();
+    let mut options = fc_engine::image_io::svg_options(None);
     let database: &mut fontdb::Database = options.fontdb_mut();
     database.load_system_fonts();
     Ok(Content::Pages(Box::new(Vector { sources, options })).into())

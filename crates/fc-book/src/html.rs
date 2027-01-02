@@ -1,9 +1,10 @@
 //! Trang HTML đứng riêng, và những việc dùng chung cho mọi định dạng dựng từ HTML.
 
+use std::cell::Cell;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 
 use crate::css;
 use crate::encoding::{decode_markup, from_base64, percent_decode, to_base64};
@@ -22,7 +23,12 @@ pub trait Files {
 pub struct Importer {
     resources: HashMap<String, Option<usize>>,
     styles: HashMap<String, Option<usize>>,
+    /// Phần CSS đã ghép từ `@import`.
+    imported: usize,
 }
+
+/// Các file CSS gọi lẫn nhau nhiều lần thì số lần ghép tăng theo cấp số nhân; quá mức này thì thôi ghép.
+const MOST_IMPORTED: usize = 32 << 20;
 
 impl Importer {
     pub fn resource(&mut self, book: &mut Book, files: &mut dyn Files, base: &str, link: &str) -> Option<usize> {
@@ -47,8 +53,9 @@ impl Importer {
             for part in text.split("@import").skip(1) {
                 let link = part[..part.find(';').unwrap_or(part.len())].trim();
                 let link = css::urls(link).next().unwrap_or_else(|| link.trim_matches(['"', '\'']).split(['"', '\'']).next().unwrap_or_default().to_owned());
-                if let Some(path) = files.resolve(base, &link) {
+                if let Some(path) = files.resolve(base, &link).filter(|_| self.imported < MOST_IMPORTED) {
                     if let Some(data) = files.load(&path) {
+                        self.imported += data.len() + 1000;
                         imported += &self.css(book, files, &path, &decode_markup(&data), depth + 1);
                         imported.push('\n');
                     }
@@ -247,12 +254,8 @@ pub fn whole(book: &Book, picture: &dyn Fn(usize) -> Option<String>) -> Whole {
     }
     for (group, styles) in groups.iter().enumerate() {
         let text: String = styles.iter().map(|s| book.styles[*s].as_str()).collect::<Vec<_>>().join("\n");
-        let text = css::map_urls(&text, &|link| parse_resource(link).and_then(picture));
-        if groups.len() == 1 {
-            css_text.push_str(&css::scope(&text, ".fc-s0"));
-        } else {
-            css_text.push_str(&css::scope(&text, &format!(".fc-s{group}")));
-        }
+        // Thay địa chỉ sau cùng, để bước này soát đúng những gì trình duyệt sẽ đọc.
+        css_text.push_str(&css::map_urls(&css::scope(&text, &format!(".fc-s{group}")), &|link| parse_resource(link).and_then(picture)));
         css_text.push('\n');
     }
     Whole { css: css_text, body }
@@ -271,7 +274,8 @@ fn rewrite(element: &mut Element, chapter: usize, picture: &dyn Fn(usize) -> Opt
                 None => format!("#c{chapter}"),
             })
         } else if let Some(resource) = parse_resource(link) {
-            picture(resource)
+            // Liên kết mở riêng một ảnh không chạy được trong trang gộp, chỉ làm trang nặng gấp đôi.
+            if element.name == "a" { None } else { picture(resource) }
         } else if let Some(local) = link.strip_prefix('#') {
             Some(format!("#c{chapter}_{local}"))
         } else {
@@ -282,9 +286,13 @@ fn rewrite(element: &mut Element, chapter: usize, picture: &dyn Fn(usize) -> Opt
             None => drop(element.remove(name)),
         }
     }
-    if let Some(style) = element.get("style").filter(|s| s.contains("url(")) {
-        let style = css::map_urls(style, &|link| parse_resource(link).and_then(picture));
-        element.set("style", style);
+    for (name, value) in &mut element.attributes {
+        if value.contains("url(") && (name == "style" || value.contains("url(#")) {
+            *value = css::map_urls(value, &|link| match link.strip_prefix('#') {
+                Some(id) => Some(format!("#c{chapter}_{id}")),
+                None => parse_resource(link).and_then(picture),
+            });
+        }
     }
 }
 
@@ -333,9 +341,18 @@ img, svg { max-width: 100%; height: auto; } .fc-cover { text-align: center; } .f
 table { border-collapse: collapse; } pre { white-space: pre-wrap; }
 @media (prefers-color-scheme: dark) { body { background: #1b1b1b; color: #ddd; } a { color: #8ab4f8; } }";
 
+/// Trang sách không được chạy mã lệnh, gọi ra mạng hay đọc file khác: ảnh và phông chữ đều nhúng sẵn.
+pub const POLICY: &str = "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'\"/>";
+
+/// Số byte ảnh nhiều nhất được nhúng vào một trang, tính cả mỗi lần một ảnh được nhắc lại.
+pub const MOST_EMBEDDED: usize = 800 << 20;
+
 pub fn write(book: &Book) -> Result<Vec<u8>> {
+    let room = Cell::new(Some(MOST_EMBEDDED));
     let picture = |index: usize| {
         let resource = &book.resources[index];
+        room.set(room.get().and_then(|r| r.checked_sub(resource.data.len())));
+        room.get()?;
         // Ảnh nhúng thẳng vào trang nên gửi một file là đủ.
         let (data, media_type) = match resource.media_type {
             "image/bmp" => plain_image(resource)?,
@@ -344,6 +361,7 @@ pub fn write(book: &Book) -> Result<Vec<u8>> {
         Some(format!("data:{media_type};base64,{}", to_base64(&data)))
     };
     let whole = whole(book, &picture);
+    room.get().context("the pictures of this book are too large for one page")?;
     let toc = if book.toc.len() > 1 {
         let link = |e: &crate::model::Entry| internal_link(e);
         format!("<nav class=\"fc-toc\">{}</nav>\n", contents(book, &link))
@@ -353,7 +371,7 @@ pub fn write(book: &Book) -> Result<Vec<u8>> {
     let authors: String = book.meta.authors.iter().map(|a| format!("<meta name=\"author\" content=\"{}\"/>\n", escape(a))).collect();
     let direction = if book.right_to_left && !book.comic { " dir=\"rtl\"" } else { "" };
     let page = format!(
-        "<!DOCTYPE html>\n<html lang=\"{}\"{direction}>\n<head>\n<meta charset=\"utf-8\"/>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/>\n<title>{}</title>\n{authors}<style>\n{BASE_CSS}\n{}</style>\n</head>\n<body>\n{toc}{}</body>\n</html>\n",
+        "<!DOCTYPE html>\n<html lang=\"{}\"{direction}>\n<head>\n<meta charset=\"utf-8\"/>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/>\n{POLICY}\n<title>{}</title>\n{authors}<style>\n{BASE_CSS}\n{}</style>\n</head>\n<body>\n{toc}{}</body>\n</html>\n",
         escape(&book.meta.language),
         escape(&book.meta.title),
         whole.css,
@@ -400,6 +418,14 @@ mod tests {
         assert_eq!(join("a.html", "../b.png"), None);
         assert_eq!(join("x/a.html", "/b.png").as_deref(), Some("b.png"));
         assert_eq!(join("a.html", "http://x/y"), None);
+    }
+
+    #[test]
+    fn importing_in_circles_ends() {
+        let folder = tempfile::tempdir().unwrap();
+        std::fs::write(folder.path().join("a.css"), "@import 'a.css';".repeat(2000)).unwrap();
+        let book = read(b"<link rel=stylesheet href=a.css><p>x", &folder.path().join("t.html")).unwrap();
+        assert!(book.styles[0].len() < 64 << 20);
     }
 
     #[test]

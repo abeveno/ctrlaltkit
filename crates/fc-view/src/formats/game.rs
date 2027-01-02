@@ -36,10 +36,13 @@ fn patch(data: &[u8], palette: &[u8]) -> Result<RgbaImage> {
         bail!("not a picture");
     }
     let mut image = canvas(width, height)?;
+    // Các cột dài hơn hẳn chiều cao hình nghĩa là đây không phải hình.
+    let mut room = (width as usize + 1) * (height as usize + 64) * 4;
     for x in 0..width {
         let mut at = bytes.le32(8 + x as usize * 4)? as usize;
         while bytes.byte(at)? != 255 {
             let (top, count) = (data[at] as u32, bytes.byte(at + 1)? as usize);
+            room = room.checked_sub(count + 1).context("not a picture")?;
             for (index, value) in bytes.slice(at + 3, count)?.iter().enumerate() {
                 let y = top + index as u32;
                 if y < height {
@@ -74,11 +77,14 @@ pub fn wad(data: Vec<u8>) -> Result<Opened> {
     let (count, directory) = (bytes.le32(4)? as usize, bytes.le32(8)? as usize);
     let mut palette = gray();
     let (mut names, mut lumps) = (Vec::new(), Vec::new());
+    // Các mục có thể cùng trỏ vào một chỗ để làm đầy bộ nhớ.
+    let mut room = data.len().saturating_mul(4);
     match &data[..4] {
         b"WAD2" | b"WAD3" => {
             for index in 0..count {
                 let entry = Bytes(bytes.slice(directory + index * 32, 32)?);
                 let body = bytes.slice(entry.le32(0)? as usize, entry.le32(4)? as usize)?;
+                room = room.checked_sub(body.len()).context("WAD")?;
                 let name = name_of(&entry.0[16..]);
                 match entry.byte(12)? {
                     0x40 if body.len() >= 768 => palette = body[..768].to_vec(),
@@ -96,6 +102,7 @@ pub fn wad(data: Vec<u8>) -> Result<Opened> {
                 let entry = Bytes(bytes.slice(directory + index * 16, 16)?);
                 let name = name_of(&entry.0[8..]);
                 let Ok(body) = bytes.slice(entry.le32(0)? as usize, entry.le32(4)? as usize) else { continue };
+                room = room.checked_sub(body.len()).context("WAD")?;
                 match name.as_str() {
                     "PLAYPAL" if body.len() >= 768 => palette = body[..768].to_vec(),
                     "F_START" | "FF_START" => flats = true,
@@ -140,6 +147,21 @@ pub fn wal(data: &[u8]) -> Result<RgbaImage> {
 mod tests {
     use super::*;
     use crate::Content;
+
+    #[test]
+    fn entries_sharing_one_place_cannot_fill_the_memory() {
+        let mut file = b"WAD3".to_vec();
+        file.extend(1000u32.to_le_bytes());
+        file.extend((12u32 + 65536).to_le_bytes());
+        file.extend(vec![0; 65536]);
+        for _ in 0..1000 {
+            file.extend(12u32.to_le_bytes());
+            file.extend(65536u32.to_le_bytes());
+            file.extend([0, 0, 0, 0, 0x43, 0, 0, 0]);
+            file.extend([b'a'; 16]);
+        }
+        assert!(wad(file).is_err());
+    }
 
     #[test]
     fn doom_pictures_are_found() {

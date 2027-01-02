@@ -117,11 +117,7 @@ impl Pages for Vector {
 }
 
 fn svg(path: &Path) -> Result<Opened> {
-    let data = std::fs::read(path)?;
-    let mut options = resvg::usvg::Options { resources_dir: path.parent().map(Path::to_owned), ..Default::default() };
-    if data.starts_with(&[0x1f, 0x8b]) || data.windows(5).any(|w| w == b"<text") {
-        options.fontdb_mut().load_system_fonts();
-    }
+    let (data, options) = image_io::open_svg(path)?;
     let mut pages = Vector { sources: vec![(None, data)], options };
     // Hỏng thì báo ngay lúc mở.
     pages.render(0, 0.1)?;
@@ -260,7 +256,8 @@ fn inflate(data: &[u8], limit: usize) -> Result<Vec<u8>> {
 
 /// PackBits, dùng trong MacPaint, Degas.
 fn unpack_bits(data: &[u8], at: &mut usize, length: usize) -> Result<Vec<u8>> {
-    let mut output = Vec::with_capacity(length);
+    // Hai byte nở ra nhiều nhất 128; kích thước ghi trong file không đáng tin để xin bộ nhớ.
+    let mut output = Vec::with_capacity(length.min(data.len().saturating_mul(64)));
     while output.len() < length {
         let code = Bytes(data).byte(*at)? as i8;
         *at += 1;

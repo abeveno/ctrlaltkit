@@ -93,11 +93,22 @@ fn strip_comments(css: &str) -> String {
     clean.replace("<!--", " ").replace("-->", " ")
 }
 
-/// Cắt ở dấu ngoặc nhọn đóng tương ứng.
+/// `@media` lồng sâu hơn mức này thì bỏ: không sách nào cần, và mỗi bậc tốn thêm ngăn xếp.
+const DEEPEST: usize = 8;
+
+/// Cắt ở dấu ngoặc nhọn đóng tương ứng; ngoặc nằm trong chuỗi không tính.
 fn block(text: &str) -> (&str, &str) {
     let mut depth = 0;
+    let (mut quote, mut escaped) = (None, false);
     for (position, c) in text.char_indices() {
+        if std::mem::take(&mut escaped) {
+            continue;
+        }
         match c {
+            '\\' => escaped = true,
+            '\n' | '\r' | '\u{c}' => quote = None,
+            c if quote.is_some() => quote = quote.filter(|q| *q != c),
+            '"' | '\'' => quote = Some(c),
             '{' => depth += 1,
             '}' if depth == 0 => return (&text[..position], &text[position + 1..]),
             '}' => depth -= 1,
@@ -110,7 +121,7 @@ fn block(text: &str) -> (&str, &str) {
 impl Sheet {
     pub fn parse(css: &str) -> Sheet {
         let mut rules = Vec::new();
-        parse_rules(&strip_comments(css), &mut rules);
+        parse_rules(&strip_comments(css), &mut rules, 0);
         // Luật mạnh hơn áp sau; `sort` giữ thứ tự viết khi bằng nhau.
         rules.sort_by_key(|r: &Rule| r.weight);
         Sheet(rules)
@@ -131,7 +142,7 @@ impl Sheet {
     }
 }
 
-fn parse_rules(css: &str, rules: &mut Vec<Rule>) {
+fn parse_rules(css: &str, rules: &mut Vec<Rule>, depth: usize) {
     let mut rest = css;
     loop {
         rest = rest.trim_start_matches(|c: char| c.is_whitespace() || c == '}' || c == ';');
@@ -143,8 +154,8 @@ fn parse_rules(css: &str, rules: &mut Vec<Rule>) {
             let (head, after) = (rest[..end].to_ascii_lowercase(), rest.get(end + 1..).unwrap_or(""));
             if rest[end..].starts_with('{') {
                 let (inside, after) = block(after);
-                if head.starts_with("@media") && (head.contains("screen") || head.contains("all") || head.contains("amzn-kf8")) && !head.contains("not ") {
-                    parse_rules(inside, rules);
+                if depth < DEEPEST && head.starts_with("@media") && (head.contains("screen") || head.contains("all") || head.contains("amzn-kf8")) && !head.contains("not ") {
+                    parse_rules(inside, rules, depth + 1);
                 }
                 rest = after;
             } else {
@@ -208,23 +219,21 @@ fn fits(compound: &Compound, tag: &Tag) -> bool {
         && compound.classes.iter().all(|c| tag.classes.contains(c))
 }
 
+/// Mỗi phần của bộ chọn chỉ duyệt tổ tiên một lượt: thử từng cách ghép thì `div div div…` trong trang lồng sâu chạy mãi.
 fn matches(selector: &[Compound], tag: &Tag, ancestors: &[Tag]) -> bool {
     let Some((first, rest)) = selector.split_first() else { return true };
     if !fits(first, tag) {
         return false;
     }
-    if rest.is_empty() {
-        return true;
+    // Những tổ tiên có thể ứng với phần vừa xét.
+    let mut places = vec![ancestors.len()];
+    let mut direct = first.direct;
+    for compound in rest {
+        let inside = |p: &usize| if direct { places.contains(&(p + 1)) } else { places.last().is_some_and(|last| p < last) };
+        places = (0..ancestors.len()).filter(|p| fits(compound, &ancestors[*p]) && inside(p)).collect();
+        direct = compound.direct;
     }
-    for (position, ancestor) in ancestors.iter().enumerate().rev() {
-        if matches(rest, ancestor, &ancestors[..position]) {
-            return true;
-        }
-        if first.direct {
-            return false;
-        }
-    }
-    false
+    !places.is_empty()
 }
 
 /// Độ dài theo em. Phần trăm tính trên bề rộng trang chừng 30 em.
@@ -322,70 +331,227 @@ pub fn declarations(text: &str) -> Style {
 }
 
 /// Mọi địa chỉ trong `url(...)`.
-pub fn urls(css: &str) -> impl Iterator<Item = String> + '_ {
-    let mut rest = css;
-    std::iter::from_fn(move || {
-        let start = rest.find("url(")? + 4;
-        let end = rest[start..].find(')').map_or(rest.len(), |e| start + e);
-        let link = unquote(&rest[start..end]);
-        rest = &rest[end..];
-        Some(link)
-    })
+pub fn urls(css: &str) -> impl Iterator<Item = String> + use<> {
+    let mut found = Vec::new();
+    rewrite(css, &mut |link| {
+        found.push(link.to_owned());
+        None
+    }, true);
+    found.into_iter()
 }
 
-fn unquote(text: &str) -> String {
-    text.trim().trim_matches(['"', '\'']).trim().to_owned()
-}
-
-/// Thay từng địa chỉ trong `url(...)`; `None` thì thay bằng một địa chỉ rỗng vô hại.
+/// Thay từng địa chỉ trong `url(...)`; `None` thì thay bằng một địa chỉ rỗng vô hại. Mọi cách khác để kéo file ngoài
+/// vào (`@import`, `image-set`, phông chữ không tìm thấy) đều bị bỏ, nên thứ trả về không thể chạm tới ổ đĩa hay mạng.
 pub fn map_urls(css: &str, map: &dyn Fn(&str) -> Option<String>) -> String {
-    let mut result = String::with_capacity(css.len());
-    let mut rest = css;
-    while let Some(start) = rest.find("url(") {
-        result.push_str(&rest[..start]);
-        let end = rest[start..].find(')').map_or(rest.len(), |e| start + e + 1);
-        let link = unquote(rest[start + 4..end].trim_end_matches(')'));
-        match map(&link) {
-            Some(link) => result.push_str(&format!("url({link})")),
-            None => result.push_str("url()"),
-        }
-        rest = &rest[end..];
-    }
-    result.push_str(rest);
-    result
+    rewrite(css, &mut |link| map(link), true)
 }
 
 /// Bỏ `@import`, địa chỉ ra ngoài sách, và phông chữ không có trong sách.
 pub fn clean(css: &str, resources: usize) -> String {
-    let css = strip_comments(css);
+    map_urls(css, &|link| crate::model::parse_resource(link).filter(|r| *r < resources).map(|r| format!("res:{r}"))).trim().to_owned()
+}
+
+/// Những hàm nhận địa chỉ viết thẳng trong dấu nháy, và mã lệnh của Internet Explorer.
+const LOADING: &[&str] = &["image-set", "-webkit-image-set", "image", "src", "expression"];
+
+/// Tách từ đúng như trình duyệt rồi viết lại: `\75rl(`, `URL(`, `u/**/rl(` hay một chuỗi thiếu dấu đóng đều không giấu
+/// được địa chỉ nào khỏi `map`.
+fn rewrite(css: &str, map: &mut dyn FnMut(&str) -> Option<String>, fonts: bool) -> String {
     let mut result = String::with_capacity(css.len());
-    let mut rest = css.as_str();
-    while let Some(position) = rest.find('@') {
-        result.push_str(&rest[..position]);
-        rest = &rest[position..];
-        let head = rest.get(..12).unwrap_or(rest).to_ascii_lowercase();
-        if head.starts_with("@import") || head.starts_with("@charset") || head.starts_with("@namespace") {
-            rest = rest.find(';').map_or("", |end| &rest[end + 1..]);
-        } else if head.starts_with("@font-face") {
-            let Some(open) = rest.find('{') else { break };
-            let (inside, after) = block(&rest[open + 1..]);
-            if urls(inside).any(|u| crate::model::parse_resource(&u).is_some_and(|r| r < resources)) {
-                result.push_str(&rest[..rest.len() - after.len()]);
+    // Chỗ vừa bỏ đi phải để lại khoảng trống, không thì hai bên dính lại thành từ mới.
+    fn gap(result: &mut String) {
+        if !result.is_empty() && !result.ends_with([' ', '\n']) {
+            result.push(' ');
+        }
+    }
+    let mut rest = css;
+    while let Some(c) = rest.chars().next() {
+        if let Some(comment) = rest.strip_prefix("/*") {
+            rest = comment.find("*/").map_or("", |end| &comment[end + 2..]);
+            gap(&mut result);
+        } else if let Some(after) = rest.strip_prefix("<!--").or_else(|| rest.strip_prefix("-->")) {
+            rest = after;
+            gap(&mut result);
+        } else if matches!(c, '"' | '\'') {
+            let (text, after) = string(rest);
+            rest = after;
+            match text {
+                // Thẻ đóng `</style` trong CSS sẽ làm hỏng trang HTML chứa nó.
+                Some(text) => result.push_str(&format!("{c}{}{c}", text.replace('<', " "))),
+                None => gap(&mut result),
+            }
+        } else if c == '@' {
+            let (name, after) = identifier(&rest[1..]);
+            match name.to_ascii_lowercase().as_str() {
+                "import" | "charset" | "namespace" => {
+                    rest = after.find(';').map_or("", |end| &after[end + 1..]);
+                    gap(&mut result);
+                }
+                "font-face" if fonts => {
+                    let (inside, after) = after.find('{').map_or(("", ""), |open| block(&after[open + 1..]));
+                    rest = after;
+                    let mut found = false;
+                    let inside = rewrite(inside, &mut |link| map(link).inspect(|_| found = true), false);
+                    gap(&mut result);
+                    if found {
+                        result.push_str(&format!("@font-face {{{inside}}}"));
+                    }
+                }
+                _ => {
+                    result.push('@');
+                    result.push_str(&name);
+                    rest = after;
+                }
+            }
+        } else if let (name, after) = identifier(rest) && !name.is_empty() {
+            rest = after;
+            let Some(inside) = rest.strip_prefix('(') else {
+                result.push_str(&name);
+                continue;
+            };
+            let lower = name.to_ascii_lowercase();
+            if lower == "url" {
+                let (link, after) = address(inside);
+                rest = after;
+                let safe = |link: &String| !link.contains(|c: char| c.is_whitespace() || c.is_control() || matches!(c, '"' | '\'' | '(' | ')' | '\\' | '<'));
+                // `url(#x)` là hình khai báo ngay trong trang.
+                let link = map(&link).or_else(|| Some(link).filter(|l| l.starts_with('#'))).filter(safe).unwrap_or_default();
+                result.push_str(&format!("url({link})"));
+            } else if LOADING.contains(&lower.as_str()) {
+                rest = skip_brackets(inside);
+                result.push_str("none");
+            } else {
+                result.push_str(&name);
+            }
+        } else {
+            match c {
+                '<' => result.push(' '),
+                // Dấu thoát không thoát được gì.
+                '\\' => {}
+                c => result.push(c),
+            }
+            rest = &rest[c.len_utf8()..];
+        }
+    }
+    result
+}
+
+/// Chuỗi trong nháy ở đầu `text`, không kèm dấu nháy. Chuỗi bị xuống dòng giữa chừng là chuỗi hỏng: `None`.
+fn string(text: &str) -> (Option<&str>, &str) {
+    let quote = text.chars().next().unwrap_or('"');
+    let inside = &text[quote.len_utf8()..];
+    let mut escaped = false;
+    for (position, c) in inside.char_indices() {
+        match c {
+            _ if escaped => escaped = false,
+            '\\' => escaped = true,
+            '\n' | '\r' | '\u{c}' => return (None, &inside[position..]),
+            c if c == quote => return (Some(&inside[..position]), &inside[position + c.len_utf8()..]),
+            _ => {}
+        }
+    }
+    (Some(if escaped { &inside[..inside.len() - 1] } else { inside }), "")
+}
+
+/// Ký tự được đứng trong tên. Ngoài ASCII thì theo danh sách của chuẩn CSS: những ký tự còn lại tách từ.
+fn is_name(c: char) -> bool {
+    c.is_ascii_alphanumeric()
+        || matches!(c, '-' | '_' | '\u{b7}' | '\u{c0}'..='\u{d6}' | '\u{d8}'..='\u{f6}' | '\u{f8}'..='\u{37d}' | '\u{37f}'..='\u{1fff}' | '\u{200c}' | '\u{200d}' | '\u{203f}' | '\u{2040}')
+        || matches!(c, '\u{2070}'..='\u{218f}' | '\u{2c00}'..='\u{2fef}' | '\u{3001}'..='\u{d7ff}' | '\u{f900}'..='\u{fdcf}' | '\u{fdf0}'..='\u{fffd}' | '\u{10000}'..)
+}
+
+/// Tên ở đầu `text`; chữ cái và dấu gạch viết bằng mã thoát được trả về dạng thường (`image\2dset` là `image-set`), chữ số và
+/// ký tự khác giữ mã thoát.
+fn identifier(text: &str) -> (String, &str) {
+    let mut name = String::new();
+    let mut rest = text;
+    while let Some(c) = rest.chars().next() {
+        if is_name(c) {
+            name.push(c);
+            rest = &rest[c.len_utf8()..];
+        } else if let Some((c, after)) = escape(rest) {
+            if is_name(c) && !c.is_ascii_digit() {
+                name.push(c);
+            } else {
+                name.push_str(&format!("\\{:x} ", u32::from(c)));
             }
             rest = after;
         } else {
-            result.push('@');
-            rest = &rest[1..];
+            break;
         }
     }
-    result.push_str(rest);
-    // Thẻ đóng `</style` trong CSS sẽ làm hỏng trang HTML chứa nó.
-    let cleaned = map_urls(&result, &|link| crate::model::parse_resource(link).filter(|r| *r < resources).map(|r| format!("res:{r}")));
-    cleaned.replace('<', " ").replace("expression(", "(").trim().to_owned()
+    (name, rest)
+}
+
+/// Mã thoát ở đầu `text` (`\75`, `\:`), và phần sau nó.
+fn escape(text: &str) -> Option<(char, &str)> {
+    let rest = text.strip_prefix('\\')?;
+    let digits = rest.bytes().take(6).take_while(u8::is_ascii_hexdigit).count();
+    if digits == 0 {
+        let c = rest.chars().next().filter(|c| !matches!(c, '\n' | '\r' | '\u{c}'))?;
+        return Some((c, &rest[c.len_utf8()..]));
+    }
+    let code = u32::from_str_radix(&rest[..digits], 16).ok().filter(|c| *c != 0).and_then(char::from_u32).unwrap_or('\u{fffd}');
+    let after = &rest[digits..];
+    // Một khoảng trắng ngay sau thuộc về mã.
+    Some((code, after.strip_prefix("\r\n").or_else(|| after.strip_prefix([' ', '\t', '\n', '\r', '\u{c}'])).unwrap_or(after)))
+}
+
+/// Địa chỉ ngay sau `url(`, và phần sau dấu đóng ngoặc.
+fn address(text: &str) -> (String, &str) {
+    let inside = text.trim_start();
+    if inside.starts_with(['"', '\'']) {
+        let (link, after) = string(inside);
+        return (plain(link.unwrap_or_default()), skip_brackets(after));
+    }
+    let mut escaped = false;
+    let end = inside.char_indices().find(|(_, c)| {
+        let found = *c == ')' && !escaped;
+        escaped = *c == '\\' && !escaped;
+        found
+    });
+    let end = end.map_or(inside.len(), |(position, _)| position);
+    (plain(&inside[..end]), inside.get(end + 1..).unwrap_or(""))
+}
+
+fn plain(text: &str) -> String {
+    let mut result = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(c) = rest.chars().next() {
+        let (c, after) = escape(rest).unwrap_or((c, &rest[c.len_utf8()..]));
+        result.push(c);
+        rest = after;
+    }
+    result.trim().to_owned()
+}
+
+/// Phần sau dấu đóng ngoặc tương ứng; `text` bắt đầu ngay sau dấu mở.
+fn skip_brackets(text: &str) -> &str {
+    let mut depth = 0;
+    let mut rest = text;
+    while let Some(c) = rest.chars().next() {
+        if matches!(c, '"' | '\'') {
+            rest = string(rest).1;
+            continue;
+        }
+        let after = escape(rest).map_or(&rest[c.len_utf8()..], |(_, after)| after);
+        match c {
+            '(' => depth += 1,
+            ')' if depth == 0 => return after,
+            ')' => depth -= 1,
+            _ => {}
+        }
+        rest = after;
+    }
+    ""
 }
 
 /// Giới hạn mọi luật vào bên trong `frame`; `body` và `html` thành chính khung đó.
 pub fn scope(css: &str, frame: &str) -> String {
+    scope_at(css, frame, 0)
+}
+
+fn scope_at(css: &str, frame: &str, depth: usize) -> String {
     let mut result = String::with_capacity(css.len() * 2);
     let mut rest = css;
     loop {
@@ -403,7 +569,9 @@ pub fn scope(css: &str, frame: &str) -> String {
         let (inside, after) = block(&rest[open + 1..]);
         rest = after;
         if head.starts_with("@media") || head.starts_with("@supports") {
-            result.push_str(&format!("{head} {{ {} }}\n", scope(inside, frame)));
+            if depth < DEEPEST {
+                result.push_str(&format!("{head} {{ {} }}\n", scope_at(inside, frame, depth + 1)));
+            }
         } else if head.starts_with("@page") {
             // Khổ giấy do ứng dụng quyết định.
         } else if head.starts_with('@') {
@@ -454,6 +622,43 @@ mod tests {
         let css = "@charset \"utf-8\"; @import url(http://a/b.css); @font-face { src: url(font.ttf) } @font-face { src: url(res:0) } p { background: url(http://x/y.png) }";
         let clean = clean(css, 1);
         assert_eq!(clean, "@font-face { src: url(res:0) } p { background: url() }");
+    }
+
+    #[test]
+    fn no_spelling_hides_an_address() {
+        let bad = [
+            "p{background:URL(//may/x.png)}", r"p{background:\75rl(//may/x.png)}", r"p{background:\000075\72 l(//may/x.png)}", r"p{background:ur\6c(//may/x.png)}",
+            "p{background:image-set('//may/x.png' 1x)}", "p{background:-webkit-image-set( \"//may/x.png\" 1x)}", r"p{background:image\2dset('//may/x.png' 1x)}", "@IMPORT '//may/x.css';", r"@\69mport '//may/x.css';",
+            "p{content:'@import';background:image-set('//may/x.png')}", "/* \" */ p{background:url(//may/x.png)} /* \" */", "p{content:\"\n;background:url(//may/x.png)}", "p{content:'} b{background:url(//may/x.png)} '}",
+            "@font-face{src:url(//may/x.ttf)}", "p{background:url('//may/x.png' foo('))')}", "×url(//may/x.png)", "p{background:url(//may/x.png", "p{background:url(res:0) ,url(//may/x.png)}", "//**/* x */ p{background:url(//may/x.png)}",
+        ];
+        for css in bad {
+            let cleaned = clean(css, 1);
+            // Chữ trong chuỗi `content` thì vô hại.
+            let shown = scope(&cleaned, ".f");
+            let last = map_urls(&shown, &|l| Some(l.to_owned()));
+            for text in [cleaned, last] {
+                assert!(!text.replace("'} b{background:url(//may/x.png)} '", "").contains("may"), "{css} -> {text}");
+            }
+        }
+        assert_eq!(clean(r".sm\:x > p::before { content: '\201C url(x)'; background: URL( 'res:0' ) } q { fill: url(#a) }", 1), r".sm\3a x > p::before { content: '\201C url(x)'; background: url(res:0) } q { fill: url(#a) }");
+        // Bỏ phần ở giữa thì hai mảnh không được dính lại thành `url(` hay `@import`.
+        assert_eq!(clean("p{background:ur/**/l(//may/x.png)}", 1), "p{background:ur l(//may/x.png)}");
+        assert_eq!(clean("ur@import;l(//may/x.png)", 1), "ur l(//may/x.png)");
+        assert_eq!(clean("@im@import;port '//may/x.css';", 1), "@im port '//may/x.css';");
+        assert_eq!(urls(r"a{b:url('x\'y.png')} c{d:URL(a\)b.png)}").collect::<Vec<_>>(), ["x'y.png", "a)b.png"]);
+    }
+
+    #[test]
+    fn deep_or_long_css_does_not_hang() {
+        let deep = "@media screen {".repeat(100_000);
+        Sheet::parse(&deep);
+        scope(&deep, ".x");
+        let sheet = Sheet::parse(&format!("i {} p {{ color: red; font-weight: bold }}", "div ".repeat(20)));
+        assert_eq!(sheet.style(&tag("p", "", ""), &vec![tag("div", "", ""); 150], None).bold, None);
+        let sheet = Sheet::parse("i > div div > p { font-weight: bold }");
+        assert_eq!(sheet.style(&tag("p", "", ""), &[tag("i", "", ""), tag("div", "", ""), tag("b", "", ""), tag("div", "", "")], None).bold, Some(true));
+        assert_eq!(sheet.style(&tag("p", "", ""), &[tag("i", "", ""), tag("div", "", ""), tag("b", "", "")], None).bold, None);
     }
 
     #[test]

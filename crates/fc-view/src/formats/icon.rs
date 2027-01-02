@@ -18,11 +18,16 @@ pub fn sizes(data: &[u8]) -> Result<Vec<Vec<u8>>> {
     if data.le16(0)? != 0 || !matches!(kind, 1 | 2) {
         bail!("not an icon");
     }
-    let mut found = Vec::new();
+    let (mut found, mut total) = (Vec::new(), 0);
     for index in 0..data.le16(4)? as usize {
         let entry = data.slice(6 + index * 16, 16)?;
         let (length, offset) = (Bytes(entry).le32(8)? as usize, Bytes(entry).le32(12)? as usize);
         let Ok(image) = data.slice(offset, length) else { continue };
+        // Nhiều mục cùng trỏ vào một chỗ: file cố ý làm đầy bộ nhớ.
+        total += length;
+        if total > data.0.len() * 2 {
+            bail!("not an icon");
+        }
         let side = |b: u8| if b == 0 { 256 } else { b as u32 };
         // Con trỏ ghi toạ độ điểm nóng vào chỗ số bit màu, nên đọc số bit từ chính ảnh.
         let depth = if image.starts_with(b"\x89PNG") { 32 } else { Bytes(image).le16(14).unwrap_or(0) };
@@ -62,6 +67,7 @@ pub fn animated(data: &[u8]) -> Result<Picture> {
     let (mut icons, mut rates, mut order, mut rate) = (Vec::new(), Vec::new(), Vec::new(), 10);
     let numbers = |chunk: &[u8]| chunk.chunks_exact(4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect::<Vec<_>>();
     let mut waiting = vec![data.get(12..).context("ANI")?];
+    let mut room = crate::picture::MEMORY;
     while let Some(part) = waiting.pop() {
         let mut at = 0;
         while let Ok(header) = Bytes(part).slice(at, 8) {
@@ -72,7 +78,11 @@ pub fn animated(data: &[u8]) -> Result<Picture> {
                 b"rate" => rates = numbers(body),
                 b"seq " => order = numbers(body),
                 b"LIST" if body.starts_with(b"fram") => waiting.push(&body[4..]),
-                b"icon" => icons.push(decode(&sizes(body)?[0])?),
+                b"icon" => {
+                    let image = decode(&sizes(body)?[0])?;
+                    room = room.checked_sub(image.len() as u64).context("ANI")?;
+                    icons.push(image);
+                }
                 _ => {}
             }
             at = at.saturating_add(8 + length + length % 2);
@@ -85,7 +95,17 @@ pub fn animated(data: &[u8]) -> Result<Picture> {
         order = (0..icons.len() as u32).collect();
     }
     let jiffies = |index: usize| rates.get(index).copied().unwrap_or(rate).max(1) as u64;
-    let frames = order.iter().enumerate().filter_map(|(step, icon)| Some(Frame { image: icons.get(*icon as usize)?.clone(), delay: Duration::from_millis(jiffies(step) * 1000 / 60) })).collect();
+    let mut frames: Vec<Frame> = Vec::new();
+    for (step, icon) in order.iter().enumerate() {
+        let Some(image) = icons.get(*icon as usize) else { continue };
+        // Ảnh động dài quá thì chỉ giữ phần đầu, như GIF.
+        let Some(left) = room.checked_sub(image.len() as u64) else { break };
+        room = left;
+        frames.push(Frame { image: image.clone(), delay: Duration::from_millis(jiffies(step) * 1000 / 60) });
+    }
+    if frames.is_empty() {
+        bail!("ANI: no frame");
+    }
     Ok(Picture { frames, exif: None })
 }
 
@@ -126,7 +146,7 @@ pub fn in_program(data: &[u8]) -> Result<Vec<Vec<u8>>> {
     };
     let of_kind = |kind: u32| entries(root).into_iter().find(|(id, offset)| *id == kind && offset & 0x8000_0000 != 0).map(|(_, offset)| entries(inner(offset))).unwrap_or_default();
 
-    let mut found = Vec::new();
+    let (mut found, mut total) = (Vec::new(), 0);
     for (group, kind) in [(14, ICON), (12, CURSOR)] {
         let images = of_kind(kind);
         for (_, offset) in of_kind(group) {
@@ -148,6 +168,11 @@ pub fn in_program(data: &[u8]) -> Result<Vec<Vec<u8>>> {
                 head.extend((image.len() as u32).to_le_bytes());
                 head.extend(((6 + parts.len() * 16 + body.len()) as u32).to_le_bytes());
                 body.extend(*image);
+            }
+            // Nhiều nhóm có thể dùng chung biểu tượng, nhưng không tới mức gấp mấy lần cả chương trình.
+            total += body.len();
+            if total > data.len().saturating_mul(4) {
+                return Ok(found);
             }
             if !parts.is_empty() {
                 head[4..6].copy_from_slice(&(parts.len() as u16).to_le_bytes());
@@ -178,6 +203,21 @@ mod tests {
         let picture = animated(&chunk(b"RIFF", body)).unwrap();
         assert_eq!(picture.frames.iter().map(|f| f.delay.as_millis()).collect::<Vec<_>>(), [100, 1000, 100]);
         assert_eq!(picture.frames.iter().map(|f| f.image.get_pixel(3, 3).0[0]).collect::<Vec<_>>(), [0, 255, 0]);
+    }
+
+    #[test]
+    fn entries_sharing_one_picture_cannot_fill_the_memory() {
+        let one = icon(64, [9, 9, 9, 255]);
+        let (entry, body) = (&one[6..22], &one[22..]);
+        let count = 2000u16;
+        let mut file = [&[0, 0, 1, 0][..], &count.to_le_bytes()].concat();
+        let place = (6 + count as u32 * 16).to_le_bytes();
+        (0..count).for_each(|_| file.extend([&entry[..12], &place].concat()));
+        file.extend(vec![0; 64 << 10]);
+        file[6 + count as usize * 16..][..body.len()].copy_from_slice(body);
+        // Mỗi mục nhận cả phần còn lại của file.
+        (0..count as usize).for_each(|i| file[6 + i * 16 + 8..][..4].copy_from_slice(&(64u32 << 10).to_le_bytes()));
+        assert!(sizes(&file).is_err());
     }
 
     #[cfg(windows)]

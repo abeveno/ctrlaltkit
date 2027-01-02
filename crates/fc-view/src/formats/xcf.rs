@@ -121,12 +121,15 @@ pub fn decode(data: &[u8]) -> Result<RgbaImage> {
 
     let hidden: Vec<Vec<u32>> = layers.iter().filter(|l| l.properties.group && l.properties.hidden).map(|l| l.properties.path.clone()).collect();
     let mut image = canvas(width, height)?;
+    // Một ô 64×64 tốn ít nhất 8 byte, nên lớp nào lớn hơn mức này là nhiều lớp cùng trỏ vào một chỗ.
+    let mut room = data.len() as u64 * 512 + 100_000_000;
     // Lớp trên cùng ghi trước.
     for layer in layers.iter().rev() {
         let inside = |group: &Vec<u32>| !group.is_empty() && layer.properties.path.len() > group.len() && layer.properties.path.starts_with(group);
         if layer.properties.hidden || layer.properties.group || hidden.iter().any(inside) {
             continue;
         }
+        room = room.checked_sub(layer.width as u64 * layer.height as u64).context("XCF")?;
         let pixels = layer_pixels(bytes, layer, &header)?;
         let mask = if layer.mask != 0 && layer.properties.mask {
             let mut inner = Reader { data: bytes, at: layer.mask };

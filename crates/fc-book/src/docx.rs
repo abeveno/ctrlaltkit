@@ -34,6 +34,8 @@ struct Reader {
     pictures: HashMap<String, usize>,
     /// Chú thích đã gặp, theo thứ tự.
     notes: Vec<(&'static str, String)>,
+    /// Số của từng chú thích.
+    numbers: HashMap<(&'static str, String), usize>,
 }
 
 /// Thuộc tính `w:val` của phần tử con.
@@ -119,7 +121,7 @@ pub fn read(data: Vec<u8>) -> Result<Book> {
     book.meta.description = field("description");
     book.meta.language = field("language");
 
-    let mut reader = Reader { styles: read_styles(&parse("word/styles.xml")), ordered: read_numbering(&parse("word/numbering.xml")), links: HashMap::new(), pictures: HashMap::new(), notes: Vec::new() };
+    let mut reader = Reader { styles: read_styles(&parse("word/styles.xml")), ordered: read_numbering(&parse("word/numbering.xml")), links: HashMap::new(), pictures: HashMap::new(), notes: Vec::new(), numbers: HashMap::new() };
     let mut parts = HashMap::new();
     for (kind, path) in [("footnote", "word/footnotes.xml"), ("endnote", "word/endnotes.xml")] {
         for note in find_all(&parse(path), kind) {
@@ -316,8 +318,13 @@ impl Reader {
                 kind @ ("footnoteReference" | "endnoteReference") => {
                     let kind = if kind == "footnoteReference" { "footnote" } else { "endnote" };
                     let id = element.get_local("id").unwrap_or_default().to_owned();
-                    self.notes.push((kind, id.clone()));
-                    let link = Element::new("a").with("href", format!("#{kind}-{id}")).with("id", format!("{kind}-ref-{id}")).text(self.notes.len().to_string());
+                    // Chú thích nhắc tới chính nó, hoặc được nhắc nhiều lần, vẫn chỉ in một lần.
+                    let notes = &mut self.notes;
+                    let number = *self.numbers.entry((kind, id.clone())).or_insert_with(|| {
+                        notes.push((kind, id.clone()));
+                        notes.len()
+                    });
+                    let link = Element::new("a").with("href", format!("#{kind}-{id}")).with("id", format!("{kind}-ref-{id}")).text(number.to_string());
                     target.push(Element::new("sup").holding(vec![link.into()]).into());
                 }
                 "drawing" | "pict" | "object" => {
@@ -723,6 +730,22 @@ mod tests {
         }
         let link = find_all(&again.chapters[0].body.children, "a").into_iter().find(|a| a.content() == "mục hai").and_then(|a| a.get("href")).unwrap().to_owned();
         assert_eq!(parse_internal(&link).unwrap().0, 2, "{link}");
+    }
+
+    #[test]
+    fn notes_about_themselves_end() {
+        let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
+        let note = |id: u32| format!("<w:p><w:r><w:t>n{id}</w:t><w:footnoteReference w:id=\"1\"/><w:footnoteReference w:id=\"2\"/></w:r></w:p>");
+        for (name, text) in [
+            ("word/document.xml", format!("<w:document><w:body>{}</w:body></w:document>", note(0))),
+            ("word/footnotes.xml", format!("<w:footnotes><w:footnote w:id=\"1\">{}</w:footnote><w:footnote w:id=\"2\">{}</w:footnote></w:footnotes>", note(1), note(2))),
+        ] {
+            zip.start_file(name, SimpleFileOptions::default()).unwrap();
+            zip.write_all(text.as_bytes()).unwrap();
+        }
+        let book = reread(read(zip.finish().unwrap().into_inner()).unwrap());
+        let text: String = book.chapters.iter().map(|c| c.body.content()).collect();
+        assert_eq!(text.replace(char::is_whitespace, ""), "n012[1]n112[2]n212");
     }
 
     #[test]

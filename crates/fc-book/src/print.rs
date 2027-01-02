@@ -9,7 +9,7 @@ use anyhow::{Context, Result, bail};
 use lopdf::{Dictionary, Document, Object, ObjectId, Stream, dictionary, text_string};
 
 use crate::epub::first_picture;
-use crate::html::{contents, cover_is_shown, cover_page, internal_link, whole};
+use crate::html::{MOST_EMBEDDED, POLICY, contents, cover_is_shown, cover_page, internal_link, whole};
 use crate::markup::escape;
 use crate::model::plain_image;
 use crate::{Book, BookError, Control, PageOptions};
@@ -117,11 +117,7 @@ a {{ color: #1a4f8b; text-decoration: none; }} table {{ border-collapse: collaps
 
 fn print(book: &Book, folder: &Path, pages: &PageOptions, control: &Control) -> Result<PathBuf> {
     let browser = browser().ok_or(BookError::BrowserNotFound)?;
-    for index in book.used_resources() {
-        let Some(resource) = book.resources.get(index) else { continue };
-        std::fs::write(folder.join(format!("r{index}.{}", resource.extension())), &resource.data)?;
-    }
-    let whole = whole(book, &|index| Some(format!("r{index}.{}", book.resources.get(index)?.extension())));
+    let whole = whole(book, &|index| (index < book.resources.len()).then(|| format!("{PLACE}{index}.")));
     // Mục lục đứng ngay sau bìa.
     let has_cover = book.cover.is_some_and(|c| !cover_is_shown(book, c)) || cover_page(book);
     let end = whole.body.find("\n<div class=\"fc-chapter").filter(|_| has_cover).map_or(0, |at| at + 1);
@@ -133,16 +129,15 @@ fn print(book: &Book, folder: &Path, pages: &PageOptions, control: &Control) -> 
         String::new()
     };
     let direction = if book.right_to_left { " dir=\"rtl\"" } else { "" };
-    // Sách không được chạy mã lệnh hay gọi ra mạng.
     let page = format!(
-        "<!DOCTYPE html>\n<html lang=\"{}\"{direction}><head><meta charset=\"utf-8\"/>\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; img-src file: data:; font-src file: data:; style-src 'unsafe-inline'\"/>\n<title>{}</title>\n<style>\n{}\n{}\n</style></head>\n<body>\n{cover}{toc}{chapters}</body></html>\n",
+        "<!DOCTYPE html>\n<html lang=\"{}\"{direction}><head><meta charset=\"utf-8\"/>\n{POLICY}\n<title>{}</title>\n<style>\n{}\n{}\n</style></head>\n<body>\n{cover}{toc}{chapters}</body></html>\n",
         escape(&book.meta.language),
         escape(&book.meta.title),
         page_css(pages),
         whole.css.replace("</", "<\\/"),
     );
     let source = folder.join("book.html");
-    std::fs::write(&source, page)?;
+    fill(&page, book, &mut std::io::BufWriter::new(std::fs::File::create(&source)?))?;
     let target = folder.join("book.pdf");
     control.step(0.55)?;
 
@@ -185,6 +180,29 @@ fn print(book: &Book, folder: &Path, pages: &PageOptions, control: &Control) -> 
         }
         std::thread::sleep(Duration::from_millis(100));
     }
+}
+
+/// Chỗ sẽ đặt ảnh hoặc phông chữ trong trang, theo sau là số thứ tự và dấu chấm.
+const PLACE: &str = "fc-resource-";
+
+/// Ghi trang với ảnh và phông chữ nhúng thẳng vào. Để chúng thành file riêng thì phải cho trang đọc `file:`, mà như vậy
+/// là cho đọc cả ổ đĩa lẫn máy khác trong mạng. Ghi dần ra file nên sách nhiều ảnh không tốn thêm bộ nhớ.
+fn fill(page: &str, book: &Book, target: &mut impl std::io::Write) -> Result<()> {
+    let mut rest = page;
+    let mut room = MOST_EMBEDDED;
+    while let Some(start) = rest.find(PLACE) {
+        target.write_all(&rest.as_bytes()[..start])?;
+        rest = &rest[start + PLACE.len()..];
+        let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
+        if let Some(resource) = rest[..digits].parse::<usize>().ok().and_then(|i| book.resources.get(i)).filter(|_| rest[digits..].starts_with('.')) {
+            room = room.checked_sub(resource.data.len()).context("the pictures of this book are too large for one page")?;
+            target.write_all(format!("data:{};base64,{}", resource.media_type, crate::encoding::to_base64(&resource.data)).as_bytes())?;
+            rest = &rest[digits + 1..];
+        }
+    }
+    target.write_all(rest.as_bytes())?;
+    target.flush()?;
+    Ok(())
 }
 
 fn is_complete(path: &Path) -> bool {
@@ -368,6 +386,20 @@ mod tests {
             assert!(text.contains(wanted), "{wanted}: {text}");
         }
         assert!(again.cover.is_some() || again.chapters.iter().any(|c| find(&c.body.children, "img").is_some()));
+    }
+
+    #[test]
+    fn the_page_holds_its_pictures() {
+        let book = sample();
+        let mut page = Vec::new();
+        fill("<img src=\"fc-resource-0.\"/>fc-resource-x fc-resource-99.", &book, &mut page).unwrap();
+        let page = String::from_utf8(page).unwrap();
+        assert!(page.starts_with("<img src=\"data:image/") && page.ends_with("\"/>x 99."), "{page}");
+        // Một ảnh lớn được nhắc lại hàng nghìn lần thì không được ghi đầy ổ đĩa.
+        let mut book = book;
+        book.resources[0].data = vec![0; MOST_EMBEDDED + 1];
+        assert!(fill("fc-resource-0.", &book, &mut std::io::sink()).is_err());
+        assert!(crate::html::write(&book).is_err());
     }
 
     #[test]
