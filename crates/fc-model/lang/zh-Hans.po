@@ -9242,3 +9242,7 @@ msgstr "服务器上仍是旧版本。关闭此窗口后，应用不再提示发
 # Cảnh báo: chứng chỉ của máy chủ đã thay đổi
 msgid "Warning: the server's certificate has changed"
 msgstr "警告: 服务器的证书已更改"
+
+# Các đoạn cắt chưa được lưu cạnh video. Đóng lúc này sẽ mất chúng.
+msgid "The segments are not saved beside the video. Closing now loses them."
+msgstr "片段尚未保存在视频旁边。现在关闭将丢失它们。"

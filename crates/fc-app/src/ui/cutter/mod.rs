@@ -184,6 +184,8 @@ struct Cutter {
     dirty_since: Option<Instant>,
     /// Không ghi được dự án cạnh video (ổ chỉ đọc): thôi thử lại.
     autosave_failed: bool,
+    /// Người dùng đã chọn đóng dù các đoạn chưa được lưu.
+    allow_close: bool,
     icons: Icons,
     fonts: fonts::Fonts,
 }
@@ -217,6 +219,7 @@ impl Cutter {
             fullscreen: false,
             dirty_since: None,
             autosave_failed: false,
+            allow_close: false,
             icons: Icons::default(),
             fonts: fonts::Fonts::install(context),
         };
@@ -390,10 +393,22 @@ impl Cutter {
         }
         if let Some(path) = dialog.save_file() {
             match std::fs::write(&path, formats::export(format, &opened.document.segments, media)) {
-                Ok(()) => self.message = Some(Message { text: format!("{} {}", tr("Saved:", "Đã lưu:"), file_name(&path)), failed: false, files: vec![path] }),
+                Ok(()) => {
+                    self.message = Some(Message { text: format!("{} {}", tr("Saved:", "Đã lưu:"), file_name(&path)), failed: false, files: vec![path] });
+                    // Khi app không tự lưu thì đây là bản lưu duy nhất, và khi đóng không cần hỏi nữa.
+                    if let Some(opened) = self.opened.as_mut().filter(|_| !self.preferences.autosave || self.autosave_failed) {
+                        opened.document.dirty = false;
+                    }
+                }
                 Err(error) => self.fail(&error.into()),
             }
         }
+    }
+
+    /// Có đoạn cắt sẽ mất nếu đóng lúc này, vì app không được hoặc không thể tự lưu chúng.
+    fn would_lose(&mut self) -> bool {
+        self.save_project();
+        self.opened.as_ref().is_some_and(|o| o.document.dirty && !o.document.segments.is_empty())
     }
 
     // ---- Phát ----
@@ -1305,6 +1320,10 @@ impl eframe::App for Cutter {
             egui::CentralPanel::default().frame(egui::Frame::new()).show(context, |ui| self.preview(ui));
         } else {
             egui::CentralPanel::default().show(context, |ui| self.welcome(ui));
+        }
+        if context.input(|i| i.viewport().close_requested()) && !self.allow_close && self.would_lose() {
+            context.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            self.dialog = Some(Dialog::Leave);
         }
         self.show_dialog(context);
         self.progress(context);

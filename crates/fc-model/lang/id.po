@@ -9226,3 +9226,7 @@ msgstr "Server masih memiliki versi lama. Setelah jendela ini ditutup, aplikasi 
 # Cảnh báo: chứng chỉ của máy chủ đã thay đổi
 msgid "Warning: the server's certificate has changed"
 msgstr "Peringatan: sertifikat server telah berubah"
+
+# Các đoạn cắt chưa được lưu cạnh video. Đóng lúc này sẽ mất chúng.
+msgid "The segments are not saved beside the video. Closing now loses them."
+msgstr "Segmen belum disimpan di samping video. Menutup sekarang akan menghilangkannya."

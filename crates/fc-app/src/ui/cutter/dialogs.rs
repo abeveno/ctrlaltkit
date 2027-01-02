@@ -91,6 +91,8 @@ pub enum Dialog {
     GoTo(String),
     Download(String),
     Recycle { project: bool },
+    /// Đóng cửa sổ khi các đoạn chưa được lưu.
+    Leave,
     Shortcuts,
     Log,
 }
@@ -278,6 +280,25 @@ impl Cutter {
                 }
                 buttons(ui, tr("Move to the Recycle Bin", "Bỏ vào Thùng rác"), self.opened.is_some())
             }
+            Dialog::Leave => {
+                ui.heading(tr("Save the changes?", "Lưu chỗ đã sửa?"));
+                ui.label(tr("The segments are not saved beside the video. Closing now loses them.", "Các đoạn cắt chưa được lưu cạnh video. Đóng lúc này sẽ mất chúng."));
+                ui.add_space(8.0);
+                let mut press = Press::Nothing;
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui.add(primary_button(tr("Save as...", "Lưu thành..."))).clicked() {
+                        self.export_list(fc_cut::formats::Format::Llc);
+                        press = if self.would_lose() { Press::Cancel } else { Press::Accept };
+                    }
+                    if ui.button(tr("Close anyway", "Vẫn đóng")).clicked() {
+                        press = Press::Accept;
+                    }
+                    if ui.button(tr("Cancel", "Huỷ")).clicked() {
+                        press = Press::Cancel;
+                    }
+                });
+                press
+            }
             Dialog::Shortcuts => {
                 ui.heading(tr("Shortcuts", "Phím tắt"));
                 egui::ScrollArea::vertical().max_height((ui.ctx().screen_rect().height() - 160.0).max(120.0)).show(ui, |ui| {
@@ -383,6 +404,10 @@ impl Cutter {
         let picture = self.preferences.picture.clone();
         match dialog {
             Dialog::Export => return self.start_export(context),
+            Dialog::Leave => {
+                self.allow_close = true;
+                return context.send_viewport_cmd(egui::ViewportCommand::Close);
+            }
             Dialog::Recycle { project } => return self.recycle(context, project),
             Dialog::Download(address) => return self.download(context, address),
             _ => {}

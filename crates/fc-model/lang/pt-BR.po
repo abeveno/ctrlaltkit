@@ -9194,3 +9194,7 @@ msgstr "O servidor ainda tem a versão antiga. Depois que esta janela for fechad
 # Cảnh báo: chứng chỉ của máy chủ đã thay đổi
 msgid "Warning: the server's certificate has changed"
 msgstr "Aviso: o certificado do servidor mudou"
+
+# Các đoạn cắt chưa được lưu cạnh video. Đóng lúc này sẽ mất chúng.
+msgid "The segments are not saved beside the video. Closing now loses them."
+msgstr "Os segmentos não foram salvos ao lado do vídeo. Fechar agora os descarta."
