@@ -22,7 +22,7 @@ moxcms = "0.7"
 resvg = "0.45"
 ttf-parser = "0.25"
 wsq-codec = "0.2"
-zip = { version = "7", default-features = false, features = ["deflate"] }
+zip = { version = "9", default-features = false, features = ["deflate"] }
 
 [target.'cfg(windows)'.dependencies.windows]
 workspace = true

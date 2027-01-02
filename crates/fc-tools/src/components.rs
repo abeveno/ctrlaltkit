@@ -1220,7 +1220,7 @@ fn unpack(archive: &Path, wanted: &[(&str, &str)], folder: &Path) -> Result<()> 
         let mut archive = zip::ZipArchive::new(File::open(archive)?)?;
         for index in 0..archive.len() {
             let mut entry = archive.by_index(index)?;
-            let name = entry.name().to_owned();
+            let name = entry.name()?.into_owned();
             if !entry.is_dir() {
                 take(&name, &mut entry)?;
             }

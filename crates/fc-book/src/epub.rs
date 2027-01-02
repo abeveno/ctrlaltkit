@@ -27,7 +27,7 @@ impl Package {
         let mut names = HashMap::new();
         for index in 0..archive.len() {
             if let Ok(file) = archive.by_index_raw(index) {
-                names.entry(file.name().replace('\\', "/").trim_start_matches('/').to_lowercase()).or_insert(index);
+                names.entry(file.name().unwrap_or_default().replace('\\', "/").trim_start_matches('/').to_lowercase()).or_insert(index);
             }
         }
         Ok(Package { archive, names })

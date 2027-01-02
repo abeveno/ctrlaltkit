@@ -12,7 +12,7 @@ fn image(name: &str, folder: &Path) -> PathBuf {
     let mut archive = zip::ZipArchive::new(file).unwrap();
     for index in 0..archive.len() {
         let mut entry = archive.by_index(index).unwrap();
-        if entry.name().ends_with(".dd") {
+        if entry.name().unwrap().ends_with(".dd") {
             let mut data = Vec::new();
             entry.read_to_end(&mut data).unwrap();
             let path = folder.join("disk.dd");

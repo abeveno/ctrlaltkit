@@ -18,4 +18,4 @@ windows = { workspace = true, features = ["Win32_Foundation", "Win32_Security", 
 [dev-dependencies]
 md-5 = "0.10"
 tempfile = "3"
-zip = { version = "7", default-features = false, features = ["deflate"] }
+zip = { version = "9", default-features = false, features = ["deflate"] }

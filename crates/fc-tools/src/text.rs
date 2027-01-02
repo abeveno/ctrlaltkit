@@ -69,7 +69,7 @@ fn pdf_text(path: &Path) -> Result<String> {
 fn archive_text(path: &Path, wanted: impl Fn(&str) -> bool, prefix: u8) -> Result<String> {
     let mut archive = zip::ZipArchive::new(std::io::BufReader::new(std::fs::File::open(path)?))
         .with_context(|| format!("{} {}", tr("Cannot read", "Không đọc được"), path.display()))?;
-    let mut names: Vec<String> = archive.file_names().filter(|n| wanted(n)).map(str::to_owned).collect();
+    let mut names: Vec<String> = archive.file_names().filter_map(Result::ok).filter(|n| wanted(n)).map(Into::into).collect();
     // slide10 phải đứng sau slide9.
     names.sort_by_key(|n| (n != "word/document.xml", n.len(), n.clone()));
     let mut text = String::new();

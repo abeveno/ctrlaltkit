@@ -89,7 +89,7 @@ pub fn fetch_profiles(file: &Path) -> Result<()> {
 pub fn openvpn(file: &Path, place: &Place, tcp: bool) -> Result<Ovpn> {
     let mut archive = zip::ZipArchive::new(std::fs::File::open(file)?)?;
     let wanted = format!("{}_{}.ovpn", place.connection_name, if tcp { "tcp" } else { "udp" });
-    let name = archive.file_names().find(|n| n.rsplit('/').next() == Some(&wanted)).map(str::to_owned).with_context(|| tr("Surfshark has no OpenVPN profile for this place. Choose WireGuard or another place.", "Surfshark không có cấu hình OpenVPN cho nơi này. Hãy chọn WireGuard hoặc nơi khác."))?;
+    let name = archive.file_names().filter_map(Result::ok).find(|n| n.rsplit('/').next() == Some(&wanted)).map(|n| n.into_owned()).with_context(|| tr("Surfshark has no OpenVPN profile for this place. Choose WireGuard or another place.", "Surfshark không có cấu hình OpenVPN cho nơi này. Hãy chọn WireGuard hoặc nơi khác."))?;
     let mut text = String::new();
     archive.by_name(&name)?.take(1 << 20).read_to_string(&mut text)?;
     let mut found = ovpn::read(&text, None)?;

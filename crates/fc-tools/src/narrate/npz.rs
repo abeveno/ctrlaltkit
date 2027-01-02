@@ -12,7 +12,7 @@ pub fn read(path: &Path) -> Result<HashMap<String, Vec<f32>>> {
     let mut arrays = HashMap::new();
     for index in 0..archive.len() {
         let mut entry = archive.by_index(index)?;
-        let name = entry.name().trim_end_matches(".npy").to_owned();
+        let name = entry.name()?.trim_end_matches(".npy").to_owned();
         let mut bytes = Vec::new();
         entry.read_to_end(&mut bytes)?;
         arrays.insert(name, array(&bytes)?);

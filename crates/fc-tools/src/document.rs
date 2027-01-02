@@ -205,7 +205,7 @@ fn compress_archive(input: &Path, target: &Path, limit: u32, quality: u8, contro
         if entry.is_dir() {
             continue;
         }
-        let name = entry.name().to_owned();
+        let name = entry.name()?.into_owned();
         let mut bytes = Vec::new();
         entry.read_to_end(&mut bytes)?;
         if name.contains("/media/") && bytes.len() > 20_000 {

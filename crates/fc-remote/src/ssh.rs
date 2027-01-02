@@ -118,12 +118,13 @@ fn connect_deep<'a>(server: &'a Server, around: &'a Around, depth: usize) -> Pin
         let (host, port) = (server.host.trim().to_owned(), server.port());
         let greeting = Arc::new(Mutex::new(String::new()));
         let client = Client { host: host.clone(), port, around: around.clone(), greeting: greeting.clone() };
-        let config = Arc::new(client::Config {
-            preferred: preferred(server, &known(&host, port, around)),
-            keepalive_interval: (server.keep_alive > 0).then(|| Duration::from_secs(server.keep_alive.into())),
-            keepalive_max: 3,
-            nodelay: true,
-            ..Default::default()
+        let config = Arc::new({
+            let mut config = client::Config::default();
+            config.preferred = preferred(server, &known(&host, port, around));
+            config.keepalive_interval = (server.keep_alive > 0).then(|| Duration::from_secs(server.keep_alive.into()));
+            config.keepalive_max = 3;
+            config.nodelay = true;
+            config
         });
         let refused = || format!("{} {host}:{port}", tr("Could not connect to", "Không nối được tới"));
         let through = match &server.through {

@@ -475,7 +475,7 @@ fn add_text_layer(document: &mut Document, page: ObjectId, font: ObjectId, lines
         let (x, y) = place(word.x as f64, (word.y + word.height) as f64);
         // Mỗi ký tự rộng nửa cỡ chữ, nên kéo giãn để từ vừa đúng bề ngang của nó trên ảnh.
         let stretch = w / (letters * h * 0.5);
-        let number = |v: f64| Object::Real(v as f32);
+        let number = |v: f64| Object::Real(v);
         operations.push(Operation::new("Tf", vec!["RkOcr".into(), number(h)]));
         operations.push(Operation::new("Tm", vec![number(cos * stretch), number(sin * stretch), number(-sin), number(cos), number(x), number(y)]));
         operations.push(Operation::new("Tj", vec![Object::String(codes.iter().flat_map(|c| c.to_be_bytes()).collect(), lopdf::StringFormat::Hexadecimal)]));

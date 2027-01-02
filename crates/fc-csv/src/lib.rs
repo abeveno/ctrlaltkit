@@ -257,7 +257,7 @@ impl Document {
     }
 
     /// Các ô theo số cột gốc, không theo thứ tự đang hiện.
-    fn stored(&self, id: u32) -> Vec<Cow<str>> {
+    fn stored(&self, id: u32) -> Vec<Cow<'_, str>> {
         match id.checked_sub(self.source_rows()) {
             Some(extra) => self.extra[extra as usize].iter().map(|c| Cow::Borrowed(&**c)).collect(),
             None => {

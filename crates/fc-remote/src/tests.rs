@@ -199,8 +199,8 @@ impl russh::server::Handler for Guest {
         Ok(if (user, password) == ("an", "bí mật") { Auth::Accept } else { refuse(&[MethodKind::Password], false) })
     }
 
-    async fn auth_publickey(&mut self, user: &str, key: &russh::keys::PublicKey) -> Result<Auth> {
-        let same = self.key.as_ref().is_some_and(|k| k.key_data() == key.key_data());
+    async fn auth_publickey(&mut self, user: &str, key: russh::server::VerifiedPublicKey<'_>) -> Result<Auth> {
+        let same = self.key.as_ref().is_some_and(|k| k.key_data() == key.public_key.key_data());
         Ok(if user == "khoá" && same { Auth::Accept } else { refuse(&[MethodKind::PublicKey], false) })
     }
 
@@ -304,7 +304,9 @@ fn trial() {
 /// Máy chủ SSH với một khoá riêng; trả về cổng.
 fn ssh_server(root: &Path, allowed: Option<russh::keys::PublicKey>) -> u16 {
     let key = russh::keys::PrivateKey::random(&mut rand::rng(), russh::keys::Algorithm::Ed25519).unwrap();
-    let config = Arc::new(russh::server::Config { auth_rejection_time: Duration::ZERO, auth_rejection_time_initial: Some(Duration::ZERO), keys: vec![key], ..Default::default() });
+    let mut config = russh::server::Config::default();
+    (config.auth_rejection_time, config.auth_rejection_time_initial, config.keys) = (Duration::ZERO, Some(Duration::ZERO), vec![key]);
+    let config = Arc::new(config);
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
     let port = listener.local_addr().unwrap().port();
     listener.set_nonblocking(true).unwrap();

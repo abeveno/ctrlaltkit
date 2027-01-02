@@ -416,8 +416,8 @@ impl Files for Ftp {
                 tick(read as u64)?;
             }
         })();
-        let end = if result.is_ok() { self.stream.finalize_retr_stream(data).map_err(explain) } else { Ok(()) };
-        result.and(end)
+        // Khi lỗi, `data` tự đóng và đọc lời đáp, nên lệnh sau không bị lệch.
+        result.and_then(|()| data.finish().map_err(explain))
     }
 
     fn write(&mut self, path: &str, from: &mut dyn Read, tick: Tick) -> Result<()> {
@@ -428,14 +428,13 @@ impl Files for Ftp {
                 let read = from.read(&mut buffer)?;
                 if read == 0 {
                     data.flush()?;
-                    return settle(&mut data);
+                    return settle(data.get_mut());
                 }
                 data.write_all(&buffer[..read])?;
                 tick(read as u64)?;
             }
         })();
-        let end = if result.is_ok() { self.stream.finalize_put_stream(data).map_err(explain) } else { Ok(()) };
-        result.and(end)
+        result.and_then(|()| data.finish().map_err(explain))
     }
 
     fn create_folder(&mut self, path: &str) -> Result<()> {

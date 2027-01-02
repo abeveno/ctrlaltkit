@@ -1,0 +1,4 @@
+# 1.95 cần cho các bản thư viện đã vá lỗ hổng (russh, zip, sevenz-rust2).
+[toolchain]
+channel = "1.95.0"
+profile = "minimal"
