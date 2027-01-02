@@ -1960,6 +1960,7 @@ dependencies = [
  "fc-model",
  "fc-tools",
  "md-5 0.10.6",
+ "sha2 0.10.9",
  "tempfile",
  "windows 0.61.3",
  "zip 9.10.1",

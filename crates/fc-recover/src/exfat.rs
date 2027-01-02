@@ -1,5 +1,6 @@
 //! exFAT, hệ thống file của thẻ nhớ và USB từ 64 GB. Xoá file chỉ tắt một bit ở mỗi mục, tên và chỗ nằm còn nguyên.
 
+use std::cell::Cell;
 use std::collections::HashSet;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
@@ -7,10 +8,13 @@ use std::time::Duration;
 use anyhow::{Result, bail};
 use fc_model::lang::tr;
 
-use crate::{Data, Disk, Found, Progress, Run, Scan, dos_time, state, u16_at, u32_at, u64_at, utf16};
+use crate::{CHUNK, Data, Disk, Found, MOST_RUNS, Progress, Run, Scan, dos_time, state, u16_at, u32_at, u64_at, utf16};
 
 struct Layout<'a> {
     disk: &'a Disk,
+    progress: &'a Progress,
+    /// Còn được giữ chừng này mảnh.
+    spare: Cell<usize>,
     table: u64,
     heap: u64,
     clusters: u64,
@@ -33,20 +37,27 @@ impl Layout<'_> {
         }
         let mut runs: Vec<Run> = Vec::new();
         let (mut at, mut have) = (start, 0);
+        // Đĩa hỏng có thể nối chuỗi thành vòng: thỉnh thoảng nhớ một cụm, gặp lại nó là đang đi vòng.
+        let (mut mark, mut turn) = (0, 1);
         let (mut block, mut from) = (Vec::new(), u64::MAX);
-        while self.inside(at) && have < count {
+        while self.inside(at) && have < count && at != mark && runs.len() < self.spare.get() {
             have += 1;
+            if have == turn {
+                (mark, turn) = (at, turn * 2);
+            }
             match runs.last_mut() {
                 Some(run) if run.start.is_some_and(|s| s + run.count == at) => run.count += 1,
                 _ => runs.push(Run { start: Some(at), count: 1 }),
             }
             if at / 16384 != from {
+                self.progress.go_on()?;
                 from = at / 16384;
                 block = self.disk.read(self.table + from * 65536, 65536)?;
             }
             at = u32_at(&block, (at % 16384) as usize * 4) as u64;
         }
         if have == count {
+            self.spare.set(self.spare.get().saturating_sub(runs.len()));
             return Ok((runs, true));
         }
         // Bảng đã bị dùng lại: đoán là liền nhau.
@@ -57,7 +68,13 @@ impl Layout<'_> {
         let mut data = Vec::new();
         for run in runs {
             let length = (run.count * self.cluster).min(most - data.len() as u64);
-            data.extend(self.disk.read(self.place(run.start.unwrap_or(2)), length as usize)?);
+            let mut at = 0;
+            while at < length {
+                self.progress.go_on()?;
+                let size = (length - at).min(CHUNK);
+                data.extend(self.disk.read(self.place(run.start.unwrap_or(2)) + at, size as usize)?);
+                at += size;
+            }
         }
         Ok(data)
     }
@@ -72,21 +89,25 @@ pub fn scan(disk: &Disk, boot: &[u8], progress: &Progress) -> Result<Scan> {
     if !(9..=12).contains(&sector) || sector + per > 25 {
         bail!(damaged());
     }
-    let layout = Layout { disk, table: (u32_at(boot, 80) as u64) << sector, heap: (u32_at(boot, 88) as u64) << sector, clusters: u32_at(boot, 92) as u64, cluster: 1 << (sector + per) };
+    let mut layout = Layout { disk, progress, spare: Cell::new(MOST_RUNS), table: (u32_at(boot, 80) as u64) << sector, heap: (u32_at(boot, 88) as u64) << sector, clusters: u32_at(boot, 92) as u64, cluster: 1 << (sector + per) };
+    // Số cụm khai nhiều hơn đĩa thật thì chỉ tính phần có thật.
+    layout.clusters = layout.clusters.min(disk.size.saturating_sub(layout.heap) / layout.cluster);
     let root = u32_at(boot, 96) as u64;
-    if !layout.inside(root) || layout.heap == 0 || layout.heap >= disk.size {
+    if !layout.inside(root) || layout.heap == 0 {
         bail!(damaged());
     }
     // Thư mục gốc không ghi cỡ, chỉ có chuỗi trong bảng.
     let mut first = Vec::new();
     let mut at = root;
-    while layout.inside(at) && (first.len() as u64) < LARGEST_FOLDER {
+    let mut passed = HashSet::new();
+    while layout.inside(at) && (first.len() as u64) < LARGEST_FOLDER && passed.insert(at) {
+        progress.go_on()?;
         first.extend(disk.read(layout.place(at), layout.cluster as usize)?);
         at = u32_at(&disk.read(layout.table + at * 4, 4)?, 0) as u64;
     }
     let bitmap = match first.chunks_exact(32).find(|e| e[0] == 0x81) {
         Some(entry) => {
-            let size = u64_at(entry, 24).min(1 << 30);
+            let size = u64_at(entry, 24).min(layout.clusters.div_ceil(8));
             let start = u32_at(entry, 20) as u64;
             if layout.inside(start) { layout.read(&[Run { start: Some(start), count: size.div_ceil(layout.cluster) }], size)? } else { Vec::new() }
         }
@@ -97,9 +118,11 @@ pub fn scan(disk: &Disk, boot: &[u8], progress: &Progress) -> Result<Scan> {
 
     let mut found = Vec::new();
     let mut seen = HashSet::from([root]);
-    let mut waiting = vec![(first, String::new(), false)];
+    // Nội dung thư mục chỉ đọc khi tới lượt, để không giữ hết trong bộ nhớ.
+    let mut waiting: Vec<(Vec<Run>, u64, String, bool)> = Vec::new();
+    let mut next = Some((first, String::new(), false));
     let mut read = 0;
-    while let Some((content, path, gone)) = waiting.pop() {
+    while let Some((content, path, gone)) = next.take() {
         read += content.len() as u64 / layout.cluster;
         progress.step(read.min(used), used)?;
         let entries: Vec<&[u8]> = content.chunks_exact(32).collect();
@@ -107,6 +130,7 @@ pub fn scan(disk: &Disk, boot: &[u8], progress: &Progress) -> Result<Scan> {
         while n < entries.len() {
             let entry = entries[n];
             n += 1;
+            progress.go_on()?;
             if entry[0] == 0 {
                 break;
             }
@@ -130,7 +154,7 @@ pub fn scan(disk: &Disk, boot: &[u8], progress: &Progress) -> Result<Scan> {
             if entry[4] & 0x10 != 0 {
                 if (!lost || !taken(start)) && size <= LARGEST_FOLDER && seen.insert(start) {
                     let folder = if path.is_empty() { name } else { format!("{path}/{name}") };
-                    waiting.push((layout.read(&runs, size)?, folder, lost));
+                    waiting.push((runs, size, folder, lost));
                 }
                 continue;
             }
@@ -143,9 +167,13 @@ pub fn scan(disk: &Disk, boot: &[u8], progress: &Progress) -> Result<Scan> {
                 let offset = ((entry[23] << 1) as i8 >> 1) as i64 * 900;
                 modified = universal(u16_at(entry, 14), u16_at(entry, 12)).and_then(|s| u64::try_from(s - offset).ok()).map(|s| std::time::UNIX_EPOCH + Duration::from_secs(s));
             }
-            found.push(Found { name, folder: path.clone(), size, modified, state: state(&runs, taken), guess: !sure, data: Data::Runs { runs, valid: u64_at(stream, 8).min(size), unit: None } });
+            found.push(Found { name, folder: path.clone(), size, modified, state: state(&runs, bitmap.len() as u64 * 8 + 2, taken), guess: !sure, data: Data::Runs { runs, valid: u64_at(stream, 8).min(size), unit: None } });
             progress.count.store(found.len() as u64, Ordering::Relaxed);
         }
+        next = match waiting.pop() {
+            Some((runs, size, path, gone)) => Some((layout.read(&runs, size)?, path, gone)),
+            None => None,
+        };
     }
     progress.step(used, used)?;
     Ok(Scan { system: "exFAT", found, cluster: layout.cluster, base: layout.heap as i64 - 2 * layout.cluster as i64 })

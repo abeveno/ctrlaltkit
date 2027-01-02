@@ -122,6 +122,9 @@ pub struct Scan {
 
 const CHUNK: u64 = 1 << 20;
 
+/// Tổng số mảnh giữ trong bộ nhớ cho mọi file của một lần quét FAT hay exFAT.
+const MOST_RUNS: usize = 1 << 24;
+
 /// Đọc danh mục của ổ đĩa để tìm file đã xoá.
 pub fn scan(disk: &Disk, progress: &Progress) -> Result<Scan> {
     let boot = disk.read(0, 512)?;
@@ -141,13 +144,20 @@ pub fn scan(disk: &Disk, progress: &Progress) -> Result<Scan> {
     Ok(scan)
 }
 
-/// Bao nhiêu phần của các đoạn này đã bị file khác dùng.
-fn state(runs: &[Run], taken: impl Fn(u64) -> bool) -> State {
-    let (mut total, mut lost) = (0u64, 0u64);
+/// Bao nhiêu phần của các đoạn này đã bị file khác dùng. `known`: bảng cụm đang dùng chỉ biết tới cụm này, nên đoạn
+/// dài vô lý của đĩa hỏng không phải đếm tới hết.
+fn state(runs: &[Run], known: u64, taken: impl Fn(u64) -> bool) -> State {
+    let (mut total, mut lost, mut looked) = (0u64, 0u64, 0u64);
     for run in runs {
         let Some(start) = run.start else { continue };
-        total += run.count;
-        lost += (start..start + run.count).filter(|c| taken(*c)).count() as u64;
+        total = total.saturating_add(run.count);
+        let end = start.saturating_add(run.count).min(known);
+        looked += end.saturating_sub(start);
+        // Các đoạn của một file không đè lên nhau, nên nhìn quá cả đĩa là danh mục hỏng.
+        if looked > known {
+            break;
+        }
+        lost += (start..end).filter(|c| taken(*c)).count() as u64;
     }
     match lost {
         0 => State::Good,

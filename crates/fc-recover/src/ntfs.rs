@@ -185,7 +185,10 @@ fn read_runs(disk: &Disk, runs: &[Run], cluster: u64, offset: u64, length: usize
     for run in runs {
         let size = run.count * cluster;
         let at = offset + out.len() as u64;
-        if out.len() < length && at >= before && at < before + size {
+        if out.len() >= length {
+            break;
+        }
+        if at >= before && at - before < size {
             let inside = at - before;
             let take = ((size - inside) as usize).min(length - out.len());
             match run.start {
@@ -193,7 +196,7 @@ fn read_runs(disk: &Disk, runs: &[Run], cluster: u64, offset: u64, length: usize
                 None => out.resize(out.len() + take, 0),
             }
         }
-        before += size;
+        before = before.saturating_add(size);
     }
     out.resize(length, 0);
     Ok(out)
@@ -219,7 +222,12 @@ pub fn scan(disk: &Disk, boot: &[u8], progress: &Progress) -> Result<Scan> {
     let (length, mut table) = stream(&first).context(damaged())?;
     // MFT bị phân mảnh nhiều: phần sau của danh sách nằm trong các mục phụ, đọc được nhờ phần trước.
     for (_, index) in first.parts.iter().filter(|(vcn, index)| *vcn > 0 && *index != 0) {
-        let data = read_runs(disk, &table, cluster, index * record, record as usize)?;
+        progress.go_on()?;
+        // MFT thật không bao giờ vỡ thành nhiều mảnh như vậy.
+        if table.len() > 1 << 20 {
+            break;
+        }
+        let data = read_runs(disk, &table, cluster, index.saturating_mul(record), record as usize)?;
         if let Some((_, more)) = parse(data, *index, cluster).as_ref().and_then(stream) {
             table.extend(more);
         }
@@ -227,7 +235,8 @@ pub fn scan(disk: &Disk, boot: &[u8], progress: &Progress) -> Result<Scan> {
     let total = length.min(disk.size) / record;
     let bitmap = parse(read_runs(disk, &table, cluster, BITMAP * record, record as usize)?, BITMAP, cluster);
     let bitmap = match bitmap.as_ref().and_then(stream) {
-        Some((size, runs)) if size < 1 << 32 => read_runs(disk, &runs, cluster, 0, size as usize)?,
+        // Mỗi cụm một bit; con số lớn hơn là danh mục hỏng.
+        Some((size, runs)) => read_runs(disk, &runs, cluster, 0, size.min(disk.size / cluster / 8 + 8) as usize)?,
         _ => Vec::new(),
     };
     let taken = |at: u64| bitmap.get((at / 8) as usize).is_some_and(|b| b >> (at % 8) & 1 == 1);
@@ -299,6 +308,7 @@ pub fn scan(disk: &Disk, boot: &[u8], progress: &Progress) -> Result<Scan> {
 
     let mut found = Vec::new();
     for mut record in deleted {
+        progress.go_on()?;
         let Some(name) = record.name.take() else { continue };
         if let Some(more) = extra.remove(&record.index) {
             for part in more {
@@ -330,7 +340,7 @@ pub fn scan(disk: &Disk, boot: &[u8], progress: &Progress) -> Result<Scan> {
                             _ => missing = true,
                         }
                     }
-                    let state = state(&list, taken);
+                    let state = state(&list, bitmap.len() as u64 * 8, taken);
                     missing |= list.iter().map(|r| r.count).sum::<u64>().saturating_mul(cluster) < size;
                     (Data::Runs { runs: list, valid: stream.valid.min(size), unit: stream.unit }, state)
                 }

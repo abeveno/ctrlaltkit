@@ -246,6 +246,61 @@ fn the_lost_half_of_the_cluster_number_is_found() {
     assert_eq!(list, [("", "_NH.JPG", b"\xff\xd8\xff\xe0".to_vec()), ("_HUMUC", "_AN.TXT", b"chao".to_vec())]);
 }
 
+/// Đĩa cố tình khai sai: số cụm khổng lồ, thư mục đi vòng, chuỗi đi vòng.
+#[test]
+fn hostile_disks_neither_fill_memory_nor_run_forever() {
+    let started = std::time::Instant::now();
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("disk.dd");
+
+    // FAT32 khai 4 tỉ cụm trên một đĩa 2 MB; thư mục gốc nối vòng về chính nó.
+    let mut disk = vec![0u8; 2 << 20];
+    put(&mut disk, 11, &512u16.to_le_bytes());
+    (disk[13], disk[16]) = (1, 1);
+    put(&mut disk, 14, &32u16.to_le_bytes());
+    put(&mut disk, 32, &u32::MAX.to_le_bytes());
+    put(&mut disk, 36, &32u32.to_le_bytes());
+    put(&mut disk, 44, &2u32.to_le_bytes());
+    put(&mut disk, 510, &[0x55, 0xaa]);
+    put(&mut disk, 32 * 512 + 8, &2u32.to_le_bytes());
+    for at in (64 * 512..65 * 512).step_by(32) {
+        put(&mut disk, at, b"\xe5LD     TXT\x20");
+        put(&mut disk, at + 26, &9u16.to_le_bytes());
+        put(&mut disk, at + 28, &u32::MAX.to_le_bytes());
+    }
+    fs::write(&path, &disk).unwrap();
+    let scanned = scan(&Disk::open(&path).unwrap(), &Progress::default()).unwrap();
+    assert!(scanned.system == "FAT32" && scanned.found.len() == 16, "{}", scanned.found.len());
+
+    // exFAT: chuỗi của file chạy vòng ở cụm 10, 11; thư mục gốc cũng vậy; bảng cụm đang dùng khai 1 GB.
+    let mut disk = vec![0u8; 4 << 20];
+    put(&mut disk, 3, b"EXFAT   ");
+    for (at, value) in [(80, 64u32), (84, 64), (88, 512), (92, u32::MAX - 2), (96, 4)] {
+        put(&mut disk, at, &value.to_le_bytes());
+    }
+    (disk[108], disk[109]) = (9, 3);
+    for (from, to) in [(4, 4u32), (10, 11), (11, 10)] {
+        put(&mut disk, 64 * 512 + from * 4, &to.to_le_bytes());
+    }
+    let mut root = vec![0; 32];
+    root[0] = 0x81;
+    put(&mut root, 20, &2u32.to_le_bytes());
+    put(&mut root, 24, &(1u64 << 30).to_le_bytes());
+    root.extend(exfat_entry("vòng", 10, 3 << 20, false, false, true));
+    put(&mut disk, 512 * 512 + 2 * 4096, &root);
+    fs::write(&path, &disk).unwrap();
+    let scanned = scan(&Disk::open(&path).unwrap(), &Progress::default()).unwrap();
+    assert!(scanned.found.len() == 1 && scanned.found[0].guess, "{:?}", scanned.found);
+
+    // Một đoạn dài 2^40 cụm trên đĩa chỉ có 100 cụm.
+    assert_eq!(state(&[Run { start: Some(0), count: 1 << 40 }], 100, |_| true), State::Partly(1));
+    assert_eq!(state(&vec![Run { start: Some(0), count: 1 << 40 }; 100_000], 1 << 20, |_| false), State::Good);
+    let stopped = Progress::default();
+    stopped.cancel();
+    assert!(scan(&Disk::open(&path).unwrap(), &stopped).is_err());
+    assert!(started.elapsed().as_secs() < 20, "{:?}", started.elapsed());
+}
+
 /// Cần PhotoRec thật: `FC_PHOTOREC=<thư mục>`. `FC_DISK=<MB>` cho đĩa lớn hơn để thấy tiến độ.
 #[test]
 fn photorec_finds_files_by_their_content() {
@@ -262,7 +317,7 @@ fn photorec_finds_files_by_their_content() {
     let path = folder.path().join("thẻ nhớ.dd");
     fs::write(&path, disk).unwrap();
     let out = folder.path().join("kết quả");
-    let mut deep = Deep::start(&Path::new(&program).join(PROGRAM), &path, &out, &[Kind::Pictures], true).unwrap();
+    let mut deep = Deep::start(&Path::new(&program).join(PROGRAM), &path, &out, &[Kind::Pictures], true, false).unwrap();
     let (mut seen, started) = (Vec::new(), std::time::Instant::now());
     let result = loop {
         seen.push(deep.read_bytes() >> 20);
