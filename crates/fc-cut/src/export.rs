@@ -143,7 +143,9 @@ impl Drop for Partial {
 
 /// Đường dẫn trong danh sách của ffmpeg: dấu nháy đơn phải đóng, thoát rồi mở lại.
 pub(crate) fn concat_line(path: &Path) -> String {
-    format!("file 'file:{}'\n", path.to_string_lossy().replace('\\', "/").replace('\'', r"'\''"))
+    // Ngoài Windows, `\` là một ký tự bình thường trong tên file.
+    let path = if cfg!(windows) { path.to_string_lossy().replace('\\', "/") } else { path.to_string_lossy().into_owned() };
+    format!("file 'file:{}'\n", path.replace('\'', r"'\''"))
 }
 
 fn escape_metadata(text: &str) -> String {
@@ -752,7 +754,8 @@ mod tests {
 
     #[test]
     fn list_and_chapter_escaping() {
-        assert_eq!(concat_line(Path::new(r"C:\a b\it's.mp4")), "file 'file:C:/a b/it'\\''s.mp4'\n");
+        let expected = if cfg!(windows) { "file 'file:C:/a b/it'\\''s.mp4'\n" } else { "file 'file:C:\\a b\\it'\\''s.mp4'\n" };
+        assert_eq!(concat_line(Path::new(r"C:\a b\it's.mp4")), expected);
         let text = chapter_file(&[Chapter { start: 1.0, end: 1.0, title: "a=b;#\\\nc".into() }]);
         assert!(text.contains("START=1000\nEND=1001\ntitle=a\\=b\\;\\#\\\\\\\nc\n"), "{text}");
     }

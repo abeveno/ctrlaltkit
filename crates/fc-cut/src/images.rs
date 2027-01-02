@@ -60,7 +60,8 @@ pub fn extract(media: &Media, stream: usize, range: (f64, f64), pick: Pick, exte
     command.args(["-t", &format!("{:.4}", to - from), "-map", &format!("0:{stream}"), "-vf", &format!("{},{filter},settb=1/1000", run::TRIM)]);
     // Số trong tên file tạm là mili giây tính từ `from`.
     command.args(["-fps_mode", "passthrough", "-enc_time_base", "1:1000", "-frame_pts", "1"]).args(quality(extension));
-    let result = run::run(command.arg(folder.join(format!("{prefix}%d.{extension}"))), to - from, (0.0, 1.0), control);
+    // Tên thư mục có dấu `%` thì ffmpeg hiểu nhầm là chỗ điền số, nên chạy ngay trong đó.
+    let result = run::run(command.arg(format!("{prefix}%d.{extension}")).current_dir(folder), to - from, (0.0, 1.0), control);
 
     let stem = media.path.file_stem().map_or_else(String::new, |s| s.to_string_lossy().into_owned());
     let mut files = Vec::new();

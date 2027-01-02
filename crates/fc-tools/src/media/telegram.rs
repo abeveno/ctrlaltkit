@@ -150,7 +150,9 @@ impl Job<'_> {
             let folder = Folder(folder);
             let mut command = ffmpeg::command(&ffmpeg::ffmpeg()?);
             command.args(["-loglevel", "error", "-i"]).arg(source).args(["-map", "0", "-c", "copy", "-f", "segment", "-segment_time", &format!("{:.3}", media.duration / count)]);
-            command.args(["-reset_timestamps", "1", "-segment_format_options", "movflags=+faststart", "-segment_start_number", "1"]).arg(folder.0.join("%03d.mp4"));
+            command.args(["-reset_timestamps", "1", "-segment_format_options", "movflags=+faststart", "-segment_start_number", "1"]).arg("%03d.mp4");
+            // Tên thư mục có dấu `%` thì ffmpeg hiểu nhầm là chỗ điền số, nên chạy ngay trong đó.
+            command.current_dir(&folder.0);
             ffmpeg::run(&mut command, media.duration, self.part(0.9, 1.0), self.control)?;
             let mut parts: Vec<PathBuf> = std::fs::read_dir(&folder.0)?.flatten().map(|e| e.path()).collect();
             parts.sort();
@@ -221,6 +223,9 @@ mod tests {
         assert_eq!(fit("cũ.avi", &[], big).files.len(), 1);
         // Chật thì nén lại; muốn giữ chất lượng thì chia phần, tổng thời lượng không đổi.
         assert_eq!(fit("phim.mkv", &[], 600_000).files.len(), 1);
+        std::fs::create_dir(at("100%d")).unwrap();
+        std::fs::copy(at("phim.mkv"), at("100%d/phim.mkv")).unwrap();
+        assert!(fit("100%d/phim.mkv", &[("over", "split")], 600_000).files.len() >= 3);
         let parts = fit("phim.mkv", &[("over", "split")], 600_000).files;
         let length: f64 = parts.iter().map(|p| Media::open(p).unwrap().duration).sum();
         assert!(parts.len() >= 3 && (length - 8.0).abs() < 0.5, "{} {length}", parts.len());

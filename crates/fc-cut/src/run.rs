@@ -108,6 +108,7 @@ pub fn run(command: &mut Command, length: f64, share: (f64, f64), control: &Cont
 /// Như `run`, và gọi `line` cho từng dòng nhật ký.
 pub fn run_reading(command: &mut Command, length: f64, share: (f64, f64), control: &Control, mut line: impl FnMut(&str) + Send) -> Result<String> {
     control.check()?;
+    fc_engine::ffmpeg::check_inputs(command)?;
     control.commands.lock().unwrap_or_else(|e| e.into_inner()).push(quoted(command));
     let mut child = command.args(["-progress", "pipe:1", "-nostats"]).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().context("cannot start ffmpeg")?;
     let _job = KillOnClose::attach(&child);

@@ -8,6 +8,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
+use fc_model::lang::tr;
 use fc_model::{HardwareAcceleration, OutputType, Preset, keys};
 
 use crate::error::JobError;
@@ -326,6 +327,50 @@ fn amf_quality(speed: &str) -> &'static str {
     }
 }
 
+/// Danh sách phát đội lốt phim hay nhạc. ffmpeg mở theo mọi địa chỉ ghi bên trong: file khác trên máy, hoặc máy khác trong
+/// mạng (và gửi cả tên đăng nhập Windows tới đó).
+pub fn is_playlist(path: &Path) -> bool {
+    // ffmpeg chạy kịch bản AviSynth và VapourSynth nếu máy có cài.
+    if matches!(fc_model::paths::extension_of(path).as_str(), "avs" | "avsi" | "vpy") {
+        return true;
+    }
+    // ffmpeg đoán loại file trong tối đa chừng này byte.
+    let mut head = Vec::new();
+    if !path.is_file() || std::fs::File::open(path).and_then(|f| f.take(1 << 20).read_to_end(&mut head)).is_err() {
+        return false;
+    }
+    let mut head = &head[..];
+    // Thẻ ID3 đứng trước thì ffmpeg bỏ qua rồi mới đoán.
+    while let [b'I', b'D', b'3', _, _, flags, a, b, c, d, ..] = *head {
+        let size = [a, b, c, d].iter().fold(0, |all, byte| all << 7 | (byte & 0x7f) as usize) + if flags & 0x10 != 0 { 20 } else { 10 };
+        head = head.get(size..).unwrap_or_default();
+    }
+    let text = &head[..head.iter().position(|b| *b == 0).unwrap_or(head.len())];
+    let text = text.strip_prefix(b"\xef\xbb\xbf").unwrap_or(text).trim_ascii_start();
+    let has = |word: &[u8]| text.windows(word.len()).any(|w| w.eq_ignore_ascii_case(word));
+    let session = text.starts_with(b"v=0") && has(b"c=IN IP");
+    text.starts_with(b"#EXTM3U") || text.starts_with(b"ffconcat version") || session || text.starts_with(b"<") && (has(b"<MPD") || has(b"<CompositionPlaylist"))
+}
+
+/// Không đưa danh sách phát cho ffmpeg. File có `-f` đứng trước là do ta tự ghi, và địa chỉ http là do người dùng nhập.
+pub fn check_inputs(command: &Command) -> Result<()> {
+    let mut known = false;
+    let mut words = command.get_args();
+    while let Some(word) = words.next() {
+        if word == "-f" {
+            known = true;
+            words.next();
+        } else if word == "-i" {
+            let input = words.next().map(Path::new);
+            if let Some(input) = input.filter(|i| !known && is_playlist(i)) {
+                bail!("{}: {}", input.display(), tr("This is a playlist, not a video or a sound file.", "Đây là danh sách phát, không phải phim hay âm thanh."));
+            }
+            known = false;
+        }
+    }
+    Ok(())
+}
+
 fn command(ffmpeg: &Path) -> Command {
     let mut command = Command::new(ffmpeg);
     platform::hide_window(&mut command).args(["-hide_banner", "-nostdin"]);
@@ -396,6 +441,7 @@ fn split_words(text: &str) -> Vec<String> {
 }
 
 fn run_command(mut command: Command, canceled: &dyn Fn() -> bool, progress: &dyn Fn(f32)) -> Result<()> {
+    check_inputs(&command)?;
     let mut child = command
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
@@ -518,7 +564,8 @@ pub fn decode_heic(ffmpeg: &Path, input: &Path, layout: &crate::heif::Layout) ->
 }
 
 fn decode_with(ffmpeg: &Path, input: &Path, filter: &[&str]) -> Result<Vec<u8>> {
-    let output = command(ffmpeg)
+    let mut command = command(ffmpeg);
+    command
         .args(["-v", "error"])
         // Có bộ lọc riêng thì việc xoay cũng nằm trong đó.
         .args(if filter.is_empty() { &[][..] } else { &["-noautorotate"] })
@@ -526,9 +573,9 @@ fn decode_with(ffmpeg: &Path, input: &Path, filter: &[&str]) -> Result<Vec<u8>> 
         .arg(input)
         .args(filter)
         .args(["-frames:v", "1", "-c:v", "png", "-f", "image2pipe", "-"])
-        .stdin(Stdio::null())
-        .output()
-        .context("cannot start ffmpeg")?;
+        .stdin(Stdio::null());
+    check_inputs(&command)?;
+    let output = command.output().context("cannot start ffmpeg")?;
     if !output.status.success() || output.stdout.is_empty() {
         let log: Vec<String> =
             String::from_utf8_lossy(&output.stderr).lines().map(str::to_owned).collect();
@@ -619,6 +666,40 @@ pub fn encode_hevc_tiles(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ffmpeg đoán loại theo nội dung, nên một "phim" có thể là danh sách trỏ tới máy khác.
+    #[test]
+    fn playlists_are_refused() {
+        let folder = tempfile::tempdir().unwrap();
+        let write = |name: &str, bytes: &[u8]| {
+            let path = folder.path().join(name);
+            std::fs::write(&path, bytes).unwrap();
+            path
+        };
+        let tagged = [b"ID3\x03\0\0\0\0\0\x02xx".as_slice(), b"#EXTM3U\n"].concat();
+        let lists: [(&str, &[u8]); 7] = [
+            ("a.mp4", b"#EXTM3U\n//may-khac/x.ts"),
+            ("b.mp3", &tagged),
+            ("c.mkv", b"ffconcat version 1.0\nfile x"),
+            ("d.mp4", b"<?xml version='1.0'?><!-- x --><mpd profiles='urn:mpeg:dash:profile:isoff-main:2011'>"),
+            ("e.mp4", b"v=0\r\nc=IN IP4 10.0.0.1\r\n"),
+            ("f.avs", b"DirectShowSource(1)"),
+            ("g.mp4", b"\xef\xbb\xbf#EXTM3U\n"),
+        ];
+        for (name, bytes) in lists {
+            let path = write(name, bytes);
+            assert!(is_playlist(&path), "{name}");
+            let mut command = Command::new("ffmpeg");
+            assert!(check_inputs(command.arg("-i").arg(&path)).is_err(), "{name}");
+        }
+        for (name, bytes) in [("a.srt", &b"1\n00:00:01,000 --> 00:00:02,000\n#EXTM3U <MPD\n"[..]), ("a.wav", b"RIFF\0\0\0\0WAVE"), ("rong.mp4", b"")] {
+            assert!(!is_playlist(&write(name, bytes)), "{name}");
+        }
+        // Danh sách do chính ứng dụng ghi, và địa chỉ người dùng nhập, vẫn chạy.
+        let mut command = Command::new("ffmpeg");
+        command.args(["-f", "concat", "-safe", "0", "-i"]).arg(write("list.txt", b"ffconcat version 1.0\n")).args(["-i", "https://example.com/a.m3u8"]);
+        assert!(check_inputs(&command).is_ok());
+    }
 
     #[test]
     fn custom_arguments_are_split() {
