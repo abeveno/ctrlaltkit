@@ -13,12 +13,13 @@ use fc_capture::panel;
 use fc_capture::screen::{self, Rect};
 use fc_capture::tools::{Menu, toast};
 use fc_capture::tr;
-use fc_capture::window::{Window, quit, run_loop};
+use fc_capture::window::{Seat, Window, quit, run_loop};
 use fc_keys::config::now;
 use fc_keys::engine::Act;
 use fc_keys::config::learned_path;
 use fc_keys::hook::{self, Hook};
 use fc_keys::{Config, Mode, awake};
+use fc_model::store;
 use fc_typing::dictionary::Dictionary;
 use fc_typing::sentence::Learned;
 use fc_typing::{Charset, Method, convert};
@@ -111,17 +112,7 @@ pub fn exit() -> bool {
     let Some(window) = existing() else { return false };
     let mut process = 0;
     unsafe { GetWindowThreadProcessId(window, Some(&mut process)) };
-    if !capture::runs_this_program(process) || !post(WM_CLOSE) {
-        return false;
-    }
-    for _ in 0..50 {
-        if !is_running() {
-            std::thread::sleep(Duration::from_millis(300));
-            return true;
-        }
-        std::thread::sleep(Duration::from_millis(100));
-    }
-    false
+    capture::runs_this_program(process) && capture::close_and_wait(process, || post(WM_CLOSE))
 }
 
 /// "2 giờ", "30 phút".
@@ -292,7 +283,7 @@ fn act(act: Act) {
         Act::Learned(text) => {
             // Không ghi được thì bộ gõ vẫn nhớ tới khi thoát; không đáng ngắt người đang gõ.
             if let Some(path) = Config::load().typing.method().and_then(learned_path) {
-                let _ = std::fs::write(path, text);
+                let _ = store::write(&path, text.as_bytes());
             }
             return;
         }
@@ -526,6 +517,8 @@ pub fn run() -> ExitCode {
     if post(MESSAGE_RELOAD) || !config.is_needed() {
         return ExitCode::SUCCESS;
     }
+    // Đăng nhập, bộ cài và cửa sổ cài đặt có thể cùng mở nó lên một lúc; hai bộ bắt phím thì chữ bị sửa hai lần.
+    let Some(_seat) = Seat::take(&title().to_string(), || post(MESSAGE_RELOAD)) else { return ExitCode::SUCCESS };
     screen::enable_dpi_awareness();
     let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
     let shared: Rc<RefCell<Option<Service>>> = Rc::default();
@@ -541,12 +534,14 @@ pub fn run() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
+    window.hold();
     let taskbar_created = unsafe { RegisterWindowMessageW(w!("TaskbarCreated")) };
     let mut service = Service { window: window.0, config, hook: None, tray: false, modified: None, taskbar_created, typing: false, dictionary: None, ready: false, candidates: None, icon: None };
     service.reload();
     service.tick();
     unsafe { SetTimer(Some(window.0), 1, 2000, None) };
     *shared.borrow_mut() = Some(service);
+    window.ready();
     run_loop();
     if let Some(mut service) = shared.borrow_mut().take() {
         if service.tray {

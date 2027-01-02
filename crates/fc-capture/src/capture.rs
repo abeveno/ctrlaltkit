@@ -8,7 +8,7 @@ use image::RgbaImage;
 use windows::Win32::Foundation::{HWND, POINT};
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_ESCAPE};
 use windows::Win32::UI::WindowsAndMessaging::{
-    DispatchMessageW, GetForegroundWindow, MSG, PM_REMOVE, PeekMessageW, TranslateMessage, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
+    DispatchMessageW, GetForegroundWindow, MSG, PM_REMOVE, PeekMessageW, PostQuitMessage, TranslateMessage, WM_QUIT, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
     WS_EX_TRANSPARENT, WS_POPUP,
 };
 
@@ -63,13 +63,27 @@ impl Notice {
 
 /// Xử lý các thông điệp đang chờ của luồng.
 pub fn pump() {
+    pump_until(&mut |_| false);
+}
+
+/// Như trên, nhưng ngừng và trả `true` ở thông điệp mà `stops` nhận; thông điệp đó coi như đã xong.
+fn pump_until(stops: &mut dyn FnMut(&MSG) -> bool) -> bool {
     unsafe {
         let mut message = MSG::default();
         while PeekMessageW(&mut message, None, 0, 0, PM_REMOVE).as_bool() {
+            if stops(&message) {
+                return true;
+            }
+            if message.message == WM_QUIT {
+                // Để lại cho vòng lặp chính; nuốt mất thì chương trình không bao giờ thoát.
+                PostQuitMessage(message.wParam.0 as i32);
+                return false;
+            }
             let _ = TranslateMessage(&message);
             DispatchMessageW(&message);
         }
     }
+    false
 }
 
 pub fn escape_pressed() -> bool {
@@ -78,6 +92,11 @@ pub fn escape_pressed() -> bool {
 
 /// Đếm ngược; trả `false` nếu người dùng bấm Esc.
 pub fn countdown(seconds: u32) -> bool {
+    countdown_until(seconds, &mut |_| false)
+}
+
+/// Như trên, và cũng trả `false` khi có thông điệp mà `stops` nhận.
+pub fn countdown_until(seconds: u32, stops: &mut dyn FnMut(&MSG) -> bool) -> bool {
     if seconds == 0 {
         return true;
     }
@@ -93,8 +112,7 @@ pub fn countdown(seconds: u32) -> bool {
                 notice.show(&format!("{number}   {}", tr("Esc: cancel", "Esc: huỷ")));
             }
         }
-        pump();
-        if escape_pressed() {
+        if pump_until(stops) || escape_pressed() {
             return false;
         }
         std::thread::sleep(Duration::from_millis(15));
@@ -196,4 +214,27 @@ pub fn stamp_date(image: &RgbaImage) -> RgbaImage {
     label.fit_text();
     label.translate(image.width() as f32 - label.b[0] - 10.0, image.height() as f32 - label.b[1] - 6.0);
     annotate::flatten(image, &[label])
+}
+
+#[cfg(test)]
+mod tests {
+    use windows::Win32::Foundation::{LPARAM, WPARAM};
+    use windows::Win32::UI::WindowsAndMessaging::{IsWindow, PostMessageW, WINDOW_EX_STYLE, WM_APP, WM_CLOSE};
+
+    use super::*;
+
+    #[test]
+    fn a_request_to_stop_ends_the_wait_and_keeps_the_window() {
+        let window = Window::new("", WINDOW_EX_STYLE(0), WS_POPUP, Rect::new(0, 0, 1, 1), |_, _, _, _| None).unwrap();
+        let post = |message| unsafe { PostMessageW(Some(window.0), message, WPARAM(0), LPARAM(0)) }.unwrap();
+        post(WM_APP);
+        assert!(!pump_until(&mut |m| m.message == WM_CLOSE));
+        post(WM_CLOSE);
+        assert!(pump_until(&mut |m| m.hwnd == window.0 && m.message == WM_CLOSE));
+        assert!(unsafe { IsWindow(Some(window.0)) }.as_bool());
+        // Lệnh thoát tới trong lúc chờ vẫn còn đó cho vòng lặp chính.
+        crate::window::quit();
+        pump();
+        crate::window::run_loop();
+    }
 }

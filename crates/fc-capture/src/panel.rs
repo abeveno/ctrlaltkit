@@ -28,7 +28,7 @@ use crate::capture::{self, Captured, Notice};
 use crate::config::{Config, Destination, Mode};
 use crate::screen::{self, Monitor, Rect};
 use crate::tools::{self, EditAction, Menu, drag_window, position, toast};
-use crate::window::{Window, layered, mouse_point, paint_layered, quit, run_loop};
+use crate::window::{Seat, Window, layered, mouse_point, paint_layered, quit, run_loop};
 use crate::{icons, output, tr};
 
 const TITLE: PCWSTR = w!("FileConverterCapturePanel");
@@ -146,12 +146,11 @@ struct Panel {
 /// Chạy tới khi người dùng thoát. Trả về ngay nếu thanh công cụ đã chạy ở tiến trình khác.
 /// `background` là khởi động cùng Windows: giữ trạng thái ẩn hiện của lần trước.
 pub fn run(actions: Actions, background: bool) -> Result<()> {
-    if existing().is_some() {
-        if !background {
-            post(MESSAGE_RUN, usize::MAX);
-        }
+    let tell = || existing().is_some() && (background || post(MESSAGE_RUN, usize::MAX));
+    if tell() {
         return Ok(());
     }
+    let Some(_seat) = Seat::take("FileConverterCapturePanel", tell) else { return Ok(()) };
     crate::annotate::preload_fonts();
     let mut config = Config::load();
     if !background {
@@ -165,6 +164,7 @@ pub fn run(actions: Actions, background: bool) -> Result<()> {
     let window = Window::new(&title, extended, WS_POPUP, Rect::new(0, 0, 1, 1), move |_, message, wide, long| {
         handler.borrow_mut().as_mut()?.message(message, wide, long)
     })?;
+    window.hold();
     window.hide_from_capture();
     unsafe { DragAcceptFiles(window.0, true) };
 
@@ -197,6 +197,7 @@ pub fn run(actions: Actions, background: bool) -> Result<()> {
     unsafe { SetTimer(Some(window.0), 1, 30, None) };
     let failed = panel.failed_keys.clone();
     *shared.borrow_mut() = Some(panel);
+    window.ready();
     if !failed.is_empty() {
         std::thread::spawn(move || {
             let text = tr("These shortcuts are used by another program:", "Các phím tắt này đang bị chương trình khác giữ:");
