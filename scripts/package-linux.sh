@@ -23,9 +23,9 @@ for font in NotoSans-Regular.ttf NotoSans-Bold.ttf NotoSansMono-Regular.ttf Noto
   cp "$(find "$fonts" -name "$font" | head -1)" "$app/fonts/"
 done
 
-# Chỉ được cần thư viện có trong mọi bản Linux.
+# Chỉ được cần thư viện có trong mọi bản Linux để bàn (libstdc++ thì trình duyệt và màn hình nền nào cũng cần).
 for program in "$app"/{CtrlAltKit,ffmpeg,whisper-cli,bsdtar}; do
-  if { ldd "$program" 2>&1 || true; } | grep -vE 'linux-vdso|ld-linux|lib(c|m|dl|rt|pthread|gcc_s)\.so|not a dynamic executable|statically linked'; then
+  if { ldd "$program" 2>&1 || true; } | grep -vE 'linux-vdso|ld-linux|lib(c|m|mvec|dl|rt|pthread|gcc_s|stdc\+\+)\.so|not a dynamic executable|statically linked'; then
     echo "$program needs libraries that not every Linux has" >&2
     exit 1
   fi

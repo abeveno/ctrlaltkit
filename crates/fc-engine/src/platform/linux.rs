@@ -17,6 +17,11 @@ use zbus::zvariant::OwnedFd;
 
 /// Linux không mở cửa sổ dòng lệnh cho chương trình con.
 pub fn hide_window(command: &mut Command) -> &mut Command {
+    // Không có cửa sổ nào để giấu. Nhưng bản ffmpeg tĩnh tìm cài đặt font ở chỗ không có trên máy, và khi đó phụ đề
+    // in vào hình không có chữ nào, nên phải chỉ chỗ cho nó.
+    if ["FONTCONFIG_PATH", "FONTCONFIG_FILE"].iter().all(|name| std::env::var_os(name).is_none()) {
+        command.env("FONTCONFIG_PATH", "/etc/fonts");
+    }
     command
 }
 

@@ -75,8 +75,7 @@ jobs:
         run: |
           set -o pipefail
           cargo test --workspace --no-fail-fast --locked 2>&1 | tee test.txt || {
-            # Giữ phần báo lỗi làm chú thích để đọc nhanh.
-            grep -E '^test .*FAILED|panicked at|^test result|^error|^  *(left|right):|^---- ' -A3 test.txt | grep -v '^test .* ok$' > failed.txt
+            python3 scripts/ci-tests.py test.txt > failed.txt
             python3 scripts/ci-crashes.py >> failed.txt
             python3 scripts/ci-notes.py error failed.txt
             exit 1

@@ -98,7 +98,7 @@ jobs:
           exec "$@"
           END
           dbus-run-session -- xvfb-run -a bash session.sh cargo test --workspace --no-fail-fast --locked 2>&1 | tee test.txt || {
-            grep -E '^test .*FAILED|panicked at|^test result|^error|^  *(left|right):|^---- ' -A3 test.txt | grep -v '^test .* ok$' > failed.txt
+            python3 scripts/ci-tests.py test.txt > failed.txt
             python3 scripts/ci-notes.py error failed.txt
             exit 1
           }
