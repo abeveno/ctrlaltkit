@@ -89,13 +89,7 @@ impl Store {
 
     pub fn save(&self, path: &Path) -> Result<()> {
         let data = STANDARD.encode(fc_remote::guard::protect(&serde_json::to_vec(self)?)?);
-        if let Some(folder) = path.parent() {
-            std::fs::create_dir_all(folder)?;
-        }
-        let draft = path.with_extension(format!("{}.tmp", std::process::id()));
-        std::fs::write(&draft, serde_json::to_vec(&Sealed { version: 1, data })?)?;
-        std::fs::rename(&draft, path)?;
-        Ok(())
+        fc_remote::disk::replace(path, &serde_json::to_vec(&Sealed { version: 1, data })?)
     }
 
     pub fn new_id() -> Result<String> {

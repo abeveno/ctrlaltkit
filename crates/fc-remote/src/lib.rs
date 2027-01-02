@@ -1,6 +1,6 @@
 //! Nối tới máy chủ ở xa: tài khoản được mã hoá, file qua FTP/FTPS/SFTP, cửa sổ dòng lệnh qua SSH, Telnet và cổng COM.
 
-mod disk;
+pub mod disk;
 pub mod files;
 mod ftp;
 pub mod guard;

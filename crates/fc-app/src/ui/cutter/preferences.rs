@@ -55,12 +55,7 @@ impl Preferences {
 
     pub fn save(&self) -> std::io::Result<()> {
         let Some(path) = path() else { return Ok(()) };
-        if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent)?;
-        }
-        let temporary = path.with_extension(format!("{}.tmp", std::process::id()));
-        std::fs::write(&temporary, serde_json::to_vec_pretty(self)?)?;
-        std::fs::rename(&temporary, &path)
+        fc_model::store::write(&path, &serde_json::to_vec_pretty(self)?).map_err(std::io::Error::other)
     }
 
     pub fn merge_options(&self) -> MergeOptions {

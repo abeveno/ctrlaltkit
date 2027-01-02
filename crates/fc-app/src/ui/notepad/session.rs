@@ -126,11 +126,7 @@ pub fn new_name(id: u64) -> String {
 
 pub fn keep(name: &str, text: &str) -> std::io::Result<()> {
     let Some(folder) = folder() else { return Err(std::io::ErrorKind::NotFound.into()) };
-    std::fs::create_dir_all(&folder)?;
-    // Ghi sang tên khác rồi đổi, để mất điện giữa chừng vẫn còn bản trước.
-    let temporary = folder.join(format!("{name}.tmp"));
-    std::fs::write(&temporary, text)?;
-    std::fs::rename(&temporary, folder.join(name))
+    fc_model::store::write(&folder.join(name), text.as_bytes()).map_err(std::io::Error::other)
 }
 
 /// `Ok(None)`: không còn bản giữ. Lỗi: bản giữ còn đó mà chưa đọc được.

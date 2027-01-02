@@ -95,9 +95,7 @@ impl Document {
 
     pub fn save_project(&mut self, path: &Path) -> Result<()> {
         let text = formats::export(formats::Format::Llc, &self.segments, &self.media().path);
-        let temporary = path.with_extension(format!("{}.tmp", std::process::id()));
-        std::fs::write(&temporary, text)?;
-        std::fs::rename(&temporary, path)?;
+        fc_model::store::write(path, text.as_bytes())?;
         self.dirty = false;
         Ok(())
     }
@@ -336,6 +334,18 @@ mod tests {
         assert!(document.set_end(60.0));
         assert_eq!(ranges(&document)[4], (50.0, Some(60.0)));
         assert_eq!(document.selected_length(), 15.0 + 8.0 + 10.0 + 10.0);
+    }
+
+    #[test]
+    fn a_failed_save_leaves_nothing_behind() {
+        let folder = tempfile::tempdir().unwrap();
+        // Chỗ của file đang là một thư mục nên không đổi tên đè lên được.
+        let path = folder.path().join("a-proj.llc");
+        std::fs::create_dir(&path).unwrap();
+        let mut document = document();
+        document.checkpoint();
+        assert!(document.save_project(&path).is_err() && document.dirty);
+        assert_eq!(std::fs::read_dir(folder.path()).unwrap().count(), 1);
     }
 
     #[test]

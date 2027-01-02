@@ -119,8 +119,7 @@ impl Document {
             data.extend((objects.len() as u32).to_le_bytes());
             data.extend(&objects);
             data.extend(output::png_bytes(&self.base)?);
-            let temporary = path.with_extension("fcshot.tmp");
-            std::fs::write(&temporary, data).and_then(|_| std::fs::rename(&temporary, path)).with_context(|| format!("cannot write {}", path.display()))?;
+            fc_model::store::write(path, &data)?;
         } else {
             output::save(&self.flattened(), path, quality)?;
         }

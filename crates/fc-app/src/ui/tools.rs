@@ -750,13 +750,6 @@ fn keep(id: &str, kept: BTreeMap<String, String>) {
     }
     memory.insert(id.to_owned(), kept);
     let Some(path) = memory_path() else { return };
-    let temporary = path.with_extension(format!("{}.tmp", std::process::id()));
-    let write = || -> Result<()> {
-        path.parent().map(std::fs::create_dir_all).transpose()?;
-        std::fs::write(&temporary, serde_json::to_vec_pretty(&memory)?)?;
-        std::fs::rename(&temporary, &path)?;
-        Ok(())
-    };
     // Không nhớ được lựa chọn thì vẫn làm việc bình thường.
-    let _ = write();
+    let _ = serde_json::to_vec_pretty(&memory).map(|data| fc_model::store::write(&path, &data));
 }

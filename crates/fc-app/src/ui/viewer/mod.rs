@@ -92,12 +92,7 @@ fn preferences_path() -> Option<PathBuf> {
 /// Ghi một file thiết lập: qua file tạm để không bao giờ để lại file dở dang.
 pub fn save_json(path: Option<PathBuf>, value: &impl Serialize) -> std::io::Result<()> {
     let Some(path) = path else { return Ok(()) };
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent)?;
-    }
-    let temporary = path.with_extension(format!("{}.tmp", std::process::id()));
-    std::fs::write(&temporary, serde_json::to_vec_pretty(value)?)?;
-    std::fs::rename(&temporary, &path)
+    fc_model::store::write(&path, &serde_json::to_vec_pretty(value)?).map_err(std::io::Error::other)
 }
 
 impl Preferences {
