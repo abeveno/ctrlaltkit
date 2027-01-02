@@ -7,7 +7,7 @@ mod heif;
 pub mod image_io;
 pub mod job;
 mod jpeg;
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 mod mac;
 pub mod office;
 pub mod pdf;

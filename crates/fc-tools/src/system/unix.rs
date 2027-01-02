@@ -1,10 +1,11 @@
-//! Bản macOS.
+//! Bản macOS và Linux.
 
 use std::cmp::Ordering;
 use std::ffi::{CStr, CString, c_void};
 use std::fs::{File, Metadata, OpenOptions};
 use std::io::Read;
 use std::os::fd::AsRawFd;
+#[cfg(target_os = "macos")]
 use std::os::macos::fs::MetadataExt;
 use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
@@ -36,7 +37,7 @@ pub fn lock_file(path: &Path, create: bool) -> std::io::Result<File> {
     Ok(file)
 }
 
-/// So tên như Finder: "Trang 2" trước "Trang 10", không phân biệt hoa thường.
+/// So tên như trình quản lý file: "Trang 2" trước "Trang 10", không phân biệt hoa thường.
 pub fn natural_order(a: &Path, b: &Path) -> Ordering {
     let (a, b) = (a.to_string_lossy().to_lowercase(), b.to_string_lossy().to_lowercase());
     let (mut a, mut b) = (a.as_str(), b.as_str());
@@ -89,22 +90,35 @@ pub fn from_local_time([year, month, day, hour, minute, second]: [u16; 6]) -> Op
     SystemTime::UNIX_EPOCH.checked_add(Duration::from_secs(u64::try_from(seconds).ok()?))
 }
 
-/// macOS không có bảng mã của máy, nên đoán theo ngôn ngữ của ứng dụng như với file văn bản.
+/// Không có bảng mã của máy, nên đoán theo ngôn ngữ của ứng dụng như với file văn bản.
 pub fn legacy_name(raw: &[u8]) -> Option<String> {
     Some(crate::text::decode(raw))
 }
 
-/// macOS chưa có phần đổi chữ phồn thể: bảng phiên âm vẫn đọc được từng chữ.
+/// Chưa có phần đổi chữ phồn thể: bảng phiên âm vẫn đọc được từng chữ.
 pub fn simplified(text: &str) -> String {
     text.to_owned()
 }
 
 /// File chỉ có trên iCloud, mở ra là phải tải về.
+#[cfg(target_os = "macos")]
 pub fn is_online(metadata: &Metadata) -> bool {
     const SF_DATALESS: u32 = 0x4000_0000;
     metadata.st_flags() & SF_DATALESS != 0
 }
 
+/// Linux chỉ ẩn file theo tên.
+#[cfg(not(target_os = "macos"))]
+pub fn is_hidden(_: &Metadata) -> bool {
+    false
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn is_online(_: &Metadata) -> bool {
+    false
+}
+
+#[cfg(target_os = "macos")]
 pub fn is_hidden(metadata: &Metadata) -> bool {
     const UF_HIDDEN: u32 = 0x8000;
     metadata.st_flags() & UF_HIDDEN != 0
@@ -114,7 +128,16 @@ pub fn random(bytes: &mut [u8]) -> Result<()> {
     Ok(File::open("/dev/urandom")?.read_exact(bytes)?)
 }
 
+/// Số byte RAM còn dùng được, kể cả phần đệm mà hệ thống sẵn sàng nhả ra.
+#[cfg(not(target_os = "macos"))]
+pub fn free_memory() -> u64 {
+    let text = std::fs::read_to_string("/proc/meminfo").unwrap_or_default();
+    let free = text.lines().find_map(|l| l.strip_prefix("MemAvailable:")?.trim().strip_suffix("kB")?.trim().parse::<u64>().ok());
+    free.map_or(u64::MAX, |kilobytes| kilobytes << 10)
+}
+
 /// Số byte RAM dùng được. macOS luôn lấp đầy RAM rồi tự nhường lại, nên con số "còn trống" không có nghĩa; tính nửa RAM của máy.
+#[cfg(target_os = "macos")]
 pub fn free_memory() -> u64 {
     let (mut size, mut length) = (0u64, size_of::<u64>());
     let result = unsafe { libc::sysctlbyname(c"hw.memsize".as_ptr(), (&raw mut size).cast(), &mut length, std::ptr::null_mut(), 0) };

@@ -27,7 +27,38 @@ mod names {
     pub const SECOND: &[&str] = &[JAPANESE, SIMPLIFIED, TRADITIONAL];
 }
 
-#[cfg(not(windows))]
+/// Linux không có bộ font chung, nên ứng dụng mang theo Noto trong thư mục `fonts`. Sau dấu "#" là số thứ tự của font trong file.
+#[cfg(not(any(windows, target_os = "macos")))]
+mod names {
+    pub const MAIN: &str = "NotoSans-Regular.ttf";
+    pub const BOLD: &str = "NotoSans-Bold.ttf";
+    pub const JAPANESE: &str = "NotoSansCJK-Regular.ttc#0";
+    pub const KOREAN: &str = "NotoSansCJK-Regular.ttc#1";
+    pub const SIMPLIFIED: &str = "NotoSansCJK-Regular.ttc#2";
+    pub const TRADITIONAL: &str = "NotoSansCJK-Regular.ttc#3";
+    pub const THAI: &str = "NotoSansThai-Regular.ttf";
+    pub const INDIC: &str = "NotoSansDevanagari-Regular.ttf";
+    pub const FIXED: &str = "NotoSansMono-Regular.ttf";
+    pub const FIXED_BOLD: (&str, u32) = ("NotoSansMono-Bold.ttf", 0);
+
+    /// Mẫu của fontconfig để tìm font thay thế trên máy khi chạy không có thư mục `fonts`.
+    pub fn pattern(name: &str) -> &'static str {
+        match name {
+            BOLD => "sans:bold",
+            JAPANESE => "sans:lang=ja",
+            KOREAN => "sans:lang=ko",
+            SIMPLIFIED => "sans:lang=zh-cn",
+            TRADITIONAL => "sans:lang=zh-tw",
+            THAI => "sans:lang=th",
+            INDIC => "sans:lang=hi",
+            FIXED => "monospace",
+            _ if name == FIXED_BOLD.0 => "monospace:bold",
+            _ => "sans:lang=vi",
+        }
+    }
+}
+
+#[cfg(target_os = "macos")]
 mod names {
     pub const MAIN: &str = "SFNS.ttf";
     /// Font hệ thống của macOS đổi độ đậm bằng trục biến thiên mà egui không dùng được.
@@ -40,7 +71,6 @@ mod names {
     pub const INDIC: &str = "Kohinoor.ttc";
     pub const FIXED: &str = "Menlo.ttc";
     pub const FIXED_BOLD: (&str, u32) = ("Menlo.ttc", 1);
-    pub const SECOND: &[&str] = &[];
 }
 
 use names::*;
@@ -64,15 +94,27 @@ pub struct Fonts {
     terminal: bool,
 }
 
+/// Nội dung file font và số thứ tự của font trong file.
 #[cfg(windows)]
-fn read(name: &str) -> Option<Vec<u8>> {
+fn read(name: &str) -> Option<(Vec<u8>, u32)> {
     let windows = std::env::var_os("WINDIR").map_or_else(|| PathBuf::from(r"C:\Windows"), PathBuf::from);
-    std::fs::read(windows.join("Fonts").join(name)).ok()
+    Some((std::fs::read(windows.join("Fonts").join(name)).ok()?, SECOND.contains(&name) as u32))
 }
 
-#[cfg(not(windows))]
-fn read(name: &str) -> Option<Vec<u8>> {
-    std::fs::read(std::path::Path::new("/System/Library/Fonts").join(name)).ok()
+#[cfg(target_os = "macos")]
+fn read(name: &str) -> Option<(Vec<u8>, u32)> {
+    Some((std::fs::read(std::path::Path::new("/System/Library/Fonts").join(name)).ok()?, 0))
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
+fn read(name: &str) -> Option<(Vec<u8>, u32)> {
+    let (file, index) = name.split_once('#').unwrap_or((name, "0"));
+    let bundled = std::env::current_exe().ok().and_then(|exe| std::fs::read(exe.parent()?.join("fonts").join(file)).ok());
+    if let Some(data) = bundled {
+        return Some((data, index.parse().ok()?));
+    }
+    let (file, index) = fc_model::programs::font(names::pattern(name))?;
+    Some((std::fs::read(file).ok()?, index))
 }
 
 /// Font có chữ cho ký tự này, nếu Segoe UI không có.
@@ -123,8 +165,8 @@ impl Fonts {
         let mut fonts = Fonts::install(context);
         fonts.bold = true;
         // Không đi qua `load`: font đậm chỉ dùng cho họ riêng của nó.
-        if let Some(data) = read(BOLD) {
-            fonts.definitions.font_data.insert(BOLD.to_owned(), Arc::new(FontData::from_owned(data)));
+        if let Some((data, index)) = read(BOLD) {
+            fonts.definitions.font_data.insert(BOLD.to_owned(), Arc::new(FontData { index, ..FontData::from_owned(data) }));
         }
         fonts.apply(context);
         fonts
@@ -134,9 +176,8 @@ impl Fonts {
         let mut fonts = Fonts::install(context);
         fonts.terminal = true;
         for (key, name, index) in [("fixed", FIXED, 0), ("fixed-bold", FIXED_BOLD.0, FIXED_BOLD.1)] {
-            if let Some(data) = read(name) {
-                let mut data = FontData::from_owned(data);
-                data.index = index;
+            if let Some((data, own)) = read(name) {
+                let data = FontData { index: index.max(own), ..FontData::from_owned(data) };
                 fonts.definitions.font_data.insert(key.to_owned(), Arc::new(data));
             }
         }
@@ -149,11 +190,8 @@ impl Fonts {
             return false;
         }
         self.loaded.push(name);
-        let Some(data) = read(name) else { return false };
-        let mut data = FontData::from_owned(data);
-        if SECOND.contains(&name) {
-            data.index = 1;
-        }
+        let Some((data, index)) = read(name) else { return false };
+        let data = FontData { index, ..FontData::from_owned(data) };
         self.definitions.font_data.insert(name.to_owned(), Arc::new(data));
         true
     }
@@ -218,11 +256,11 @@ mod tests {
     /// Font thiếu hoặc không đọc được thì chữ hiện thành ô vuông.
     #[test]
     fn system_fonts_have_the_letters() {
-        for (name, letters) in [(MAIN, "Aảữợ"), (JAPANESE, "あ漢"), (KOREAN, "한"), (SIMPLIFIED, "汉"), (TRADITIONAL, "漢"), (THAI, "ก"), (INDIC, "अ")] {
-            assert!(read(name).is_some(), "thiếu {name}");
+        for (name, letters) in [(MAIN, "Aảữợđ"), (JAPANESE, "あ漢"), (KOREAN, "한"), (SIMPLIFIED, "汉"), (TRADITIONAL, "漢"), (THAI, "ก"), (INDIC, "अ")] {
+            let (data, index) = read(name).unwrap_or_else(|| panic!("thiếu {name}"));
             let context = egui::Context::default();
             let mut definitions = FontDefinitions::empty();
-            definitions.font_data.insert(name.to_owned(), Arc::new(FontData::from_owned(read(name).unwrap())));
+            definitions.font_data.insert(name.to_owned(), Arc::new(FontData { index, ..FontData::from_owned(data) }));
             definitions.families.insert(FontFamily::Proportional, vec![name.to_owned()]);
             definitions.families.insert(FontFamily::Monospace, vec![name.to_owned()]);
             context.set_fonts(definitions);

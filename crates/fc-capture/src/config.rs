@@ -379,7 +379,7 @@ impl Default for Config {
             fixed_height: 600,
             magnifier: true,
             date_stamp: false,
-            external_editor: if cfg!(windows) { "mspaint.exe" } else { "Preview" }.into(),
+            external_editor: if cfg!(windows) { "mspaint.exe" } else if cfg!(target_os = "macos") { "Preview" } else { "xdg-open" }.into(),
             color_format: 0,
             // Giống bố trí quen thuộc của FastStone Capture.
             hotkeys: vec![

@@ -323,8 +323,12 @@ fn portable_folder() -> Option<&'static PathBuf> {
 fn data_folder() -> Option<PathBuf> {
     if cfg!(windows) {
         std::env::var_os("LOCALAPPDATA").map(|folder| PathBuf::from(folder).join("FileConverterRust"))
-    } else {
+    } else if cfg!(target_os = "macos") {
         std::env::var_os("HOME").map(|home| PathBuf::from(home).join("Library/Application Support/Ctrl-Alt-Kit"))
+    } else {
+        // Có cả các mô hình đã tải, nên là thư mục dữ liệu chứ không phải thư mục thiết lập.
+        let data = std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).filter(|folder| folder.is_absolute());
+        data.or_else(|| Some(PathBuf::from(std::env::var_os("HOME")?).join(".local/share"))).map(|folder| folder.join("ctrl-alt-kit"))
     }
 }
 

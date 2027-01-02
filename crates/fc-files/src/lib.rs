@@ -9,7 +9,7 @@ pub mod list;
 pub mod rename;
 pub mod search;
 #[cfg_attr(windows, path = "system/win.rs")]
-#[cfg_attr(not(windows), path = "system/mac.rs")]
+#[cfg_attr(not(windows), path = "system/unix.rs")]
 pub mod system;
 pub mod transfer;
 

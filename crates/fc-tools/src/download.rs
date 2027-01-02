@@ -12,7 +12,7 @@ use crate::Control;
 use crate::output::size_of;
 
 #[cfg(not(windows))]
-#[path = "download/mac.rs"]
+#[path = "download/unix.rs"]
 mod system;
 #[cfg(windows)]
 #[path = "download/win.rs"]

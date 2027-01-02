@@ -15,7 +15,7 @@ use ort::value::{DynValue, Tensor, TensorRef, ValueType};
 use crate::components;
 use crate::system::Library;
 
-const LIBRARY: &str = if cfg!(windows) { "onnxruntime.dll" } else { "libonnxruntime.1.32.0.dylib" };
+const LIBRARY: &str = if cfg!(windows) { "onnxruntime.dll" } else if cfg!(target_os = "macos") { "libonnxruntime.1.32.0.dylib" } else { "libonnxruntime.so.1.32.0" };
 
 pub struct Model {
     session: Session,

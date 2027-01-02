@@ -116,6 +116,8 @@ pub const TOOLS: &[Tool] = &[
 
 /// Những công cụ còn dựa vào thứ chỉ Windows có: bộ đọc chữ và giọng đọc của hệ thống.
 const WINDOWS_ONLY: &[&str] = &["ocr", "read-aloud"];
+/// Google Drive và các ứng dụng chat này không có bản Linux.
+const NOT_ON_LINUX: &[&str] = &["read-aloud", "drive-link", "send-zalo", "send-whatsapp", "send-line", "send-kakaotalk", "send-wechat"];
 
 /// Công cụ làm từng file một và cho ra cùng loại file, nên nối tiếp được trong quy trình.
 const CHAINED: &[&str] = &[
@@ -144,7 +146,7 @@ fn is_local(id: &str) -> bool {
 }
 
 fn works_here(tool: &Tool) -> bool {
-    cfg!(windows) || !WINDOWS_ONLY.contains(&tool.id)
+    cfg!(windows) || !(if cfg!(target_os = "macos") { WINDOWS_ONLY } else { NOT_ON_LINUX }).contains(&tool.id)
 }
 
 /// Các công cụ chạy được trên hệ điều hành này và hợp với ngôn ngữ đang dùng.

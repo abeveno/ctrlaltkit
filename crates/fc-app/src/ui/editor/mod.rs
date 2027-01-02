@@ -463,7 +463,7 @@ impl Editor {
                 if cfg!(windows) && item(ui, has_page, tr("Pin to screen", "Ghim lên màn hình"), None) {
                     self.background(&context, |image, title| {
                         let path = output::temporary_png(&image)?;
-                        std::process::Command::new(std::env::current_exe()?).arg("--pin").arg(path).arg("--title").arg(title).spawn()?;
+                        std::process::Command::new(crate::launch::program()?).arg("--pin").arg(path).arg("--title").arg(title).spawn()?;
                         Ok(Report::Text(String::new()))
                     });
                 }
@@ -494,7 +494,7 @@ impl Editor {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if cfg!(windows) && ui.button(tr("New capture", "Chụp mới")).clicked() {
                     ui.ctx().send_viewport_cmd(egui::ViewportCommand::Minimized(true));
-                    let started = std::env::current_exe().and_then(|exe| std::process::Command::new(exe).args(["--capture-now", Mode::Region.key()]).spawn());
+                    let started = crate::launch::program().and_then(|exe| std::process::Command::new(exe).args(["--capture-now", Mode::Region.key()]).spawn());
                     self.report(started.map(drop).map_err(Into::into));
                 }
             });

@@ -87,7 +87,7 @@ macro_rules! voice {
 
 /// Thư viện eSpeak NG và dữ liệu của những tiếng cần dùng.
 const ESPEAK_FILES: &[(&str, &str)] = &[
-    ("espeakng_loader/", if cfg!(windows) { "espeak-ng.dll" } else { "libespeak-ng.dylib" }),
+    ("espeakng_loader/", if cfg!(windows) { "espeak-ng.dll" } else if cfg!(target_os = "macos") { "libespeak-ng.dylib" } else { "libespeak-ng.so" }),
     ("espeakng_loader/", "/espeak-ng-data/phondata"),
     ("espeakng_loader/", "/espeak-ng-data/phonindex"),
     ("espeakng_loader/", "/espeak-ng-data/phontab"),
@@ -599,7 +599,15 @@ pub static COMPONENTS: &[Component] = &[
                 name: "voices.json",
                 unpack: &[],
             },
-            #[cfg(not(windows))]
+            #[cfg(not(any(windows, target_os = "macos")))]
+            Download {
+                url: "https://files.pythonhosted.org/packages/14/16/9704104d50759c9ce8d572c3c97ed3374701a210312e17f7c9b917f934b4/sea_g2p-0.13.1-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+                size: 27_931_991,
+                sha256: "7ea451bfd9de25a6c440edbf11c8f8dfafad782b3ecd1782cccdc44662fb2ed9",
+                name: "",
+                unpack: &[("sea_g2p/", "sea_g2p.bin")],
+            },
+            #[cfg(target_os = "macos")]
             Download {
                 url: "https://files.pythonhosted.org/packages/22/34/cd41ba4898d1fc90d0277d1c77b0dc98ea8a28695818f69214d337cd6f70/sea_g2p-0.13.1-cp310-abi3-macosx_11_0_arm64.whl",
                 size: 27_792_169,
@@ -657,7 +665,15 @@ pub static COMPONENTS: &[Component] = &[
                 name: "phrases.txt",
                 unpack: &[],
             },
-            #[cfg(not(windows))]
+            #[cfg(not(any(windows, target_os = "macos")))]
+            Download {
+                url: "https://files.pythonhosted.org/packages/de/1e/25ec5ab07528c0fbb215a61800a38eca05c8a99445515a02d7fa5debcb32/espeakng_loader-0.2.4-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+                size: 10_078_484,
+                sha256: "08721baf27d13d461f6be6eed9a65277e70d68234ff484fd8b9897b222cdcb6d",
+                name: "",
+                unpack: ESPEAK_FILES,
+            },
+            #[cfg(target_os = "macos")]
             Download {
                 url: "https://files.pythonhosted.org/packages/a8/26/258c0cd43b9bc1043301c5f61767d6a6c3b679df82790c9cb43a3277b865/espeakng_loader-0.2.4-py3-none-macosx_11_0_arm64.whl",
                 size: 9_892_565,
@@ -799,7 +815,15 @@ pub static COMPONENTS: &[Component] = &[
         licence: "MIT",
         shared: true,
         needs: &[],
-        #[cfg(not(windows))]
+        #[cfg(not(any(windows, target_os = "macos")))]
+        files: &[Download {
+            url: "https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-ubuntu-vulkan-x64.tar.gz",
+            size: 33_068_487,
+            sha256: "3d1a20ec12b860b8db685042a1d64dae826c8495a35bf0b4f9cd0f820c2c8f80",
+            name: "",
+            unpack: &[("", "llama-server"), ("", "LICENSE"), ("llama-b13816/lib", ".so")],
+        }],
+        #[cfg(target_os = "macos")]
         files: &[Download {
             url: "https://github.com/ggml-org/llama.cpp/releases/download/b13816/llama-b13816-bin-macos-arm64.tar.gz",
             size: 17_971_729,
@@ -839,7 +863,15 @@ pub static COMPONENTS: &[Component] = &[
         licence: "MIT",
         shared: true,
         needs: &[],
-        #[cfg(not(windows))]
+        #[cfg(not(any(windows, target_os = "macos")))]
+        files: &[Download {
+            url: "https://github.com/microsoft/onnxruntime/releases/download/v1.32.0/onnxruntime-linux-x64-1.32.0.tgz",
+            size: 13_425_244,
+            sha256: "bb169b7e374731730d2ae406fb39de7be4b315f413a9132efe896261c31bb503",
+            name: "",
+            unpack: &[("onnxruntime-linux-x64-1.32.0/lib/", "libonnxruntime.so.1.32.0"), ("onnxruntime-linux-x64-1.32.0/", "LICENSE")],
+        }],
+        #[cfg(target_os = "macos")]
         files: &[Download {
             url: "https://github.com/microsoft/onnxruntime/releases/download/v1.32.0/onnxruntime-osx-arm64-1.32.0.tgz",
             size: 38_721_388,
@@ -1180,7 +1212,7 @@ fn unpack(archive: &Path, wanted: &[(&str, &str)], folder: &Path) -> Result<()> 
             return Ok(());
         }
         let base = name.rsplit('/').next().unwrap_or_default();
-        if wanted.iter().any(|(start, end)| name.starts_with(start) && if start.is_empty() || !end.starts_with('.') { base == *end } else { base.ends_with(end) }) {
+        if wanted.iter().any(|(start, end)| name.starts_with(start) && if start.is_empty() || !end.starts_with('.') { base == *end } else { base.ends_with(end) || *end == ".so" && base.contains(".so.") }) {
             io::copy(content, &mut File::create(folder.join(crate::output::clean_name(base)))?)?;
             count += 1;
         }

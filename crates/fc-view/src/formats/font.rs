@@ -141,12 +141,11 @@ pub fn open(data: Vec<u8>) -> Result<Opened> {
     Ok(Content::Pages(Box::new(Vector { sources, options })).into())
 }
 
-#[cfg(test)]
+#[cfg(all(test, windows))]
 mod tests {
     use super::*;
     use crate::Pages;
 
-    #[cfg(windows)]
     #[test]
     fn fonts_show_a_sample_and_all_characters() {
         let fonts = std::path::PathBuf::from(std::env::var_os("SystemRoot").unwrap()).join("Fonts");

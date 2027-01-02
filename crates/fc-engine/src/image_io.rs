@@ -203,8 +203,11 @@ pub fn embedded_preview(path: &Path, minimum: u64) -> Option<Picture> {
 }
 
 /// Bộ đọc ảnh của hệ điều hành.
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 #[path = "image_io/mac.rs"]
+mod system;
+#[cfg(not(any(windows, target_os = "macos")))]
+#[path = "image_io/linux.rs"]
 mod system;
 #[cfg(windows)]
 #[path = "image_io/win.rs"]

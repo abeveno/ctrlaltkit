@@ -1,7 +1,7 @@
 //! Vài việc nhỏ phải hỏi hệ điều hành. Hai bản có cùng các hàm.
 
 #[cfg(not(windows))]
-#[path = "system/mac.rs"]
+#[path = "system/unix.rs"]
 mod platform;
 #[cfg(windows)]
 #[path = "system/win.rs"]

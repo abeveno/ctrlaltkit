@@ -12,7 +12,8 @@ pub mod form;
 mod iso;
 pub mod narrate;
 mod neural;
-#[cfg_attr(not(windows), path = "reading/mac.rs")]
+#[cfg_attr(target_os = "macos", path = "reading/mac.rs")]
+#[cfg_attr(not(any(windows, target_os = "macos")), path = "reading/linux.rs")]
 pub mod reading;
 pub mod recipe;
 pub mod retouch;

@@ -3,13 +3,18 @@
 use anyhow::Result;
 use image::RgbaImage;
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 #[path = "ocr/mac.rs"]
+mod system;
+#[cfg(not(any(windows, target_os = "macos")))]
+#[path = "ocr/linux.rs"]
 mod system;
 #[cfg(windows)]
 #[path = "ocr/win.rs"]
 mod system;
 
+#[cfg(not(any(windows, target_os = "macos")))]
+pub use system::language_name;
 pub use system::{languages, lines};
 
 /// Một từ và khung của nó trên ảnh, tính bằng điểm ảnh.
@@ -59,6 +64,7 @@ pub fn join(line: &[Word]) -> String {
     text
 }
 
+#[cfg(any(windows, target_os = "macos"))]
 /// Tên một ngôn ngữ của bộ đọc, như "日本語"; không biết thì giữ mã.
 pub fn language_name(code: &str) -> String {
     match fc_model::lang::Language::from_code(code) {

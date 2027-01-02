@@ -179,33 +179,51 @@ fn system_language() -> Option<Language> {
     }
 }
 
+/// `LANGUAGE` là danh sách ưu tiên như "vi:en"; các biến khác như "vi_VN.UTF-8".
 #[cfg(not(any(windows, target_os = "macos")))]
 fn system_language() -> Option<Language> {
-    None
+    let of = |name: &str| std::env::var(name).ok().filter(|v| !v.is_empty());
+    let locale = of("LC_ALL").or_else(|| of("LC_MESSAGES")).or_else(|| of("LANG"))?;
+    from_locale(&of("LANGUAGE").map_or(locale.clone(), |list| format!("{list}:{locale}")))
+}
+
+#[cfg(any(test, not(any(windows, target_os = "macos"))))]
+fn from_locale(list: &str) -> Option<Language> {
+    list.split(':').find_map(|locale| {
+        let name = locale.split(['.', '@']).next().unwrap_or_default();
+        Language::from_code(&name.replace('_', "-"))
+    })
 }
 
 /// Chọn câu theo ngôn ngữ giao diện.
 pub fn tr(english: &'static str, vietnamese: &'static str) -> &'static str {
     let text = current().translate(english, vietnamese).unwrap_or(english);
-    if cfg!(windows) { text } else { for_mac(text) }
+    if cfg!(windows) { text } else { for_system(text, WORDS) }
 }
 
 /// Tên phím tắt theo cách viết của hệ điều hành.
 pub fn shortcut(keys: &'static str) -> &'static str {
-    if cfg!(windows) { keys } else { for_mac(keys) }
+    if cfg!(windows) { keys } else { for_system(keys, WORDS) }
 }
 
-/// Các câu viết cho Windows, đổi vài từ cho đúng với macOS.
-fn for_mac(text: &'static str) -> &'static str {
-    const WORDS: &[(&str, &str)] = &[("Ctrl+", "⌘"), (r"2026\2026", "2026/2026"), ("Recycle Bin", "Trash"), ("Explorer", "Finder"), ("回收站", "废纸篓"), ("資源回收筒", "垃圾桶")];
+/// Từ của Windows và cách gọi trên hệ điều hành này.
+type Words = &'static [(&'static str, &'static str)];
+
+const WORDS: Words = if cfg!(target_os = "macos") { MAC } else { LINUX };
+/// Tên chung, vì mỗi bản Linux có một trình quản lý file riêng.
+const LINUX: Words = &[(r"2026\2026", "2026/2026"), ("Recycle Bin", "Trash"), ("Explorer", "Dolphin / Files"), ("回收站", "废纸篓"), ("資源回收筒", "垃圾桶")];
+const MAC: Words = &[("Ctrl+", "⌘"), (r"2026\2026", "2026/2026"), ("Recycle Bin", "Trash"), ("Explorer", "Finder"), ("回收站", "废纸篓"), ("資源回收筒", "垃圾桶")];
+
+/// Các câu viết cho Windows, đổi vài từ cho đúng với hệ điều hành này.
+fn for_system(text: &'static str, words: Words) -> &'static str {
     // Mỗi câu chỉ đổi một lần rồi giữ lại, vì giao diện hỏi lại ở mọi khung hình.
     static DONE: Mutex<Option<HashMap<&'static str, &'static str>>> = Mutex::new(None);
-    if !WORDS.iter().any(|(from, _)| text.contains(from)) {
+    if !words.iter().any(|(from, _)| text.contains(from)) {
         return text;
     }
     let mut done = DONE.lock().unwrap_or_else(|e| e.into_inner());
     done.get_or_insert_default().entry(text).or_insert_with(|| {
-        let changed = WORDS.iter().fold(text.to_owned(), |text, (from, to)| text.replace(from, to));
+        let changed = words.iter().fold(text.to_owned(), |text, (from, to)| text.replace(from, to));
         Box::leak(changed.into_boxed_str())
     })
 }
@@ -313,11 +331,19 @@ mod tests {
     use super::*;
 
     #[test]
+    fn system_languages_of_linux() {
+        assert_eq!(from_locale("vi_VN.UTF-8"), Some(Vietnamese));
+        assert_eq!(from_locale("fr:pt_BR:en:en_US.UTF-8"), Some(Portuguese));
+        assert_eq!(from_locale("zh_TW.UTF-8@x"), Some(TraditionalChinese));
+        assert_eq!(from_locale("C.UTF-8"), None);
+    }
+
+    #[test]
     fn windows_words_are_changed_for_mac() {
-        assert_eq!(for_mac("Undo (Ctrl+Z)"), "Undo (⌘Z)");
-        assert_eq!(for_mac("Move to the Recycle Bin"), "Move to the Trash");
-        assert_eq!(for_mac("Move to the Recycle Bin"), "Move to the Trash");
-        assert_eq!(for_mac("Ctrl-Alt-Kit"), "Ctrl-Alt-Kit");
+        assert_eq!(for_system("Undo (Ctrl+Z)", MAC), "Undo (⌘Z)");
+        assert_eq!(for_system("Move to the Recycle Bin", MAC), "Move to the Trash");
+        assert_eq!(for_system("Move to the Recycle Bin", MAC), "Move to the Trash");
+        assert_eq!(for_system("Ctrl-Alt-Kit", MAC), "Ctrl-Alt-Kit");
     }
 
     #[test]

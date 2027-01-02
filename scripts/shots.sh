@@ -1,6 +1,6 @@
 #!/bin/bash
-# Chụp các cửa sổ của bản macOS vào một ảnh duy nhất, để xem giao diện mà không cần ngồi trước máy Mac.
-#   scripts/shots-mac.sh <ảnh.png ra>      (cần ffmpeg trong PATH)
+# Chụp các cửa sổ của bản macOS hoặc Linux vào một ảnh duy nhất, để xem giao diện mà không cần ngồi trước máy đó.
+#   scripts/shots.sh <ảnh.png ra>      (cần ffmpeg trong PATH)
 set -uo pipefail
 cd "$(dirname "$0")/.."
 result=$1
@@ -36,6 +36,8 @@ shot --edit "$folder/ảnh thử.png"
 shot --cut "$folder/phim thử.mp4"
 shot --edit-video "$folder/phim thử.mp4"
 shot --tool audiobook "$folder/sách.txt"
+shot --files "$folder"
+shot --text "$folder/sách.txt"
 mkdir -p "$(dirname "$result")"
-ffmpeg -v error -y -i "$folder/part%d.png" -vf tile=2x4 -frames:v 1 "$result"
+ffmpeg -v error -y -i "$folder/part%d.png" -vf tile=2x5 -frames:v 1 "$result"
 ls -l "$result"

@@ -29,7 +29,7 @@ pub fn pick_encoder(ffmpeg: &Path, hardware: bool) -> &'static str {
         return "libx264";
     }
     FOUND.get_or_init(|| {
-        let known: &[&str] = if cfg!(target_os = "macos") { &["h264_videotoolbox"] } else { &["h264_nvenc", "h264_qsv", "h264_amf"] };
+        let known: &[&str] = if cfg!(target_os = "macos") { &["h264_videotoolbox"] } else if cfg!(unix) { &["h264_nvenc", "h264_qsv"] } else { &["h264_nvenc", "h264_qsv", "h264_amf"] };
         known
             .iter()
             .copied()

@@ -57,29 +57,38 @@ impl Drop for Folder {
 }
 
 /// Safari không in ra file từ dòng lệnh được, nên trên máy Mac phải có một trình duyệt họ Chromium.
-#[cfg(not(windows))]
-fn browser() -> Option<PathBuf> {
+#[cfg(target_os = "macos")]
+fn browser(_: &Path) -> Option<Command> {
     let home = std::env::var_os("HOME").map(|h| Path::new(&h).join("Applications"));
     let folders: Vec<PathBuf> = [Some(PathBuf::from("/Applications")), home].into_iter().flatten().collect();
     ["Google Chrome", "Microsoft Edge", "Chromium", "Brave Browser"]
         .iter()
         .flat_map(|name| folders.iter().map(move |f| f.join(format!("{name}.app/Contents/MacOS/{name}"))))
         .find(|p| p.is_file())
+        .map(Command::new)
+}
+
+/// Firefox không in ra file từ dòng lệnh được, nên phải có một trình duyệt họ Chromium; trên Bazzite nó thường là Flatpak.
+#[cfg(not(any(windows, target_os = "macos")))]
+fn browser(folder: &Path) -> Option<Command> {
+    let program = fc_model::programs::find(&["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "brave-browser", "brave", "vivaldi"]);
+    let packages = ["com.google.Chrome", "org.chromium.Chromium", "com.microsoft.Edge", "com.brave.Browser", "io.github.ungoogled_software.ungoogled_chromium", "com.vivaldi.Vivaldi"];
+    program.map(Command::new).or_else(|| packages.iter().find_map(|id| fc_model::programs::flatpak(id, folder)))
 }
 
 #[cfg(windows)]
-fn browser() -> Option<PathBuf> {
+fn browser(_: &Path) -> Option<Command> {
     use windows::Win32::System::Registry::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
     for name in ["msedge.exe", "chrome.exe"] {
         for root in [HKEY_LOCAL_MACHINE, HKEY_CURRENT_USER] {
             let key = format!(r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\{name}");
             if let Some(path) = registry(root, &key).map(|p| PathBuf::from(p.trim_matches('"'))).filter(|p| p.is_file()) {
-                return Some(path);
+                return Some(Command::new(path));
             }
         }
     }
     let folders = ["ProgramFiles(x86)", "ProgramFiles"].iter().filter_map(std::env::var_os);
-    folders.map(|f| Path::new(&f).join(r"Microsoft\Edge\Application\msedge.exe")).find(|p| p.is_file())
+    folders.map(|f| Path::new(&f).join(r"Microsoft\Edge\Application\msedge.exe")).find(|p| p.is_file()).map(Command::new)
 }
 
 #[cfg(windows)]
@@ -116,7 +125,7 @@ a {{ color: #1a4f8b; text-decoration: none; }} table {{ border-collapse: collaps
 }
 
 fn print(book: &Book, folder: &Path, pages: &PageOptions, control: &Control) -> Result<PathBuf> {
-    let browser = browser().ok_or(BookError::BrowserNotFound)?;
+    let mut browser = browser(folder).ok_or(BookError::BrowserNotFound)?;
     for index in book.used_resources() {
         let Some(resource) = book.resources.get(index) else { continue };
         std::fs::write(folder.join(format!("r{index}.{}", resource.extension())), &resource.data)?;
@@ -146,7 +155,7 @@ fn print(book: &Book, folder: &Path, pages: &PageOptions, control: &Control) -> 
     let target = folder.join("book.pdf");
     control.step(0.55)?;
 
-    let mut child = Command::new(browser)
+    let mut child = browser
         .args(["--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-sync", "--disable-background-networking", "--disable-component-update"])
         .args(["--no-pdf-header-footer", "--host-resolver-rules=MAP * ~NOTFOUND"])
         .arg(format!("--user-data-dir={}", folder.join("profile").display()))
@@ -350,7 +359,7 @@ mod tests {
 
     #[test]
     fn printed_book_reads_back() {
-        if browser().is_none() {
+        if browser(&std::env::temp_dir()).is_none() {
             eprintln!("no browser, skipped");
             return;
         }

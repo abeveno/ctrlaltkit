@@ -614,7 +614,12 @@ pub fn show_report(ui: &mut egui::Ui, report: &Report, text: &mut String) {
     });
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
+pub fn open(path: &Path) {
+    let _ = fc_engine::platform::open(path);
+}
+
+#[cfg(target_os = "macos")]
 pub fn open(path: &Path) {
     let _ = std::process::Command::new("/usr/bin/open").arg(path).spawn();
 }
@@ -626,6 +631,10 @@ pub fn open(path: &Path) {
     use windows::core::{HSTRING, w};
     unsafe { ShellExecuteW(None, w!("open"), &HSTRING::from(path), None, None, SW_SHOWNORMAL) };
 }
+
+/// macOS và Linux mở bằng ứng dụng mặc định, vì Ctrl-Alt-Kit không tự nhận làm ứng dụng mặc định ở đó.
+#[cfg(not(windows))]
+pub use self::open as open_with;
 
 /// Hộp "Chọn ứng dụng để mở file này" của Windows.
 #[cfg(windows)]

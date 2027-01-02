@@ -435,7 +435,7 @@ impl Home {
         }
     }
 
-    /// Bản macOS chưa có phần chụp và quay màn hình.
+    /// Bản macOS chưa có phần chụp và quay màn hình; bản Linux chụp bằng hộp chụp của hệ thống.
     #[cfg(not(windows))]
     fn capture_tools(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
@@ -443,6 +443,10 @@ impl Home {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui.button(tr("Open...", "Mở...")).clicked() {
                     self.error = launch(["--edit"]).err().map(|e| format!("{e:#}"));
+                }
+                #[cfg(not(any(windows, target_os = "macos")))]
+                if ui.button(tr("New capture", "Chụp mới")).clicked() {
+                    self.error = launch(["--capture"]).err().map(|e| format!("{e:#}"));
                 }
             });
         });
@@ -500,7 +504,7 @@ impl Home {
         });
     }
 
-    /// Mục trong menu chuột phải của Finder.
+    /// Mục trong menu chuột phải của Finder, Dolphin hay Files.
     #[cfg(not(windows))]
     fn context_menu(&mut self, ui: &mut egui::Ui) {
         let registered = *self.registered.get_or_insert_with(shell_menu::is_registered);
@@ -513,7 +517,7 @@ impl Home {
         ui.separator();
         ui.add_space(8.0);
         ui.horizontal(|ui| {
-            ui.strong(tr("Finder context menu", "Menu chuột phải trong Finder"));
+            ui.strong(if cfg!(target_os = "macos") { tr("Finder context menu", "Menu chuột phải trong Finder") } else { tr("File manager context menu", "Menu chuột phải của trình quản lý file") });
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui.button(t(if registered { T::Disable } else { T::Enable })).clicked() {
                     let result = if registered { shell_menu::unregister() } else { shell_menu::register() };
@@ -522,7 +526,9 @@ impl Home {
                 }
             });
         });
-        ui.label(if registered {
+        ui.label(if registered && !cfg!(target_os = "macos") {
+            tr("Enabled. Right-click files and pick Ctrl-Alt-Kit; in GNOME Files it is under Scripts.", "Đang bật. Chuột phải vào file rồi chọn Ctrl-Alt-Kit; trong Files của GNOME thì ở mục Tập lệnh.")
+        } else if registered {
             tr("Enabled. Right-click files in Finder and pick Quick Actions > Ctrl-Alt-Kit.", "Đang bật. Chuột phải vào file trong Finder rồi chọn Tác vụ nhanh > Ctrl-Alt-Kit.")
         } else {
             t(T::ContextMenuOff)

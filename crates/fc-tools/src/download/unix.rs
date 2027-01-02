@@ -1,4 +1,4 @@
-//! `curl` có sẵn trong macOS.
+//! `curl` có sẵn trong macOS và các bản Linux thường dùng.
 
 use std::io::{BufRead, BufReader, Read};
 use std::process::{Child, ChildStdout, Command, Stdio};

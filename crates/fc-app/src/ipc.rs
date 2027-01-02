@@ -15,7 +15,7 @@ pub struct Item {
 }
 
 #[cfg(not(windows))]
-#[path = "ipc/mac.rs"]
+#[path = "ipc/unix.rs"]
 mod system;
 #[cfg(windows)]
 #[path = "ipc/win.rs"]

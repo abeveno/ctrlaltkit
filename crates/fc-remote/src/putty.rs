@@ -1,9 +1,13 @@
 //! Lấy các phiên đã lưu trong PuTTY. Chỉ đọc; PuTTY không lưu mật khẩu nên cũng không có gì bí mật để lấy.
 
+#[cfg(any(windows, test))]
 use std::collections::HashMap;
 
-use crate::{Forward, Protocol, Serial, Server};
+use crate::Server;
+#[cfg(any(windows, test))]
+use crate::{Forward, Protocol, Serial};
 
+#[cfg(any(windows, test))]
 /// "My%20server" → "My server".
 fn plain(name: &str) -> String {
     let bytes = name.as_bytes();
@@ -24,6 +28,7 @@ fn plain(name: &str) -> String {
     String::from_utf8(out).unwrap_or_else(|e| e.into_bytes().iter().map(|b| *b as char).collect())
 }
 
+#[cfg(any(windows, test))]
 /// `texts` và `numbers` là các giá trị của một phiên trong Registry.
 fn session(name: &str, texts: &HashMap<String, String>, numbers: &HashMap<String, u32>) -> Option<Server> {
     let text = |key: &str| texts.get(key).map(|t| t.trim()).unwrap_or_default();

@@ -7,6 +7,8 @@ pub mod lang;
 pub mod menu;
 pub mod paths;
 pub mod preset;
+#[cfg(all(unix, not(target_os = "macos")))]
+pub mod programs;
 pub mod recipe;
 pub mod settings;
 pub mod shell;

@@ -330,15 +330,20 @@ pub fn unpack(path: &Path, only: &[Vec<String>], password: &str, folder: &Path, 
 fn system_tar() -> PathBuf {
     if cfg!(windows) {
         std::env::var_os("SystemRoot").map_or_else(|| PathBuf::from(r"C:\Windows"), PathBuf::from).join(r"System32\tar.exe")
-    } else {
+    } else if cfg!(target_os = "macos") {
         PathBuf::from("/usr/bin/tar")
+    } else {
+        // `tar` của Linux là bản GNU, không đọc được CAB, RPM hay ISO. Bản libarchive đi kèm ứng dụng.
+        let bundled = std::env::current_exe().ok().and_then(|exe| Some(exe.parent()?.join("bsdtar")));
+        let others = ["/usr/bin/bsdtar", "/home/linuxbrew/.linuxbrew/opt/libarchive/bin/bsdtar"].map(PathBuf::from);
+        bundled.into_iter().chain(others).find(|p| p.is_file()).unwrap_or_else(|| "bsdtar".into())
     }
 }
 
 fn system_failure(log: &str) -> String {
-    let line = log.lines().find(|l| !l.trim().is_empty()).unwrap_or_default().trim_start_matches("tar.exe: ").trim_start_matches("tar: ");
+    let line = log.lines().find(|l| !l.trim().is_empty()).unwrap_or_default().trim_start_matches("tar.exe: ").trim_start_matches("bsdtar: ").trim_start_matches("tar: ");
     let reason = tr("Windows cannot read this archive.", "Windows không đọc được file nén này.");
-    format!("{} ({line})", if cfg!(windows) { reason.to_owned() } else { reason.replace("Windows", "macOS") })
+    format!("{} ({line})", if cfg!(windows) { reason.to_owned() } else { reason.replace("Windows", if cfg!(target_os = "macos") { "macOS" } else { "Linux" }) })
 }
 
 // ---------------------------------------------------------------- xem trước

@@ -1,9 +1,19 @@
 #!/bin/bash
-# Dùng thử bản macOS đã đóng gói, như một người dùng mới: chuyển đổi, công cụ, rồi các phần AI phải tải về.
-#   scripts/try-mac.sh <Ctrl-Alt-Kit.app>
+# Dùng thử bản macOS hoặc Linux đã đóng gói, như một người dùng mới: chuyển đổi, công cụ, rồi các phần AI phải tải về.
+#   scripts/try.sh <Ctrl-Alt-Kit.app>
+#   scripts/try.sh <thư mục đã giải nén từ .tar.gz> <file .AppImage>
 set -uo pipefail
 shopt -s extglob
-app=$(cd "$1" && pwd)/Contents/MacOS
+system=$(uname)
+if [ "$system" = Linux ]; then
+  image=$(realpath "$2")
+  package=$(realpath "$1")
+  # Cài như người dùng, rồi thử bản đã cài.
+  "$package/install.sh" || exit 1
+  app="$HOME/.local/opt/ctrl-alt-kit"
+else
+  app=$(cd "$1" && pwd)/Contents/MacOS
+fi
 kit="$app/CtrlAltKit"
 folder=$(mktemp -d)/"Thử nghiệm"
 mkdir -p "$folder" && cd "$folder"
@@ -59,7 +69,7 @@ for source in "phim.mp4" "ảnh.png" "sách.epub"; do
   done < presets.txt
 done
 ls presets | tr '\n' ' '; echo
-[ -d "/Applications/Google Chrome.app" ] && { try "EPUB → PDF" "sách.pdf" to "To Pdf" "sách.epub"; try "DOCX → PDF" "" to "To Pdf" "sách.docx"; }
+{ [ -d "/Applications/Google Chrome.app" ] || command -v google-chrome chromium > /dev/null; } && { try "EPUB → PDF" "sách.pdf" to "To Pdf" "sách.epub"; try "DOCX → PDF" "" to "To Pdf" "sách.docx"; }
 
 for id in onnxruntime upscale background erase vocals kokoro vieneu speech tinyasr-vi tinyasr-en; do try "download $id" "" "$kit" --install-component "$id"; done
 try "upscale" "" "$kit" --no-window --tool upscale "ảnh.png" --option scale=2
@@ -67,7 +77,7 @@ try "remove the background" "" "$kit" --no-window --tool remove-background "ản
 try "erase an object" "" "$kit" --no-window --tool erase-object "ảnh.png" --option "mask=box 0.2,0.2 0.4,0.4"
 try "separate vocals" "" "$kit" --no-window --tool vocals "phim.mp3"
 try "extract the sound" "" "$kit" --no-window --tool extract-audio "phim.mp4" --option format=original
-/usr/bin/zip -q "gói.zip" "sách.txt" && try "unpack" "sách (2).txt" "$kit" --no-window --tool extract "gói.zip" --option place=own
+zip -q "gói.zip" "sách.txt" && try "unpack" "sách (2).txt" "$kit" --no-window --tool extract "gói.zip" --option place=own
 printf '0.5,2,a\n' > "đoạn.csv" && try "cut" "" "$kit" --no-window --cut "phim.mp4" --segments "đoạn.csv"
 try "audiobook Kokoro" "" "$kit" --no-window --tool audiobook "book.txt" --option language=en-us --option format=mp3
 try "audiobook VieNeu" "" "$kit" --no-window --tool audiobook "sách.txt" --option language=vi --option format=mp3
@@ -86,12 +96,28 @@ for pair in "tinyasr book en weather park" "tinyasr sách vi công viên" "whisp
     echo "$text" | grep -qi "$word" || { echo "FAILED  $engine transcribe: no \"$word\""; failed=1; }
   done
 done
+if [ "$system" = Linux ]; then
+  "$app/ffmpeg" -v error -f lavfi -i color=white:s=900x200 -vf "drawtext=fontfile=$app/fonts/NotoSans-Regular.ttf:text='Xin chao Linux':fontsize=72:x=40:y=50" -frames:v 1 "chữ.png"
+  try "read text in a picture" "" "$kit" --no-window --tool ocr "chữ.png" --option save=true
+  cat chữ*.txt | grep -q "Linux" || { echo "FAILED  the text in the picture"; failed=1; }
+  "$app/bsdtar" -cf "gói.iso" --format iso9660 "sách.txt" && try "unpack ISO" "" "$kit" --no-window --tool extract "gói.iso" --option place=own
+  entry="$HOME/.local/share/applications/ctrl-alt-kit.desktop"
+  try "the menus are there" "$entry" desktop-file-validate "$entry"
+  try "the menus off" "" "$kit" --unregister-shell-extension
+  [ ! -e "$entry" ] || { echo "FAILED  the menu item is still there"; failed=1; }
+  # Máy chủ dịch của GitHub có thể không có FUSE, khi đó AppImage tự giải nén ra rồi chạy.
+  export APPIMAGE_EXTRACT_AND_RUN=1
+  try "AppImage" "appimage/phim.mp3" "$image" --no-window --conversion-preset "To Mp3" --output-folder "$folder/appimage" "phim.mp4"
+  ls appimage
+  unset APPIMAGE_EXTRACT_AND_RUN
+else
 try "Finder menu on" "$HOME/Library/Services/Ctrl-Alt-Kit.workflow/Contents/document.wflow" "$kit" --register-shell-extension
 try "Finder menu off" "" "$kit" --unregister-shell-extension
 [ ! -e "$HOME/Library/Services/Ctrl-Alt-Kit.workflow" ] || { echo "FAILED  the Finder item is still there"; failed=1; }
+fi
 
 # Cửa sổ phải mở được và còn sống sau vài giây.
-for arguments in "" "--settings" "--edit ảnh.png" "--cut phim.mp4" "--tool audiobook sách.txt"; do
+for arguments in "" "--settings" "--edit ảnh.png" "--cut phim.mp4" "--tool audiobook sách.txt" "--files" "--text sách.txt" "--view ảnh.png"; do
   # shellcheck disable=SC2086
   "$kit" $arguments > window.txt 2>&1 & id=$!
   sleep 6
@@ -102,4 +128,8 @@ for arguments in "" "--settings" "--edit ảnh.png" "--cut phim.mp4" "--tool aud
   fi
   kill $id 2>/dev/null; wait $id 2>/dev/null
 done
+if [ "$system" = Linux ]; then
+  "$package/install.sh" --remove
+  [ ! -e "$app" ] || { echo "FAILED  the app is still there after removing it"; failed=1; }
+fi
 exit $failed

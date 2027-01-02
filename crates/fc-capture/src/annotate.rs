@@ -82,6 +82,9 @@ pub struct Style {
     pub strength: f32,
 }
 
+/// Font không chân có sẵn của từng hệ điều hành.
+const SANS: &str = if cfg!(windows) { "Segoe UI" } else if cfg!(target_os = "macos") { "Helvetica Neue" } else { "Noto Sans" };
+
 impl Default for Style {
     fn default() -> Self {
         Style {
@@ -92,7 +95,7 @@ impl Default for Style {
             outline: false,
             shadow: false,
             opacity: 1.0,
-            font: if cfg!(windows) { "Segoe UI" } else { "Helvetica Neue" }.into(),
+            font: SANS.into(),
             size: 24.0,
             bold: false,
             italic: false,
@@ -121,7 +124,12 @@ fn fonts() -> Arc<usvg::fontdb::Database> {
     Arc::clone(FONTS.get_or_init(|| {
         let mut database = usvg::fontdb::Database::new();
         database.load_system_fonts();
-        database.set_sans_serif_family(if cfg!(windows) { "Segoe UI" } else { "Helvetica Neue" });
+        // Bản Linux mang theo font của mình, vì mỗi bản phân phối cài một bộ font khác nhau.
+        #[cfg(not(any(windows, target_os = "macos")))]
+        if let Some(folder) = std::env::current_exe().ok().and_then(|exe| Some(exe.parent()?.join("fonts"))) {
+            database.load_fonts_dir(folder);
+        }
+        database.set_sans_serif_family(SANS);
         Arc::new(database)
     }))
 }

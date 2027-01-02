@@ -43,7 +43,7 @@ pub fn locate() -> Option<PathBuf> {
             .collect::<Vec<_>>()
     });
     // Ứng dụng mở từ Finder không có PATH của người dùng, nên nhìn thêm chỗ Homebrew đặt chương trình.
-    let homebrew = cfg!(target_os = "macos").then(|| PathBuf::from("/opt/homebrew/bin/ffmpeg"));
+    let homebrew = if cfg!(target_os = "macos") { Some("/opt/homebrew/bin/ffmpeg") } else if cfg!(unix) { Some("/home/linuxbrew/.linuxbrew/bin/ffmpeg") } else { None }.map(PathBuf::from);
     bundled.into_iter().chain(in_path).chain(homebrew).find(|candidate| candidate.is_file())
 }
 

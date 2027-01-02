@@ -1,7 +1,10 @@
 //! Tài liệu Office: trên Windows nhờ chính Microsoft Office mở và đổi sang PDF.
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 #[path = "office/mac.rs"]
+mod system;
+#[cfg(not(any(windows, target_os = "macos")))]
+#[path = "office/linux.rs"]
 mod system;
 #[cfg(windows)]
 #[path = "office/win.rs"]

@@ -204,7 +204,7 @@ fn program(folder: &Path) -> Result<PathBuf> {
     Ok(folder.join("whisper-cli.exe"))
 }
 
-/// Trên macOS chương trình đi kèm ứng dụng, vì tác giả không phát hành bản dựng sẵn.
+/// Trên macOS và Linux chương trình đi kèm ứng dụng, vì tác giả không phát hành bản dựng sẵn.
 #[cfg(not(windows))]
 fn program(_: &Path) -> Result<PathBuf> {
     let chosen = std::env::var_os("FILECONVERTER_WHISPER").map(PathBuf::from);

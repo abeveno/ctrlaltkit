@@ -155,7 +155,7 @@ fn ghostscript() -> Option<PathBuf> {
         found.sort();
         found.pop()
     } else {
-        ["/opt/homebrew/bin/gs", "/usr/local/bin/gs"].iter().map(PathBuf::from).find(|p| p.is_file())
+        ["/opt/homebrew/bin/gs", "/usr/local/bin/gs", "/usr/bin/gs", "/home/linuxbrew/.linuxbrew/bin/gs"].iter().map(PathBuf::from).find(|p| p.is_file())
     }
 }
 

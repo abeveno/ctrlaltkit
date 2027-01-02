@@ -283,8 +283,41 @@ mod system {
     }
 }
 
+/// Từ điển Hunspell của máy, thứ LibreOffice và Firefox cũng dùng.
+#[cfg(not(any(windows, target_os = "macos")))]
+mod system {
+    use std::path::Path;
+
+    use spellbook::Dictionary;
+
+    pub struct Checker(Dictionary);
+
+    impl Checker {
+        /// `None` khi máy chưa có từ điển của tiếng này.
+        pub fn open(language: &str) -> Option<Checker> {
+            let name = language.replace('-', "_");
+            ["/usr/share/hunspell", "/usr/share/myspell", "/usr/share/myspell/dicts"].iter().find_map(|folder| {
+                // Từ điển cũ có thể dùng bảng mã khác; chỉ nhận loại UTF-8.
+                let read = |extension: &str| std::fs::read_to_string(Path::new(folder).join(format!("{name}.{extension}"))).ok();
+                Dictionary::new(&read("aff")?, &read("dic")?).ok().map(Checker)
+            })
+        }
+
+        pub fn is_correct(&self, word: &str) -> bool {
+            self.0.check(word)
+        }
+
+        pub fn suggest(&self, word: &str) -> Vec<String> {
+            let mut found = Vec::new();
+            self.0.suggest(word, &mut found);
+            found.truncate(3);
+            found
+        }
+    }
+}
+
 /// Bộ kiểm lỗi của macOS, dùng chung với TextEdit hay Mail.
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 mod system {
     use fc_engine::platform::{is_english_word, similar_english_words};
 

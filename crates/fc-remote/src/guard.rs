@@ -66,14 +66,36 @@ mod system {
 
 #[cfg(not(any(windows, target_os = "macos")))]
 mod system {
-    use anyhow::{Result, bail};
+    use std::collections::HashMap;
 
-    pub fn protect(_: &[u8]) -> Result<Vec<u8>> {
-        bail!("unsupported")
+    use anyhow::{Context, Result};
+    use fc_model::lang::tr;
+    use secret_service::EncryptionType;
+    use secret_service::blocking::SecretService;
+
+    const SERVICE: &str = "Ctrl-Alt-Kit servers";
+
+    fn open() -> Result<SecretService<'static>> {
+        SecretService::connect(EncryptionType::Dh).context(tr("No password store (KWallet or GNOME Keyring) is running. Set a master password for the saved accounts instead.", "Máy không có kho mật khẩu (KWallet hoặc GNOME Keyring) nào đang chạy. Hãy đặt mật khẩu chung cho kho tài khoản."))
     }
 
-    pub fn unprotect(_: &[u8]) -> Result<Vec<u8>> {
-        bail!("unsupported")
+    /// Chìa khoá nằm trong KWallet hoặc GNOME Keyring; file chỉ giữ tên của nó.
+    pub fn protect(data: &[u8]) -> Result<Vec<u8>> {
+        let name = base64::Engine::encode(&base64::engine::general_purpose::URL_SAFE_NO_PAD, &sha2::Digest::finalize(<sha2::Sha256 as sha2::Digest>::new_with_prefix(data))[..12]);
+        let service = open()?;
+        let store = service.get_default_collection()?;
+        store.ensure_unlocked()?;
+        store.create_item(SERVICE, HashMap::from([("service", SERVICE), ("name", name.as_str())]), data, true, "application/octet-stream")?;
+        Ok(name.into_bytes())
+    }
+
+    pub fn unprotect(data: &[u8]) -> Result<Vec<u8>> {
+        let missing = || tr("The key of the saved accounts is not in the password store of this computer.", "Chìa khoá của kho tài khoản không có trong kho mật khẩu của máy này.");
+        let service = open()?;
+        let found = service.search_items(HashMap::from([("service", SERVICE), ("name", std::str::from_utf8(data)?)]))?;
+        let item = found.unlocked.first().or(found.locked.first()).with_context(missing)?;
+        item.ensure_unlocked()?;
+        item.get_secret().context(missing())
     }
 }
 

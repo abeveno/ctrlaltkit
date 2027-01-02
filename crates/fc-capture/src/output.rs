@@ -12,8 +12,11 @@ use image::{DynamicImage, ImageFormat, RgbaImage};
 
 use crate::config::Config;
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 #[path = "output/mac.rs"]
+mod system;
+#[cfg(not(any(windows, target_os = "macos")))]
+#[path = "output/linux.rs"]
 mod system;
 #[cfg(windows)]
 #[path = "output/win.rs"]

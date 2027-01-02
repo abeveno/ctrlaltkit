@@ -15,8 +15,11 @@ use similar::{ChangeTag, TextDiff};
 use crate::output::{self, Draft, beside, readable_size, size_of};
 use crate::{Control, Field, Input, Report, Values, pdf, table, text};
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 #[path = "share/mac.rs"]
+mod system;
+#[cfg(not(any(windows, target_os = "macos")))]
+#[path = "share/linux.rs"]
 mod system;
 #[cfg(windows)]
 #[path = "share/win.rs"]
@@ -51,6 +54,7 @@ impl Chat {
         tr("{app} is not installed on this computer.", "Máy chưa cài {app}.").replace("{app}", self.name)
     }
 
+    #[cfg(any(windows, target_os = "macos"))]
     fn note(&self, count: usize) -> String {
         format!("{count} {}", tr("files copied. In {app}, open the conversation, press Ctrl+V, then send.", "file đã được chép. Trong {app}, mở cuộc trò chuyện, bấm Ctrl+V rồi gửi.")).replace("{app}", self.name)
     }

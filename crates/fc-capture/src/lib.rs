@@ -26,8 +26,11 @@ pub mod scroll;
 pub mod stitch;
 #[cfg(windows)]
 pub mod tools;
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 #[path = "tools/mac.rs"]
+pub mod tools;
+#[cfg(not(any(windows, target_os = "macos")))]
+#[path = "tools/linux.rs"]
 pub mod tools;
 #[cfg(windows)]
 pub mod window;

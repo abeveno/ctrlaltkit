@@ -1,0 +1,162 @@
+# Dịch, test và đóng gói bản Linux trên máy của GitHub.
+name: Linux
+
+on:
+  push:
+    branches: [linux, "v0.22"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+  FFMPEG_URL: https://ffmpeg.martin-riedl.de/download/linux/amd64/1795205506_9.1/ffmpeg.zip
+  FFMPEG_SHA256: 707d4fa675932cc310e39e1506ac9224049786119689e345fed1c453a8a0896e
+  RUNTIME_URL: https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64
+  RUNTIME_SHA256: 2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d
+  # Bản b5907, cùng bản với Windows và macOS.
+  WHISPER_COMMIT: 5eaee0cc9024eb9e9a99469199920c8b7f5cb9ec
+  # Bản 3.8.9.
+  LIBARCHIVE_COMMIT: 27cbc7827172698143e440801fc0ba39ccb4f1f5
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+
+      # Chương trình để dịch, rồi các chương trình mà ứng dụng dùng nếu máy có, để test không bỏ qua phần nào.
+      - name: Packages
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends zlib1g-dev libbz2-dev liblzma-dev libzstd-dev liblz4-dev squashfs-tools desktop-file-utils \
+            fonts-noto-core fonts-noto-mono fonts-noto-cjk \
+            xvfb xauth openbox libegl1 libgl1 libgl1-mesa-dri libxkbcommon-x11-0 libasound2t64 dbus dbus-x11 gnome-keyring libglib2.0-bin xdg-utils \
+            libreoffice-writer libreoffice-calc libreoffice-impress tesseract-ocr tesseract-ocr-vie ghostscript hunspell-en-us udisks2
+
+      # rust-toolchain.toml chọn bản Rust; rustup tự tải.
+      - name: Rust
+        run: rustup show
+
+      - uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: linux-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: linux-${{ hashFiles('Cargo.lock') }}-
+
+      - name: ffmpeg
+        run: |
+          mkdir -p programs
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/ffmpeg.zip" "$FFMPEG_URL"
+          echo "$FFMPEG_SHA256  $RUNNER_TEMP/ffmpeg.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/ffmpeg.zip" -d "$RUNNER_TEMP/ffmpeg"
+          cp "$RUNNER_TEMP/ffmpeg/ffmpeg" programs/
+          programs/ffmpeg -hide_banner -version | head -1
+          echo "$PWD/programs" >> "$GITHUB_PATH"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/runtime" "$RUNTIME_URL"
+          echo "$RUNTIME_SHA256  $RUNNER_TEMP/runtime" | sha256sum -c -
+
+      - name: Programs
+        id: built
+        uses: actions/cache@v5
+        with:
+          path: built
+          key: built-linux-${{ env.WHISPER_COMMIT }}-${{ env.LIBARCHIVE_COMMIT }}-${{ hashFiles('scripts/whisper-linux.sh', 'scripts/bsdtar-linux.sh') }}
+
+      - name: Whisper and bsdtar
+        if: steps.built.outputs.cache-hit != 'true'
+        run: |
+          set -o pipefail
+          { scripts/whisper-linux.sh "$WHISPER_COMMIT" built && scripts/bsdtar-linux.sh "$LIBARCHIVE_COMMIT" built; } 2>&1 | tail -60 | tee built.txt || {
+            python3 scripts/ci-notes.py error built.txt
+            exit 1
+          }
+
+      - name: Put them together
+        run: cp built/whisper-cli built/bsdtar programs/
+
+      - name: Check
+        run: |
+          set -o pipefail
+          cargo check --workspace --all-targets --keep-going --locked --message-format=json | python3 scripts/ci-errors.py
+
+      # Kho mật khẩu cần một phiên D-Bus riêng; cửa sổ và clipboard cần một màn hình ảo.
+      - name: Test
+        run: |
+          set -o pipefail
+          cat > session.sh <<'END'
+          eval "$(printf 'ci\n' | gnome-keyring-daemon --unlock --components=secrets | sed 's/^/export /')"
+          openbox &
+          exec "$@"
+          END
+          dbus-run-session -- xvfb-run -a bash session.sh cargo test --workspace --no-fail-fast --locked 2>&1 | tee test.txt || {
+            grep -E '^test .*FAILED|panicked at|^test result|^error|^  *(left|right):|^---- ' -A3 test.txt | grep -v '^test .* ok$' > failed.txt
+            python3 scripts/ci-notes.py error failed.txt
+            exit 1
+          }
+
+      - name: Package
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          mkdir -p licences
+          cp built/*-LICENSE.txt licences/
+          cp /usr/share/doc/fonts-noto-core/copyright licences/fonts-noto-LICENSE.txt
+          curl -fsSL --retry 3 -o licences/ffmpeg-versions.txt "${FFMPEG_URL%/*}/versions.txt"
+          curl -fsSL --retry 3 -o licences/ffmpeg-LICENSE.txt https://raw.githubusercontent.com/FFmpeg/FFmpeg/n7.1.1/COPYING.GPLv3
+          scripts/package-linux.sh programs "$RUNNER_TEMP/runtime" /usr/share/fonts licences 2>&1 | tee package.txt || {
+            python3 scripts/ci-notes.py error package.txt
+            exit 1
+          }
+          python3 scripts/ci-notes.py notice package.txt
+
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: CtrlAltKit-linux-x86_64
+          path: |
+            release/*.AppImage
+            release/*.tar.gz
+          if-no-files-found: ignore
+
+      - name: Save the build files
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: linux-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+
+      - name: Try the package
+        if: ${{ !cancelled() }}
+        timeout-minutes: 35
+        run: |
+          set -o pipefail
+          tar -C "$RUNNER_TEMP" -xzf release/*.tar.gz
+          result=0
+          dbus-run-session -- xvfb-run -a scripts/try.sh "$RUNNER_TEMP"/CtrlAltKit-*-linux-x86_64 release/*.AppImage 2>&1 | tee try.txt || result=1
+          python3 scripts/ci-notes.py notice try.txt
+          exit $result
+
+      - name: Pictures of the windows
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
+        run: |
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24" bash -c 'openbox & scripts/shots.sh screenshots/windows-linux.png' 2>&1 | tail -30 | tee shots.txt
+          python3 scripts/ci-notes.py notice shots.txt
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          path: screenshots/windows-linux.png
+          archive: false
+          if-no-files-found: ignore

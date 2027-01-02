@@ -35,7 +35,7 @@ output_types! {
 impl OutputType {
     /// ffmpeg đi kèm bản macOS không ghi được JPEG XL.
     pub fn is_available(self) -> bool {
-        cfg!(windows) || self != OutputType::Jxl
+        !cfg!(target_os = "macos") || self != OutputType::Jxl
     }
 }
 

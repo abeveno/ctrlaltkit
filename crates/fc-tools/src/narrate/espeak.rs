@@ -8,7 +8,7 @@ use anyhow::{Result, ensure};
 
 use crate::system::Library;
 
-const LIBRARY: &str = if cfg!(windows) { "espeak-ng.dll" } else { "libespeak-ng.dylib" };
+const LIBRARY: &str = if cfg!(windows) { "espeak-ng.dll" } else if cfg!(target_os = "macos") { "libespeak-ng.dylib" } else { "libespeak-ng.so" };
 
 type Initialize = unsafe extern "C" fn(c_int, c_int, *const c_char, c_int) -> c_int;
 type SetVoice = unsafe extern "C" fn(*const c_char) -> c_int;

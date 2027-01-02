@@ -1,4 +1,4 @@
-//! Socket trong thư mục tạm của người dùng.
+//! Socket trong thư mục riêng của người dùng.
 
 use std::io::{Read, Write};
 use std::net::Shutdown;
@@ -9,8 +9,18 @@ use std::time::Duration;
 
 use super::Item;
 
+/// Thư mục tạm của macOS là của riêng từng người. Trên Linux `/tmp` là của chung, nên dùng thư mục riêng của phiên đăng nhập.
 fn address(name: &str) -> PathBuf {
-    std::env::temp_dir().join(format!("ctrlaltkit-{name}.sock"))
+    let own = if cfg!(target_os = "macos") { None } else { std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from).filter(|f| f.is_dir()) };
+    let folder = own.unwrap_or_else(|| {
+        if cfg!(target_os = "macos") {
+            return std::env::temp_dir();
+        }
+        let folder = PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join(".cache/ctrl-alt-kit");
+        let _ = std::fs::create_dir_all(&folder);
+        folder
+    });
+    folder.join(format!("ctrlaltkit-{name}.sock"))
 }
 
 /// Trả `false` nếu không có cửa sổ nào nhận.

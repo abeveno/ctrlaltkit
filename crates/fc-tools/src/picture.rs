@@ -70,7 +70,7 @@ pub fn fields(id: &str, files: &[PathBuf]) -> Vec<Field> {
         "ocr" => {
             let languages = ocr::languages();
             let mut options: Vec<(String, String)> = reading::Script::offered().map(|s| (s.id.to_owned(), format!("{} ({})", s.language.name(), tr("extra component", "thành phần tải thêm")))).collect();
-            options.push((String::new(), tr("Windows language", "Theo Windows").to_owned()));
+            options.push((String::new(), if cfg!(windows) { tr("Windows language", "Theo Windows") } else { tr("Automatic", "Tự động") }.to_owned()));
             options.extend(languages.iter().map(|l| (l.clone(), ocr::language_name(l))));
             let usual = reading::usual(&languages);
             let mut fields = vec![Field::new("language", tr("Language of the text", "Ngôn ngữ của chữ"), Input::Choice(options), usual)];

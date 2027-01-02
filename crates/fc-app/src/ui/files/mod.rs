@@ -1289,7 +1289,26 @@ fn open_terminal(folder: &Path) -> Result<()> {
     Ok(())
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
+fn open_terminal(folder: &Path) -> Result<()> {
+    // KDE có Konsole, GNOME và Bazzite có Ptyxis; mỗi chương trình nhận thư mục theo một cách.
+    let known: [(&str, &[&str]); 7] = [("konsole", &["--workdir"]), ("ptyxis", &["--new-window", "-d"]), ("kgx", &["--working-directory"]), ("gnome-terminal", &["--working-directory"]), ("xdg-terminal-exec", &[]), ("xfce4-terminal", &[]), ("xterm", &[])];
+    for (name, arguments) in known {
+        let Some(program) = fc_model::programs::find(&[name]) else { continue };
+        let mut command = std::process::Command::new(program);
+        command.args(arguments).current_dir(folder);
+        if !arguments.is_empty() {
+            command.arg(folder);
+        }
+        if let Ok(mut child) = command.spawn() {
+            std::thread::spawn(move || child.wait());
+            return Ok(());
+        }
+    }
+    bail!("Konsole, Ptyxis")
+}
+
+#[cfg(target_os = "macos")]
 fn open_terminal(folder: &Path) -> Result<()> {
     if !std::process::Command::new("/usr/bin/open").args(["-a", "Terminal"]).arg(folder).status()?.success() {
         bail!("Terminal");

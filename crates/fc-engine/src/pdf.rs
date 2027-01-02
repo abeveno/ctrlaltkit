@@ -13,8 +13,11 @@ use crate::jpeg;
 /// Độ phân giải mặc định, giống bản gốc.
 const DPI: f64 = 200.0;
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 #[path = "pdf/mac.rs"]
+mod system;
+#[cfg(not(any(windows, target_os = "macos")))]
+#[path = "pdf/linux.rs"]
 mod system;
 #[cfg(windows)]
 #[path = "pdf/win.rs"]

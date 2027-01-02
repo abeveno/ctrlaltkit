@@ -7,7 +7,8 @@ mod fax;
 mod font;
 mod game;
 mod icon;
-#[cfg_attr(not(windows), path = "metafile/mac.rs")]
+#[cfg_attr(target_os = "macos", path = "metafile/mac.rs")]
+#[cfg_attr(not(any(windows, target_os = "macos")), path = "metafile/linux.rs")]
 mod metafile;
 mod misc;
 mod mng;

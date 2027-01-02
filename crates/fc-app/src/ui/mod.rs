@@ -172,6 +172,10 @@ fn open_window(title: &str, size: [f32; 2], create: impl FnOnce(&egui::Context) 
 }
 
 fn open_viewport(title: &str, mut viewport: egui::ViewportBuilder, centered: bool, create: impl FnOnce(&egui::Context) -> Box<dyn eframe::App>) -> ExitCode {
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        viewport = viewport.with_app_id(crate::shell_menu::ID);
+    }
     if let Some(icon) = window_icon() {
         viewport = viewport.with_icon(icon);
     }
@@ -473,7 +477,14 @@ fn primary_button(text: &str) -> egui::Button<'_> {
     egui::Button::new(egui::RichText::new(text).color(egui::Color32::WHITE)).fill(ACCENT)
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
+fn show_in_folder(path: &Path) {
+    let path = path.to_owned();
+    // Trình quản lý file chưa chạy thì phải đợi nó mở.
+    std::thread::spawn(move || fc_engine::platform::show_in_folder(&path));
+}
+
+#[cfg(target_os = "macos")]
 fn show_in_folder(path: &Path) {
     let _ = std::process::Command::new("/usr/bin/open").arg("-R").arg(path).spawn();
 }

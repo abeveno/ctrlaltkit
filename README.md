@@ -357,7 +357,7 @@ cargo test --workspace
 powershell -ExecutionPolicy Bypass -File scripts\package.ps1
 ```
 
-On a Mac: `scripts/whisper-mac.sh` builds the speech program, `scripts/package-mac.sh` makes the `.dmg` and `scripts/try-mac.sh` tries it;
+On a Mac: `scripts/whisper-mac.sh` builds the speech program, `scripts/package-mac.sh` makes the `.dmg` and `scripts/try.sh` tries it;
 [macos.yml](.github/workflows/macos.yml) shows how they fit together.
 
 [windows.yml](.github/workflows/windows.yml) builds the Windows packages on GitHub, and [docs/signing.md](docs/signing.md) explains how they will be signed.

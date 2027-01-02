@@ -3,8 +3,11 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 #[path = "platform/mac.rs"]
+mod system;
+#[cfg(not(any(windows, target_os = "macos")))]
+#[path = "platform/linux.rs"]
 mod system;
 #[cfg(windows)]
 #[path = "platform/win.rs"]

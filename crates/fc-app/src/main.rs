@@ -22,7 +22,8 @@ mod service;
 mod vpn_tray;
 #[cfg(windows)]
 mod typing_view;
-#[cfg_attr(not(windows), path = "finder_menu.rs")]
+#[cfg_attr(target_os = "macos", path = "finder_menu.rs")]
+#[cfg_attr(not(any(windows, target_os = "macos")), path = "linux_menu.rs")]
 mod shell_menu;
 #[cfg(windows)]
 mod top_menu;
@@ -48,6 +49,17 @@ fn main() -> ExitCode {
     unsafe {
         use windows::Win32::System::Console::{ATTACH_PARENT_PROCESS, AttachConsole};
         let _ = AttachConsole(ATTACH_PARENT_PROCESS);
+    }
+
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        use fc_engine::platform;
+        if std::env::args_os().nth(1).is_some_and(|a| a == platform::HOLD_CLIPBOARD) {
+            return report(platform::hold_clipboard());
+        }
+        if let Ok(program) = launch::program() {
+            platform::set_clipboard_holder(program);
+        }
     }
 
     if let Some(folder) = std::env::current_exe().ok().as_deref().and_then(Path::parent) {
@@ -129,6 +141,12 @@ fn main() -> ExitCode {
         Action::CaptureNow(mode) => capture::capture_now(mode),
         #[cfg(windows)]
         Action::CaptureSettings => ui::capture_settings::run(),
+        #[cfg(not(any(windows, target_os = "macos")))]
+        Action::Capture { .. } | Action::CaptureNow(_) => match fc_capture::tools::capture() {
+            Ok(Some(file)) => ui::editor::run(vec![ipc::Item { path: file, captured: false, title: String::new() }]),
+            Ok(None) => ExitCode::SUCCESS,
+            Err(error) => report(Err(error)),
+        },
         Action::Edit { files, captured, title } => {
             ui::editor::run(files.into_iter().map(|f| ipc::Item { path: absolute(f), captured, title: title.clone() }).collect())
         }
