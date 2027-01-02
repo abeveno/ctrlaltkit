@@ -1925,6 +1925,7 @@ dependencies = [
  "fc-model",
  "fc-tools",
  "serde",
+ "serde_json",
  "tempfile",
  "windows 0.61.3",
 ]

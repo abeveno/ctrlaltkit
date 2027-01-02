@@ -127,8 +127,34 @@ fn real(path: &Path) -> PathBuf {
     path.canonicalize().unwrap_or_else(|_| std::path::absolute(path).unwrap_or_else(|_| path.to_owned()))
 }
 
+/// Cùng một mục trên đĩa. Liên kết không phải là nơi nó trỏ tới: coi chúng là một thì đổi tên liên kết sẽ đè mất file thật.
 pub fn same_place(a: &Path, b: &Path) -> bool {
-    real(a) == real(b)
+    if !is_link(a) && !is_link(b) {
+        return real(a) == real(b);
+    }
+    let parts = |path: &Path| Some((real(path.parent()?), path.file_name()?.to_os_string()));
+    let (Some((a, one)), Some((b, two))) = (parts(a), parts(b)) else { return false };
+    a == b && (one == two || one.to_string_lossy().to_lowercase() == two.to_string_lossy().to_lowercase() && folds_case(&a))
+}
+
+/// Thư mục này có coi "A.txt" và "a.txt" là một không. Ổ của Linux thì không, nhưng USB cắm vào đó thì có.
+pub fn folds_case(folder: &Path) -> bool {
+    #[cfg(windows)]
+    let folds = {
+        let _ = folder;
+        true
+    };
+    // Thử gọi một mục có sẵn bằng tên đảo hoa thường.
+    #[cfg(unix)]
+    let folds = {
+        use std::os::unix::fs::MetadataExt;
+        let swapped = |name: &str| name.chars().map(|c| if c.is_ascii_lowercase() { c.to_ascii_uppercase() } else { c.to_ascii_lowercase() }).collect::<String>();
+        let id = |path: &Path| path.symlink_metadata().ok().map(|m| (m.dev(), m.ino()));
+        let names = std::fs::read_dir(folder).into_iter().flatten().flatten().filter_map(|e| e.file_name().into_string().ok());
+        let found = names.map(|name| (swapped(&name), name)).find(|(other, name)| other != name);
+        found.map_or(cfg!(target_os = "macos"), |(other, name)| id(&folder.join(name)).is_some_and(|i| id(&folder.join(other)) == Some(i)))
+    };
+    folds
 }
 
 /// Chép vào `folder`. `name` chỉ dùng khi chép một mục và muốn đổi tên luôn.
@@ -230,6 +256,10 @@ impl Work<'_> {
     fn folder(&mut self, source: &Path, target: &Path, occupied: bool) -> Result<()> {
         if occupied && !target.is_dir() {
             bail!("{}", tr("There is already a file with this name.", "Đã có file mang tên này."));
+        }
+        // Ở đích là một liên kết trỏ về chính thư mục nguồn.
+        if occupied && real(source) == real(target) {
+            bail!("{}", tr("A folder cannot be put inside itself.", "Không đưa được một thư mục vào trong chính nó."));
         }
         let failed = self.report.errors.len() + self.report.skipped;
         if !occupied {
@@ -539,6 +569,49 @@ mod tests {
         assert!(!may_delete(root.ancestors().last().unwrap()));
         assert!(!may_delete(Path::new("a.txt")) && !may_delete(Path::new("")) && !may_delete(&root.join("..")) && !may_delete(&root.join("a/../..")));
         assert!(may_delete(&root.join("a.txt")));
+    }
+
+    /// Liên kết tới file cùng thư mục, hoặc tới file mang đúng tên ấy ở nơi đến: không được thay file thật bằng liên kết.
+    #[cfg(unix)]
+    #[test]
+    fn a_link_never_replaces_what_it_points_to() {
+        let folder = tree(&["b.txt", "x/", "to/c.txt"]);
+        let root = folder.path();
+        std::os::unix::fs::symlink("b.txt", root.join("a.txt")).unwrap();
+        std::os::unix::fs::symlink(root.join("to/c.txt"), root.join("x/c.txt")).unwrap();
+        assert!(rename(&root.join("a.txt"), "b.txt").is_err());
+        assert!(!is_link(&root.join("b.txt")));
+        let report = move_to(&[root.join("x/c.txt")], &root.join("to"), None, &Progress::default(), &|_| (Choice::Skip, true));
+        assert_eq!(done(&report), (0, 0, 1), "{report:?}");
+        assert!(!is_link(&root.join("to/c.txt")) && is_link(&root.join("x/c.txt")));
+        // Đổi tên chính liên kết thì vẫn được.
+        assert!(is_link(&rename(&root.join("a.txt"), "d.txt").unwrap()));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_link_never_replaces_what_it_points_to() {
+        let folder = tree(&["real/keep.txt", "x/"]);
+        let root = folder.path();
+        let made = std::process::Command::new("cmd").args(["/c", "mklink", "/J"]).arg(root.join("x").join("real")).arg(root.join("real")).output().unwrap();
+        assert!(made.status.success());
+        assert!(!same_place(&root.join("x/real"), &root.join("real")) && same_place(&root.join("x/real"), &root.join("x/REAL")));
+        move_to(&[root.join("x/real")], root, None, &Progress::default(), &never);
+        assert!(!is_link(&root.join("real")) && is_link(&root.join("x/real")));
+        assert_eq!(std::fs::read_to_string(root.join("real/keep.txt")).unwrap(), "real/keep.txt");
+    }
+
+    #[test]
+    fn names_differing_only_in_case() {
+        let folder = tree(&["a.txt"]);
+        let root = folder.path();
+        let folds = folds_case(root);
+        assert_eq!(folds, root.join("A.TXT").exists());
+        if !folds {
+            std::fs::write(root.join("A.txt"), "khác").unwrap();
+            assert!(rename(&root.join("a.txt"), "A.txt").is_err());
+            assert_eq!(std::fs::read_to_string(root.join("A.txt")).unwrap(), "khác");
+        }
     }
 
     /// Junction tạo được mà không cần quyền quản trị.

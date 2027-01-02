@@ -1,8 +1,11 @@
 //! Đổi tên hàng loạt theo mẫu.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
+use std::fs::File;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, Result, anyhow, bail};
@@ -11,7 +14,7 @@ use fc_tools::system::{local_time, natural_order, random};
 use serde::{Deserialize, Serialize};
 
 use crate::system::date_name;
-use crate::transfer::is_good_name;
+use crate::transfer::{folds_case, is_good_name};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub enum Case {
@@ -153,6 +156,7 @@ pub fn collect(paths: &[PathBuf], inside: bool) -> Vec<Item> {
             walk(path, &mut found);
         }
     }
+    let mut key = keys();
     found.retain(|i| i.path.file_name().is_some() && seen.insert(key(&i.path)));
     found
 }
@@ -473,6 +477,7 @@ pub fn plan(items: &[&Item], rule: &Rule) -> Result<Vec<String>> {
 
 /// Lý do không đổi được mục thứ mấy; rỗng là đổi được hết.
 pub fn problems(items: &[&Item], names: &[String]) -> Vec<(usize, &'static str)> {
+    let mut key = keys();
     let renamed: HashSet<PathBuf> = items.iter().map(|i| key(&i.path)).collect();
     let mut seen = HashSet::new();
     let mut problems = Vec::new();
@@ -489,10 +494,6 @@ pub fn problems(items: &[&Item], names: &[String]) -> Vec<(usize, &'static str)>
     problems
 }
 
-fn key(path: &Path) -> PathBuf {
-    PathBuf::from(path.to_string_lossy().to_lowercase())
-}
-
 /// Một lần đổi tên đã xong, để báo lại và hoàn tác.
 #[derive(Debug, Default)]
 pub struct Done {
@@ -500,16 +501,121 @@ pub struct Done {
     pub count: usize,
     /// Đường dẫn mới của mọi mục, kể cả mục giữ nguyên tên.
     pub paths: Vec<PathBuf>,
-    steps: Vec<(PathBuf, PathBuf)>,
+    steps: Steps,
+}
+
+/// Hai đường dẫn cùng một mục thì cùng khoá. Ổ của Linux coi "A.txt" và "a.txt" là hai file: hỏi ổ đĩa một lần cho
+/// mỗi thư mục.
+fn keys() -> impl FnMut(&Path) -> PathBuf {
+    let mut folds: HashMap<PathBuf, bool> = HashMap::new();
+    move |path| {
+        let folder = path.parent().unwrap_or(path);
+        let folds = *folds.entry(folder.to_owned()).or_insert_with(|| folds_case(folder));
+        if folds { PathBuf::from(path.to_string_lossy().to_lowercase()) } else { path.to_owned() }
+    }
+}
+
+type Steps = Vec<(PathBuf, PathBuf)>;
+
+/// Nhật ký của lần đổi tên đang chạy: danh sách bước, rồi số bước chắc chắn đã xong. Chương trình bị tắt ngang thì lần
+/// sau còn biết file nào đang mang tên tạm.
+struct Journal {
+    file: File,
+    path: PathBuf,
+}
+
+const JOURNAL: &str = "Rename-";
+
+fn journals() -> Option<PathBuf> {
+    // Phép thử không được đụng tới thư mục cài đặt thật.
+    if cfg!(test) { None } else { Some(fc_model::settings::user_settings_path()?.parent()?.to_owned()) }
+}
+
+impl Journal {
+    /// Không ghi được nhật ký thì vẫn đổi tên, chỉ là không cứu được khi bị tắt ngang.
+    fn start(folder: Option<&Path>, steps: &[(PathBuf, PathBuf)]) -> Option<Journal> {
+        static COUNT: AtomicU32 = AtomicU32::new(0);
+        let text = serde_json::to_string(steps).ok()?;
+        let path = folder?.join(format!("{JOURNAL}{}-{}.journal", std::process::id(), COUNT.fetch_add(1, Ordering::Relaxed)));
+        let mut file = File::options().read(true).write(true).create_new(true).open(&path).ok()?;
+        // Khoá để cửa sổ khác biết việc này còn đang chạy.
+        let _ = file.try_lock();
+        let written = file.write_all(format!("{text}\n").as_bytes()).and_then(|()| file.sync_all());
+        let journal = Journal { file, path };
+        written.ok().map(|()| journal)
+    }
+
+    fn reach(&mut self, step: usize) {
+        let _ = self.file.write_all(format!("{step}\n").as_bytes());
+    }
+}
+
+impl Drop for Journal {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.path);
+    }
+}
+
+/// Trả lại tên cũ cho những lần đổi tên bị tắt ngang. Trả về số mục đã trả lại và những mục không trả lại được.
+pub fn recover() -> (usize, Vec<PathBuf>) {
+    journals().map_or_else(Default::default, |folder| recover_in(&folder))
+}
+
+fn recover_in(folder: &Path) -> (usize, Vec<PathBuf>) {
+    let (mut count, mut left) = (0, Vec::new());
+    for entry in std::fs::read_dir(folder).into_iter().flatten().flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if !name.starts_with(JOURNAL) || !name.ends_with(".journal") {
+            continue;
+        }
+        let Ok(mut file) = File::options().read(true).write(true).open(entry.path()) else { continue };
+        if matches!(file.try_lock(), Err(std::fs::TryLockError::WouldBlock)) {
+            continue;
+        }
+        let mut text = String::new();
+        let _ = file.read_to_string(&mut text);
+        let (first, rest) = text.split_once('\n').unwrap_or_default();
+        let steps: Steps = serde_json::from_str(first).unwrap_or_default();
+        // Dòng cuối có thể bị ghi dở nên chỉ tin dòng có dấu xuống dòng.
+        let reached = rest.rfind('\n').and_then(|end| rest[..end].lines().next_back()?.parse::<usize>().ok());
+        let there = |path: &Path| path.symlink_metadata().is_ok();
+        let mut done = reached.map_or(0, |n| n.min(steps.len()));
+        // Bước đang làm dở thì nhìn đĩa là biết đã đổi hay chưa.
+        if reached.is_some() && steps.get(done).is_some_and(|(from, to)| !there(from) && there(to)) {
+            done += 1;
+        }
+        for (from, to) in steps[..done].iter().rev() {
+            if there(from) || !there(to) || std::fs::rename(to, from).is_err() {
+                left.push(to.clone());
+            } else if !is_draft(from) {
+                count += 1;
+            }
+        }
+        drop(file);
+        let _ = std::fs::remove_file(entry.path());
+    }
+    (count, left)
+}
+
+fn is_draft(path: &Path) -> bool {
+    path.extension().is_none() && path.to_string_lossy().ends_with("-rename")
 }
 
 /// Làm lần lượt từng bước; một bước hỏng thì trả lại mọi bước trước.
-fn run(steps: &[(PathBuf, PathBuf)]) -> Result<()> {
+fn run(steps: &[(PathBuf, PathBuf)], journals: Option<&Path>) -> Result<()> {
+    let mut journal = Journal::start(journals, steps);
+    let mut reach = |step: usize| {
+        if let Some(journal) = &mut journal {
+            journal.reach(step);
+        }
+    };
     for (index, (from, to)) in steps.iter().enumerate() {
+        reach(index);
         // `rename` của hệ thống đè lên file có sẵn mà không hỏi, nên nhìn lại ngay trước khi đổi.
         let result = if to.symlink_metadata().is_ok() { Err(anyhow!("{}", to.display())) } else { std::fs::rename(from, to).map_err(|e| anyhow!("{}: {e}", from.display())) };
         if let Err(error) = result {
-            for (from, to) in steps[..index].iter().rev() {
+            for (index, (from, to)) in steps[..index].iter().enumerate().rev() {
+                reach(index);
                 let _ = std::fs::rename(to, from);
             }
             return Err(error).with_context(|| tr("Nothing was renamed", "Chưa đổi tên mục nào").to_owned());
@@ -533,9 +639,9 @@ pub fn apply(items: &[&Item], names: &[String]) -> Result<Done> {
         steps.extend(level.iter().zip(&drafts).map(|((path, _), draft)| ((*path).clone(), draft.clone())));
         steps.extend(level.iter().zip(drafts).map(|((path, name), draft)| (draft, path.with_file_name(name))));
     }
-    run(&steps)?;
+    run(&steps, journals().as_deref())?;
     // Thư mục cha cũng có thể vừa đổi tên.
-    let new_names: std::collections::HashMap<&Path, &String> = changes.iter().map(|(path, name)| (path.as_path(), *name)).collect();
+    let new_names: HashMap<&Path, &String> = changes.iter().map(|(path, name)| (path.as_path(), *name)).collect();
     let moved = |path: &Path| {
         let mut parts: Vec<std::ffi::OsString> = Vec::new();
         let mut at = Some(path);
@@ -552,7 +658,7 @@ pub fn apply(items: &[&Item], names: &[String]) -> Result<Done> {
 
 /// Trả lại tên cũ cho mọi mục của lần đổi tên này.
 pub fn undo(done: &Done) -> Result<()> {
-    run(&done.steps.iter().rev().map(|(from, to)| (to.clone(), from.clone())).collect::<Vec<_>>())
+    run(&done.steps.iter().rev().map(|(from, to)| (to.clone(), from.clone())).collect::<Vec<_>>(), journals().as_deref())
 }
 
 #[cfg(test)]
@@ -662,7 +768,9 @@ mod tests {
         let folder = tree(&["1.txt", "2.txt", "3.txt"]);
         let before = contents(folder.path());
         let paths: Vec<PathBuf> = ["1.txt", "2.txt"].iter().map(|n| folder.path().join(n)).collect();
-        for names in [["3.txt", "x.txt"], ["x.txt", "X.txt"], ["a/b", "c"], ["y.txt", " "]] {
+        // Hai tên chỉ khác hoa thường thì vướng nhau trên Windows và macOS, còn trên ổ của Linux thì được.
+        let twins = if folds_case(folder.path()) { ["x.txt", "X.txt"] } else { ["x.txt", "x.txt"] };
+        for names in [["3.txt", "x.txt"], twins, ["a/b", "c"], ["y.txt", " "]] {
             assert!(rename(&paths, &names.map(String::from)).is_err(), "{names:?}");
             assert_eq!(contents(folder.path()), before);
         }
@@ -675,5 +783,34 @@ mod tests {
         std::fs::write(&paths[0], "khác").unwrap();
         assert!(undo(&done).is_err());
         assert_eq!(contents(folder.path()), ["1.txt=khác", "3.txt=3.txt", "a.txt=1.txt"]);
+    }
+
+    /// Tắt ngang ở bất kỳ bước nào, kể cả giữa lúc đang trả lại, thì lần sau mọi file đều về tên cũ.
+    #[test]
+    fn an_interrupted_rename_is_put_back() {
+        let steps = |root: &Path| -> Steps { [("1", "d1-rename"), ("2", "d2-rename"), ("d1-rename", "2"), ("d2-rename", "1")].map(|(a, b)| (root.join(a), root.join(b))).into() };
+        for (reached, done) in [(None, 0), (Some(0), 0), (Some(0), 1), (Some(1), 1), (Some(1), 2), (Some(2), 2), (Some(2), 3), (Some(3), 3), (Some(3), 4)] {
+            let folder = tree(&["f/1", "f/2", "j/"]);
+            let (root, journals) = (folder.path().join("f"), folder.path().join("j"));
+            let before = contents(&root);
+            let steps = steps(&root);
+            let mut journal = Journal::start(Some(&journals), &steps).unwrap();
+            // Đang chạy thì cửa sổ khác không được đụng vào.
+            assert_eq!(recover_in(&journals), (0, Vec::new()));
+            (0..=reached.unwrap_or(0)).filter(|_| reached.is_some()).for_each(|step| journal.reach(step));
+            for (from, to) in &steps[..done] {
+                std::fs::rename(from, to).unwrap();
+            }
+            let text = { use std::io::Seek; journal.file.rewind().unwrap(); let mut text = String::new(); journal.file.read_to_string(&mut text).unwrap(); text };
+            let path = journal.path.clone();
+            drop(journal);
+            std::fs::write(path, text).unwrap();
+            let (_, left) = recover_in(&journals);
+            assert!(left.is_empty() && contents(&root) == before, "{reached:?} {done}");
+            assert_eq!(std::fs::read_dir(&journals).unwrap().count(), 0);
+        }
+        let folder = tree(&["a", "j/"]);
+        run(&[(folder.path().join("a"), folder.path().join("b"))], Some(&folder.path().join("j"))).unwrap();
+        assert_eq!(contents(folder.path()), ["b=a", "j/"]);
     }
 }

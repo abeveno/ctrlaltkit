@@ -52,7 +52,9 @@ impl Watch {
 
     /// Hai đường dẫn cùng chỉ một thư mục trên Windows.
     pub fn same_folder(a: &str, b: &str) -> bool {
-        let plain = |p: &str| p.replace('/', "\\").trim_end_matches('\\').to_lowercase();
+        // Linux coi "Anh" và "anh" là hai thư mục.
+        let fold = |p: String| if cfg!(any(windows, target_os = "macos")) { p.to_lowercase() } else { p };
+        let plain = |p: &str| fold(p.replace('/', "\\").trim_end_matches('\\').to_owned());
         plain(a) == plain(b)
     }
 }
@@ -87,7 +89,8 @@ mod tests {
 
     #[test]
     fn folders_and_work() {
-        assert!(Watch::same_folder("D:\\Anh\\", "d:/anh"));
+        assert!(Watch::same_folder("D:\\Anh\\", "D:/Anh"));
+        assert_eq!(Watch::same_folder("D:/Anh", "d:/anh"), cfg!(any(windows, target_os = "macos")));
         assert!(!Watch::same_folder("D:\\Anh", "D:\\Anh 2"));
         let settings = Settings::defaults();
         let recipe = Work::Recipe("Product picture".into());
