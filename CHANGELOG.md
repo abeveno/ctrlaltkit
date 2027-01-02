@@ -2,6 +2,19 @@
 
 **English** · [Tiếng Việt](CHANGELOG.vi.md)
 
+## 0.21.0
+
+An uninstaller, a VPN client for OpenVPN, WireGuard and Surfshark, and a text and code editor in the style of Notepad++.
+
+- **Uninstall apps**: desktop and Store apps in one list with size and date. Remove several in a row; afterwards the app shows what they left behind and you choose what to clean. Folders go to the Recycle Bin and registry keys are saved first, so both can be brought back.
+- **VPN**: add `.ovpn` and WireGuard `.conf` files, or use your Surfshark subscription over WireGuard or OpenVPN (UDP, TCP) with a list of countries, how busy each server is, and favourites. It can block the internet when the VPN drops. OpenVPN (6 MB) and WireGuard (3 MB) are downloaded the first time you need them.
+- **Text and code editor**: tabs, colours for many languages, folding, many carets, column selection, macros, bookmarks, find and replace in files with regular expressions, comparing two files, two views, a list of functions, encodings and line ends. Open files and unsaved text come back the next time.
+- Text and code files can open in the editor with a double-click (*Settings > Default apps*).
+- F4 in the file manager and *Edit* in the viewer now open the new editor.
+- Command line: `--text`, `--uninstall`, `--vpn`.
+
+The uninstaller and the VPN are for Windows only. The VPN does not include Surfshark's Dausos and IKEv2 protocols, and Notepad++ plugins do not work in the editor.
+
 ## 0.20.0
 
 Servers in the file manager, an SSH terminal, recovery of deleted files, a CSV editor and video for Telegram.

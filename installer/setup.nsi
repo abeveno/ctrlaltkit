@@ -93,6 +93,15 @@ Var Waited
     ${EndIf}
 !macroend
 
+; VPN đang nối giữ file exe. Thư mục này chỉ có từ bản 0.21, bản cũ hơn không hiểu lệnh này.
+!macro CloseVpn
+    ${If} ${FileExists} "$PROGRAMFILES64\Ctrl-Alt-Kit VPN\*.*"
+    ${AndIf} ${FileExists} "$INSTDIR\CtrlAltKit.exe"
+        nsExec::Exec '"$INSTDIR\CtrlAltKit.exe" --exit-vpn'
+        Pop $0
+    ${EndIf}
+!macroend
+
 ; File exe đang chạy thì không mở để ghi được.
 !macro WaitUntilClosed un
 ; Đầu vào: $1 là đường dẫn file exe.
@@ -177,6 +186,7 @@ Section "$(NameMain)" SecMain
         Pop $R8
     ${EndIf}
     !insertmacro CloseService
+    !insertmacro CloseVpn
     StrCpy $1 "$INSTDIR\FileConverter.exe"
     Call WaitUntilClosed
     StrCpy $1 "$INSTDIR\RightKit.exe"
@@ -353,6 +363,12 @@ Section "Uninstall"
     nsExec::Exec '"$INSTDIR\CtrlAltKit.exe" --exit-capture'
     Pop $0
     !insertmacro CloseService
+    !insertmacro CloseVpn
+    ; Phần VPN nằm trong Program Files nên gỡ phải xin quyền quản trị; gỡ im lặng thì để lại.
+    ${If} ${FileExists} "$PROGRAMFILES64\Ctrl-Alt-Kit VPN\*.*"
+    ${AndIfNot} ${Silent}
+        ExecShellWait "runas" "$INSTDIR\CtrlAltKit.exe" "--vpn-remove" SW_HIDE
+    ${EndIf}
     StrCpy $1 "$INSTDIR\CtrlAltKit.exe"
     Call un.WaitUntilClosed
     ReadRegStr $0 HKCU "${RUN_KEY}" "${SERVICE_NAME}"
@@ -400,6 +416,8 @@ Section "Uninstall"
     ${OrIf} ${FileExists} "$LOCALAPPDATA\FileConverterRust\Rename.json"
     ${OrIf} ${FileExists} "$LOCALAPPDATA\FileConverterRust\Servers.json"
     ${OrIf} ${FileExists} "$LOCALAPPDATA\FileConverterRust\Terminal.json"
+    ${OrIf} ${FileExists} "$LOCALAPPDATA\FileConverterRust\Notepad.json"
+    ${OrIf} ${FileExists} "$LOCALAPPDATA\FileConverterRust\Vpn.json"
         MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "$(DeleteSettings)" /SD IDNO IDNO keep
         Delete "$LOCALAPPDATA\FileConverterRust\Settings.user.xml"
         Delete "$LOCALAPPDATA\FileConverterRust\Capture.json"
@@ -417,6 +435,16 @@ Section "Uninstall"
         Delete "$LOCALAPPDATA\FileConverterRust\Servers.json"
         Delete "$LOCALAPPDATA\FileConverterRust\KnownServers.txt"
         Delete "$LOCALAPPDATA\FileConverterRust\Terminal.json"
+        Delete "$LOCALAPPDATA\FileConverterRust\Notepad.json"
+        Delete "$LOCALAPPDATA\FileConverterRust\Vpn.json"
+        Delete "$LOCALAPPDATA\FileConverterRust\Vpn\Surfshark.json"
+        Delete "$LOCALAPPDATA\FileConverterRust\Vpn\Surfshark.zip"
+        RMDir "$LOCALAPPDATA\FileConverterRust\Vpn"
+        ; Còn chữ chưa lưu thì thư mục này được giữ lại.
+        ${IfNot} ${FileExists} "$LOCALAPPDATA\FileConverterRust\Notepad\Unsaved-*.txt"
+            Delete "$LOCALAPPDATA\FileConverterRust\Notepad\Session.json"
+            RMDir "$LOCALAPPDATA\FileConverterRust\Notepad"
+        ${EndIf}
         Delete "$LOCALAPPDATA\FileConverterRust\Update.json"
         ; Bản quay dở (nếu có) được giữ lại: RMDir chỉ xoá thư mục rỗng.
         RMDir "$LOCALAPPDATA\FileConverterRust\Recordings"

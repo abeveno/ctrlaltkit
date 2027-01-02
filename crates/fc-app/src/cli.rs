@@ -19,10 +19,13 @@ Usage:
   CtrlAltKit.exe --settings                            edit presets
   CtrlAltKit.exe --view <files or folder>              open the viewer
   CtrlAltKit.exe --table [file.csv]                    view and edit a CSV or TSV table
+  CtrlAltKit.exe --text [files] [--line <n>]           edit text and code
   CtrlAltKit.exe --files [left] [right]                open the two-pane file manager
   CtrlAltKit.exe --files sftp://<user>@<host>          open a server in it (sftp, ftp, ftps, ftpes)
   CtrlAltKit.exe --ssh [<user>@<host>]                 open a terminal on a server (ssh, telnet://, raw://)
   CtrlAltKit.exe --recover [E: or disk image] [--deep] bring deleted files back
+  CtrlAltKit.exe --uninstall [name or file]            remove apps and what they leave behind
+  CtrlAltKit.exe --vpn [profile.ovpn|profile.conf]     connect through OpenVPN, WireGuard or Surfshark
   CtrlAltKit.exe --capture                             show the capture toolbar
   CtrlAltKit.exe --capture-now <mode>                  capture once (region, object, active-window,
                                                      full-screen, scrolling, freehand, fixed, text...)
@@ -71,6 +74,7 @@ Options:
                                 also show it in the first Windows 11 menu (asks for administrator)
   --exit-capture                close the capture toolbar
   --exit-service                close the background program for keys and keep-awake
+  --exit-vpn                    disconnect the VPN and close its parts
   --unregister-shell-extension  remove the Explorer context menu
   --check-update                print the latest released version
   --version, --help";
@@ -111,6 +115,11 @@ pub enum Action {
     View(Vec<PathBuf>),
     /// Sửa bảng CSV; không có file thì bắt đầu bảng trống.
     Table(Option<PathBuf>),
+    /// Soạn thảo chữ và mã; `line` là dòng cần tới, tính từ 1.
+    Text { files: Vec<PathBuf>, line: Option<usize> },
+    /// Phần ghi file cần quyền quản trị của trình soạn thảo.
+    #[cfg(windows)]
+    PutFile { from: PathBuf, to: PathBuf, code: String },
     /// Thư mục (hoặc file cần chỉ vào) của khung trái và khung phải.
     Files(Vec<PathBuf>),
     /// Cửa sổ dòng lệnh: "server:mã" của tài khoản đã lưu, địa chỉ, hoặc danh sách máy chủ.
@@ -118,6 +127,18 @@ pub enum Action {
     /// Khôi phục file đã xoá; có ổ đĩa ("E:") hoặc file ảnh đĩa thì quét luôn.
     #[cfg(windows)]
     Recover { source: Option<PathBuf>, deep: bool },
+    /// Gỡ ứng dụng; có tên hoặc file của ứng dụng thì chỉ sẵn vào nó.
+    #[cfg(windows)]
+    Uninstall(Option<PathBuf>),
+    Vpn(Vec<PathBuf>),
+    /// Ba việc nội bộ của VPN; hai việc đầu cần quyền quản trị.
+    VpnService { sid: String, downloads: PathBuf, language: String },
+    VpnRemove,
+    VpnTray,
+    ExitVpn,
+    /// Phần dọn cần quyền quản trị: file danh sách và mã kiểm của nó.
+    #[cfg(windows)]
+    CleanLeftovers { list: PathBuf, code: String },
     Convert { preset: String, files: Vec<PathBuf>, folder: Option<PathBuf> },
     ListPresets,
     Capture { background: bool },
@@ -169,6 +190,7 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
     let mut background = false;
     let mut start_at = None;
     let mut top_level = false;
+    let mut text_line = None;
     #[cfg(windows)]
     let mut deep = false;
     let mut segments = None;
@@ -232,12 +254,25 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
             "report" => report = Some(PathBuf::from(value()?)),
             "view" => action = Some(Action::View(Vec::new())),
             "table" => action = Some(Action::Table(None)),
+            "text" => action = Some(Action::Text { files: Vec::new(), line: None }),
+            "line" => text_line = value()?.to_string_lossy().parse().ok(),
+            #[cfg(windows)]
+            "put-file" => action = Some(Action::PutFile { from: value()?.into(), to: value()?.into(), code: value()?.to_string_lossy().into_owned() }),
             "files" => action = Some(Action::Files(Vec::new())),
             "ssh" => action = Some(Action::Ssh(None)),
             #[cfg(windows)]
             "recover" => action = Some(Action::Recover { source: None, deep: false }),
             #[cfg(windows)]
             "deep" => deep = true,
+            #[cfg(windows)]
+            "uninstall" => action = Some(Action::Uninstall(None)),
+            "vpn" => action = Some(Action::Vpn(Vec::new())),
+            "vpn-service" => action = Some(Action::VpnService { sid: value()?.to_string_lossy().into_owned(), downloads: value()?.into(), language: value()?.to_string_lossy().into_owned() }),
+            "vpn-remove" => action = Some(Action::VpnRemove),
+            "exit-vpn" => action = Some(Action::ExitVpn),
+            "vpn-tray" => action = Some(Action::VpnTray),
+            #[cfg(windows)]
+            "clean-leftovers" => action = Some(Action::CleanLeftovers { list: value()?.into(), code: value()?.to_string_lossy().into_owned() }),
             "edit" | "edit-captured" => action = Some(Action::Edit { files: Vec::new(), captured: option == "edit-captured", title: String::new() }),
             "cut" => action = Some(Action::Cut { files: Vec::new(), segments: None, mode: cut_mode, merge: false }),
             "merge" => action = Some(Action::Merge { files: Vec::new(), output: None }),
@@ -296,9 +331,13 @@ pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Result<Options> {
         (Some(Action::Menu { group, .. }), _) => Action::Menu { group, files },
         (Some(Action::View(_)), _) => Action::View(files),
         (Some(Action::Table(_)), _) => Action::Table(files.into_iter().next()),
+        (Some(Action::Text { .. }), _) => Action::Text { files, line: text_line },
         (Some(Action::Files(_)), _) => Action::Files(files),
         #[cfg(windows)]
         (Some(Action::Recover { .. }), _) => Action::Recover { source: files.into_iter().next(), deep },
+        #[cfg(windows)]
+        (Some(Action::Uninstall(_)), _) => Action::Uninstall(files.into_iter().next()),
+        (Some(Action::Vpn(_)), _) => Action::Vpn(files),
         (Some(Action::Ssh(_)), _) => Action::Ssh(files.into_iter().next().map(|f| f.to_string_lossy().into_owned())),
         (Some(Action::Rename(_)), _) => Action::Rename(files),
         (Some(Action::Edit { captured, .. }), _) => Action::Edit { files, captured, title },
@@ -368,12 +407,17 @@ mod tests {
         assert_eq!(run(&["--menu", "tools", "a.wav"]).unwrap().action, Action::Menu { group: Group::Tools, files: vec!["a.wav".into()] });
         assert!(run(&["--menu", "tools"]).is_err() && run(&["--menu", "x", "a.wav"]).is_err());
         assert_eq!(run(&["--files"]).unwrap().action, Action::Files(vec![]));
+        assert_eq!(run(&["--text", "a.rs", "--line", "12"]).unwrap().action, Action::Text { files: vec!["a.rs".into()], line: Some(12) });
         assert_eq!(run(&["--table"]).unwrap().action, Action::Table(None));
         assert_eq!(run(&["--table", "a.csv"]).unwrap().action, Action::Table(Some("a.csv".into())));
         assert_eq!(run(&["--ssh"]).unwrap().action, Action::Ssh(None));
         assert_eq!(run(&["--ssh", "a@b.vn"]).unwrap().action, Action::Ssh(Some("a@b.vn".into())));
         #[cfg(windows)]
         assert_eq!(run(&["--recover", "E:", "--deep"]).unwrap().action, Action::Recover { source: Some("E:".into()), deep: true });
+        #[cfg(windows)]
+        assert_eq!(run(&["--uninstall", "Zalo"]).unwrap().action, Action::Uninstall(Some("Zalo".into())));
+        assert_eq!(run(&["--vpn", "a.ovpn"]).unwrap().action, Action::Vpn(vec!["a.ovpn".into()]));
+        assert_eq!(run(&["--vpn-service", "S-1-5-21-1", r"C:\a b", "vi"]).unwrap().action, Action::VpnService { sid: "S-1-5-21-1".into(), downloads: r"C:\a b".into(), language: "vi".into() });
         assert_eq!(run(&["--default-apps"]).unwrap().action, Action::DefaultApps);
         assert_eq!(run(&["--rename", "a.wav"]).unwrap().action, Action::Rename(vec!["a.wav".into()]));
         assert_eq!(run(&["--keep-awake", "Toggle"]).unwrap().action, Action::KeepAwake("toggle".into()));

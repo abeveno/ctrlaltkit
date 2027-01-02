@@ -756,6 +756,38 @@ pub static COMPONENTS: &[Component] = &[
             ],
         }],
     },
+    #[cfg(windows)]
+    Component {
+        id: "openvpn",
+        english: "OpenVPN",
+        vietnamese: "OpenVPN",
+        use_english: "Connects to OpenVPN servers, such as those of an office or of Surfshark.",
+        use_vietnamese: "Nối tới máy chủ OpenVPN, như của công ty hay của Surfshark.",
+        languages: EVERYONE,
+        page: "https://openvpn.net/community/",
+        licence: "GPL-2.0",
+        shared: false,
+        needs: &[],
+        files: &[
+            Download { url: "https://swupdate.openvpn.org/community/releases/OpenVPN-2.7.10-I001-amd64.msi", size: 5_906_432, sha256: "77b20c83628280422ca04d8979ff61e5871592283231b258eec63afd1e8f3bc3", name: "openvpn.msi", unpack: &[] },
+            Download { url: "https://github.com/OpenVPN/ovpn-dco-win/releases/download/2.8.15/ovpn-dco-win-2.8.15-amd64.zip", size: 168_927, sha256: "a12f690000b6d9232fa929f2e8a9a3a1f07aa99f29b821aac9d36e08528d5701", name: "dco.zip", unpack: &[] },
+            Download { url: "https://github.com/OpenVPN/tap-windows6/releases/download/9.27.0/dist.win10.zip", size: 189_720, sha256: "36e2609b7ceefedcb978ce5c48caf9e0e5af83423717c4e2e3c1d7ebca8f62a5", name: "tap.zip", unpack: &[] },
+        ],
+    },
+    #[cfg(windows)]
+    Component {
+        id: "wireguard",
+        english: "WireGuard",
+        vietnamese: "WireGuard",
+        use_english: "Connects to WireGuard servers: the fastest way to use Surfshark.",
+        use_vietnamese: "Nối tới máy chủ WireGuard: cách nhanh nhất để dùng Surfshark.",
+        languages: EVERYONE,
+        page: "https://www.wireguard.com/",
+        licence: "MIT",
+        shared: false,
+        needs: &[],
+        files: &[Download { url: "https://download.wireguard.com/windows-client/wireguard-amd64-1.1.1.msi", size: 3_293_184, sha256: "7bfed60ad61b785c914b38b61555a975488e1d3ec472dbfb2fcdf498fca75242", name: "wireguard.msi", unpack: &[] }],
+    },
     Component {
         id: LLAMA,
         english: "llama.cpp",
@@ -964,6 +996,11 @@ impl Component {
     #[cfg(test)]
     pub fn file_names(&self) -> Vec<&'static str> {
         self.files.iter().map(|f| f.name).collect()
+    }
+
+    /// Tên và mã SHA-256 của từng file.
+    pub fn checksums(&self) -> impl Iterator<Item = (&'static str, &'static str)> + use<> {
+        self.files.iter().map(|f| (f.name, f.sha256))
     }
 
     pub fn download_size(&self) -> u64 {

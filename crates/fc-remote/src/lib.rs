@@ -2,7 +2,7 @@
 
 pub mod files;
 mod ftp;
-mod guard;
+pub mod guard;
 pub mod putty;
 mod sftp;
 pub mod shell;

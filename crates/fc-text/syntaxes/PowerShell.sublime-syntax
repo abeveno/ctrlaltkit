@@ -1,0 +1,67 @@
+%YAML 1.2
+---
+name: PowerShell
+file_extensions: [ps1, psm1, psd1]
+scope: source.powershell
+contexts:
+  main:
+    - match: '<#'
+      push: block_comment
+    - match: '#.*$'
+      scope: comment.line.powershell
+    - match: '@"\s*$'
+      scope: string.quoted.double.powershell
+      push: here_double
+    - match: "@'\\s*$"
+      scope: string.quoted.single.powershell
+      push: here_single
+    - match: '"'
+      scope: string.quoted.double.powershell
+      push: double
+    - match: "'"
+      scope: string.quoted.single.powershell
+      push: single
+    - include: variables
+    - match: '(?i)\b(begin|break|catch|class|continue|data|do|dynamicparam|else|elseif|end|enum|exit|filter|finally|for|foreach|from|function|hidden|if|in|param|process|return|static|switch|throw|trap|try|until|using|while)\b(?!-)'
+      scope: keyword.control.powershell
+    - match: '(?i)(?<![\w-])-(eq|ne|gt|ge|lt|le|like|notlike|match|notmatch|contains|notcontains|in|notin|replace|split|join|is|isnot|as|and|or|xor|not|band|bor|bxor|bnot|shl|shr|f|c(?:eq|ne|like|match|replace)|i(?:eq|ne|like|match|replace))\b'
+      scope: keyword.other.powershell
+    - match: '(?<![\w-])-[A-Za-z]\w*'
+      scope: entity.other.attribute-name.powershell
+    - match: '\b[A-Za-z]+-[A-Za-z]\w*'
+      scope: support.function.powershell
+    - match: '\[[A-Za-z][\w.]*(?:\[\])?\]'
+      scope: support.type.powershell
+    - match: '(?i)\b(0x[0-9a-f]+|\d+(\.\d+)?(e[+-]?\d+)?)(kb|mb|gb|tb|pb)?\b'
+      scope: constant.numeric.powershell
+  variables:
+    - match: '(?i)\$(true|false|null)\b'
+      scope: constant.language.powershell
+    - match: '\$\{[^}]*\}|\$(?:\w+:)?\w+|\$[$?^_]'
+      scope: variable.other.powershell
+  block_comment:
+    - meta_scope: comment.block.powershell
+    - match: '#>'
+      pop: true
+  double:
+    - meta_scope: string.quoted.double.powershell
+    - match: '`.|""'
+      scope: constant.character.escape.powershell
+    - include: variables
+    - match: '"'
+      pop: true
+  single:
+    - meta_scope: string.quoted.single.powershell
+    - match: "''"
+      scope: constant.character.escape.powershell
+    - match: "'"
+      pop: true
+  here_double:
+    - meta_scope: string.quoted.double.powershell
+    - include: variables
+    - match: '^"@'
+      pop: true
+  here_single:
+    - meta_scope: string.quoted.single.powershell
+    - match: "^'@"
+      pop: true

@@ -34,7 +34,7 @@ impl Coding {
     }
 
     /// Các byte đầu file.
-    pub(crate) fn mark(self) -> &'static [u8] {
+    pub fn mark(self) -> &'static [u8] {
         match self {
             Coding::Utf8Mark => b"\xef\xbb\xbf",
             Coding::Utf16Little => b"\xff\xfe",
@@ -44,7 +44,7 @@ impl Coding {
     }
 
     /// Thêm chữ này vào `out`; trả về chữ đầu tiên mà bảng mã không có.
-    pub(crate) fn encode(self, text: &str, out: &mut Vec<u8>) -> Option<char> {
+    pub fn encode(self, text: &str, out: &mut Vec<u8>) -> Option<char> {
         match self {
             Coding::Utf8 | Coding::Utf8Mark => out.extend_from_slice(text.as_bytes()),
             Coding::Utf16Little => text.encode_utf16().for_each(|u| out.extend(u.to_le_bytes())),
@@ -111,7 +111,8 @@ impl Default for Format {
     }
 }
 
-pub(crate) fn decode(bytes: Vec<u8>, coding: Option<Coding>) -> (String, Coding) {
+/// Đọc theo bảng mã này, hoặc đoán. Trả về cả bảng mã đã dùng.
+pub fn decode(bytes: Vec<u8>, coding: Option<Coding>) -> (String, Coding) {
     let coding = coding.unwrap_or_else(|| guess(&bytes));
     let body = |bytes: &[u8]| bytes.strip_prefix(coding.mark()).unwrap_or(bytes).to_vec();
     let text = match coding {
@@ -174,7 +175,8 @@ pub(crate) fn guess_separator(text: &str) -> u8 {
     best.1
 }
 
-pub(crate) fn newline_of(text: &str) -> Newline {
+/// Kiểu xuống dòng được dùng nhiều nhất.
+pub fn newline_of(text: &str) -> Newline {
     let head = &text.as_bytes()[..text.len().min(1 << 20)];
     let lines = head.iter().filter(|b| **b == b'\n').count();
     let windows = head.windows(2).filter(|w| w == b"\r\n").count();

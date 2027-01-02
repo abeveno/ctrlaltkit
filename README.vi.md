@@ -7,7 +7,7 @@
 Bộ công cụ trong menu chuột phải của Windows Explorer: bấm phải vào file hoặc thư mục, chọn việc cần làm. Gồm chuyển đổi và
 nén file (viết lại bằng Rust từ [Tichau/FileConverter](https://github.com/Tichau/FileConverter)), công cụ theo từng loại
 file, chụp và quay màn hình kiểu FastStone Capture, cắt ghép video không mã hoá lại kiểu LosslessCut, trình xem cho hầu hết mọi loại file, trình
-quản lý file hai khung có FTP và SFTP, dòng lệnh SSH, trình sửa CSV, khôi phục file đã xoá, cùng bộ gõ cho nhiều thứ tiếng, đổi phím, phím tắt, giữ máy thức và đổi tên hàng loạt kiểu PowerToys.
+quản lý file hai khung có FTP và SFTP, dòng lệnh SSH, trình sửa CSV, trình soạn thảo văn bản và mã, trình gỡ ứng dụng, VPN, khôi phục file đã xoá, cùng bộ gõ cho nhiều thứ tiếng, đổi phím, phím tắt, giữ máy thức và đổi tên hàng loạt kiểu PowerToys.
 
 Trước bản 0.4.0 ứng dụng tên là File Converter (Rust). Bản mới cài đè lên bản cũ và giữ nguyên thiết lập. Vài tên bên trong
 vẫn như cũ để cài đè được: `FileConverterShell.dll`, `FileConverterMenu.msix`, thư mục `%LOCALAPPDATA%\FileConverterRust`.
@@ -149,6 +149,39 @@ không đổi kiểu ngày.
 - Lọc theo cột bằng mũi tên ở đầu cột, sắp xếp, tìm và thay bằng biểu thức chính quy. Tổng và trung bình của các ô đang chọn hiện ở dưới.
 - Chèn, xoá, di chuyển, đổi tên, tách cột; bỏ dòng trùng hoặc dòng trống; đổi chữ hoa chữ thường. Việc nào cũng hoàn tác được.
 - Lưu sang dấu ngăn hoặc bảng mã khác, hay xuất ra Excel, JSON, Markdown, HTML. Xem các phím tắt trong menu *Xem*.
+
+## Soạn thảo văn bản và mã
+
+Nút *Soạn thảo* ở cửa sổ chính, hoặc F4 trong trình quản lý file. Cách dùng như Notepad++: mở nhiều tab, đóng cửa sổ rồi mở lại vẫn còn các file đang mở và cả chữ chưa lưu.
+
+- Tô màu nhiều ngôn ngữ lập trình, gấp mã, danh sách hàm, cây thư mục, bản đồ thu nhỏ, dò ngoặc, gợi ý từ.
+- Nhiều con trỏ (Ctrl + bấm), chọn theo cột (Alt + kéo), dời và sắp xếp dòng, đánh dấu dòng, chú thích, macro đặt tên và chạy lại được.
+- Tìm và thay trong file, trong mọi file đang mở hoặc trong cả thư mục, có biểu thức chính quy.
+- So sánh hai file cạnh nhau, hoặc file với bản đã lưu. Chia đôi cửa sổ để xem hai file.
+- Tự nhận và giữ nguyên bảng mã, kiểu xuống dòng: UTF-8, UTF-16 và các bảng mã cũ. Trình bày lại JSON, XML, đổi Base64, tính mã băm.
+- File được Windows bảo vệ vẫn lưu được sau khi bạn cho phép quyền quản trị.
+
+Không dùng được plugin của Notepad++. Muốn bấm đúp vào file chữ, file mã là mở ra ở đây thì đánh dấu trong *Cài đặt > Mở mặc định*.
+
+## Gỡ ứng dụng
+
+Nút *Gỡ ứng dụng* ở cửa sổ chính (chỉ có trên Windows) liệt kê ứng dụng desktop và ứng dụng Store, kèm dung lượng và ngày cài. Chọn một hay nhiều cái: bộ gỡ của chính ứng dụng chạy trước, sau đó bạn
+thấy những gì còn sót và chọn thứ cần dọn. Chỗ do ứng dụng tự khai thì được đánh dấu sẵn; thứ chỉ trùng tên thì không, vì thường là cài đặt của bạn. Thư mục vào Thùng rác, khoá registry được lưu ra
+một file, bấm đúp là trả lại.
+
+## VPN
+
+Nút *VPN* ở cửa sổ chính (chỉ có trên Windows) nối qua OpenVPN và WireGuard. Thêm file `.ovpn` hoặc `.conf` mà công ty hay nhà cung cấp đưa cho bạn, hoặc dùng gói Surfshark đang có.
+
+**Surfshark**: dùng trang *Manual setup* của chính Surfshark, chỉ làm một lần. Với WireGuard thì chép khoá ứng dụng hiện ra vào trang đó; với OpenVPN thì chép tên và mật khẩu ở trang đó sang. Sau đó chọn nước rồi bấm *Nối*.
+Không có Dausos và IKEv2, hai giao thức còn lại trong ứng dụng Surfshark, và cũng không có các phần thêm như CleanWeb.
+
+- Lần nối đầu tiên tải OpenVPN (6 MB) hoặc WireGuard (3 MB). Mỗi lần bật VPN, Windows hỏi quyền quản trị.
+- *Chặn Internet nếu VPN bị đứt* chặn mọi thứ đi ngoài VPN và giữ nguyên tới khi bạn bỏ chặn.
+- Đóng cửa sổ thì VPN vẫn nối; biểu tượng cạnh đồng hồ cho biết trạng thái và ngắt được.
+- Những dòng trong cấu hình chạy chương trình hoặc đổi thứ khác trong Windows bị bỏ đi, ứng dụng cho biết là dòng nào.
+
+Đừng chạy cùng lúc với ứng dụng VPN khác. Dự án này không liên quan tới Surfshark, OpenVPN Inc. hay WireGuard.
 
 ## Đổi tên hàng loạt
 
@@ -401,6 +434,9 @@ CtrlAltKit.exe --files C:\web sftp://ten@example.com/www
 CtrlAltKit.exe --ssh ten@example.com:22
 CtrlAltKit.exe --table ban-hang.csv
 CtrlAltKit.exe --recover E:
+CtrlAltKit.exe --text main.rs --line 120
+CtrlAltKit.exe --uninstall
+CtrlAltKit.exe --vpn cong-ty.ovpn
 CtrlAltKit.exe --tool telegram-video --option account=free --no-window phim.mkv
 CtrlAltKit.exe --rename C:\anh
 CtrlAltKit.exe --keep-awake 90
@@ -423,6 +459,9 @@ CtrlAltKit.exe --help
 | `fc-remote` | Kết nối SFTP, FTP, SSH, Telnet, cổng COM, và kho máy chủ có mã hoá |
 | `fc-recover` | Tìm file đã xoá trên NTFS, FAT, exFAT; chạy PhotoRec |
 | `fc-csv` | Đọc, sửa, ghi CSV mà không đổi chỗ chưa đụng tới |
+| `fc-text` | Phần lõi của trình soạn thảo: văn bản, con trỏ, tô màu, tìm kiếm, so sánh |
+| `fc-uninstall` | Liệt kê ứng dụng đã cài, chạy bộ gỡ và tìm thứ còn sót |
+| `fc-vpn` | Đọc cấu hình OpenVPN và WireGuard, chạy hai động cơ đó và đặt luật tường lửa |
 | `fc-keys` | Bắt phím: bộ gõ, đổi phím, phím tắt; giữ máy thức (Win32) |
 | `fc-typing` | Phần lõi của bộ gõ: Telex, VNI, Hangul, romaji, bính âm, chú âm, đọc từ điển |
 | `fc-tools` | Công cụ theo loại file: ảnh, video, tài liệu, bảng tính, thư mục, file nén, gửi và khoá; thành phần AI tải thêm |
@@ -438,7 +477,7 @@ CtrlAltKit.exe --help
 | Word, Excel, PowerPoint | Microsoft Office đã cài trên máy; DOCX thành sách thì không cần |
 | Sách điện tử | Rust; dàn trang PDF bằng Microsoft Edge |
 
-Trừ bản portable, thiết lập nằm ở `%LOCALAPPDATA%\FileConverterRust\Settings.user.xml` (phần chụp và quay ở `Capture.json`, phần công cụ ở `Tools.json`, trình xem ở `View.json`, quản lý file ở `Files.json`, bàn phím và giữ máy thức ở `Keys.json`, đổi tên ở `Rename.json`, máy chủ ở `Servers.json` và `KnownServers.txt`, dòng lệnh ở `Terminal.json` cùng thư mục). Lần đầu chạy, thiết lập của bản .NET được đọc
+Trừ bản portable, thiết lập nằm ở `%LOCALAPPDATA%\FileConverterRust\Settings.user.xml` (phần chụp và quay ở `Capture.json`, phần công cụ ở `Tools.json`, trình xem ở `View.json`, quản lý file ở `Files.json`, bàn phím và giữ máy thức ở `Keys.json`, đổi tên ở `Rename.json`, máy chủ ở `Servers.json` và `KnownServers.txt`, dòng lệnh ở `Terminal.json`, trình soạn thảo ở `Notepad.json` và thư mục `Notepad`, VPN ở `Vpn.json` cùng thư mục). Lần đầu chạy, thiết lập của bản .NET được đọc
 sang nếu có; file của bản .NET không bao giờ bị sửa.
 
 Ứng dụng từng tên là File Converter (Rust) rồi RightKit. Vài mã bên trong (`FileConverterShell.dll`, thư mục `FileConverterRust`) giữ tên
@@ -470,6 +509,7 @@ GPL v3, theo dự án gốc của Adrien Allard. Preset mặc định lấy từ
 thành phần AI tải từ tác giả của chúng, giấy phép ghi trong *Cài đặt > Thành phần*.
 
 Phần SSH dùng [russh](https://github.com/Eugeny/russh), màn hình dòng lệnh dùng [alacritty_terminal](https://github.com/alacritty/alacritty) (đều Apache-2.0). `vendor/pageant` là thư viện Pageant của russh (Apache-2.0), chỉ sửa một dòng.
+OpenVPN (GPL-2.0) và WireGuard cho Windows (MIT) tải từ trang của tác giả và chạy như chương trình riêng.
 PhotoRec của Christophe Grenier theo GPL-2.0 trở lên, tải từ trang của tác giả và chạy như một chương trình riêng. Hai ảnh đĩa nhỏ trong `crates/fc-recover/images` là của Brian Carrier,
 [Digital Forensics Tool Testing](https://dftt.sourceforge.net) (GPL).
 

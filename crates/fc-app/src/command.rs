@@ -59,6 +59,10 @@ impl App {
             ["--recorder"] => tr("Screen recorder", "Quay màn hình"),
             ["--view"] => tr("Viewer", "Trình xem"),
             ["--table"] => tr("Edit a CSV table", "Sửa bảng CSV"),
+            ["--text"] => tr("Text editor", "Soạn thảo"),
+            #[cfg(windows)]
+            ["--uninstall"] => tr("Uninstall apps", "Gỡ ứng dụng"),
+            ["--vpn"] => "VPN",
             ["--files"] => tr("File manager", "Quản lý file"),
             ["--recover"] => tr("Recover deleted files", "Khôi phục file đã xoá"),
             ["--ssh"] => tr("Terminal (SSH)", "Dòng lệnh (SSH)"),
@@ -104,6 +108,11 @@ const APPS: &[App] = &[
     app(&["--recover"], Takes::Nothing, "cuu file lay lai phuc hoi mat du lieu xoa nham thung rac undelete recovery photorec recuva the nho usb format"),
     app(&["--ssh"], Takes::Nothing, "ssh putty telnet serial com may chu server terminal dong lenh console"),
     app(&["--table"], Takes::Blank, "csv tsv bang tinh du lieu excel table edit sua xem loc sap xep"),
+    app(&["--text"], Takes::Anything, "soan thao van ban sua chu ma nguon code notepad notepad++ edit text editor ghi chu"),
+    #[cfg(windows)]
+    app(&["--uninstall"], Takes::Nothing, "go cai dat xoa ung dung phan mem uninstall remove app program revo"),
+    #[cfg(windows)]
+    app(&["--vpn"], Takes::Nothing, "vpn openvpn wireguard surfshark doi ip an danh rieng tu mang nuoc ngoai bao mat"),
     app(&["--recipes"], Takes::Nothing, "quy trinh tu dong workflow"),
     app(&["--watch-folders"], Takes::Nothing, "tu dong thu muc theo doi hot folder automation"),
     app(&["--components"], Takes::Nothing, "thanh phan mo hinh tai ai download"),
@@ -166,6 +175,7 @@ const WORDS: &[(&str, &str)] = &[
     ("table-dedupe", "trung lap excel bang csv duplicate"),
     ("table-split", "tach chia excel bang csv"),
     ("table-edit", "sua xem csv tsv bang du lieu loc sap xep edit view sort filter"),
+    ("text-edit", "sua soan thao chu van ban ma nguon code notepad edit text"),
     ("table-chart", "bieu do do thi excel bang chart graph"),
     ("unpack", "giai nen bung unzip extract"),
     ("extract", "giai nen bung unzip mat khau password"),
@@ -214,6 +224,7 @@ const LOCAL: &[(&str, [&str; 5])] = &[
     ("table-merge", ["gabung tabel excel", "juntar unir planilhas excel", "結合 表 エクセル", "합치기 표 엑셀", "合并 表格 excel 合併"]),
     ("table-dedupe", ["hapus baris ganda duplikat excel", "remover linhas duplicadas repetidas excel", "重複 行 削除 エクセル", "중복 행 제거 엑셀", "重复 行 删除 表格 重複 列 刪除"]),
     ("table-split", ["pisah tabel excel kolom", "dividir separar planilha coluna", "分割 表 エクセル", "나누기 표 엑셀 분할", "拆分 表格"]),
+    ("text-edit", ["sunting teks kode editor catatan", "editar texto codigo editor bloco de notas", "テキスト コード 編集 メモ帳 エディタ", "텍스트 코드 편집 메모장", "文本 代码 编辑 记事本 文字 程式碼 編輯 記事本"]),
     ("table-edit", ["sunting lihat tabel csv saring urutkan", "editar ver tabela csv filtrar ordenar", "表 編集 csv 並べ替え 絞り込み", "표 편집 csv 정렬 필터", "表格 编辑 排序 筛选 編輯 篩選"]),
     ("table-chart", ["grafik diagram excel", "grafico planilha excel", "グラフ 表 エクセル", "차트 그래프 엑셀", "图表 表格 圖表"]),
     ("unpack", ["ekstrak buka zip rar", "extrair descompactar zip rar", "解凍 展開", "압축 풀기 해제", "解压 解压缩 解壓縮"]),
@@ -243,6 +254,9 @@ const LOCAL: &[(&str, [&str; 5])] = &[
     #[cfg(windows)]
     ("--recover", ["pulihkan kembalikan file terhapus hilang", "recuperar restaurar arquivos apagados excluidos perdidos", "復元 削除 ファイル 復旧 消えた", "복구 삭제한 파일 되살리기 지워진", "恢复 删除 文件 找回 误删 復原 救援 刪除 檔案"]),
     ("--ssh", ["terminal server jarak jauh ssh putty", "terminal servidor remoto ssh putty", "ターミナル サーバー 接続 ssh putty", "터미널 서버 원격 접속 ssh putty", "终端 服务器 远程 ssh putty 終端機 伺服器 遠端"]),
+    ("--text", ["editor teks kode catatan sunting", "editor de texto codigo bloco de notas", "テキスト エディタ メモ帳 コード 編集", "텍스트 편집기 메모장 코드", "文本编辑器 记事本 代码 文字編輯器 記事本 程式碼"]),
+    ("--vpn", ["vpn ganti ip privasi aman", "vpn trocar ip privacidade seguro", "VPN IPアドレス 匿名 接続", "VPN 아이피 변경 보안 접속", "VPN 翻墙 换IP 隐私 換IP 隱私"]),
+    ("--uninstall", ["copot pasang hapus aplikasi program", "desinstalar remover aplicativo programa", "アンインストール 削除 アプリ", "제거 삭제 앱 프로그램", "卸载 删除 软件 程序 解除安裝 移除 應用程式"]),
     ("--table", ["tabel csv sunting data", "tabela csv editar dados", "csv 表 編集 データ", "csv 표 편집 데이터", "csv 表格 编辑 数据 編輯 資料"]),
     ("--recipes", ["resep otomatis alur kerja", "receita automatizar fluxo", "レシピ 自動 手順", "레시피 자동 작업", "流程 自动 自動"]),
     ("--watch-folders", ["pantau folder otomatis", "monitorar pasta automatico", "フォルダ 監視 自動", "폴더 감시 자동", "监视 文件夹 自动 監看 資料夾 自動"]),

@@ -8,6 +8,8 @@ Windows 탐색기의 오른쪽 클릭 메뉴에서 파일을 변환하고 화면
 
 모든 작업은 내 컴퓨터에서 이루어집니다. "Google Drive" 도구 외에는 파일을 밖으로 보내지 않습니다. 앱은 하루에 한 번까지만 github.com에 새 버전이 있는지 확인합니다([개인정보 안내](PRIVACY.md), 영어).
 
+0.21부터 텍스트·코드 편집기, 앱 제거 도구, OpenVPN·WireGuard·Surfshark를 지원하는 VPN도 있습니다.
+
 ![Ctrl-Alt-Kit](docs/images/command.gif)
 
 | | |

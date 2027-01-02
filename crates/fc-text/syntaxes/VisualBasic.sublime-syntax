@@ -1,0 +1,23 @@
+%YAML 1.2
+---
+name: Visual Basic
+file_extensions: [vb, vbs, bas, frm, cls, vba]
+scope: source.visualbasic
+contexts:
+  main:
+    - match: "'.*$|(?i)^\\s*rem\\b.*$"
+      scope: comment.line.visualbasic
+    - match: '"(?:[^"]|"")*"?'
+      scope: string.quoted.double.visualbasic
+    - match: '(?i)\b(addhandler|as|byref|byval|call|case|catch|class|const|continue|declare|dim|do|each|else|elseif|end|endif|enum|erase|error|event|execute|exit|explicit|finally|for|friend|function|get|global|goto|handles|if|implements|imports|in|inherits|interface|let|loop|me|module|mybase|namespace|new|next|of|on|option|optional|overridable|overrides|paramarray|partial|preserve|private|property|protected|public|raiseevent|readonly|redim|resume|return|select|set|shared|static|step|stop|structure|sub|then|throw|to|try|type|until|using|wend|while|with|withevents)\b'
+      scope: keyword.control.visualbasic
+    - match: '(?i)\b(and|andalso|is|isnot|like|mod|not|or|orelse|xor)\b'
+      scope: keyword.other.visualbasic
+    - match: '(?i)\b(boolean|byte|char|currency|date|decimal|double|integer|long|object|short|single|string|variant)\b'
+      scope: support.type.visualbasic
+    - match: '(?i)\b(true|false|nothing|null|empty)\b|\bvb[A-Z]\w+'
+      scope: constant.language.visualbasic
+    - match: '(?i)&h[0-9a-f]+&?|\b\d+(\.\d+)?\b'
+      scope: constant.numeric.visualbasic
+    - match: '\b[A-Za-z_]\w*(?=\()'
+      scope: support.function.visualbasic

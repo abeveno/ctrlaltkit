@@ -1271,24 +1271,10 @@ impl Manager {
     }
 }
 
-#[cfg(windows)]
-fn edit_plain(path: &Path) -> Result<()> {
-    std::process::Command::new("notepad.exe").arg(path).spawn()?;
-    Ok(())
-}
-
-#[cfg(not(windows))]
-fn edit_plain(path: &Path) -> Result<()> {
-    std::process::Command::new("/usr/bin/open").arg("-t").arg(path).spawn()?;
-    Ok(())
-}
-
-/// Bảng CSV có trình sửa riêng, còn lại mở bằng trình sửa chữ của máy.
+/// Bảng CSV có trình sửa riêng, còn lại mở bằng trình soạn thảo.
 fn edit_text(path: &Path) -> Result<()> {
-    if matches!(fc_model::paths::extension_of(path).as_str(), "csv" | "tsv" | "tab") {
-        return launch([Path::new("--table"), path]);
-    }
-    edit_plain(path)
+    let table = matches!(fc_model::paths::extension_of(path).as_str(), "csv" | "tsv" | "tab");
+    launch([Path::new(if table { "--table" } else { "--text" }), path])
 }
 
 /// Windows Terminal nếu có, không thì PowerShell.

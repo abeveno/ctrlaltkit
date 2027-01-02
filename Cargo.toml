@@ -4,7 +4,7 @@ members = ["crates/*"]
 exclude = ["vendor"]
 
 [workspace.package]
-version = "0.20.0"
+version = "0.21.0"
 edition = "2024"
 rust-version = "1.87"
 license = "GPL-3.0-or-later"
@@ -23,6 +23,9 @@ fc-typing = { path = "crates/fc-typing" }
 fc-csv = { path = "crates/fc-csv" }
 fc-remote = { path = "crates/fc-remote" }
 fc-recover = { path = "crates/fc-recover" }
+fc-uninstall = { path = "crates/fc-uninstall" }
+fc-text = { path = "crates/fc-text" }
+fc-vpn = { path = "crates/fc-vpn" }
 sea-g2p = { path = "crates/sea-g2p" }
 tinyasr = { path = "crates/tinyasr" }
 anyhow = "1"

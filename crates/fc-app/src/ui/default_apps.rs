@@ -44,8 +44,8 @@ impl Panel {
         }
         ui.add_space(4.0);
         ui.label(tr(
-            "Choose the files that open in the Ctrl-Alt-Kit viewer when you double-click them.",
-            "Chọn những loại file sẽ mở bằng trình xem của Ctrl-Alt-Kit khi bấm đúp.",
+            "Choose the files that open in Ctrl-Alt-Kit when you double-click them.",
+            "Chọn những loại file sẽ mở bằng Ctrl-Alt-Kit khi bấm đúp.",
         ));
         ui.add_space(8.0);
         for group in GROUPS {

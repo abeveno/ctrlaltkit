@@ -7,7 +7,7 @@
 Convert, capture and record from the Windows Explorer right-click menu. Ctrl-Alt-Kit is a native toolbox written in Rust: a
 rewrite of [Tichau/FileConverter](https://github.com/Tichau/FileConverter), plus tools for each file type, screen capture and
 recording in the style of FastStone Capture, lossless video cutting in the style of LosslessCut, a viewer for almost any file,
-a two-pane file manager with FTP and SFTP, an SSH terminal, a CSV editor, recovery of deleted files, and a typing tool for several languages, key remapping, shortcuts, keep-awake and batch renaming in the style of PowerToys.
+a two-pane file manager with FTP and SFTP, an SSH terminal, a CSV editor, a text and code editor, an uninstaller, a VPN client, recovery of deleted files, and a typing tool for several languages, key remapping, shortcuts, keep-awake and batch renaming in the style of PowerToys.
 
 Everything runs on your computer. Files are sent nowhere, except by the "Google Drive" tool and to the servers you connect to. The app asks
 github.com at most once a day whether there is a new version; turn it off in *Settings > About*. The [privacy page](PRIVACY.md) lists every
@@ -147,6 +147,39 @@ leading zeros, no changed dates.
 - Insert, delete, move, rename and split columns; remove duplicate or empty rows; change upper and lower case. Everything can be undone.
 - Save as another separator or encoding, or export to Excel, JSON, Markdown or HTML. F1 lists the keys.
 
+## Edit text and code
+
+*Text editor* in the main window, or F4 in the file manager. It works the way Notepad++ does: tabs, and open files and unsaved text come back after you close the window.
+
+- Colours for many programming languages, folding, a list of functions, a folder tree, a small map, bracket matching, and word suggestions.
+- Many carets (Ctrl + click), column selection (Alt + drag), moving and sorting lines, bookmarks, comments, and macros you can name and repeat.
+- Find and replace in the file, in all open files or in a folder, with regular expressions.
+- Compare two files side by side, or a file with its saved version. Two views of files at once.
+- Encodings and line ends are detected and kept: UTF-8, UTF-16, and the older ones. Tidy up JSON and XML, Base64, hashes.
+- A file Windows protects can be saved after you give administrator permission.
+
+Notepad++ plugins do not work in it. To open text and code files with a double-click, tick them in *Settings > Default apps*.
+
+## Uninstall apps
+
+*Uninstall apps* in the main window (Windows only) lists desktop and Store apps with their size and date. Choose one or several: each app's own uninstaller runs first, then you see what it left
+behind and pick what to clean. Places the app declared are ticked; things that only share its name are not, because they are often your own settings. Folders go to the Recycle Bin, and registry keys
+are saved to a file that brings them back with a double-click.
+
+## VPN
+
+*VPN* in the main window (Windows only) connects through OpenVPN and WireGuard. Add the `.ovpn` or `.conf` file your office or provider gave you, or use your Surfshark subscription.
+
+**Surfshark**: this uses Surfshark's own *Manual setup* page, once. For WireGuard, copy the key the app shows into that page; for OpenVPN, copy the name and password shown there. Then pick a country and press *Connect*.
+Dausos and IKEv2, the other protocols of the Surfshark app, are not included, and neither are its extras such as CleanWeb.
+
+- The first connection downloads OpenVPN (6 MB) or WireGuard (3 MB). Windows asks for administrator permission each time the VPN starts.
+- *Block the internet if the VPN drops* stops everything outside the VPN, and keeps it stopped until you unblock it.
+- The VPN stays on when you close the window; the icon next to the clock shows it and can disconnect.
+- Lines in a profile that run programs or change other parts of Windows are left out, and the app tells you which.
+
+Do not run another VPN app at the same time. This project is not connected with Surfshark, OpenVPN Inc. or WireGuard.
+
 ## Rename many files
 
 Right-click files or folders and pick *Rename...*, or press `Ctrl + M` in the file manager. Every new name is shown before anything changes, and *Undo* puts
@@ -242,6 +275,7 @@ That page lists the ones that fit the language of the app, and any you already d
 | Speaker recognition | 79 MB | [Nemotron 3 Diarization](https://huggingface.co/onnx-community/Nemotron-3-Diarization-ONNX), up to 8 speakers |
 | Voice likeness | 70 MB | VieNeu-TTS v3 Turbo, Vietnamese only |
 | Deep scan for deleted files (not AI) | 27 MB | [PhotoRec](https://www.cgsecurity.org/wiki/PhotoRec) 7.2 |
+| VPN (not AI) | 6 MB, 3 MB | [OpenVPN](https://openvpn.net/community/) 2.7.10, [WireGuard](https://www.wireguard.com/) 1.1.1 |
 
 ### Translate and dub
 
@@ -307,6 +341,9 @@ CtrlAltKit.exe --files C:\site sftp://user@example.com/www
 CtrlAltKit.exe --ssh user@example.com:22
 CtrlAltKit.exe --table sales.csv
 CtrlAltKit.exe --recover E:
+CtrlAltKit.exe --text main.rs --line 120
+CtrlAltKit.exe --uninstall
+CtrlAltKit.exe --vpn office.ovpn
 CtrlAltKit.exe --tool telegram-video --option account=free --no-window film.mkv
 CtrlAltKit.exe --rename C:\photos
 CtrlAltKit.exe --keep-awake 90
@@ -342,6 +379,9 @@ setup program and the portable zip to `release\`.
 | `fc-remote` | SFTP, FTP, SSH, Telnet and serial connections, and the encrypted list of servers |
 | `fc-recover` | Finds deleted files on NTFS, FAT and exFAT; runs PhotoRec |
 | `fc-csv` | Reads, edits and writes CSV files without changing what was not touched |
+| `fc-text` | The text editor without its window: documents, carets, colours, search, compare |
+| `fc-uninstall` | Lists installed apps, runs their uninstallers and finds what is left |
+| `fc-vpn` | Reads OpenVPN and WireGuard profiles, runs the two engines and the firewall rules |
 | `fc-keys` | The keyboard hook: typing, changed keys, shortcuts; keep-awake (Win32) |
 | `fc-typing` | The core of the typing tool: Telex, VNI, Hangul, romaji, pinyin, zhuyin, dictionaries |
 | `fc-tools` | Tools by file type and the AI components |
@@ -356,6 +396,7 @@ GPL v3, like the original project by Adrien Allard. The default presets come fro
 `crates/tinyasr` are Apache-2.0 and keep their own licences. The AI components are downloaded from their authors under the licence shown in *Settings > Components*.
 
 SSH comes from [russh](https://github.com/Eugeny/russh) and the terminal screen from [alacritty_terminal](https://github.com/alacritty/alacritty) (both Apache-2.0). `vendor/pageant` is russh's Pageant library (Apache-2.0) with one line changed.
+OpenVPN (GPL-2.0) and WireGuard for Windows (MIT) are downloaded from their authors and run as separate programs.
 PhotoRec by Christophe Grenier is GPL-2.0 or later; it is downloaded from its author and runs as a separate program. The two small disk images in `crates/fc-recover/images` are Brian Carrier's
 [Digital Forensics Tool Testing](https://dftt.sourceforge.net) images (GPL).
 

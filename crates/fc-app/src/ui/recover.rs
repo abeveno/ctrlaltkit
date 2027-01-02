@@ -1,7 +1,6 @@
 //! Cửa sổ khôi phục file đã xoá. Chỉ đọc ổ nguồn; kết quả luôn phải lưu sang ổ khác.
 
 use std::collections::BTreeMap;
-use std::os::windows::io::FromRawHandle;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -16,17 +15,12 @@ use fc_recover::deep::{Deep, Kind, PROGRAM};
 use fc_recover::{Denied, Disk, Drive, Found, Progress, Scan, State};
 use fc_tools::components;
 use fc_tools::output::readable_size;
-use windows::Win32::Foundation::{ERROR_CANCELLED, HANDLE};
-use windows::Win32::Security::{GetTokenInformation, TOKEN_ELEVATION, TOKEN_QUERY, TokenElevation};
-use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
-use windows::Win32::UI::Shell::{SEE_MASK_NOASYNC, SHELLEXECUTEINFOW, ShellExecuteExW};
-use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
-use windows::core::{HSTRING, PCWSTR, w};
 
 use super::components::Download;
 use super::tools::{finished, work};
 use super::viewer::view::date;
 use super::{ACCENT, FAILURE, SUCCESS, fonts, primary_button};
+use crate::elevate::is_elevated;
 
 #[derive(Clone, PartialEq)]
 enum Source {
@@ -184,38 +178,11 @@ pub fn run(source: Option<PathBuf>, deep: bool) -> ExitCode {
     })
 }
 
-fn is_elevated() -> bool {
-    unsafe {
-        let mut token = HANDLE::default();
-        if OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token).is_err() {
-            return false;
-        }
-        let _token = std::os::windows::io::OwnedHandle::from_raw_handle(token.0);
-        let (mut elevation, mut size) = (TOKEN_ELEVATION::default(), 0);
-        GetTokenInformation(token, TokenElevation, Some((&raw mut elevation).cast()), size_of::<TOKEN_ELEVATION>() as u32, &mut size).is_ok() && elevation.TokenIsElevated != 0
-    }
-}
-
 /// Mở lại cửa sổ này với quyền quản trị; Windows tự hỏi người dùng.
 fn elevate(source: &Source, deep: bool) -> Result<()> {
-    let exe = HSTRING::from(std::env::current_exe()?.as_path());
-    let arguments = HSTRING::from(format!("--recover \"{}\"{}", source.argument(), if deep { " --deep" } else { "" }));
-    let mut request = SHELLEXECUTEINFOW {
-        cbSize: size_of::<SHELLEXECUTEINFOW>() as u32,
-        fMask: SEE_MASK_NOASYNC,
-        lpVerb: w!("runas"),
-        lpFile: PCWSTR(exe.as_ptr()),
-        lpParameters: PCWSTR(arguments.as_ptr()),
-        nShow: SW_SHOWNORMAL.0,
-        ..Default::default()
-    };
-    unsafe { ShellExecuteExW(&mut request) }.map_err(|error| {
-        if error.code() == ERROR_CANCELLED.to_hresult() {
-            anyhow::anyhow!(tr("Administrator permission was not given.", "Bạn chưa cho phép quyền quản trị."))
-        } else {
-            error.into()
-        }
-    })
+    let argument = source.argument();
+    let arguments = ["--recover", &argument, "--deep"];
+    crate::elevate::open(&arguments[..if deep { 3 } else { 2 }])
 }
 
 fn in_kind(kind: Kind, extension: &str) -> bool {

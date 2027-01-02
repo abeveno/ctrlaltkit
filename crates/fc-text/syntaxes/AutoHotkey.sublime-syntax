@@ -1,0 +1,33 @@
+%YAML 1.2
+---
+name: AutoHotkey
+file_extensions: [ahk, ah2, ahk2]
+scope: source.autohotkey
+contexts:
+  main:
+    - match: '^\s*/\*'
+      push: block_comment
+    - match: '(?:^|\s);.*$'
+      scope: comment.line.autohotkey
+    - match: '"(?:[^"`]|`.|"")*"?'
+      scope: string.quoted.double.autohotkey
+    - match: "'(?:[^'`]|`.)*'"
+      scope: string.quoted.single.autohotkey
+    - match: '^\s*[^\s;"]+::'
+      scope: entity.name.function.autohotkey
+    - match: '^\s*#\w+'
+      scope: keyword.control.import.autohotkey
+    - match: '(?i)\b(as|and|break|case|catch|class|continue|else|extends|finally|for|global|gosub|goto|if|in|is|local|loop|not|or|return|static|switch|throw|try|until|while)\b'
+      scope: keyword.control.autohotkey
+    - match: '(?i)\b(true|false|unset)\b|\bA_\w+'
+      scope: constant.language.autohotkey
+    - match: '%\w+%'
+      scope: variable.other.autohotkey
+    - match: '\b[A-Za-z_]\w*(?=\()|(?i)\b(msgbox|send|sendinput|sleep|run|runwait|winactivate|winwait|click|mousemove|settimer|inputbox|tooltip|exitapp|reload|hotkey|fileappend|fileread)\b'
+      scope: support.function.autohotkey
+    - match: '\b0x[0-9a-fA-F]+\b|\b\d+(\.\d+)?\b'
+      scope: constant.numeric.autohotkey
+  block_comment:
+    - meta_scope: comment.block.autohotkey
+    - match: '^\s*\*/'
+      pop: true

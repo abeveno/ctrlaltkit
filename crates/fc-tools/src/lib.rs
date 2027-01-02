@@ -6,7 +6,7 @@ pub mod captions;
 pub mod components;
 pub mod document;
 pub mod dub;
-mod download;
+pub mod download;
 pub mod folder;
 pub mod form;
 mod iso;
@@ -96,7 +96,7 @@ pub fn fields(id: &str, files: &[PathBuf]) -> Result<Vec<Field>> {
         "extract-audio" | "cut-silence" | "vertical" | "loudness" | "thumbnails" | "proxy" | "compress-video" | "telegram-video" | "denoise" => media::fields(id),
         "pdf-merge" | "pdf-split" | "pdf-compress" | "spelling" | "read-aloud" => document::fields(id),
         // Có cửa sổ riêng, không có ô nhập nào.
-        "table-edit" => Vec::new(),
+        "table-edit" | "text-edit" => Vec::new(),
         "table-merge" | "table-dedupe" | "table-split" | "table-chart" => table::fields(id, files)?,
         "duplicates" | "disk-usage" | "organize" | "project-tree" | "list-files" => folder::fields(id),
         "drive-link" | "send-zalo" | "send-whatsapp" | "send-line" | "send-kakaotalk" | "send-wechat" | "send-telegram" | "lock" | "compare" | "qr" => share::fields(id, files),

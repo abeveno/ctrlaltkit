@@ -22,8 +22,7 @@ pub struct Group {
     pub suggested: bool,
 }
 
-/// Chỉ những loại mà xem là việc chính. Không có tài liệu Office, trang web, chương trình và mã nguồn: bấm đúp vào
-/// chúng là để sửa hoặc chạy.
+/// Không có tài liệu Office, trang web, chương trình và các loại mã chạy được khi bấm đúp (bat, ps1, js, reg...).
 pub const GROUPS: &[Group] = &[
     Group {
         id: "pictures",
@@ -58,6 +57,7 @@ pub const GROUPS: &[Group] = &[
     Group { id: "documents", extensions: &["pdf", "djvu", "djv"], suggested: false },
     Group { id: "books", extensions: &["epub", "mobi", "azw", "azw3", "fb2", "prc", "cbz", "cbr"], suggested: false },
     Group { id: "text", extensions: &["txt", "log", "md", "nfo", "diz", "srt", "vtt", "lrc"], suggested: false },
+    Group { id: "code", extensions: &["json", "jsonl", "xml", "yaml", "yml", "toml", "ini", "cfg", "conf", "properties", "css", "scss", "less", "sql", "c", "cpp", "h", "hpp", "cs", "java", "kt", "go", "rs", "php", "rb", "lua", "swift", "ts", "tsx", "jsx", "vue", "diff", "patch"], suggested: false },
     Group { id: "archives", extensions: &["zip", "7z", "rar", "tar", "gz", "tgz", "bz2", "xz", "zst", "cab", "arj", "lzh"], suggested: false },
 ];
 
@@ -72,7 +72,8 @@ impl Group {
             "music" => tr("Music and sound", "Nhạc và âm thanh"),
             "documents" => tr("PDF and DjVu", "PDF và DjVu"),
             "books" => tr("E-books and comics", "Sách và truyện tranh"),
-            "text" => tr("Plain text", "Văn bản thường"),
+            "text" => tr("Plain text (opens the editor)", "Văn bản thường (mở trình soạn thảo)"),
+            "code" => tr("Code and settings files (opens the editor)", "Mã nguồn, file cấu hình (mở trình soạn thảo)"),
             _ => tr("Archives", "File nén"),
         }
     }
@@ -89,7 +90,8 @@ pub enum Holder {
 /// Các khoá nằm dưới `root`, để test không đụng vào khoá thật.
 struct Places<'a> {
     root: &'a str,
-    command: String,
+    /// Đường dẫn chương trình, có ngoặc kép.
+    program: String,
     icon: String,
 }
 
@@ -101,7 +103,12 @@ fn class_of(extension: &str) -> String {
 
 impl Places<'_> {
     fn new<'a>(root: &'a str, program: &Path) -> Places<'a> {
-        Places { root, command: format!("\"{}\" --view \"%1\"", program.display()), icon: format!("\"{}\",0", program.display()) }
+        Places { root, program: format!("\"{}\"", program.display()), icon: format!("\"{}\",0", program.display()) }
+    }
+
+    fn command(&self, extension: &str) -> String {
+        let editor = GROUPS.iter().any(|g| matches!(g.id, "text" | "code") && g.extensions.contains(&extension));
+        format!("{} {} \"%1\"", self.program, if editor { "--text" } else { "--view" })
     }
 
     fn classes(&self, name: &str) -> String {
@@ -131,7 +138,7 @@ impl Places<'_> {
 
     /// Loại file này trỏ về đúng chương trình đang chạy, không phải một bản khác của ứng dụng.
     fn is_ours(&self, extension: &str) -> bool {
-        read(&format!(r"{}\shell\open\command", self.classes(&class_of(extension))), None).is_some_and(|c| c.eq_ignore_ascii_case(&self.command))
+        read(&format!(r"{}\shell\open\command", self.classes(&class_of(extension))), None).is_some_and(|c| c.to_lowercase().starts_with(&format!("{} ", self.program.to_lowercase())))
     }
 
     fn take(&self, extension: &str) -> Result<()> {
@@ -139,7 +146,7 @@ impl Places<'_> {
         let key = self.classes(&class);
         set(&key, None, &format!("{} file", extension.to_uppercase()))?;
         set(&format!(r"{key}\DefaultIcon"), None, &self.icon)?;
-        set(&format!(r"{key}\shell\open\command"), None, &self.command)?;
+        set(&format!(r"{key}\shell\open\command"), None, &self.command(extension))?;
         let file = self.classes(&dotted);
         let current = read(&file, None).unwrap_or_default();
         if current != class {
@@ -177,7 +184,7 @@ impl Places<'_> {
         }
         let capabilities = self.capabilities();
         set(&capabilities, Some("ApplicationName"), NAME)?;
-        set(&capabilities, Some("ApplicationDescription"), tr("Viewer for pictures, video, music and documents", "Trình xem ảnh, video, nhạc và tài liệu"))?;
+        set(&capabilities, Some("ApplicationDescription"), tr("Viewer and editor for pictures, video, music, documents and text", "Trình xem và soạn thảo ảnh, video, nhạc, tài liệu, văn bản"))?;
         set(&capabilities, Some("ApplicationIcon"), &self.icon)?;
         for extension in wanted {
             self.take(extension)?;
@@ -290,7 +297,8 @@ mod tests {
         assert_eq!(read(&programs, Some(NAME)), Some(places.capabilities()));
 
         // Áp dụng lần nữa không được coi chính mình là chủ cũ.
-        places.apply(&set_of(&["mp4", "png"])).unwrap();
+        places.apply(&set_of(&["mp4", "png", "txt"])).unwrap();
+        assert!(read(&places.classes(r"CtrlAltKit.txt\shell\open\command"), None).unwrap().ends_with("--text \"%1\""));
         assert_eq!(owner("jpg"), None);
         set(&places.classes(".png"), None, "Other.png").unwrap();
         places.apply(&BTreeSet::new()).unwrap();
@@ -309,7 +317,7 @@ mod tests {
         let places = places().unwrap();
         let class = places.classes(&class_of(&extension));
         let file = places.classes(&format!(".{extension}"));
-        set(&format!(r"{class}\shell\open\command"), None, &places.command).unwrap();
+        set(&format!(r"{class}\shell\open\command"), None, &places.command(&extension)).unwrap();
         set(&file, None, &class_of(&extension)).unwrap();
         notify();
         let found = holder(&extension);
@@ -320,12 +328,12 @@ mod tests {
     }
 
     #[test]
-    fn every_type_opens_in_the_viewer() {
+    fn every_type_can_be_opened() {
         let all: Vec<_> = GROUPS.iter().flat_map(|g| g.extensions).collect();
         assert_eq!(all.len(), all.iter().collect::<BTreeSet<_>>().len());
         for extension in all {
-            assert!(fc_view::kind::by_name(Path::new(&format!("a.{extension}"))).is_some(), "{extension}");
-            assert!(!["exe", "dll", "scr", "bat", "cmd", "reg", "ps1", "js", "html"].contains(extension));
+            assert!(fc_view::kind::by_name(Path::new(&format!("a.{extension}"))).is_some() || fc_model::tools::is_text(extension), "{extension}");
+            assert!(!["exe", "dll", "scr", "bat", "cmd", "reg", "ps1", "vbs", "js", "py", "html"].contains(extension));
         }
     }
 }

@@ -5294,9 +5294,6 @@ msgstr "电子书和漫画"
 msgid "Plain text"
 msgstr "纯文本"
 
-msgid "Viewer for pictures, video, music and documents"
-msgstr "图片、视频、音乐和文档查看器"
-
 msgid "Default apps"
 msgstr "默认应用"
 
@@ -5306,8 +5303,8 @@ msgstr "用其他程序打开"
 msgid "Open files with this viewer..."
 msgstr "用此查看器打开文件..."
 
-msgid "Choose the files that open in the Ctrl-Alt-Kit viewer when you double-click them."
-msgstr "选择双击时用 Ctrl-Alt-Kit 查看器打开的文件。"
+msgid "Choose the files that open in Ctrl-Alt-Kit when you double-click them."
+msgstr "选择双击时用 Ctrl-Alt-Kit 打开的文件。"
 
 msgid "Stop using it for all files"
 msgstr "不再用于任何文件"
@@ -7765,3 +7762,1331 @@ msgstr "写入"
 # Windows gỡ menu quá lâu.
 msgid "Windows is taking too long to remove the menu."
 msgstr "Windows 移除菜单用时过长。"
+
+# File .ovpn của OpenVPN, file .conf của WireGuard. Kéo thả vào đây cũng được.
+msgid ".ovpn files from OpenVPN, .conf files from WireGuard. You can also drop them here."
+msgstr "OpenVPN 的 .ovpn 文件、WireGuard 的 .conf 文件，也可以拖到这里。"
+
+# 10 lần
+msgid "10 times"
+msgstr "10 次"
+
+# 100 lần
+msgid "100 times"
+msgstr "100 次"
+
+# Một thư mục
+msgid "A folder"
+msgstr "某个文件夹"
+
+# Có một thẻ chưa đóng.
+msgid "A tag is never closed."
+msgstr "有标签没有关闭。"
+
+# Làm trên các dòng đang chọn, hoặc cả văn bản.
+msgid "Acts on the selected lines, or on the whole text."
+msgstr "作用于选中的行，未选中则作用于全文。"
+
+# Thêm con trỏ ở trên, ở dưới
+msgid "Add a caret above or below"
+msgstr "在上方或下方添加光标"
+
+# Thêm cấu hình...
+msgid "Add a profile..."
+msgstr "添加配置..."
+
+# Mọi file đang mở
+msgid "All open files"
+msgstr "所有打开的文件"
+
+# Chọn thêm chỗ giống kế tiếp
+msgid "Also select the next same text"
+msgstr "同时选中下一处相同文字"
+
+# Chọn thêm chỗ giống kế tiếp, mọi chỗ giống
+msgid "Also select the next same text, every one"
+msgstr "同时选中下一处相同文字、全部选中"
+
+# Alt + kéo
+msgid "Alt + drag"
+msgstr "Alt + 拖动"
+
+# File khác...
+msgid "Another file..."
+msgstr "另一个文件..."
+
+# Mọi thứ đi ngoài VPN đều bị chặn.
+msgid "Anything outside the VPN is blocked."
+msgstr "VPN 之外的连接都已拦截。"
+
+# Ít nhất mấy chữ số
+msgid "At least how many digits"
+msgstr "最少位数"
+
+# Chữ to, nhỏ, về cỡ thường
+msgid "Bigger, smaller, normal letters"
+msgstr "字体放大、缩小、恢复"
+
+# Chặn Internet nếu VPN bị đứt
+msgid "Block the internet if the VPN drops"
+msgstr "VPN 断开时拦截网络"
+
+# Đánh dấu dòng, tới dấu kế tiếp
+msgid "Bookmark the line, next bookmark"
+msgstr "给此行加书签、下一个书签"
+
+# Đánh dấu dòng
+msgid "Bookmark the lines"
+msgstr "给这些行加书签"
+
+# Đánh dấu dòng này
+msgid "Bookmark this line"
+msgstr "给此行加书签"
+
+# Chọn...
+msgid "Browse..."
+msgstr "浏览..."
+
+# Viết hoa đầu câu
+msgid "Capitalize sentences"
+msgstr "句首大写"
+
+# Chữ hoa, chữ thường
+msgid "Change case"
+msgstr "转换大小写"
+
+# Ký tự
+msgid "Characters"
+msgstr "字符数"
+
+# Ký tự không kể khoảng trắng
+msgid "Characters without spaces"
+msgstr "不含空格的字符数"
+
+# Chọn Desktop or mobile > OpenVPN rồi chép tên và mật khẩu ở mục Credentials.
+msgid "Choose Desktop or mobile > OpenVPN, and copy the name and password shown under Credentials."
+msgstr "选择 Desktop or mobile > OpenVPN，复制 Credentials 里的用户名和密码。"
+
+# Chọn Desktop or mobile > WireGuard > I have a key pair rồi dán khoá vào.
+msgid "Choose Desktop or mobile > WireGuard > I have a key pair, and paste the key."
+msgstr "选择 Desktop or mobile > WireGuard > I have a key pair，粘贴密钥。"
+
+# Hãy chọn UTF-8 để giữ đủ mọi chữ.
+msgid "Choose UTF-8 to keep every letter."
+msgstr "选择 UTF-8 可保留所有文字。"
+
+# Chọn một thư mục để thấy các file ở đây.
+msgid "Choose a folder to see its files here."
+msgstr "选择文件夹后在这里查看文件。"
+
+# Chọn hết
+msgid "Choose all"
+msgstr "全部选择"
+
+# Dọn
+msgid "Clean"
+msgstr "清理"
+
+# Đã dọn:
+msgid "Cleaned:"
+msgstr "已清理："
+
+# Đang dọn...
+msgid "Cleaning..."
+msgstr "正在清理..."
+
+# Bấm để mở ra xem
+msgid "Click to open it"
+msgstr "点击打开"
+
+# Giữ Ctrl rồi bấm chuột để thêm con trỏ
+msgid "Click with Ctrl to add a caret"
+msgstr "按住 Ctrl 点击以添加光标"
+
+# Đóng tất cả
+msgid "Close all"
+msgstr "全部关闭"
+
+# Tự đóng ngoặc, dấu nháy
+msgid "Close brackets and quotes"
+msgstr "自动补全括号和引号"
+
+# Đóng so sánh
+msgid "Close the comparison"
+msgstr "关闭对比"
+
+# Đóng các tab bên phải
+msgid "Close the ones to the right"
+msgstr "关闭右侧的标签"
+
+# Đóng các tab khác
+msgid "Close the others"
+msgstr "关闭其他标签"
+
+# Mã
+msgid "Code"
+msgstr "验证码"
+
+# Mã nguồn, file cấu hình (mở trình soạn thảo)
+msgid "Code and settings files (opens the editor)"
+msgstr "代码和配置文件（用编辑器打开）"
+
+# Bộ màu
+msgid "Colours"
+msgstr "配色"
+
+# Chú thích dòng, chú thích khối
+msgid "Comment lines, comment a block"
+msgstr "注释行、注释块"
+
+# Thêm hoặc bỏ chú thích khối
+msgid "Comment the block, or undo it"
+msgstr "注释块或取消注释"
+
+# Thêm hoặc bỏ chú thích dòng
+msgid "Comment the lines, or undo it"
+msgstr "注释行或取消注释"
+
+# Chú thích
+msgid "Comments"
+msgstr "注释"
+
+# So sánh với
+msgid "Compare with"
+msgstr "与之对比"
+
+# Đã nối
+msgid "Connected"
+msgstr "已连接"
+
+# Đang nối...
+msgid "Connecting..."
+msgstr "正在连接..."
+
+# Nối tới máy chủ OpenVPN, như của công ty hay của Surfshark.
+msgid "Connects to OpenVPN servers, such as those of an office or of Surfshark."
+msgstr "连接 OpenVPN 服务器，例如公司或 Surfshark 的服务器。"
+
+# Nối tới máy chủ WireGuard: cách nhanh nhất để dùng Surfshark.
+msgid "Connects to WireGuard servers: the fastest way to use Surfshark."
+msgstr "连接 WireGuard 服务器：使用 Surfshark 最快的方式。"
+
+# Đã chép.
+msgid "Copied."
+msgstr "已复制。"
+
+# Chép các dòng đã đánh dấu
+msgid "Copy the bookmarked lines"
+msgstr "复制有书签的行"
+
+# Chép danh sách
+msgid "Copy the list"
+msgstr "复制列表"
+
+# Chép tên
+msgid "Copy the name"
+msgstr "复制名称"
+
+# Chép đường dẫn
+msgid "Copy the path"
+msgstr "复制路径"
+
+# Chép khoá này:
+msgid "Copy this key:"
+msgstr "复制此密钥："
+
+# Không nối được
+msgid "Could not connect"
+msgstr "无法连接"
+
+# Chưa gỡ hết được. Hãy ngắt VPN rồi thử lại.
+msgid "Could not remove everything. Disconnect, then try again."
+msgstr "未能全部移除。请断开 VPN 后重试。"
+
+# Đếm từ...
+msgid "Count words..."
+msgstr "统计字数..."
+
+# Ctrl + bấm
+msgid "Ctrl + click"
+msgstr "Ctrl + 点击"
+
+# Xoá các dòng đã đánh dấu
+msgid "Delete the bookmarked lines"
+msgstr "删除有书签的行"
+
+# Ứng dụng thường
+msgid "Desktop apps"
+msgstr "桌面应用"
+
+# Không hỏi từng bước
+msgid "Do not ask at each step"
+msgstr "不要逐步询问"
+
+# Nhân đôi, xoá dòng
+msgid "Duplicate, delete the line"
+msgstr "复制一行、删除一行"
+
+# Bộ gỡ riêng của từng ứng dụng chạy trước. Sau đó bạn sẽ thấy nó để sót gì và chọn thứ cần dọn.
+msgid "Each app's own uninstaller runs first. Then you see what it left behind and choose what to clean."
+msgstr "先运行应用自带的卸载程序，然后列出残留内容供您选择清理。"
+
+# Mỗi con trỏ nhận một số. Giữ Alt rồi kéo để đặt nhiều con trỏ theo cột.
+msgid "Each caret gets its own number. Hold Alt and drag to place many carets in a column."
+msgstr "每个光标填入各自的编号。按住 Alt 拖动可在一列中放置多个光标。"
+
+# Soạn thảo chữ, mã nguồn...
+msgid "Edit the text or code..."
+msgstr "编辑文字或代码..."
+
+# Lúc đang nối, mọi thứ không đi qua VPN đều bị chặn; VPN đứt thì vẫn chặn cho tới khi bạn bấm Bỏ chặn.
+msgid "Everything that does not go through the VPN is blocked while it is connected, and stays blocked if it drops, until you press Unblock."
+msgstr "连接期间，不经过 VPN 的连接都会被拦截；VPN 断开后仍会拦截，直到您点击解除拦截。"
+
+# File trên đĩa đổi ngay, không hoàn tác được ở đây.
+msgid "Files on disk change at once and cannot be undone here."
+msgstr "磁盘上的文件会立即更改，且无法在此撤销。"
+
+# Tìm nước hoặc thành phố
+msgid "Find a country or city"
+msgstr "查找国家或城市"
+
+# Tìm ngôn ngữ
+msgid "Find a language"
+msgstr "查找语言"
+
+# Tìm hết
+msgid "Find all"
+msgstr "全部查找"
+
+# Tìm ứng dụng hoặc hãng
+msgid "Find an app or a publisher"
+msgstr "查找应用或发布者"
+
+# Tìm trong thư mục
+msgid "Find in a folder"
+msgstr "在文件夹中查找"
+
+# Tìm, tiếp, tìm trong thư mục
+msgid "Find, next, find in a folder"
+msgstr "查找、下一个、在文件夹中查找"
+
+# Số đầu
+msgid "First number"
+msgstr "起始数字"
+
+# Gấp tất cả
+msgid "Fold everything"
+msgstr "全部折叠"
+
+# Gấp tất cả, mở tất cả
+msgid "Fold everything, unfold"
+msgstr "全部折叠、全部展开"
+
+# Cây thư mục
+msgid "Folder tree"
+msgstr "文件夹树"
+
+# Thư mục vào Thùng rác. Khoá registry được lưu ra file .reg trước khi xoá.
+msgid "Folders go to the Recycle Bin. Registry keys are saved to a .reg file first."
+msgstr "文件夹会移到回收站。注册表项会先保存为 .reg 文件。"
+
+# Dùng khi mạng không cho WireGuard đi qua.
+msgid "For networks where WireGuard does not get through."
+msgstr "适合 WireGuard 无法通过的网络。"
+
+# Xoá danh sách
+msgid "Forget them"
+msgstr "清除记录"
+
+# Từ Base64
+msgid "From Base64"
+msgstr "Base64 解码"
+
+# Từ mã HTML
+msgid "From HTML codes"
+msgstr "HTML 实体解码"
+
+# Từ mã địa chỉ web
+msgid "From web address codes"
+msgstr "网址解码"
+
+# Danh sách hàm
+msgid "Functions"
+msgstr "函数"
+
+# Đang chuẩn bị...
+msgid "Getting ready..."
+msgstr "正在准备..."
+
+# Đang tải danh sách máy chủ...
+msgid "Getting the list of servers..."
+msgstr "正在获取服务器列表..."
+
+# Tới dòng
+msgid "Go to line"
+msgstr "转到行"
+
+# Tới dòng, tới dấu ngoặc khớp
+msgid "Go to line, to the matching bracket"
+msgstr "转到行、转到匹配括号"
+
+# Tới dòng...
+msgid "Go to line..."
+msgstr "转到行..."
+
+# Tới dấu ngoặc khớp
+msgid "Go to the matching bracket"
+msgstr "转到匹配括号"
+
+# Vạch dọc ở cột
+msgid "Guide at column"
+msgstr "参考线所在列"
+
+# Mã băm (MD5, SHA)...
+msgid "Hashes (MD5, SHA)..."
+msgstr "哈希值（MD5、SHA）..."
+
+# Tôi đã thêm khoá ở đó
+msgid "I have added the key there"
+msgstr "我已在那里添加密钥"
+
+# Bỏ qua khoảng trắng
+msgid "Ignore spaces"
+msgstr "忽略空格"
+
+# Chỉ trong vùng chọn
+msgid "In the selection only"
+msgstr "仅在选中范围内"
+
+# Chèn
+msgid "Insert"
+msgstr "插入"
+
+# Chèn dãy số
+msgid "Insert numbers"
+msgstr "插入编号"
+
+# Chèn dãy số...
+msgid "Insert numbers..."
+msgstr "插入编号..."
+
+# Chèn ngày giờ
+msgid "Insert the date and time"
+msgstr "插入日期和时间"
+
+# Bộ gỡ của nó không còn. Gỡ ở đây sẽ dọn những gì còn lại.
+msgid "Its uninstaller is gone. Uninstalling here removes what is left of it."
+msgstr "它的卸载程序已丢失。在此卸载会清除残留内容。"
+
+# Nối thành một dòng
+msgid "Join into one line"
+msgstr "合并为一行"
+
+# Ghim lên đầu
+msgid "Keep at the top"
+msgstr "置顶"
+
+# Giữ lại hết
+msgid "Keep everything"
+msgstr "全部保留"
+
+# Giữ bản của tôi
+msgid "Keep my changes"
+msgstr "保留我的更改"
+
+# Chỉ giữ các dòng đã đánh dấu
+msgid "Keep only the bookmarked lines"
+msgstr "只保留有书签的行"
+
+# Chỉ lưu trong máy này, được Windows mã hoá theo tài khoản của bạn.
+msgid "Kept on this computer, encrypted by Windows for your account."
+msgstr "仅保存在本机，由 Windows 按您的账户加密。"
+
+# Giữ lại, vì có thể thứ khác đang dùng:
+msgid "Kept, it may be used by something else:"
+msgstr "已保留，可能被其他程序使用："
+
+# Macro vừa ghi
+msgid "Last macro"
+msgstr "上一个宏"
+
+# Vắng khách lên trước
+msgid "Least busy first"
+msgstr "空闲的优先"
+
+# Để trống thì mỗi lần nối sẽ hỏi.
+msgid "Leave these empty to be asked each time."
+msgstr "留空则每次询问。"
+
+# Còn sót lại
+msgid "Left behind"
+msgstr "残留内容"
+
+# Đã bỏ những dòng chạy chương trình hoặc đổi thứ khác trong máy:
+msgid "Left out, because a profile should not run programs or change other things:"
+msgstr "已去除以下各行，因为配置不应运行程序或更改其他设置："
+
+# Số dòng
+msgid "Line numbers"
+msgstr "行号"
+
+# Dòng
+msgid "Lines"
+msgstr "行"
+
+# Liệt kê
+msgid "List all"
+msgstr "全部列出"
+
+# Danh sách hàm
+msgid "List of functions"
+msgstr "函数列表"
+
+# Nhật ký
+msgid "Log"
+msgstr "日志"
+
+# Đang tìm thứ còn sót...
+msgid "Looking for what is left..."
+msgstr "正在查找残留内容..."
+
+# Đang tìm máy chủ...
+msgid "Looking up the server..."
+msgstr "正在查找服务器..."
+
+# Macro
+msgid "Macro"
+msgstr "宏"
+
+# Dời dòng
+msgid "Move the lines"
+msgstr "移动行"
+
+# Cấu hình của tôi
+msgid "My profiles"
+msgstr "我的配置"
+
+# Đặt tên...
+msgid "Name it..."
+msgstr "命名..."
+
+# Đặt tên macro
+msgid "Name the macro"
+msgstr "为宏命名"
+
+# Mới, mở, lưu, đóng
+msgid "New, open, save, close"
+msgstr "新建、打开、保存、关闭"
+
+# Dấu tiếp theo
+msgid "Next bookmark"
+msgstr "下一个书签"
+
+# Tab kế tiếp, mở lại tab vừa đóng
+msgid "Next tab, open the closed tab again"
+msgstr "下一个标签、重新打开已关闭的标签"
+
+# Chưa có macro. Nhấn Ctrl+Shift+R để ghi.
+msgid "No macro yet. Press Ctrl+Shift+R to record one."
+msgstr "还没有宏。按 Ctrl+Shift+R 录制。"
+
+# Không có quyền ghi
+msgid "No permission to write"
+msgstr "没有写入权限"
+
+# Chưa có cấu hình nào.
+msgid "No profiles yet."
+msgstr "还没有配置。"
+
+# Chưa có
+msgid "None yet"
+msgstr "暂无"
+
+# Chưa nối
+msgid "Not connected"
+msgstr "未连接"
+
+# Chưa lưu
+msgid "Not saved yet"
+msgstr "尚未保存"
+
+# File này không có gì để liệt kê.
+msgid "Nothing to list in this file."
+msgstr "此文件没有可列出的内容。"
+
+# Máy chủ cũ: cho phép kiểu mã hoá cũ, yếu hơn
+msgid "Old server: allow old, weaker encryption"
+msgstr "旧服务器：允许较弱的旧加密方式"
+
+# Một lần
+msgid "Once"
+msgstr "一次"
+
+# Mở thư mục...
+msgid "Open a folder..."
+msgstr "打开文件夹..."
+
+# Mở thư mục cài
+msgid "Open its folder"
+msgstr "打开其文件夹"
+
+# Mở cửa sổ VPN
+msgid "Open the VPN window"
+msgstr "打开 VPN 窗口"
+
+# Mở lại tab vừa đóng
+msgid "Open the closed tab again"
+msgstr "重新打开已关闭的标签"
+
+# Mở trang này rồi đăng nhập:
+msgid "Open the page and sign in:"
+msgstr "打开此页面并登录："
+
+# Mở bằng chương trình mặc định
+msgid "Open with the default program"
+msgstr "用默认程序打开"
+
+# Mở bằng...
+msgid "Open with..."
+msgstr "打开方式..."
+
+# OpenVPN
+msgid "OpenVPN"
+msgstr "OpenVPN"
+
+# Mật khẩu của khoá
+msgid "Password of the key"
+msgstr "密钥的密码"
+
+# Văn bản thường (mở trình soạn thảo)
+msgid "Plain text (opens the editor)"
+msgstr "纯文本（用编辑器打开）"
+
+# Chạy macro vừa ghi
+msgid "Play the last one"
+msgstr "运行上一个宏"
+
+# Bấm Làm mới để tải danh sách máy chủ.
+msgid "Press Refresh to get the list of servers."
+msgstr "点击刷新获取服务器列表。"
+
+# Xem trước
+msgid "Preview"
+msgstr "预览"
+
+# Dấu trước đó
+msgid "Previous bookmark"
+msgstr "上一个书签"
+
+# Đã thêm cấu hình:
+msgid "Profiles added:"
+msgstr "已添加配置："
+
+# Giao thức
+msgid "Protocol"
+msgstr "协议"
+
+# Hãng
+msgid "Publisher"
+msgstr "发布者"
+
+# Đọc lại từ đĩa
+msgid "Read it again"
+msgstr "重新读取"
+
+# Đọc lại file
+msgid "Read the file again"
+msgstr "重新读取文件"
+
+# Nhận
+msgid "Received"
+msgstr "已接收"
+
+# File gần đây
+msgid "Recent files"
+msgstr "最近的文件"
+
+# Ghi macro, chạy macro
+msgid "Record a macro, play it"
+msgstr "录制宏、运行宏"
+
+# Khoá registry
+msgid "Registry key"
+msgstr "注册表项"
+
+# Khoá registry đã được lưu lại. Bấm đúp vào file này để trả lại:
+msgid "Registry keys were saved first. Double-click this file to bring them back:"
+msgstr "注册表项已事先保存。双击此文件即可恢复："
+
+# Nhớ file đang mở và chữ chưa lưu
+msgid "Remember open files and unsaved text"
+msgstr "记住打开的文件和未保存的文字"
+
+# Bỏ mọi dấu
+msgid "Remove all bookmarks"
+msgstr "清除所有书签"
+
+# Bỏ dòng trống
+msgid "Remove empty lines"
+msgstr "删除空行"
+
+# Bỏ dòng trùng
+msgid "Remove repeated lines"
+msgstr "删除重复行"
+
+# Bỏ khoảng trắng hai đầu
+msgid "Remove spaces at both sides"
+msgstr "删除首尾空格"
+
+# Bỏ khoảng trắng cuối dòng
+msgid "Remove spaces at the ends"
+msgstr "删除行尾空格"
+
+# Gỡ phần đó
+msgid "Remove them"
+msgstr "移除它们"
+
+# Xoá cấu hình này?
+msgid "Remove this profile?"
+msgstr "删除此配置？"
+
+# Đã gỡ khỏi máy.
+msgid "Removed from this computer."
+msgstr "已从本机移除。"
+
+# Thay trong các file tìm thấy...
+msgid "Replace in the found files..."
+msgstr "在找到的文件中替换..."
+
+# Thay luôn
+msgid "Replace them"
+msgstr "替换它们"
+
+# Khởi động lại máy để hoàn tất.
+msgid "Restart the computer to finish."
+msgstr "重启电脑以完成。"
+
+# Đảo thứ tự
+msgid "Reverse the order"
+msgstr "反转顺序"
+
+# Chạy bộ gỡ ở chế độ im lặng nếu nó cho phép. Windows vẫn có thể hỏi quyền quản trị.
+msgid "Runs the uninstallers quietly where they allow it. Windows may still ask for administrator permission."
+msgstr "在允许时静默运行卸载程序。Windows 仍可能请求管理员权限。"
+
+# Lưu bằng quyền quản trị
+msgid "Save as administrator"
+msgstr "以管理员身份保存"
+
+# Tìm
+msgid "Search"
+msgstr "查找"
+
+# Chọn theo cột
+msgid "Select a column"
+msgstr "选择一列"
+
+# Chọn mọi chỗ giống
+msgid "Select every same text"
+msgstr "选中所有相同文字"
+
+# Đã chọn
+msgid "Selected"
+msgstr "已选中"
+
+# Gửi
+msgid "Sent"
+msgstr "已发送"
+
+# Dịch vụ
+msgid "Service"
+msgstr "服务"
+
+# Hãy nhập tài khoản Surfshark trước.
+msgid "Set up your Surfshark account first."
+msgstr "请先设置您的 Surfshark 账户。"
+
+# Đang đặt đường mạng...
+msgid "Setting up the network..."
+msgstr "正在设置网络..."
+
+# Lối tắt
+msgid "Shortcut"
+msgstr "快捷方式"
+
+# Mở thư mục chứa
+msgid "Show in its folder"
+msgstr "在文件夹中显示"
+
+# Tên đăng nhập
+msgid "Sign in as"
+msgstr "登录名"
+
+# Đang đăng nhập...
+msgid "Signing in..."
+msgstr "正在登录..."
+
+# Bỏ qua phần còn lại
+msgid "Skip the rest"
+msgstr "跳过其余"
+
+# Bản đồ thu nhỏ
+msgid "Small map"
+msgstr "缩略图"
+
+# Còn file đang được dùng:
+msgid "Some files are still in use:"
+msgstr "仍有文件在使用："
+
+# Có tab chưa lưu:
+msgid "Some tabs have changes that are not saved yet:"
+msgstr "以下标签有未保存的更改："
+
+# Xếp A tới Z
+msgid "Sort A to Z"
+msgstr "按 A 到 Z 排序"
+
+# Xếp Z tới A
+msgid "Sort Z to A"
+msgstr "按 Z 到 A 排序"
+
+# Xếp theo số
+msgid "Sort by number"
+msgstr "按数字排序"
+
+# Khoảng trắng
+msgid "Spaces"
+msgstr "空格"
+
+# Khoảng trắng thành dấu tab
+msgid "Spaces to tabs"
+msgstr "空格转制表符"
+
+# Dấu cách, tab, xuống dòng
+msgid "Spaces, tabs and line ends"
+msgstr "空格、制表符和换行符"
+
+# Chia đôi
+msgid "Split in two"
+msgstr "拆分为两栏"
+
+# Nén JSON
+msgid "Squeeze JSON"
+msgstr "压缩 JSON"
+
+# Tự chạy cùng Windows
+msgid "Starts with Windows"
+msgstr "随 Windows 启动"
+
+# Bước
+msgid "Step"
+msgstr "步长"
+
+# Vẫn cho dùng máy in, thiết bị trong nhà
+msgid "Still allow printers and devices at home"
+msgstr "仍允许家中的打印机和设备"
+
+# Chưa xoá được, có thể đang được dùng:
+msgid "Still there, something may be using it:"
+msgstr "仍然存在，可能正在使用："
+
+# Dừng ghi
+msgid "Stop recording"
+msgstr "停止录制"
+
+# Cả thư mục con
+msgid "Subfolders"
+msgstr "子文件夹"
+
+# Gợi ý từ
+msgid "Suggest words"
+msgstr "建议单词"
+
+# Gợi ý từ khi gõ mã
+msgid "Suggest words while typing code"
+msgstr "输入代码时建议单词"
+
+# Surfshark không có cấu hình OpenVPN cho nơi này. Hãy chọn WireGuard hoặc nơi khác.
+msgid "Surfshark has no OpenVPN profile for this place. Choose WireGuard or another place."
+msgstr "Surfshark 没有此地点的 OpenVPN 配置。请选择 WireGuard 或其他地点。"
+
+# Surfshark cho chương trình khác nối qua trang \"Manual setup\". Chỉ làm một lần, không cần nhập mật khẩu tài khoản Surfshark vào đây.
+msgid "Surfshark lets other programs connect through its \"Manual setup\" page. You only do this once; your Surfshark password is not needed here."
+msgstr "Surfshark 通过 \"Manual setup\" 页面允许其他程序连接。只需设置一次，此处不需要您的 Surfshark 密码。"
+
+# Không đọc được câu trả lời của Surfshark.
+msgid "Surfshark's answer could not be read."
+msgstr "无法读取 Surfshark 的响应。"
+
+# Dấu tab thành khoảng trắng
+msgid "Tabs to spaces"
+msgstr "制表符转空格"
+
+# Văn bản và ứng dụng
+msgid "Text and apps"
+msgstr "文本和应用"
+
+# Soạn thảo
+msgid "Text editor"
+msgstr "文本编辑器"
+
+# Soạn thảo - Ctrl-Alt-Kit
+msgid "Text editor - Ctrl-Alt-Kit"
+msgstr "文本编辑器 - Ctrl-Alt-Kit"
+
+# Phím Tab chèn dấu tab
+msgid "The Tab key puts a tab"
+msgstr "Tab 键输入制表符"
+
+# Phím Tab chèn khoảng trắng
+msgid "The Tab key puts spaces"
+msgstr "Tab 键输入空格"
+
+# VPN đã bị đứt.
+msgid "The VPN connection was lost."
+msgstr "VPN 连接已断开。"
+
+# Phần VPN không chạy lên được.
+msgid "The VPN part did not start."
+msgstr "VPN 组件未能启动。"
+
+# Phần VPN vừa tắt mất. Hãy bấm nối lại.
+msgid "The VPN part stopped. Connect again."
+msgstr "VPN 组件已停止。请重新连接。"
+
+# Chưa tải phần VPN.
+msgid "The VPN parts are not downloaded yet."
+msgstr "尚未下载 VPN 组件。"
+
+# Phần VPN nằm trong Program Files để ứng dụng khác không sửa được.
+msgid "The VPN parts live in Program Files so that other apps cannot change them."
+msgstr "VPN 组件放在 Program Files 中，以免被其他应用更改。"
+
+# VPN bị đứt. Đang chặn Internet.
+msgid "The VPN stopped. The internet is blocked."
+msgstr "VPN 已停止，网络已被拦截。"
+
+# Địa chỉ thuộc nước này nhưng máy chủ đặt ở nơi khác.
+msgid "The address belongs to this country, but the machine is somewhere else."
+msgstr "地址属于该国家，但服务器位于别处。"
+
+# Bị rớt. Đang nối lại...
+msgid "The connection dropped. Connecting again..."
+msgstr "连接断开，正在重新连接..."
+
+# Dữ liệu đã bị đổi giữa chừng.
+msgid "The data changed on the way."
+msgstr "数据在传递过程中发生了变化。"
+
+# Dữ liệu giải ra không phải chữ.
+msgid "The decoded data is not text."
+msgstr "解码后的数据不是文本。"
+
+# Nhanh nhất, hợp với hầu hết mọi người.
+msgid "The fastest. Good for almost everyone."
+msgstr "速度最快，适合几乎所有人。"
+
+# Không ghi được file:
+msgid "The file could not be written:"
+msgstr "无法写入文件："
+
+# File có ký tự lạ.
+msgid "The file has strange characters."
+msgstr "文件中有异常字符。"
+
+# File chứa các cấu hình VPN bị hỏng.
+msgid "The file with the VPN profiles is damaged."
+msgstr "存放 VPN 配置的文件已损坏。"
+
+# Khoá trong cấu hình này có đặt mật khẩu.
+msgid "The key in this profile is locked with a password."
+msgstr "此配置中的密钥有密码保护。"
+
+# Cấu hình cần file này, hãy để nó cùng thư mục:
+msgid "The profile needs this file, put it in the same folder:"
+msgstr "配置需要此文件，请放在同一文件夹："
+
+# Cấu hình trỏ tới file khác
+msgid "The profile points to another file"
+msgstr "配置指向了另一个文件"
+
+# Bản đã lưu
+msgid "The saved file"
+msgstr "已保存的文件"
+
+# Máy chủ không trả lời. Hãy xem khoá công khai đã đăng ký với nhà cung cấp VPN chưa.
+msgid "The server did not answer. Check that the public key is registered with the VPN provider."
+msgstr "服务器没有响应。请检查公钥是否已在 VPN 提供商处登记。"
+
+# Máy chủ đang hỏi bạn
+msgid "The server is asking you something"
+msgstr "服务器需要您回答"
+
+# Máy chủ không nhận. Hãy thử lại.
+msgid "The server refused it. Try again."
+msgstr "服务器拒绝了，请重试。"
+
+# Chậm nhất nhưng qua được hầu hết tường lửa.
+msgid "The slowest, but gets through most firewalls."
+msgstr "最慢，但能通过大多数防火墙。"
+
+# Hai văn bản giống hệt nhau.
+msgid "The two texts are the same."
+msgstr "两段文本相同。"
+
+# Bộ gỡ của ứng dụng này không còn.
+msgid "The uninstaller of this app is missing."
+msgstr "此应用的卸载程序已丢失。"
+
+# Không có thư mục này:
+msgid "There is no such folder:"
+msgstr "没有此文件夹："
+
+# Thẻ đóng này không có thẻ mở:
+msgid "This closing tag has no opening one:"
+msgstr "此结束标签没有对应的开始标签："
+
+# Bảng mã này không có chữ
+msgid "This encoding has no letter"
+msgstr "此编码没有字符"
+
+# File này
+msgid "This file"
+msgstr "此文件"
+
+# File này không phải chữ nên chỉ mở để đọc.
+msgid "This file is not text, so it is open for reading only."
+msgstr "此文件不是文本，已以只读方式打开。"
+
+# File này đang mở chỉ để đọc. Tắt ở menu Xem.
+msgid "This file is open for reading only. Turn that off in the View menu."
+msgstr "此文件以只读方式打开。可在查看菜单中关闭。"
+
+# File này quá lớn để sửa:
+msgid "This file is too big to edit:"
+msgstr "文件太大，无法编辑："
+
+# File này quá lớn, không phải cấu hình VPN.
+msgid "This file is too large to be a VPN profile."
+msgstr "此文件过大，不是 VPN 配置。"
+
+# File này quá lớn, không phải cấu hình OpenVPN.
+msgid "This file is too large to be an OpenVPN profile."
+msgstr "此文件过大，不是 OpenVPN 配置。"
+
+# File này lẫn nhiều kiểu xuống dòng. Khi lưu, tất cả sẽ thành một kiểu.
+msgid "This file mixes several kinds of line ends. Saving makes them all the same."
+msgstr "此文件混用了多种换行符，保存后会统一。"
+
+# File này không có địa chỉ máy chủ nên không phải cấu hình OpenVPN cho máy khách.
+msgid "This file names no server, so it is not an OpenVPN client profile."
+msgstr "文件中没有服务器，不是 OpenVPN 客户端配置。"
+
+# File này đã bị đổi sau khi tải
+msgid "This file was changed after the download"
+msgstr "此文件在下载后被更改"
+
+# File này: theo dõi khi nó dài thêm (nhật ký)
+msgid "This file: follow as it grows (logs)"
+msgstr "此文件：跟随新增内容（日志）"
+
+# File này: chỉ đọc
+msgid "This file: reading only"
+msgstr "此文件：只读"
+
+# Đây không phải Base64.
+msgid "This is not Base64."
+msgstr "这不是 Base64。"
+
+# Đây không phải cấu hình WireGuard.
+msgid "This is not a WireGuard profile."
+msgstr "这不是 WireGuard 配置。"
+
+# Đây không phải file khoá:
+msgid "This is not a key file:"
+msgstr "这不是密钥文件："
+
+# JSON sai ở dòng
+msgid "This is not valid JSON, line"
+msgstr "不是有效的 JSON，行"
+
+# Dòng này không được phép
+msgid "This line is not allowed"
+msgstr "不允许此行"
+
+# Dòng này thiếu dấu đóng
+msgid "This line is not closed"
+msgstr "此行未结束"
+
+# Dòng này quá dài
+msgid "This line is too long"
+msgstr "此行太长"
+
+# Dòng này sai
+msgid "This line is wrong"
+msgstr "此行有误"
+
+# Phần này thiếu dấu đóng:
+msgid "This part is not closed:"
+msgstr "此部分未结束："
+
+# Máy chủ này cần tên và mật khẩu của bạn.
+msgid "This server needs your name and password."
+msgstr "此服务器需要您的用户名和密码。"
+
+# Có hiệu lực từ lần nối sau.
+msgid "This takes effect the next time you connect."
+msgstr "下次连接时生效。"
+
+# Đã đánh dấu: chỗ do chính ứng dụng khai. Chưa đánh dấu: trùng tên, thường là cài đặt và dữ liệu của bạn, nên xem kỹ trước khi chọn.
+msgid "Ticked: places the app declared itself. Not ticked: same name, often your own settings and data, so look before choosing."
+msgstr "已勾选：应用自己声明的位置。未勾选：名称相同，往往是您的设置和数据，请先查看再选择。"
+
+# Trình bày lại JSON
+msgid "Tidy up JSON"
+msgstr "格式化 JSON"
+
+# Trình bày lại XML
+msgid "Tidy up XML"
+msgstr "格式化 XML"
+
+# Thành Base64
+msgid "To Base64"
+msgstr "转为 Base64"
+
+# Thành mã HTML (&lt;)
+msgid "To HTML codes (&lt;)"
+msgstr "转为 HTML 实体 (&lt;)"
+
+# Để nối, cần có:
+msgid "To connect, this is needed:"
+msgstr "连接需要："
+
+# Tới hết file
+msgid "To the end of the file"
+msgstr "直到文件末尾"
+
+# Thành mã địa chỉ web (%20)
+msgid "To web address codes (%20)"
+msgstr "转为网址编码 (%20)"
+
+# Dòng này có quá nhiều giá trị
+msgid "Too many values on this line"
+msgstr "此行的值太多"
+
+# Bỏ chặn Internet
+msgid "Unblock the internet"
+msgstr "解除网络拦截"
+
+# Mở tất cả
+msgid "Unfold everything"
+msgstr "全部展开"
+
+# Gỡ cài đặt
+msgid "Uninstall"
+msgstr "卸载"
+
+# Gỡ ứng dụng
+msgid "Uninstall apps"
+msgstr "卸载应用"
+
+# Gỡ ứng dụng - Ctrl-Alt-Kit
+msgid "Uninstall apps - Ctrl-Alt-Kit"
+msgstr "卸载应用 - Ctrl-Alt-Kit"
+
+# Gỡ các ứng dụng này?
+msgid "Uninstall these apps?"
+msgstr "卸载这些应用？"
+
+# Gỡ ứng dụng này?
+msgid "Uninstall this app?"
+msgstr "卸载此应用？"
+
+# Phiên bản
+msgid "Version"
+msgstr "版本"
+
+# Trình xem và soạn thảo ảnh, video, nhạc, tài liệu, văn bản
+msgid "Viewer and editor for pictures, video, music, documents and text"
+msgstr "查看和编辑图片、视频、音乐、文档和文本"
+
+# Đang chờ máy chủ...
+msgid "Waiting for the server..."
+msgstr "正在等待服务器..."
+
+# Trang web
+msgid "Web page"
+msgstr "网页"
+
+# Đã hết văn bản, tìm tiếp từ đầu kia.
+msgid "Went past the end and continued from the other side."
+msgstr "已到末尾，从另一端继续。"
+
+# Những gì OpenVPN báo lúc nối. Mật khẩu không bao giờ hiện ở đây.
+msgid "What OpenVPN says while it connects. Passwords are never shown here."
+msgstr "OpenVPN 连接时的信息。此处绝不显示密码。"
+
+# Tìm trong những file nào. Để trống là mọi file.
+msgid "Which files to search. Empty means all."
+msgstr "要查找的文件。留空表示全部。"
+
+# Trọn từ
+msgid "Whole word"
+msgstr "全字匹配"
+
+# Windows không gỡ được ứng dụng này.
+msgid "Windows could not remove this app."
+msgstr "Windows 无法移除此应用。"
+
+# Windows đang gỡ...
+msgid "Windows is removing it..."
+msgstr "Windows 正在移除..."
+
+# Windows bảo vệ file này. Muốn lưu cần quyền quản trị.
+msgid "Windows protects this file. Saving it needs administrator permission."
+msgstr "此文件受 Windows 保护，保存需要管理员权限。"
+
+# WireGuard
+msgid "WireGuard"
+msgstr "WireGuard"
+
+# WireGuard không chạy lên được.
+msgid "WireGuard did not start."
+msgstr "WireGuard 未能启动。"
+
+# Có \\n, \\t, \\x41
+msgid "With \\n, \\t, \\x41"
+msgstr "使用 \\n、\\t、\\x41"
+
+# Từ
+msgid "Words"
+msgstr "词数"
+
+# Tự xuống dòng, toàn màn hình
+msgid "Wrap long lines, full screen"
+msgstr "自动换行、全屏"
+
+# Đã có cấu hình này:
+msgid "You already have this profile:"
+msgstr "已有此配置："
+
+# Địa chỉ của bạn trong VPN
+msgid "Your address in the VPN"
+msgstr "您在 VPN 中的地址"
+
+# một chương trình khác đã sửa file này sau khi bạn mở nó ở đây.
+msgid "another program changed this file after it was opened here."
+msgstr "在此打开后，其他程序更改了此文件。"
+
+# ứng dụng
+msgid "apps"
+msgstr "个应用"
+
+# con trỏ
+msgid "carets"
+msgstr "个光标"
+
+# ô
+msgid "cells wide"
+msgstr "格宽"
+
+# đã đổi trên đĩa nên được đọc lại.
+msgid "changed on disk, so it was read again."
+msgstr "在磁盘上已更改，已重新读取。"
+
+# cột
+msgid "column"
+msgstr "列"
+
+# đã nối
+msgid "connected"
+msgstr "已连接"
+
+# đang nối...
+msgid "connecting..."
+msgstr "正在连接..."
+
+# chỗ khác nhau
+msgid "different places"
+msgstr "处不同"
+
+# bị đứt, đang chặn Internet
+msgid "dropped, the internet is blocked"
+msgstr "已断开，网络被拦截"
+
+# file đã tìm
+msgid "files searched"
+msgstr "个文件已搜索"
+
+# làm theo các bước trong cửa sổ của nó
+msgid "follow the steps in its own window"
+msgstr "请按其窗口中的步骤操作"
+
+# có chỗ sửa chưa lưu.
+msgid "has changes that are not saved yet."
+msgstr "有未保存的更改。"
+
+# nó dừng đột ngột
+msgid "it stopped unexpectedly"
+msgstr "意外停止"
+
+# dòng đã đánh dấu
+msgid "lines bookmarked"
+msgstr "行已加书签"
+
+# chữ thường, CHỮ HOA
+msgid "lower case, UPPER CASE"
+msgstr "小写、大写"
+
+# chỗ khớp
+msgid "matches"
+msgstr "处匹配"
+
+# đang chờ bạn trả lời
+msgid "needs your answer"
+msgstr "等待您的回答"
+
+# không còn bộ gỡ
+msgid "no uninstaller left"
+msgstr "卸载程序已丢失"
+
+# đang mở bộ gỡ...
+msgid "opening its uninstaller..."
+msgstr "正在打开其卸载程序..."
+
+# đọc lại file thì chỗ sửa chưa lưu của bạn sẽ mất.
+msgid "reading the file again drops your unsaved changes."
+msgstr "重新读取文件会丢弃未保存的更改。"
+
+# đã gỡ, cần khởi động lại
+msgid "removed, needs a restart"
+msgstr "已移除，需要重启"
+
+# đang gỡ...
+msgid "removing it..."
+msgstr "正在移除..."
+
+# chỗ đã thay
+msgid "replaced"
+msgstr "处已替换"
+
+# đẢO hOA tHƯỜNG
+msgid "sWAP cASE"
+msgstr "大小写互换"
+
+# vẫn còn: bộ gỡ đã bị đóng hoặc báo lỗi
+msgid "still installed: its uninstaller was closed or failed"
+msgstr "仍已安装：卸载程序被关闭或失败"
+
+# chính ứng dụng này
+msgid "this app itself"
+msgstr "本应用自身"
+
+# ảo
+msgid "virtual"
+msgstr "虚拟"
+
+# ● Đang ghi macro
+msgid "● Recording a macro"
+msgstr "● 正在录制宏"

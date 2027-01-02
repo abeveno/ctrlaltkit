@@ -61,6 +61,9 @@ impl Task {
 
 pub fn run(id: &str, files: Vec<PathBuf>, given: Vec<(String, String)>) -> ExitCode {
     let Some(tool) = fc_model::tools::find(id) else { return ExitCode::from(2) };
+    if id == "text-edit" {
+        return super::notepad::run(files, None);
+    }
     if id == "table-edit" {
         return super::sheet::run(files.into_iter().next());
     }

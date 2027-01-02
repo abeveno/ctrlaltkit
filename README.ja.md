@@ -8,6 +8,8 @@ Windows エクスプローラーの右クリックメニューから、ファイ
 
 処理はすべてパソコンの中で行われます。「Google Drive」ツール以外がファイルを外部へ送ることはありません。アプリは 1 日に 1 回まで、新しい版があるかを github.com に確認します（[プライバシー](PRIVACY.md)、英語）。
 
+0.21 からは、テキストとコードのエディター、アプリのアンインストール、OpenVPN・WireGuard・Surfshark に対応した VPN も使えます。
+
 ![Ctrl-Alt-Kit](docs/images/command.gif)
 
 | | |

@@ -8,6 +8,8 @@
 
 所有處理都在您的電腦上完成。除了「Google Drive」工具以外，不會把檔案傳送到任何地方。應用程式每天最多向 github.com 詢問一次是否有新版本（[隱私權說明](PRIVACY.md)，英文）。
 
+自 0.21 起也提供文字和程式碼編輯器、應用程式解除安裝工具，以及支援 OpenVPN、WireGuard 和 Surfshark 的 VPN。
+
 ![Ctrl-Alt-Kit](docs/images/command.gif)
 
 | | |

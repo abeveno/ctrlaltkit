@@ -393,6 +393,23 @@ impl Home {
                 }
             });
         });
+        ui.horizontal(|ui| {
+            ui.strong(tr("Text and apps", "Văn bản và ứng dụng"));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                #[cfg(windows)]
+                if ui.button("VPN").clicked() {
+                    result = Some(launch(["--vpn"]));
+                }
+                #[cfg(windows)]
+                if ui.button(tr("Uninstall apps", "Gỡ ứng dụng")).clicked() {
+                    result = Some(launch(["--uninstall"]));
+                }
+                if ui.button(tr("Text editor", "Soạn thảo")).clicked() {
+                    let texts: Vec<PathBuf> = self.files.iter().filter(|f| fc_model::tools::is_text(&paths::extension_of(f))).cloned().collect();
+                    result = Some(launch_with(&["--text"], &texts));
+                }
+            });
+        });
         if let Some(result) = result {
             self.error = result.err().map(|e| format!("{e:#}"));
         }

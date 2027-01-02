@@ -17,7 +17,7 @@ use fc_model::lang::tr;
 use rayon::prelude::*;
 
 pub use export::{Kind as ExportKind, read_block};
-pub use format::{Coding, Format, Newline, SEPARATORS};
+pub use format::{Coding, Format, Newline, SEPARATORS, decode, newline_of};
 pub use search::{Filter, Finder, Test};
 pub use values::{Meaning, Shape, Summary};
 

@@ -8,6 +8,8 @@ Ubah format, tangkap layar, dan rekam layar langsung dari menu klik kanan Window
 
 Semuanya berjalan di komputer Anda. File tidak dikirim ke mana pun, kecuali oleh alat "Google Drive". Aplikasi hanya menanyakan versi baru ke github.com paling banyak sekali sehari ([halaman privasi](PRIVACY.md), bahasa Inggris).
 
+Sejak 0.21 juga ada editor teks dan kode, penghapus aplikasi, serta VPN lewat OpenVPN, WireGuard, dan Surfshark.
+
 ![Ctrl-Alt-Kit](docs/images/command.gif)
 
 | | |

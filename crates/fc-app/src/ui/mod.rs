@@ -29,7 +29,12 @@ pub mod recorder;
 mod settings;
 #[cfg(windows)]
 pub mod recover;
+#[cfg(windows)]
+pub mod uninstall;
+#[cfg(windows)]
+pub mod vpn;
 pub mod remote;
+pub mod notepad;
 pub mod sheet;
 mod studio;
 pub mod terminal;

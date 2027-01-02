@@ -2,6 +2,19 @@
 
 [English](CHANGELOG.md) · **Tiếng Việt**
 
+## 0.21.0
+
+Trình gỡ ứng dụng, VPN cho OpenVPN, WireGuard và Surfshark, và trình soạn thảo văn bản, mã kiểu Notepad++.
+
+- **Gỡ ứng dụng**: ứng dụng desktop và ứng dụng Store chung một danh sách, kèm dung lượng và ngày cài. Gỡ liền nhiều cái; gỡ xong ứng dụng cho thấy những gì còn sót để bạn chọn dọn. Thư mục vào Thùng rác, khoá registry được lưu lại trước, nên trả lại được cả hai.
+- **VPN**: thêm file `.ovpn` và file `.conf` của WireGuard, hoặc dùng gói Surfshark qua WireGuard hay OpenVPN (UDP, TCP), có danh sách nước, độ đông của từng máy chủ và mục ghim. Có thể chặn Internet khi VPN bị đứt. OpenVPN (6 MB) và WireGuard (3 MB) tải về ở lần đầu cần tới.
+- **Soạn thảo văn bản và mã**: nhiều tab, tô màu nhiều ngôn ngữ, gấp mã, nhiều con trỏ, chọn theo cột, macro, đánh dấu dòng, tìm và thay trong nhiều file bằng biểu thức chính quy, so sánh hai file, chia đôi, danh sách hàm, bảng mã và kiểu xuống dòng. Lần sau mở lại vẫn còn file đang mở và chữ chưa lưu.
+- File chữ và file mã có thể mở thẳng trong trình soạn thảo khi bấm đúp (*Cài đặt > Mở mặc định*).
+- F4 trong trình quản lý file và nút *Sửa* trong trình xem nay mở trình soạn thảo mới.
+- Dòng lệnh: `--text`, `--uninstall`, `--vpn`.
+
+Trình gỡ ứng dụng và VPN chỉ có trên Windows. VPN không có hai giao thức Dausos và IKEv2 của Surfshark; trình soạn thảo không dùng được plugin của Notepad++.
+
 ## 0.20.0
 
 Máy chủ ngay trong trình quản lý file, dòng lệnh SSH, khôi phục file đã xoá, trình sửa CSV và video cho Telegram.

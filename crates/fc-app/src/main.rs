@@ -7,6 +7,8 @@ mod command;
 #[cfg(windows)]
 mod default_apps;
 #[cfg(windows)]
+mod elevate;
+#[cfg(windows)]
 mod group_menu;
 mod i18n;
 mod ipc;
@@ -16,6 +18,8 @@ mod registry;
 mod selection;
 #[cfg(windows)]
 mod service;
+#[cfg(windows)]
+mod vpn_tray;
 #[cfg(windows)]
 mod typing_view;
 #[cfg_attr(not(windows), path = "finder_menu.rs")]
@@ -80,10 +84,24 @@ fn main() -> ExitCode {
         #[cfg(windows)]
         Action::ExitCapture => return if capture::exit_panel() { ExitCode::SUCCESS } else { ExitCode::FAILURE },
         #[cfg(windows)]
+        Action::ExitVpn => return if vpn_tray::exit() { ExitCode::SUCCESS } else { ExitCode::FAILURE },
+        #[cfg(windows)]
         Action::ExitService => return if service::exit() { ExitCode::SUCCESS } else { ExitCode::FAILURE },
         Action::UnregisterShell => return report(shell_menu::unregister()),
         #[cfg(windows)]
         Action::ForgetFileTypes => return report(default_apps::remove()),
+        #[cfg(windows)]
+        Action::PutFile { from, to, code } => return report(ui::notepad::put_file(&from, &to, &code)),
+        #[cfg(windows)]
+        Action::CleanLeftovers { list, code } => return report(fc_uninstall::clean_from_file(&list, &code)),
+        #[cfg(windows)]
+        Action::VpnService { sid, downloads, language } => {
+            // Người cấp quyền có thể là tài khoản khác, nên không đọc thiết lập ở đây mà nhận từ cửa sổ.
+            fc_model::lang::set(&language);
+            return report(ui::vpn::serve(&sid, &downloads));
+        }
+        #[cfg(windows)]
+        Action::VpnRemove => return report(fc_vpn::remove()),
         _ => {}
     }
 
@@ -117,9 +135,16 @@ fn main() -> ExitCode {
         Action::Command { files, ask } => ui::command::run(files.into_iter().map(absolute).collect(), ask),
         Action::View(files) => ui::viewer::run(files.into_iter().map(absolute).collect()),
         Action::Table(file) => ui::sheet::run(file.map(absolute)),
+        Action::Text { files, line } => ui::notepad::run(files.into_iter().map(absolute).collect(), line),
         Action::Files(places) => ui::files::run(places.into_iter().map(absolute).collect()),
         #[cfg(windows)]
         Action::Recover { source, deep } => ui::recover::run(source, deep),
+        #[cfg(windows)]
+        Action::Uninstall(wanted) => ui::uninstall::run(wanted),
+        #[cfg(windows)]
+        Action::Vpn(files) => ui::vpn::run(files.into_iter().map(absolute).collect()),
+        #[cfg(windows)]
+        Action::VpnTray => vpn_tray::run(),
         Action::Ssh(link) => ui::terminal::run(link),
         Action::EditVideo(file) => ui::video::run(absolute(file)),
         Action::Cut { files, segments, mode, merge } if options.no_window => report_files(cut_without_window(&files[0], segments, mode, merge)),

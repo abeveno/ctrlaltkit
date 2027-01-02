@@ -684,6 +684,10 @@ impl Viewer {
             self.report(launch([Path::new("--table"), &path]), "");
             return;
         }
+        if matches!(self.view.body, Body::Text(_)) {
+            self.report(launch([Path::new("--text"), &path]), "");
+            return;
+        }
         let plain = matches!(fc_model::paths::extension_of(&path).as_str(), "png" | "jpg" | "jpeg" | "webp" | "bmp" | "tif" | "tiff");
         let result = if plain && !self.view.is_changed() && matches!(self.view.body, Body::Picture(_)) {
             launch([Path::new("--edit"), &path])

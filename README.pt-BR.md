@@ -8,6 +8,8 @@ Converta, capture e grave a tela pelo menu do botão direito do Windows Explorer
 
 Tudo roda no seu computador. Nenhum arquivo é enviado, exceto pela ferramenta "Google Drive". O aplicativo só pergunta ao github.com, no máximo uma vez por dia, se há uma versão nova ([página de privacidade](PRIVACY.md), em inglês).
 
+Desde a versão 0.21 há também um editor de texto e código, um desinstalador de aplicativos e uma VPN por OpenVPN, WireGuard e Surfshark.
+
 ![Ctrl-Alt-Kit](docs/images/command.gif)
 
 | | |

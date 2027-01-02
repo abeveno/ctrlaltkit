@@ -15,6 +15,13 @@ const AUDIO: &[&str] = &["aac", "ac3", "aif", "aiff", "amr", "ape", "caf", "dts"
 const PDF: &[&str] = &["pdf"];
 const OFFICE: &[&str] = &["doc", "docx", "odt", "rtf", "ppt", "pptx", "odp"];
 const TEXT: &[&str] = &["txt", "md", "srt"];
+/// Mã nguồn và file cấu hình: thứ người ta mở ra để sửa từng chữ.
+pub const CODE: &[&str] = &[
+    "ahk", "asm", "bas", "bat", "c", "cc", "cfg", "clj", "cmake", "cmd", "conf", "config", "cpp", "cs", "css", "dart", "diff", "editorconfig", "env", "erl", "ex", "go",
+    "gradle", "groovy", "h", "hpp", "hs", "htm", "html", "inf", "ini", "java", "jl", "js", "json", "jsonc", "jsonl", "jsx", "kt", "less", "lisp", "log", "lua", "m", "mjs", "ml",
+    "nfo", "nsi", "pas", "patch", "php", "pl", "plist", "properties", "ps1", "psm1", "py", "r", "rb", "reg", "rs", "sass", "scala", "scss", "sh", "sql", "svelte", "swift",
+    "tcl", "tex", "toml", "ts", "tsx", "vb", "vbs", "vue", "xhtml", "xml", "xsd", "xsl", "yaml", "yml", "zig", "zsh",
+];
 const SUBTITLES: &[&str] = &["srt", "vtt"];
 const BOOK: &[&str] = &["azw", "azw3", "epub", "fb2", "fbz", "htm", "html", "mobi", "prc", "xhtml"];
 const CSV: &[&str] = &["csv", "tsv", "tab"];
@@ -80,6 +87,7 @@ pub const TOOLS: &[Tool] = &[
     tool("spelling", "Check the spelling...", "Soi chính tả...", &[PDF, OFFICE, TEXT, BOOK]),
     tool("read-aloud", "Read aloud to an audio file...", "Đọc thành giọng nói...", &[PDF, OFFICE, TEXT, BOOK]),
     tool("audiobook", "Make an audiobook with an AI voice...", "Tạo audiobook bằng giọng AI...", &[PDF, OFFICE, &["txt", "md"], BOOK]),
+    tool("text-edit", "Edit the text or code...", "Soạn thảo chữ, mã nguồn...", &[TEXT, CODE, SUBTITLES, CSV]),
     Tool { at_most: 1, ..tool("table-edit", "View and edit the table...", "Xem, sửa bảng...", &[CSV]) },
     Tool { at_least: 2, ..tool("table-merge", "Merge the tables...", "Gộp nhiều bảng...", &[TABLE]) },
     tool("table-dedupe", "Remove duplicate rows...", "Lọc dòng trùng...", &[TABLE]),
@@ -147,6 +155,11 @@ pub fn available() -> impl Iterator<Item = &'static Tool> {
 /// Tìm theo mã, kể cả công cụ của nước khác: lệnh và thiết lập cũ vẫn dùng được.
 pub fn find(id: &str) -> Option<&'static Tool> {
     TOOLS.iter().find(|t| works_here(t) && t.id == id)
+}
+
+/// Chữ hoặc mã nguồn, mở được trong trình soạn thảo.
+pub fn is_text(extension: &str) -> bool {
+    [TEXT, CODE, SUBTITLES, CSV].iter().any(|l| l.contains(&extension))
 }
 
 pub fn is_archive(extension: &str) -> bool {
