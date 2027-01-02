@@ -9206,3 +9206,27 @@ msgstr "行はフィルターの下に収まらず、貼り付けませんでし
 # chương trình đã tắt trước khi bảng này được lưu. Vẫn còn một bản giữ hộ.
 msgid "the program stopped before this table was saved. A copy was kept."
 msgstr "この表を保存する前にプログラムが終了しました。コピーは残っています。"
+
+# Vẫn đóng
+msgid "Close anyway"
+msgstr "それでも閉じる"
+
+# Có file đã sửa chưa được gửi trả
+msgid "Some changed files were not sent back"
+msgstr "変更したファイルの一部がまだ送り返されていません"
+
+# File trên máy chủ đã bị sửa sau khi bạn mở. Gửi bản của bạn sẽ làm mất những thay đổi đó.
+msgid "The file on the server was changed after you opened it. Sending yours throws those changes away."
+msgstr "サーバー上のファイルは、開いた後に変更されています。送信するとその変更は失われます。"
+
+# Máy chủ không xác nhận đã nhận đủ file nên bản gốc được giữ lại.
+msgid "The server did not confirm that it has the whole file, so the original was kept."
+msgstr "サーバーがファイル全体を受け取ったことを確認できないため、元のファイルを残しました。"
+
+# Máy chủ vẫn giữ bản cũ. Đóng cửa sổ này rồi thì ứng dụng không hỏi gửi bản của bạn nữa, và sẽ xoá nó sau một ngày.
+msgid "The server still has the old version. Once this window is closed, the app no longer offers to send yours, and deletes it after a day."
+msgstr "サーバーにはまだ古い版があります。このウィンドウを閉じると、変更した版の送信は案内されなくなり、1 日後に削除されます。"
+
+# Cảnh báo: chứng chỉ của máy chủ đã thay đổi
+msgid "Warning: the server's certificate has changed"
+msgstr "警告: サーバーの証明書が変更されています"

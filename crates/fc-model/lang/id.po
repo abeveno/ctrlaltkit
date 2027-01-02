@@ -9202,3 +9202,27 @@ msgstr "baris tidak muat di bawah filter dan tidak ditempelkan."
 # chương trình đã tắt trước khi bảng này được lưu. Vẫn còn một bản giữ hộ.
 msgid "the program stopped before this table was saved. A copy was kept."
 msgstr "program berhenti sebelum tabel ini disimpan. Salinannya masih ada."
+
+# Vẫn đóng
+msgid "Close anyway"
+msgstr "Tetap tutup"
+
+# Có file đã sửa chưa được gửi trả
+msgid "Some changed files were not sent back"
+msgstr "Beberapa file yang diubah belum dikirim kembali"
+
+# File trên máy chủ đã bị sửa sau khi bạn mở. Gửi bản của bạn sẽ làm mất những thay đổi đó.
+msgid "The file on the server was changed after you opened it. Sending yours throws those changes away."
+msgstr "File di server telah diubah setelah Anda membukanya. Mengirim milik Anda akan membuang perubahan itu."
+
+# Máy chủ không xác nhận đã nhận đủ file nên bản gốc được giữ lại.
+msgid "The server did not confirm that it has the whole file, so the original was kept."
+msgstr "Server tidak memastikan telah menerima seluruh file, jadi file asli dipertahankan."
+
+# Máy chủ vẫn giữ bản cũ. Đóng cửa sổ này rồi thì ứng dụng không hỏi gửi bản của bạn nữa, và sẽ xoá nó sau một ngày.
+msgid "The server still has the old version. Once this window is closed, the app no longer offers to send yours, and deletes it after a day."
+msgstr "Server masih memiliki versi lama. Setelah jendela ini ditutup, aplikasi tidak lagi menawarkan untuk mengirim versi Anda, dan menghapusnya setelah satu hari."
+
+# Cảnh báo: chứng chỉ của máy chủ đã thay đổi
+msgid "Warning: the server's certificate has changed"
+msgstr "Peringatan: sertifikat server telah berubah"

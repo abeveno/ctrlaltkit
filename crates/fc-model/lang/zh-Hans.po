@@ -9218,3 +9218,27 @@ msgstr "行在筛选下没有位置，未粘贴。"
 # chương trình đã tắt trước khi bảng này được lưu. Vẫn còn một bản giữ hộ.
 msgid "the program stopped before this table was saved. A copy was kept."
 msgstr "程序在保存此表格之前已退出。副本已保留。"
+
+# Vẫn đóng
+msgid "Close anyway"
+msgstr "仍然关闭"
+
+# Có file đã sửa chưa được gửi trả
+msgid "Some changed files were not sent back"
+msgstr "有些修改过的文件尚未传回"
+
+# File trên máy chủ đã bị sửa sau khi bạn mở. Gửi bản của bạn sẽ làm mất những thay đổi đó.
+msgid "The file on the server was changed after you opened it. Sending yours throws those changes away."
+msgstr "您打开后，服务器上的文件已被更改。发送您的文件会丢弃那些更改。"
+
+# Máy chủ không xác nhận đã nhận đủ file nên bản gốc được giữ lại.
+msgid "The server did not confirm that it has the whole file, so the original was kept."
+msgstr "服务器未确认已收到完整文件，因此保留了原文件。"
+
+# Máy chủ vẫn giữ bản cũ. Đóng cửa sổ này rồi thì ứng dụng không hỏi gửi bản của bạn nữa, và sẽ xoá nó sau một ngày.
+msgid "The server still has the old version. Once this window is closed, the app no longer offers to send yours, and deletes it after a day."
+msgstr "服务器上仍是旧版本。关闭此窗口后，应用不再提示发送您的版本，并会在一天后将其删除。"
+
+# Cảnh báo: chứng chỉ của máy chủ đã thay đổi
+msgid "Warning: the server's certificate has changed"
+msgstr "警告: 服务器的证书已更改"
