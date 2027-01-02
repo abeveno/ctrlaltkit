@@ -82,14 +82,17 @@ impl Media {
     pub fn open(path: &Path) -> Result<Media> {
         let ffmpeg = run::ffmpeg()?;
         let mut command = run::command(&ffmpeg);
-        let output = command.arg("-i").arg(path).output()?;
+        command.arg("-i").arg(path);
+        fc_engine::ffmpeg::check_inputs(&command)?;
+        let output = command.output()?;
         let log = String::from_utf8_lossy(&output.stderr);
         let mut media = parse(&log);
         if media.streams.is_empty() {
             let reason = log.lines().rev().map(str::trim).find(|l| !l.is_empty() && !l.starts_with("At least one")).unwrap_or_default();
             bail!("{} {}\n{reason}", tr("Cannot open", "Không mở được"), path.display());
         }
-        media.path = path.to_owned();
+        // ffmpeg có thể được chạy trong một thư mục khác.
+        media.path = if path.is_absolute() { path.to_owned() } else { std::path::absolute(path)? };
         media.size = std::fs::metadata(path).map_or(0, |m| m.len());
         if media.duration <= 0.0 {
             media.duration = measure(&ffmpeg, path)?;

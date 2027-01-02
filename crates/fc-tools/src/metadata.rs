@@ -239,7 +239,7 @@ fn strip_webp(bytes: &[u8]) -> Result<Cleaned> {
             }
             b"XMP " => cleaned.removed("XMP"),
             kind => {
-                if kind == b"VP8X" {
+                if kind == b"VP8X" && length > 0 {
                     flags = Some(cleaned.bytes.len() + 8);
                 }
                 cleaned.bytes.extend(chunk);
@@ -328,6 +328,8 @@ mod tests {
         assert_eq!(cleaned.bytes[20], 0x08);
         assert_eq!(u32::from_le_bytes(cleaned.bytes[4..8].try_into().unwrap()) as usize, cleaned.bytes.len() - 8);
         assert!(!cleaned.bytes.windows(4).any(|w| w == b"XMP "));
+        // Khối VP8X rỗng nằm cuối file: không có byte cờ nào để sửa.
+        assert!(strip(b"RIFF\x0c\0\0\0WEBPVP8X\0\0\0\0").is_ok());
         assert_eq!(inspect_exif(&cleaned.bytes[cleaned.bytes.len() - 26..]), (8, false));
     }
 }

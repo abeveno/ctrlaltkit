@@ -163,7 +163,12 @@ pub struct Huffman {
     smallest: [u64; 33],
     largest: [u64; 33],
     phrases: Vec<Phrase>,
+    /// Số byte cụm từ còn được bung: các cụm trỏ vào nhau có thể nở theo cấp số nhân.
+    room: usize,
 }
+
+/// Từ điển của sách thật chỉ vài MB.
+const LARGEST: usize = 64 << 20;
 
 #[derive(Clone)]
 enum Phrase {
@@ -192,7 +197,7 @@ impl Huffman {
             smallest[length] = u64::from(u32_at(first, two + 8 * (length - 1))) << (32 - length);
             largest[length] = ((u64::from(u32_at(first, two + 8 * (length - 1) + 4)) + 1) << (32 - length)).wrapping_sub(1);
         }
-        let mut phrases = Vec::new();
+        let (mut phrases, mut room) = (Vec::new(), LARGEST);
         for record in rest {
             if !record.starts_with(b"CDIC") {
                 return Err(damaged("CDIC"));
@@ -202,11 +207,13 @@ impl Huffman {
             for index in 0..count {
                 let start = 16 + u16_at(record, 16 + 2 * index);
                 let length = u16_at(record, start);
+                // Nhiều cụm có thể cùng trỏ vào một chỗ.
+                room = room.checked_sub(length & 0x7fff).ok_or_else(|| damaged("CDIC"))?;
                 let body: Rc<[u8]> = record.get(start + 2..start + 2 + (length & 0x7fff)).unwrap_or_default().into();
                 phrases.push(if length & 0x8000 != 0 { Phrase::Plain(body) } else { Phrase::Packed(body) });
             }
         }
-        Ok(Huffman { short, smallest, largest, phrases })
+        Ok(Huffman { short, smallest, largest, phrases, room: LARGEST })
     }
 
     pub fn unpack(&mut self, data: &[u8], depth: usize) -> Result<Vec<u8>> {
@@ -239,6 +246,7 @@ impl Huffman {
                 Some(Phrase::Packed(packed)) => {
                     self.phrases[index] = Phrase::Busy;
                     let plain: Rc<[u8]> = self.unpack(&packed, depth + 1)?.into();
+                    self.room = self.room.checked_sub(plain.len()).ok_or_else(|| damaged("CDIC"))?;
                     self.phrases[index] = Phrase::Plain(plain.clone());
                     plain
                 }
@@ -269,6 +277,23 @@ mod tests {
             unpack(&[byte]);
             unpack(&[b'a', byte, 0xff]);
         }
+    }
+
+    #[test]
+    fn phrases_sharing_one_place_are_refused() {
+        let mut huff = b"HUFF\0\0\0\x18".to_vec();
+        huff.extend([0; 2000]);
+        let mut cdic = b"CDIC\0\0\0\x10".to_vec();
+        cdic.extend(0xffff_ffffu32.to_be_bytes());
+        cdic.extend(20u32.to_be_bytes());
+        // Ô nào cũng trỏ tới cùng một cụm dài 32767 byte.
+        cdic.resize(16 + (2 << 20), 0);
+        cdic.extend([0xff; 64]);
+        for at in (16..16 + 65000).step_by(2) {
+            cdic[at..at + 2].copy_from_slice(&65500u16.to_be_bytes());
+        }
+        cdic[16 + 65500..16 + 65502].copy_from_slice(&0xffffu16.to_be_bytes());
+        assert!(Huffman::new(&[&huff, &cdic]).is_err());
     }
 
     #[test]

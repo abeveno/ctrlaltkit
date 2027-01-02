@@ -55,6 +55,10 @@ impl Index {
                 let Some(entry) = data.get(pair[0]..pair[1]).filter(|e| !e.is_empty()) else { continue };
                 let size = usize::from(entry[0]).min(entry.len() - 1);
                 let name = String::from_utf8_lossy(&entry[1..1 + size]).into_owned();
+                // Các mục có thể chồng lên nhau; sách dày nhất cũng chỉ có vài chục nghìn.
+                if index.entries.len() >= 1_000_000 {
+                    return Err(damaged("INDX"));
+                }
                 index.entries.push(Entry { name, tags: read_tags(&entry[1 + size..], &rules, controls) });
             }
         }

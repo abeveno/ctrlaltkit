@@ -33,7 +33,8 @@ pub struct Character {
 }
 
 impl Font {
-    pub fn new(document: &Document, font: &Dictionary) -> Font {
+    /// `room` là số mã mà mọi phông của tài liệu còn được khai: một khoảng vài byte có thể khai cả vạn mã.
+    pub fn new(document: &Document, font: &Dictionary, room: &mut usize) -> Font {
         let get = |dictionary: &Dictionary, key: &[u8]| dictionary.get_deref(key, document).ok().cloned();
         let subtype = font.get(b"Subtype").and_then(Object::as_name).unwrap_or_default().to_vec();
         let composite = subtype == b"Type0";
@@ -59,7 +60,7 @@ impl Font {
         if composite {
             default_width = base.get(b"DW").ok().and_then(number).unwrap_or(1000.0);
             if let Some(Object::Array(items)) = get(base, b"W") {
-                read_wide_widths(document, &items, &mut widths);
+                read_wide_widths(document, &items, &mut widths, room);
             }
         } else if let Some(Object::Array(items)) = get(font, b"Widths") {
             let first = font.get(b"FirstChar").and_then(Object::as_i64).unwrap_or(0) as u32;
@@ -88,7 +89,7 @@ impl Font {
             }
         }
 
-        let unicode = get(font, b"ToUnicode").and_then(|s| s.as_stream().ok()?.get_plain_content().ok()).map(|c| UnicodeMap::parse(&c)).filter(|m| !m.characters.is_empty());
+        let unicode = get(font, b"ToUnicode").and_then(|s| s.as_stream().ok()?.get_plain_content_with_limit(16 << 20).ok()).map(|c| UnicodeMap::parse(&c, room)).filter(|m| !m.characters.is_empty());
         let encoding = get(font, b"Encoding");
         let mut legacy = None;
         if composite {
@@ -148,7 +149,7 @@ impl Font {
     }
 }
 
-fn read_wide_widths(document: &Document, items: &[Object], widths: &mut HashMap<u32, f32>) {
+fn read_wide_widths(document: &Document, items: &[Object], widths: &mut HashMap<u32, f32>, room: &mut usize) {
     let mut index = 0;
     while index + 1 < items.len() {
         let Ok(first) = items[index].as_float().map(|f| f as u32) else { break };
@@ -158,7 +159,8 @@ fn read_wide_widths(document: &Document, items: &[Object], widths: &mut HashMap<
             index += 2;
         } else {
             let (Ok(last), Some(Ok(width))) = (second.as_float().map(|f| f as u32), items.get(index + 2).map(Object::as_float)) else { break };
-            widths.extend((first..=last.min(first.saturating_add(0xffff))).map(|c| (c, width)));
+            let codes = first..=last.min(first.saturating_add(0xffff));
+            widths.extend(codes.take(*room).inspect(|_| *room -= 1).map(|c| (c, width)));
             index += 3;
         }
     }
@@ -184,7 +186,7 @@ struct UnicodeMap {
 }
 
 impl UnicodeMap {
-    fn parse(data: &[u8]) -> UnicodeMap {
+    fn parse(data: &[u8], room: &mut usize) -> UnicodeMap {
         let mut map = UnicodeMap::default();
         let number = |b: &[u8]| b.iter().take(4).fold(0u32, |c, b| c << 8 | u32::from(*b));
         let text = |b: &[u8]| {
@@ -204,8 +206,12 @@ impl UnicodeMap {
                             map.characters.extend(items.iter().zip(first..=last).map(|(t, code)| (code, text(&bytes(t)))));
                             continue;
                         }
-                        let start = bytes(range[2]);
+                        let mut start = bytes(range[2]);
+                        // Một mã ứng với vài chữ là cùng; chuỗi dài bị nhân lên với số mã.
+                        start.truncate(64);
                         for code in first..=last.min(first.saturating_add(0xffff)) {
+                            let Some(left) = room.checked_sub(1) else { break };
+                            *room = left;
                             // Chỉ ký tự cuối cùng tăng dần.
                             let mut units: Vec<u16> = start.chunks(2).map(|c| if c.len() == 2 { u16::from(c[0]) << 8 | u16::from(c[1]) } else { u16::from(c[0]) }).collect();
                             if let Some(unit) = units.last_mut() {
@@ -409,7 +415,7 @@ mod tests {
 
     #[test]
     fn unicode_map() {
-        let map = UnicodeMap::parse(b"/CIDInit /ProcSet findresource begin 12 dict begin begincmap 1 begincodespacerange <0000> <FFFF> endcodespacerange 2 beginbfchar <0003> <0020> <0004> <00660069> endbfchar 2 beginbfrange <0010><0012><1EA0> <0020> <0021> [<0041> <D83DDE00>] endbfrange endcmap");
+        let map = UnicodeMap::parse(b"/CIDInit /ProcSet findresource begin 12 dict begin begincmap 1 begincodespacerange <0000> <FFFF> endcodespacerange 2 beginbfchar <0003> <0020> <0004> <00660069> endbfchar 2 beginbfrange <0010><0012><1EA0> <0020> <0021> [<0041> <D83DDE00>] endbfrange endcmap", &mut 1000);
         let get = |c: u32| map.characters.get(&c).map(String::as_str);
         assert_eq!([get(3), get(4), get(0x12), get(0x20), get(0x21), get(5)], [Some(" "), Some("fi"), Some("Ả"), Some("A"), Some("😀"), None]);
         assert_eq!(map.length(&[0, 3, 0]), 2);

@@ -436,13 +436,14 @@ fn image_data(document: &Document, id: ObjectId) -> Option<Vec<u8>> {
         }
         image::load_from_memory_with_format(&data, image::ImageFormat::Jpeg).ok()?.to_rgb8()
     } else {
-        let raw = stream.get_plain_content().ok()?;
         let bits = number(b"BitsPerComponent").unwrap_or(8) as usize;
         let (channels, palette) = color_space(document, value(b"ColorSpace")?)?;
         if !matches!(bits, 1 | 2 | 4 | 8) {
             return None;
         }
         let row = (width as usize * channels * bits).div_ceil(8);
+        // Dư ra cho các lớp nén lồng nhau và cho phần thừa ở cuối.
+        let raw = stream.get_plain_content_with_limit((row + 1) * height as usize * 2 + (1 << 20)).ok()?;
         if raw.len() < row * height as usize {
             return None;
         }
@@ -494,7 +495,7 @@ fn unpack_before_jpeg(stream: &lopdf::Stream) -> Option<Vec<u8>> {
     let mut outer = stream.clone();
     outer.dict.set("Filter", Object::Array(filters[..filters.len() - 1].iter().map(|f| Object::Name(f.to_vec())).collect()));
     outer.dict.remove(b"DecodeParms");
-    outer.decompressed_content().ok()
+    outer.decompressed_content_with_limit(256 << 20).ok()
 }
 
 fn alpha(mask: &lopdf::Stream, width: u32, height: u32) -> Option<image::GrayImage> {
@@ -506,7 +507,7 @@ fn alpha(mask: &lopdf::Stream, width: u32, height: u32) -> Option<image::GrayIma
     let mask = if mask.filters().is_ok_and(|f| f == [b"DCTDecode"]) {
         image::load_from_memory_with_format(&mask.content, image::ImageFormat::Jpeg).ok()?.to_luma8()
     } else {
-        let mut raw = mask.get_plain_content().ok()?;
+        let mut raw = mask.get_plain_content_with_limit((w as usize + 1) * h as usize * 2 + (1 << 20)).ok()?;
         raw.truncate(w as usize * h as usize);
         image::GrayImage::from_raw(w, h, raw)?
     };
@@ -533,10 +534,15 @@ fn color_space(document: &Document, space: &Object) -> Option<(usize, Option<Vec
                 b"CalGray" => Some((1, None)),
                 b"CalRGB" => Some((3, None)),
                 b"Indexed" | b"I" => {
-                    let (channels, None) = color_space(document, get(1)?)? else { return None };
+                    // Bảng màu không được dựa trên bảng màu khác; file hỏng có thể trỏ vòng về chính nó.
+                    let base = get(1)?;
+                    if base.as_array().is_ok_and(|b| b.first().and_then(|n| document.dereference(n).ok()).is_some_and(|(_, n)| n.as_name().is_ok_and(|n| matches!(n, b"Indexed" | b"I")))) {
+                        return None;
+                    }
+                    let (channels, None) = color_space(document, base)? else { return None };
                     let table = match get(3)? {
                         Object::String(data, _) => data.clone(),
-                        Object::Stream(stream) => stream.get_plain_content().ok()?,
+                        Object::Stream(stream) => stream.get_plain_content_with_limit(1 << 20).ok()?,
                         _ => return None,
                     };
                     let palette = table.chunks_exact(channels).map(|c| match *c {

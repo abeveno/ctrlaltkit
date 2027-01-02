@@ -1,6 +1,6 @@
 //! Chạy các lệnh vẽ của một trang để lấy từng chữ, từng ảnh cùng vị trí của chúng.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::rc::Rc;
 
 use lopdf::{Dictionary, Document, Object, ObjectId};
@@ -86,14 +86,28 @@ struct Raw {
 
 pub struct Reader<'a> {
     document: &'a Document,
-    fonts: HashMap<ObjectId, Rc<Font>>,
+    /// Theo địa chỉ của đối tượng phông, để phông khai ngay trong trang cũng chỉ đọc một lần.
+    fonts: HashMap<*const Object, Rc<Font>>,
+    /// Số mã mà các phông còn được khai.
+    codes: usize,
     raw: Vec<Raw>,
     pictures: Vec<Picture>,
+    /// Những khối đang vẽ: khối gọi lại chính nó thì bỏ qua.
+    active: Vec<ObjectId>,
+    /// Số byte lệnh vẽ còn được chạy trong trang này và trong cả tài liệu: mười khối, khối nào cũng gọi khối sau mười
+    /// lần, là đủ để chạy không bao giờ xong.
+    room: usize,
+    total: usize,
 }
+
+const LARGEST_PAGE: usize = 64 << 20;
+const MOST_COMMANDS: usize = 2 << 30;
+/// Trang dày đặc nhất cũng chỉ vài vạn chữ.
+const MOST_GLYPHS: usize = 1_000_000;
 
 impl<'a> Reader<'a> {
     pub fn new(document: &'a Document) -> Reader<'a> {
-        Reader { document, fonts: HashMap::new(), raw: Vec::new(), pictures: Vec::new() }
+        Reader { document, fonts: HashMap::new(), codes: 8_000_000, raw: Vec::new(), pictures: Vec::new(), active: Vec::new(), room: 0, total: MOST_COMMANDS }
     }
 
     fn inherited(&self, page: &'a Dictionary, key: &[u8]) -> Option<&'a Object> {
@@ -133,7 +147,14 @@ impl<'a> Reader<'a> {
         let Some((matrix, width, height)) = self.frame(id) else { return Page::default() };
         self.raw.clear();
         self.pictures.clear();
-        let content: Vec<u8> = self.document.get_page_contents(id).into_iter().filter_map(|c| self.document.get_object(c).ok()?.as_stream().ok()?.get_plain_content().ok()).flat_map(|c| [c, vec![b'\n']]).flatten().collect();
+        self.room = LARGEST_PAGE;
+        let mut content: Vec<u8> = Vec::new();
+        for part in self.document.get_page_contents(id) {
+            let Some(stream) = self.document.get_object(part).ok().and_then(|o| o.as_stream().ok()) else { continue };
+            let Ok(part) = stream.get_plain_content_with_limit(LARGEST_PAGE.saturating_sub(content.len())) else { continue };
+            content.extend(part);
+            content.push(b'\n');
+        }
         let resources = self.document.get_dictionary(id).ok().and_then(|p| self.inherited(p, b"Resources")).and_then(|r| r.as_dict().ok());
         let state = State { matrix, font: None, size: 0.0, spacing: 0.0, word_spacing: 0.0, stretch: 1.0, leading: 0.0, rise: 0.0, hidden: false };
         self.run(&content, resources, state, 0);
@@ -213,18 +234,21 @@ impl<'a> Reader<'a> {
     fn font(&mut self, resources: Option<&Dictionary>, name: &[u8]) -> Option<Rc<Font>> {
         let fonts = resources?.get_deref(b"Font", self.document).ok()?.as_dict().ok()?;
         let entry = fonts.get(name).ok()?;
-        let (id, font) = self.document.dereference(entry).ok()?;
-        if let Some(known) = id.and_then(|id| self.fonts.get(&id)) {
+        let (_, object) = self.document.dereference(entry).ok()?;
+        if let Some(known) = self.fonts.get(&std::ptr::from_ref(object)) {
             return Some(known.clone());
         }
-        let font = Rc::new(Font::new(self.document, font.as_dict().ok()?));
-        if let Some(id) = id {
-            self.fonts.insert(id, font.clone());
-        }
+        let font = Rc::new(Font::new(self.document, object.as_dict().ok()?, &mut self.codes));
+        self.fonts.insert(object, font.clone());
         Some(font)
     }
 
     fn run(&mut self, content: &[u8], resources: Option<&Dictionary>, initial: State, depth: usize) {
+        if content.len() > self.room.min(self.total) {
+            return;
+        }
+        self.room -= content.len();
+        self.total -= content.len();
         let mut state = initial;
         let mut stack: Vec<State> = Vec::new();
         let (mut text, mut line) = (IDENTITY, IDENTITY);
@@ -315,15 +339,21 @@ impl<'a> Reader<'a> {
                                 self.pictures.push(Picture { x0: low(|c| c.0), y0: low(|c| c.1), x1: high(|c| c.0), y1: high(|c| c.1), object });
                             }
                         }
-                        Ok(b"Form") if depth < 12 => {
-                            let Ok(content) = stream.get_plain_content() else { continue };
+                        Ok(b"Form") if depth < 12 && id.is_none_or(|id| !self.active.contains(&id)) => {
+                            // Mỗi lần gọi tốn ít nhất chừng này, kể cả khối rỗng.
+                            self.room = self.room.saturating_sub(100);
+                            let Ok(content) = stream.get_plain_content_with_limit(self.room) else { continue };
                             let matrix = self.numbers(stream.dict.get_deref(b"Matrix", self.document).ok());
                             let mut inner = state.clone();
                             if let Ok(matrix) = Matrix::try_from(matrix) {
                                 inner.matrix = multiply(matrix, inner.matrix);
                             }
                             let own = stream.dict.get_deref(b"Resources", self.document).ok().and_then(|r| r.as_dict().ok());
+                            self.active.extend(id);
                             self.run(&content, own.or(resources), inner, depth + 1);
+                            if id.is_some() {
+                                self.active.pop();
+                            }
                         }
                         _ => {}
                     }
@@ -346,7 +376,7 @@ impl<'a> Reader<'a> {
             if let Some(Mark::Written(replacement)) = marks.iter_mut().find(|m| matches!(m, Mark::Written(_))) {
                 written = replacement.take().unwrap_or_default();
             }
-            if !skipped && !written.is_empty() {
+            if !skipped && !written.is_empty() && self.raw.len() < MOST_GLYPHS {
                 let size = state.size.abs() * font.scale * whole[2].hypot(whole[3]);
                 self.raw.push(Raw { start: apply(whole, 0.0, state.rise), end: apply(whole, end.max(0.01), state.rise), size, text: written, look: font.look, hidden: state.hidden });
             }
@@ -376,7 +406,7 @@ impl<'a> Targets<'a> {
                 names.extend(old.iter().map(|(k, v)| (k.clone(), v)));
             }
             if let Some(tree) = catalog.get_deref(b"Names", document).ok().and_then(|n| n.as_dict().ok()?.get_deref(b"Dests", document).ok()?.as_dict().ok()) {
-                collect_names(document, tree, &mut names, 0);
+                collect_names(document, tree, &mut names, &mut HashSet::new(), 0);
             }
         }
         Targets { document, pages: pages.iter().enumerate().map(|(i, p)| (*p, i)).collect(), names }
@@ -411,8 +441,9 @@ impl<'a> Targets<'a> {
     }
 }
 
-fn collect_names<'a>(document: &'a Document, node: &'a Dictionary, names: &mut BTreeMap<Vec<u8>, &'a Object>, depth: usize) {
-    if depth > 20 {
+fn collect_names<'a>(document: &'a Document, node: &'a Dictionary, names: &mut BTreeMap<Vec<u8>, &'a Object>, seen: &mut HashSet<*const Dictionary>, depth: usize) {
+    // Nút trỏ vòng hoặc được nhiều nút cùng trỏ tới chỉ đọc một lần.
+    if depth > 20 || !seen.insert(node) {
         return;
     }
     if let Some(items) = node.get_deref(b"Names", document).ok().and_then(|n| n.as_array().ok()) {
@@ -420,7 +451,7 @@ fn collect_names<'a>(document: &'a Document, node: &'a Dictionary, names: &mut B
     }
     for kid in node.get_deref(b"Kids", document).ok().and_then(|k| k.as_array().ok()).into_iter().flatten() {
         if let Some(kid) = document.dereference(kid).ok().and_then(|(_, k)| k.as_dict().ok()) {
-            collect_names(document, kid, names, depth + 1);
+            collect_names(document, kid, names, seen, depth + 1);
         }
     }
 }

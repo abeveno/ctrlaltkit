@@ -1,10 +1,10 @@
 //! Công cụ bảng tính: Excel, OpenDocument và CSV.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
-use calamine::{Data, Reader};
+use calamine::{Data, Reader, SheetType, Sheets};
 use fc_capture::tr;
 use fc_model::lang::{self, Language};
 use fc_engine::platform::{TemporaryFile, temporary_file};
@@ -144,6 +144,77 @@ fn unused_sheets(file: &Path, used: &str, others: usize) -> String {
     format!("{}: {} \"{used}\", {others} {}", output::name(file), tr("only read the sheet", "chỉ đọc trang"), tr("other sheets left out", "trang khác không dùng tới"))
 }
 
+/// Nhiều ô hơn thế này (tính cả ô trống xen giữa) thì không đủ bộ nhớ để làm.
+const MOST_CELLS: usize = 50_000_000;
+
+fn too_large() -> anyhow::Error {
+    anyhow::anyhow!(tr("This table is too large.", "Bảng này quá lớn."))
+}
+
+fn read_sheet(book: &mut Sheets<std::io::BufReader<std::fs::File>>, name: &str, room: &mut usize) -> Result<Vec<Vec<Cell>>> {
+    let mut cells = Sparse::default();
+    match book {
+        Sheets::Xlsx(book) => {
+            let mut reader = book.worksheet_cells_reader(name)?;
+            while let Some(cell) = reader.next_cell()? {
+                cells.add(cell.get_position(), Cell::from_data(&cell.get_value().clone().into()))?;
+            }
+            cells.rows(room)
+        }
+        Sheets::Xlsb(book) => {
+            let mut reader = book.worksheet_cells_reader(name)?;
+            while let Some(cell) = reader.next_cell()? {
+                cells.add(cell.get_position(), Cell::from_data(&cell.get_value().clone().into()))?;
+            }
+            cells.rows(room)
+        }
+        _ => Ok(book.worksheet_range(name)?.rows().map(|row| row.iter().map(Cell::from_data).collect()).collect()),
+    }
+}
+
+/// Các ô có nội dung của một trang Excel. Một ô ở góc xa không được kéo theo hàng tỷ ô trống.
+#[derive(Default)]
+struct Sparse {
+    cells: Vec<(u32, u32, Cell)>,
+    letters: usize,
+}
+
+impl Sparse {
+    fn add(&mut self, (row, column): (u32, u32), cell: Cell) -> Result<()> {
+        if let Cell::Text(text) = &cell {
+            // Nhiều ô có thể cùng trỏ tới một câu rất dài.
+            self.letters += text.len();
+        }
+        if self.cells.len() >= MOST_CELLS || self.letters > 1 << 30 {
+            return Err(too_large());
+        }
+        if cell != Cell::Empty {
+            self.cells.push((row, column, cell));
+        }
+        Ok(())
+    }
+
+    /// Các hàng có nội dung, kể từ cột đầu tiên có nội dung. Hàng ngắn được bù cho bằng nhau khi còn đủ chỗ.
+    fn rows(self, room: &mut usize) -> Result<Vec<Vec<Cell>>> {
+        let first = self.cells.iter().map(|c| c.1).min().unwrap_or(0);
+        let mut widths: BTreeMap<u32, usize> = BTreeMap::new();
+        for (row, column, _) in &self.cells {
+            let width = widths.entry(*row).or_default();
+            *width = (*width).max((column - first) as usize + 1);
+        }
+        let widest = widths.values().copied().max().unwrap_or(0);
+        if widths.len().saturating_mul(widest) <= *room {
+            widths.values_mut().for_each(|w| *w = widest);
+        }
+        *room = room.checked_sub(widths.values().sum()).ok_or_else(too_large)?;
+        let mut rows: BTreeMap<u32, Vec<Cell>> = widths.into_iter().map(|(row, width)| (row, vec![Cell::Empty; width])).collect();
+        for (row, column, cell) in self.cells {
+            rows.get_mut(&row).expect("hàng đã có")[(column - first) as usize] = cell;
+        }
+        Ok(rows.into_values().collect())
+    }
+}
+
 fn is_csv(path: &Path) -> bool {
     matches!(extension_of(path).as_str(), "csv" | "tsv")
 }
@@ -193,10 +264,16 @@ pub fn read(path: &Path) -> Result<Vec<Sheet>> {
     } else {
         let mut book = calamine::open_workbook_auto(path).with_context(|| format!("{} {}", tr("Cannot read", "Không đọc được"), path.display()))?;
         let mut sheets = Vec::new();
-        for name in book.sheet_names() {
-            // Trang biểu đồ không có ô nào.
-            let Ok(range) = book.worksheet_range(&name) else { continue };
-            sheets.push(Sheet { name, rows: range.rows().map(|row| row.iter().map(Cell::from_data).collect()).collect() });
+        let mut room = MOST_CELLS;
+        for about in book.sheets_metadata().to_vec() {
+            let name = about.name;
+            let rows = read_sheet(&mut book, &name, &mut room).with_context(|| format!("{} {} ({name})", tr("Cannot read", "Không đọc được"), path.display()));
+            // Trang biểu đồ không có ô nào. Trang bảng mà hỏng thì phải báo, không lặng lẽ bỏ qua.
+            let rows = match rows {
+                Err(_) if about.typ != SheetType::WorkSheet => continue,
+                rows => rows?,
+            };
+            sheets.push(Sheet { name, rows });
         }
         sheets
     };
@@ -945,6 +1022,24 @@ mod tests {
         assert_eq!(sheet.rows[1][0].typed(), Cell::Text("007".into()));
         assert_eq!(sheet.rows[2][0].typed(), Cell::Number(12.0));
         assert_eq!(delimiter("a,b\tc\n1\t2\n3\t4\n"), b'\t');
+    }
+
+    /// Một ô ở góc xa nhất từng làm cả trang bị bỏ qua, hoặc đòi hàng chục GB bộ nhớ.
+    #[test]
+    fn a_far_cell_costs_nothing() {
+        let folder = tempfile::tempdir().unwrap();
+        let file = folder.path().join("xa.xlsx");
+        let mut book = Workbook::new();
+        let sheet = book.add_worksheet();
+        sheet.write(0, 0, "đầu").unwrap();
+        sheet.write(1_048_575, 16_383, "cuối").unwrap();
+        book.save(&file).unwrap();
+        let rows = &read(&file).unwrap()[0].rows;
+        assert_eq!((rows.len(), rows[0][0].text(), rows[1][16_383].text()), (2, "đầu".into(), "cuối".into()));
+        // Hàng nào cũng có một ô ở cột cuối thì không thể bù hết.
+        let mut cells = Sparse::default();
+        (0..10_000).for_each(|row| cells.add((row, row % 2 * 16_383), Cell::Bool(true)).unwrap());
+        assert!(cells.rows(&mut 1_000_000).is_err());
     }
 
     #[test]

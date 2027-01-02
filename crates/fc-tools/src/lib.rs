@@ -123,7 +123,7 @@ pub fn run(id: &str, files: &[PathBuf], values: &Values, control: &Control) -> R
     if tool.is_some_and(|t| !t.accepts(&selection)) {
         bail!(tr("This tool does not work with these files.", "Công cụ này không dùng được với các file đã chọn."));
     }
-    let report = match id {
+    let report = output::guarded(|| match id {
         "crop-ratio" | "add-logo" | "compress-image" | "ocr" | "strip-metadata" => picture::run(id, &files, values, control),
         "extract-audio" | "cut-silence" | "vertical" | "loudness" | "thumbnails" | "proxy" | "compress-video" | "telegram-video" | "denoise" => media::run(id, &files, values, control),
         "pdf-merge" | "pdf-split" | "pdf-compress" | "spelling" | "read-aloud" => document::run(id, &files, values, control),
@@ -138,7 +138,7 @@ pub fn run(id: &str, files: &[PathBuf], values: &Values, control: &Control) -> R
         "vocals" => vocals::run(&files, values, control),
         "audiobook" => audiobook::run(&files, values, control),
         _ => bail!("{} \"{id}\"", tr("Unknown tool", "Không có công cụ")),
-    }?;
+    })?;
     control.set_progress(1.0);
     Ok(report)
 }

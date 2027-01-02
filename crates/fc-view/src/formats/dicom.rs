@@ -163,6 +163,12 @@ fn read(data: &[u8]) -> Result<Scan> {
         bail!("DICOM: no picture");
     }
     canvas(scan.columns, scan.rows)?;
+    // Số khung là chữ do file tự ghi; chỉ tin phần có dữ liệu thật.
+    if !(1..=4).contains(&scan.samples) || !(1..=64).contains(&scan.allocated) {
+        bail!("DICOM: {} x {} bits", scan.samples, scan.allocated);
+    }
+    let most = if scan.fragments.is_empty() { scan.pixels.len() / scan.size() } else { scan.fragments.len() - 1 };
+    scan.frames = scan.frames.min(most).max(1);
     if walker.big && scan.allocated == 16 {
         scan.pixels.chunks_exact_mut(2).for_each(|b| b.swap(0, 1));
     }
@@ -170,9 +176,14 @@ fn read(data: &[u8]) -> Result<Scan> {
 }
 
 impl Scan {
+    /// Số byte của một khung chưa nén.
+    fn size(&self) -> usize {
+        self.rows as usize * self.columns as usize * self.samples * self.allocated.div_ceil(8)
+    }
+
     /// Dữ liệu điểm ảnh của một khung, đã giải nén.
     fn frame(&self, index: usize, ffmpeg: Option<&PathBuf>) -> Result<RgbaImage> {
-        let size = self.rows as usize * self.columns as usize * self.samples * self.allocated.div_ceil(8);
+        let size = self.size();
         if self.fragments.is_empty() {
             return self.paint(self.pixels.get(index * size..).context("DICOM")?);
         }
@@ -215,7 +226,8 @@ impl Scan {
         let bytes = Bytes(data);
         let planes = bytes.le32(0)? as usize;
         let (pixels, depth) = (self.rows as usize * self.columns as usize, self.allocated.div_ceil(8));
-        if planes != self.samples * depth {
+        // Kiểu nén này nở ra nhiều nhất 64 lần.
+        if planes != self.samples * depth || size > data.len().saturating_mul(64) {
             bail!("DICOM: RLE");
         }
         let mut plain = vec![0; size];
@@ -329,5 +341,16 @@ mod tests {
         let image = scan.frame(0, None).unwrap();
         assert_eq!(image.pixels().map(|p| p.0[0]).collect::<Vec<_>>(), [0, 127, 255, 0, 255, 191]);
         assert!(scan.frame(1, None).is_ok() && scan.frame(2, None).is_err());
+    }
+
+    #[test]
+    fn the_number_of_frames_is_not_trusted() {
+        let mut file = [vec![0; 128], b"DICM".to_vec(), element(2, 0x10, b"UI", b"1.2.840.10008.1.2.1\0")].concat();
+        for (item, n) in [(2u16, 1u16), (0x10, 2), (0x11, 2), (0x100, 8)] {
+            file.extend(element(0x28, item, b"US", &n.to_le_bytes()));
+        }
+        file.extend(element(0x28, 8, b"IS", b"999999999999"));
+        file.extend(element(0x7fe0, 0x10, b"OW", &[7; 12]));
+        assert_eq!(read(&file).unwrap().frames, 3);
     }
 }

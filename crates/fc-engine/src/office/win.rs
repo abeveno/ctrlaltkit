@@ -4,14 +4,14 @@ use std::path::Path;
 use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, bail};
-use windows::Win32::Foundation::{RPC_E_CALL_REJECTED, RPC_E_SERVERCALL_RETRYLATER};
+use windows::Win32::Foundation::{DISP_E_PARAMNOTFOUND, RPC_E_CALL_REJECTED, RPC_E_SERVERCALL_RETRYLATER};
 use windows::Win32::Globalization::LOCALE_USER_DEFAULT;
 use windows::Win32::System::Com::{
     CLSCTX_LOCAL_SERVER, CLSIDFromProgID, CoCreateInstance, DISPATCH_FLAGS, DISPATCH_METHOD,
     DISPATCH_PROPERTYGET, DISPATCH_PROPERTYPUT, DISPPARAMS, EXCEPINFO, IDispatch,
 };
 use windows::Win32::System::Ole::{DISPID_PROPERTYPUT, GetActiveObject};
-use windows::Win32::System::Variant::VARIANT;
+use windows::Win32::System::Variant::{VARIANT, VARIANT_0, VARIANT_0_0, VARIANT_0_0_0, VT_ERROR};
 use windows::core::{BSTR, GUID, HSTRING, Interface, PCWSTR};
 
 use super::OfficeApp;
@@ -22,15 +22,31 @@ pub fn word_text(input: &Path) -> Result<String> {
     let input = std::path::absolute(input)?;
     let input = input.to_str().context("the path contains invalid characters")?;
     let application = Object::create(OfficeApp::Word)?;
-    let _ = application.put("AutomationSecurity", 3.into());
     let _quit = Quit { application: &application, arguments: vec![0.into()] };
+    block_macros(&application)?;
     application.put("Visible", false.into())?;
     application.put("DisplayAlerts", 0.into())?;
-    let document = application.get("Documents")?.call("Open", vec![input.into(), false.into(), true.into(), false.into()])?.object()?;
+    let document = application.get("Documents")?.call("Open", vec![input.into(), false.into(), true.into(), false.into(), NO_PASSWORD.into()])?.object()?;
     let text = document.get("Content").and_then(|content| Ok(BSTR::try_from(&content.invoke("Text", DISPATCH_PROPERTYGET, vec![])?.0)?.to_string()));
     let _ = document.call("Close", vec![0.into()]);
     // Word ngắt đoạn bằng \r, ngắt dòng bằng \x0b và đánh dấu ô bảng bằng \x07.
     Ok(text?.replace(['\r', '\u{b}', '\u{c}'], "\n").replace('\u{7}', "\t"))
+}
+
+/// Tài liệu có mật khẩu thì Office hỏi trong một cửa sổ không nhìn thấy và treo mãi; đưa sẵn mật khẩu sai thì nó báo lỗi
+/// ngay. Tài liệu không có mật khẩu thì bỏ qua tham số này.
+const NO_PASSWORD: &str = "?";
+
+/// Không chạy macro trong tài liệu. Không tắt được thì thôi không mở.
+fn block_macros(application: &Object) -> Result<()> {
+    // 3 = msoAutomationSecurityForceDisable
+    application.put("AutomationSecurity", 3.into()).context("Office: macros cannot be blocked")
+}
+
+/// Tham số bỏ trống ở giữa danh sách.
+fn missing() -> VARIANT {
+    let value = VARIANT_0_0 { vt: VT_ERROR, Anonymous: VARIANT_0_0_0 { scode: DISP_E_PARAMNOTFOUND.0 }, ..Default::default() };
+    VARIANT { Anonymous: VARIANT_0 { Anonymous: std::mem::ManuallyDrop::new(value) } }
 }
 
 /// Phải gọi trên luồng STA (`ComGuard::apartment`).
@@ -40,18 +56,16 @@ pub fn export_pdf(app: OfficeApp, input: &Path, output: &Path) -> Result<()> {
     let output = output.to_str().context("the path contains invalid characters")?;
 
     let application = Object::create(app)?;
-    // 3 = msoAutomationSecurityForceDisable: không chạy macro trong tài liệu.
-    let _ = application.put("AutomationSecurity", 3.into());
-
     match app {
         OfficeApp::Word => {
             let _quit = Quit { application: &application, arguments: vec![0.into()] };
+            block_macros(&application)?;
             application.put("Visible", false.into())?;
             application.put("DisplayAlerts", 0.into())?;
             let documents = application.get("Documents")?;
-            // Open(FileName, ConfirmConversions, ReadOnly, AddToRecentFiles)
+            // Open(FileName, ConfirmConversions, ReadOnly, AddToRecentFiles, PasswordDocument)
             let document = documents
-                .call("Open", vec![input.into(), false.into(), true.into(), false.into()])?
+                .call("Open", vec![input.into(), false.into(), true.into(), false.into(), NO_PASSWORD.into()])?
                 .object()?;
             // 17 = wdExportFormatPDF
             let result = document.call("ExportAsFixedFormat", vec![output.into(), 17.into()]);
@@ -60,12 +74,13 @@ pub fn export_pdf(app: OfficeApp, input: &Path, output: &Path) -> Result<()> {
         }
         OfficeApp::Excel => {
             let _quit = Quit { application: &application, arguments: vec![] };
+            block_macros(&application)?;
             application.put("Visible", false.into())?;
             application.put("DisplayAlerts", false.into())?;
             let workbooks = application.get("Workbooks")?;
-            // Open(Filename, UpdateLinks, ReadOnly)
+            // Open(Filename, UpdateLinks, ReadOnly, Format, Password)
             let workbook =
-                workbooks.call("Open", vec![input.into(), 0.into(), true.into()])?.object()?;
+                workbooks.call("Open", vec![input.into(), 0.into(), true.into(), missing(), NO_PASSWORD.into()])?.object()?;
             // 0 = xlTypePDF
             let result = workbook.call("ExportAsFixedFormat", vec![0.into(), output.into()]);
             let _ = workbook.call("Close", vec![false.into()]);
@@ -76,6 +91,12 @@ pub fn export_pdf(app: OfficeApp, input: &Path, output: &Path) -> Result<()> {
             let presentations = application.get("Presentations")?;
             let already_open = presentations.get_i32("Count").unwrap_or(1) > 0;
             let _quit = (!already_open).then(|| Quit { application: &application, arguments: vec![] });
+            // PowerPoint của người dùng đang mở thì làm xong phải trả lại mức cũ.
+            let _before = match already_open {
+                true => Some(Security { application: &application, level: application.get_i32("AutomationSecurity")? }),
+                false => None,
+            };
+            block_macros(&application)?;
             // Open(FileName, ReadOnly = msoTrue, Untitled = msoFalse, WithWindow = msoFalse)
             let presentation = presentations
                 .call("Open", vec![input.into(), (-1).into(), 0.into(), 0.into()])?
@@ -160,6 +181,18 @@ struct Quit<'a> {
 impl Drop for Quit<'_> {
     fn drop(&mut self) {
         let _ = self.application.call("Quit", std::mem::take(&mut self.arguments));
+    }
+}
+
+/// Trả lại mức cho phép macro của chương trình.
+struct Security<'a> {
+    application: &'a Object,
+    level: i32,
+}
+
+impl Drop for Security<'_> {
+    fn drop(&mut self) {
+        let _ = self.application.put("AutomationSecurity", self.level.into());
     }
 }
 
@@ -265,5 +298,25 @@ impl Object {
             }
         }
         bail!("Microsoft Office is busy and not responding")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Cần Office: `cargo test -p fc-engine office -- --ignored`.
+    #[test]
+    #[ignore]
+    fn plain_documents_still_open() {
+        let _com = crate::platform::ComGuard::apartment();
+        let folder = tempfile::tempdir().unwrap();
+        for (app, name, text) in [(OfficeApp::Word, "a.rtf", r"{\rtf1\ansi Xin ch\u224?o}"), (OfficeApp::Excel, "b.csv", "a,b\n1,2\n")] {
+            let (input, output) = (folder.path().join(name), folder.path().join(format!("{name}.pdf")));
+            std::fs::write(&input, text).unwrap();
+            export_pdf(app, &input, &output).unwrap();
+            assert!(std::fs::read(&output).unwrap().starts_with(b"%PDF"), "{name}");
+        }
+        assert_eq!(word_text(&folder.path().join("a.rtf")).unwrap().trim(), "Xin chào");
     }
 }

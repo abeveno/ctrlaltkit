@@ -2227,6 +2227,7 @@ dependencies = [
  "fast_image_resize",
  "fc-book",
  "fc-model",
+ "flate2",
  "hayro",
  "image",
  "jpeg-encoder",

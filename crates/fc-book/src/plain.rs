@@ -367,11 +367,18 @@ fn markdown_blocks(lines: &[&str], html: &mut String, depth: usize) {
 
 /// Chữ đậm, nghiêng, mã, liên kết và ảnh trong một đoạn.
 fn inline(text: &str) -> String {
+    inline_at(text, 0)
+}
+
+/// `depth` là số liên kết đang bao quanh: liên kết trong nhãn của liên kết, lồng mãi, làm tràn ngăn xếp.
+fn inline_at(text: &str, depth: usize) -> String {
     let mut html = String::new();
     // Ký hiệu nhấn mạnh đang mở và vị trí thẻ của nó trong `html`.
     let mut open: Vec<(&str, usize)> = Vec::new();
     let mut rest = text;
     let mut previous = ' ';
+    // Đoạn toàn dấu `[` không đóng: thôi tìm liên kết, không thì mỗi dấu lại dò thêm hàng nghìn chữ.
+    let mut misses = 0;
     while let Some(c) = rest.chars().next() {
         let after = &rest[c.len_utf8()..];
         match c {
@@ -390,11 +397,11 @@ fn inline(text: &str) -> String {
                     continue;
                 }
             }
-            '!' | '[' => {
+            '!' | '[' if misses < 5000 => {
                 let is_image = c == '!';
                 let body = if is_image { after.strip_prefix('[') } else { Some(after) };
                 if let Some((label, address, length)) = body.and_then(link) {
-                    let label_html = if is_image { escape(label) } else { inline(label) };
+                    let label_html = if is_image || depth >= 4 { escape(label) } else { inline_at(label, depth + 1) };
                     if is_image {
                         html.push_str(&format!("<img src=\"{}\" alt=\"{label_html}\">", escape(address)));
                     } else {
@@ -404,6 +411,7 @@ fn inline(text: &str) -> String {
                     previous = ')';
                     continue;
                 }
+                misses += usize::from(body.is_some());
             }
             '<' => {
                 let end = after.find('>');
@@ -486,6 +494,8 @@ fn inline(text: &str) -> String {
 
 /// `chữ](địa-chỉ "tựa")`, trả về cả độ dài đã đọc.
 fn link(text: &str) -> Option<(&str, &str, usize)> {
+    // Nhãn và địa chỉ dài quá thì thôi: một triệu dấu `[` mà dấu nào cũng dò tới cuối thì không bao giờ xong.
+    let text = &text[..text.char_indices().nth(8000).map_or(text.len(), |(position, _)| position)];
     let mut depth = 0;
     let end = text.char_indices().find_map(|(position, c)| match c {
         '[' => {
@@ -522,6 +532,13 @@ fn link(text: &str) -> Option<(&str, &str, usize)> {
 mod tests {
     use super::*;
     use crate::markup::to_xhtml;
+
+    #[test]
+    fn nested_links_do_not_overflow() {
+        assert_eq!(inline("[a [b](c)](d)"), "<a href=\"d\">a <a href=\"c\">b</a></a>");
+        assert!(!inline(&format!("{}x{}", "[".repeat(3000), "](a)".repeat(3000))).is_empty());
+        assert!(!inline(&"[".repeat(300_000)).is_empty());
+    }
 
     fn html_of(book: &Book) -> Vec<String> {
         book.chapters.iter().map(|c| to_xhtml(&c.body.children)).collect()

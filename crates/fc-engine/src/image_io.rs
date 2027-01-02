@@ -141,25 +141,83 @@ fn read_picture<R: std::io::BufRead + std::io::Seek>(mut reader: ImageReader<R>)
 }
 
 fn decode_svg(path: &Path, scale: f32) -> Result<Picture> {
-    use resvg::usvg;
+    let (data, options) = open_svg(path)?;
+    draw_svg(&data, &options, scale)
+}
 
-    let data = std::fs::read(path)?;
-    let mut options = usvg::Options {
-        resources_dir: path.parent().map(Path::to_owned),
-        ..Default::default()
-    };
-    // Nạp font hệ thống khá chậm nên chỉ làm khi cần; .svgz nén luôn được coi là cần.
-    if data.starts_with(&[0x1f, 0x8b]) || data.windows(5).any(|w| w == b"<text") {
+/// SVG đã giải nén và cách đọc nó: chỉ thấy được ảnh nằm trong chính file hoặc trong thư mục của file.
+pub fn open_svg(path: &Path) -> Result<(Vec<u8>, resvg::usvg::Options<'static>)> {
+    let data = plain_svg(std::fs::read(path)?)?;
+    let mut options = svg_options(path.parent());
+    // Nạp font hệ thống khá chậm nên chỉ làm khi cần.
+    if data.windows(5).any(|w| w == b"<text") {
         options.fontdb_mut().load_system_fonts();
     }
-    draw_svg(&data, &options, scale)
+    Ok((data, options))
+}
+
+/// Chữ SVG dài hơn mức này là file nén cố ý phá, không phải hình vẽ.
+const LARGEST_SVG: u64 = 256 << 20;
+
+/// Giải nén `.svgz`; `usvg` tự làm được nhưng không giới hạn, file vài MB nở ra hết bộ nhớ.
+fn plain_svg(data: Vec<u8>) -> Result<Vec<u8>> {
+    use std::io::Read;
+    if !data.starts_with(&[0x1f, 0x8b]) {
+        return Ok(data);
+    }
+    let mut plain = Vec::new();
+    flate2::read::GzDecoder::new(&data[..]).take(LARGEST_SVG + 1).read_to_end(&mut plain)?;
+    if plain.len() as u64 > LARGEST_SVG {
+        bail!("SVG image is too large");
+    }
+    Ok(plain)
+}
+
+/// Mặc định `usvg` mở bất cứ đường dẫn nào ghi trong `<image>`. SVG của người lạ trỏ tới `\\máy\thư mục` là đủ để
+/// Windows gửi mật khẩu đã băm của người dùng đi, nên chỉ nhận ảnh nằm trong `folder`.
+pub fn svg_options(folder: Option<&Path>) -> resvg::usvg::Options<'static> {
+    use resvg::usvg::{ImageHrefResolver, Options};
+    use std::sync::Arc;
+
+    let folder = folder.map(|f| if f.as_os_str().is_empty() { Path::new(".").to_owned() } else { f.to_owned() });
+    let embedded = ImageHrefResolver::default_data_resolver();
+    let beside = ImageHrefResolver::default_data_resolver();
+    Options {
+        image_href_resolver: ImageHrefResolver {
+            // Ảnh SVG nhúng bên trong cũng có thể là file nén.
+            resolve_data: Box::new(move |mime, data, options| {
+                let data = if data.starts_with(&[0x1f, 0x8b]) { Arc::new(plain_svg(data.to_vec()).ok()?) } else { data };
+                embedded(mime, data, options)
+            }),
+            resolve_string: Box::new(move |link, options| {
+                let data = plain_svg(read_beside(folder.as_deref()?, link)?).ok()?;
+                // "text/plain" là để tự đoán loại ảnh theo nội dung.
+                beside("text/plain", Arc::new(data), options)
+            }),
+        },
+        ..Default::default()
+    }
+}
+
+/// Đọc file ảnh mà SVG nhắc tới, chỉ khi nó nằm trong `folder`. Đường dẫn lạ bị loại trước khi chạm tới ổ đĩa.
+fn read_beside(folder: &Path, link: &str) -> Option<Vec<u8>> {
+    use std::path::Component;
+    if link.contains(':') || !Path::new(link).components().all(|c| matches!(c, Component::Normal(_) | Component::CurDir)) {
+        return None;
+    }
+    let (folder, file) = (folder.canonicalize().ok()?, folder.join(link).canonicalize().ok()?);
+    let size = file.metadata().ok().filter(|m| m.is_file())?.len();
+    (file.starts_with(&folder) && size <= LARGEST_SVG).then(|| std::fs::read(&file).ok()).flatten()
 }
 
 /// Vẽ ảnh SVG đã nằm trong bộ nhớ.
 pub fn draw_svg(data: &[u8], options: &resvg::usvg::Options, scale: f32) -> Result<Picture> {
     use resvg::{tiny_skia, usvg};
 
-    let tree = usvg::Tree::from_data(data, options)?;
+    let tree = match data.starts_with(&[0x1f, 0x8b]) {
+        true => usvg::Tree::from_data(&plain_svg(data.to_vec())?, options)?,
+        false => usvg::Tree::from_data(data, options)?,
+    };
     let scale = if scale > 0.0 { scale } else { 1.0 };
     let width = (tree.size().width() * scale).round().max(1.0);
     let height = (tree.size().height() * scale).round().max(1.0);
@@ -640,6 +698,43 @@ mod tests {
             Rgba([(x * 255 / width) as u8, (y * 255 / height) as u8, 90, 255])
         })
         .into()
+    }
+
+    #[test]
+    fn svg_only_sees_pictures_in_its_own_folder() {
+        let folder = tempfile::tempdir().unwrap();
+        let inside = folder.path().join("hình");
+        std::fs::create_dir_all(inside.join("con")).unwrap();
+        let red = RgbaImage::from_pixel(4, 4, Rgba([255, 0, 0, 255]));
+        for path in [folder.path().join("ngoài.png"), inside.join("a.png"), inside.join("con/b.png")] {
+            red.save(path).unwrap();
+        }
+        let seen = |link: &str| {
+            let svg = inside.join("x.svg");
+            std::fs::write(&svg, format!(r#"<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><image width="4" height="4" href="{link}"/></svg>"#)).unwrap();
+            decode(&svg, 1.0, None).unwrap().0.image.get_pixel(1, 1).0[3] > 0
+        };
+        assert!(seen("a.png") && seen("./con/b.png"));
+        let absolute = folder.path().join("ngoài.png").display().to_string();
+        for link in ["../ngoài.png", &absolute, &format!("file:///{absolute}"), &absolute.replace('\\', "/")] {
+            assert!(!seen(link), "{link}");
+        }
+        // Không được chạm tới máy khác: bị loại ngay từ cách viết.
+        for link in [r"\\may-la\thu-muc\x.png", "//may-la/thu-muc/x.png", r"\\?\UNC\may-la\x.png", r"\\.\pipe\x", "con/../../ngoài.png"] {
+            assert_eq!(read_beside(&inside, link), None, "{link}");
+        }
+    }
+
+    #[test]
+    fn packed_svg_cannot_grow_without_end() {
+        let pack = |data: &[u8]| {
+            let mut writer = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
+            writer.write_all(data).unwrap();
+            writer.finish().unwrap()
+        };
+        let small = pack(br#"<svg xmlns="http://www.w3.org/2000/svg" width="8" height="6"/>"#);
+        assert_eq!(draw_svg(&small, &svg_options(None), 1.0).unwrap().image.dimensions(), (8, 6));
+        assert!(plain_svg(pack(&vec![b' '; LARGEST_SVG as usize + 1])).is_err());
     }
 
     #[test]

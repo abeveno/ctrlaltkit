@@ -144,3 +144,31 @@ fn scans_are_reported() {
     maker.page(&[]);
     assert_eq!(maker.read().unwrap_err().downcast_ref(), Some(&BookError::NoText));
 }
+
+#[test]
+fn forms_calling_each_other_end() {
+    let mut maker = Maker::new();
+    let page = maker.page(&[(100.0, 700.0, 10.0, "Some words on the page.")]);
+    let forms: Vec<ObjectId> = (0..11).map(|_| maker.document.new_object_id()).collect();
+    for (index, id) in forms.iter().enumerate() {
+        // Khối cuối gọi lại khối đầu.
+        let next = forms[(index + 1) % forms.len()];
+        let stream = Stream::new(dictionary! { "Subtype" => "Form", "Resources" => dictionary! { "XObject" => dictionary! { "N" => next } } }, b"/N Do ".repeat(20));
+        maker.document.objects.insert(*id, stream.into());
+    }
+    let resources = maker.document.get_dictionary_mut(page).unwrap().get_mut(b"Resources").unwrap().as_dict_mut().unwrap();
+    resources.set("XObject", dictionary! { "N" => forms[0] });
+    let content = maker.document.get_dictionary(page).unwrap().get(b"Contents").unwrap().as_reference().unwrap();
+    maker.document.get_object_mut(content).unwrap().as_stream_mut().unwrap().content.extend(b" /N Do");
+    let started = std::time::Instant::now();
+    assert!(html(&maker.read().unwrap()).contains("Some words"));
+    assert!(started.elapsed().as_secs() < 60);
+}
+
+#[test]
+fn a_palette_of_itself_is_refused() {
+    let mut document = Document::with_version("1.5");
+    let id = document.new_object_id();
+    document.objects.insert(id, Object::Array(vec!["Indexed".into(), id.into(), 1.into(), Object::string_literal("ab")]));
+    assert!(color_space(&document, document.get_object(id).unwrap()).is_none());
+}

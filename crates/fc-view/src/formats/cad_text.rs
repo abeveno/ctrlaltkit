@@ -204,7 +204,7 @@ pub fn hpgl(data: &[u8]) -> Result<Opened> {
         write!(svg, r#"<text x="{x:.2}" y="{y:.2}" font-family="Arial" font-size="{}" fill="{}">{text}</text>"#, size * 1.35, PENS[pen.saturating_sub(1) % PENS.len()])?;
     }
     svg.push_str("</svg>");
-    let mut options = resvg::usvg::Options::default();
+    let mut options = fc_engine::image_io::svg_options(None);
     if !plotter.labels.is_empty() {
         options.fontdb_mut().load_system_fonts();
     }

@@ -193,6 +193,8 @@ fn compress(file: &Path, values: &Values, control: &Control) -> Result<Report> {
     Ok(Report { files: vec![path], notes: vec![note], ..Report::default() })
 }
 
+const LARGEST_PICTURE: u64 = 512 << 20;
+
 /// Nén lại ảnh trong DOCX, PPTX. Tên và loại ảnh giữ nguyên nên tài liệu không phải sửa gì khác.
 fn compress_archive(input: &Path, target: &Path, limit: u32, quality: u8, control: &Control) -> Result<()> {
     let mut source = zip::ZipArchive::new(std::io::BufReader::new(std::fs::File::open(input)?))?;
@@ -206,9 +208,17 @@ fn compress_archive(input: &Path, target: &Path, limit: u32, quality: u8, contro
             continue;
         }
         let name = entry.name()?.into_owned();
+        if !name.contains("/media/") {
+            writer.start_file(name, options)?;
+            std::io::copy(&mut entry, &mut writer)?;
+            continue;
+        }
         let mut bytes = Vec::new();
-        entry.read_to_end(&mut bytes)?;
-        if name.contains("/media/") && bytes.len() > 20_000 {
+        // Ảnh lớn hơn thế này là file được làm ra để chiếm hết bộ nhớ.
+        if (&mut entry).take(LARGEST_PICTURE + 1).read_to_end(&mut bytes)? as u64 > LARGEST_PICTURE {
+            bail!(tr("The file is damaged.", "File bị hỏng."));
+        }
+        if bytes.len() > 20_000 {
             if let Some(smaller) = shrink_picture(&bytes, limit, quality) {
                 bytes = smaller;
             }

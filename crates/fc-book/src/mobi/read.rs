@@ -92,7 +92,12 @@ impl<'a> Header<'a> {
         };
         let packed = u16_at(self.data, 0) == 2;
         let mut text = Vec::new();
+        // Phần dài hơn độ dài khai trong phần đầu đằng nào cũng bị cắt.
+        let length = (u32_at(self.data, 4) as usize).min(LARGEST);
         for number in 1..=count {
+            if text.len() >= length {
+                break;
+            }
             let record = database.get(self.base + number);
             let record = &record[..record.len() - trailing(record, flags)];
             match &mut huffman {
@@ -101,13 +106,16 @@ impl<'a> Header<'a> {
                 None => text.extend_from_slice(record),
             }
         }
-        text.truncate(u32_at(self.data, 4) as usize);
+        text.truncate(length);
         if text.is_empty() {
             return Err(damaged("no text"));
         }
         Ok(text)
     }
 }
+
+/// Chữ của cuốn sách dài nhất cũng chỉ vài chục MB.
+const LARGEST: usize = 256 << 20;
 
 /// Độ dài phần phụ ở cuối mỗi bản ghi chữ.
 fn trailing(record: &[u8], flags: u32) -> usize {
@@ -388,7 +396,7 @@ fn read_new(database: &Database, header: &Header, resources: &[&[u8]]) -> Result
     if table != NONE {
         let record = database.get(header.base + table as usize);
         if record.starts_with(b"FDST") {
-            for index in 0..u32_at(record, 8) as usize {
+            for index in 0..(u32_at(record, 8) as usize).min(record.len() / 8) {
                 let (start, end) = (u32_at(record, 12 + 8 * index) as usize, u32_at(record, 16 + 8 * index) as usize);
                 flows.push(raw.get(start..end.min(raw.len())).unwrap_or_default());
             }
@@ -403,6 +411,7 @@ fn read_new(database: &Database, header: &Header, resources: &[&[u8]]) -> Result
 
     let inserts: Vec<usize> = fragments.entries.iter().map(|e| e.name.trim().parse().unwrap_or(0)).collect();
     let mut parts: Vec<Part> = Vec::new();
+    let mut total = 0;
     let mut fragment = 0;
     for skeleton in &skeletons.entries {
         let count = skeleton.get(1, 0).unwrap_or(0) as usize;
@@ -417,6 +426,11 @@ fn read_new(database: &Database, header: &Header, resources: &[&[u8]]) -> Result
             text.splice(place..place, piece.iter().copied());
             end += size;
             fragment += 1;
+        }
+        // Các khung không chồng lên nhau, nên cộng lại không thể dài hơn cả sách.
+        total += text.len();
+        if total > html.len() * 2 {
+            return Err(damaged("skeleton"));
         }
         parts.push(Part { start, text });
     }

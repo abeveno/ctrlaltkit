@@ -3,8 +3,10 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, PoisonError};
+use std::time::Duration;
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, anyhow, bail};
+use fc_capture::tr;
 use fc_engine::platform;
 
 use crate::Control;
@@ -79,14 +81,30 @@ impl Draft {
             let _ = platform::copy_timestamps(&metadata, &self.temporary);
         }
         platform::recycle(source)?;
-        std::fs::rename(&self.temporary, source).with_context(|| format!("cannot write {}", source.display()))?;
-        Ok(source.to_owned())
+        self.take_place(source)
+    }
+
+    fn take_place(mut self, source: &Path) -> Result<PathBuf> {
+        // Chương trình diệt virus hay chương trình đồng bộ có thể giữ file trong chốc lát.
+        for _ in 0..20 {
+            if std::fs::rename(&self.temporary, source).is_ok() {
+                return Ok(source.to_owned());
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        // Bản cũ đã vào Thùng rác, nên không được xoá luôn bản mới: để nó lại với một tên nhìn thấy được.
+        let place = beside(source, "_new", &source.extension().map_or_else(String::new, |e| e.to_string_lossy().into_owned()));
+        let left = if std::fs::rename(&self.temporary, &place).is_ok() { place } else { std::mem::take(&mut self.temporary) };
+        bail!("{} {}. {} {}", tr("Cannot write", "Không ghi được"), source.display(), tr("The new file is here:", "File mới nằm ở đây:"), left.display())
     }
 }
 
 impl Drop for Draft {
     fn drop(&mut self) {
-        let _ = std::fs::remove_file(&self.temporary);
+        // Trống khi file được để lại cho người dùng.
+        if !self.temporary.as_os_str().is_empty() {
+            let _ = std::fs::remove_file(&self.temporary);
+        }
     }
 }
 
@@ -105,6 +123,11 @@ pub fn readable_size(bytes: u64) -> String {
     format!("{value:.digits$} {}", ["B", "KB", "MB", "GB", "TB"][unit])
 }
 
+/// Thư viện đọc file có thể dừng giữa chừng vì file hỏng; coi đó là một lỗi bình thường.
+pub fn guarded<R>(work: impl FnOnce() -> Result<R>) -> Result<R> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(work)).unwrap_or_else(|_| Err(anyhow!(tr("The file is damaged.", "File bị hỏng."))))
+}
+
 /// Làm từng mục trên nhiều luồng, trả kết quả theo đúng thứ tự ban đầu. Mục hỏng không làm dừng các mục khác.
 pub fn each<T: Sync, R: Send>(items: &[T], control: &Control, work: impl Fn(&T) -> Result<R> + Sync) -> Result<Vec<Result<R>>> {
     let threads = std::thread::available_parallelism().map_or(2, usize::from).div_ceil(2).min(items.len()).max(1);
@@ -117,7 +140,7 @@ pub fn each<T: Sync, R: Send>(items: &[T], control: &Control, work: impl Fn(&T) 
                 loop {
                     let index = next.fetch_add(1, Ordering::Relaxed);
                     let (Some(item), false) = (items.get(index), control.is_canceled()) else { break };
-                    let result = work(item);
+                    let result = guarded(|| work(item));
                     results.lock().unwrap_or_else(PoisonError::into_inner).push((index, result));
                     control.set_progress((done.fetch_add(1, Ordering::Relaxed) + 1) as f64 / items.len() as f64);
                 }
@@ -160,9 +183,26 @@ mod tests {
         assert_eq!(std::fs::read_dir(folder.path()).unwrap().count(), 3);
     }
 
+    /// Chỗ của file cũ bị chiếm sau khi nó vào Thùng rác: kết quả vẫn còn, và người dùng biết nó ở đâu.
+    #[test]
+    fn a_replacement_is_never_lost() {
+        let folder = tempfile::tempdir().unwrap();
+        // Không có file nguồn thì `recycle` có thể báo lỗi, nên thử thẳng phần để lại.
+        let source = folder.path().join("a.txt");
+        std::fs::create_dir(&source).unwrap();
+        std::fs::write(source.join("b"), "").unwrap();
+        let draft = Draft::new(source.clone());
+        std::fs::write(&draft.temporary, "mới").unwrap();
+        let error = draft.take_place(&source).unwrap_err();
+        assert!(error.to_string().contains("a_new.txt"), "{error}");
+        assert_eq!(std::fs::read_to_string(folder.path().join("a_new.txt")).unwrap(), "mới");
+    }
+
     #[test]
     fn order_is_kept() {
         let items: Vec<u32> = (0..50).collect();
+        let stopped = each(&items, &Control::default(), |i| if *i == 7 { panic!("file hỏng") } else { Ok(*i) }).unwrap();
+        assert_eq!((stopped.len(), stopped.iter().filter(|r| r.is_err()).count()), (50, 1));
         let results = each(&items, &Control::default(), |i| if i % 7 == 3 { anyhow::bail!("x") } else { Ok(i * 2) }).unwrap();
         assert_eq!(results.len(), 50);
         assert_eq!(*results[20].as_ref().unwrap(), 40);

@@ -131,6 +131,9 @@ const KNOWN: &[&str] = &[
     "tp", "hcm", "ubnd", "tphcm", "vnđ", "vnd", "vn", "kpi", "ceo", "seo", "mv", "vs", "gmail", "google", "internet", "đăk", "đắk", "lắk", "kôn", "pleiku", "quoắt", "ko", "karaoke", "pin", "gas", "ga", "xe",
 ];
 
+/// Số byte của từ dài nhất được xét.
+const LONGEST: usize = 100;
+
 fn untone(c: char) -> (char, usize) {
     for vowels in TONES {
         if let Some(tone) = vowels.chars().position(|v| v == c) {
@@ -413,7 +416,8 @@ pub fn check(text: &str) -> Result<Vec<Mistake>> {
             }
             previous = Some((at + word.len(), word));
             let lower = word.to_lowercase();
-            if word.chars().count() < 2 || word.chars().any(|c| c.is_ascii_digit()) || KNOWN.contains(&lower.as_str()) {
+            // Chuỗi dài hơn hẳn mọi từ thật là mã hoặc dữ liệu; gợi ý cho nó thì mất hàng giờ.
+            if word.chars().count() < 2 || word.len() > LONGEST || word.chars().any(|c| c.is_ascii_digit()) || KNOWN.contains(&lower.as_str()) {
                 continue;
             }
             let marked = lower.chars().any(is_marked);
@@ -514,6 +518,12 @@ mod tests {
         assert_eq!(suggest("nghành")[0], "ngành");
         assert!(suggest("nguời").contains(&"người".to_owned()), "{:?}", suggest("nguời"));
         assert!(suggest("hoăc").contains(&"hoặc".to_owned()) || suggest("hoăc").contains(&"hoắc".to_owned()));
+    }
+
+    #[test]
+    fn data_is_not_spelled() {
+        let _com = fc_engine::platform::ComGuard::multithreaded();
+        assert!(check(&format!("Dữ liệu của tôi: {}ế", "ab".repeat(100_000))).unwrap().is_empty());
     }
 
     #[test]

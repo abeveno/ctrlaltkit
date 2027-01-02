@@ -14,11 +14,14 @@ use crate::{BookError, css, damaged};
 
 /// Một file trong sách lớn hơn mức này thì coi là file hỏng cố ý.
 const LARGEST: u64 = 512 << 20;
+/// Mọi lần đọc cộng lại: nhiều mục nhỏ cùng nở to, hay một mục được nhắc lại nhiều lần, cũng làm đầy bộ nhớ.
+const MOST: u64 = 4 << 30;
 
 pub struct Package {
     archive: zip::ZipArchive<Cursor<Vec<u8>>>,
     /// Tên viết thường, để tìm được cả khi sách ghi sai hoa thường.
     names: HashMap<String, usize>,
+    room: u64,
 }
 
 impl Package {
@@ -30,7 +33,7 @@ impl Package {
                 names.entry(file.name().unwrap_or_default().replace('\\', "/").trim_start_matches('/').to_lowercase()).or_insert(index);
             }
         }
-        Ok(Package { archive, names })
+        Ok(Package { archive, names, room: MOST })
     }
 
     pub fn names(&self) -> impl Iterator<Item = &str> {
@@ -40,8 +43,10 @@ impl Package {
     pub fn bytes(&mut self, path: &str) -> Option<Vec<u8>> {
         let index = *self.names.get(&path.to_lowercase())?;
         let mut data = Vec::new();
-        self.archive.by_index(index).ok()?.take(LARGEST).read_to_end(&mut data).ok()?;
-        Some(data)
+        let limit = LARGEST.min(self.room);
+        self.archive.by_index(index).ok()?.take(limit + 1).read_to_end(&mut data).ok()?;
+        self.room = self.room.saturating_sub(data.len() as u64);
+        (data.len() as u64 <= limit).then_some(data)
     }
 
     pub fn text(&mut self, path: &str) -> Option<String> {
@@ -586,6 +591,13 @@ pub mod tests {
         assert_eq!(book.chapters.len(), 2);
         assert_eq!(find(&book.chapters[0].body.children, "a").unwrap().get("href"), Some("book:1#q"));
         assert_eq!(book.toc[1], Entry { level: 1, title: "II".into(), chapter: 1, anchor: Some("q".into()) });
+    }
+
+    #[test]
+    fn reading_has_a_total_limit() {
+        let mut package = Package::open(package(&[("a.txt", "0123456789")])).unwrap();
+        package.room = 25;
+        assert_eq!([(); 3].map(|_| package.bytes("A.txt").map(|d| d.len())), [Some(10), Some(10), None]);
     }
 
     #[test]

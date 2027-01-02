@@ -149,6 +149,18 @@ const KEPT: &[&str] = &[
 ];
 /// Thẻ bỏ cùng toàn bộ nội dung.
 const DROPPED: &[&str] = &["script", "style", "head", "title", "iframe", "object", "embed", "applet", "audio", "video", "canvas", "template", "noscript", "input", "select", "button", "textarea", "link", "meta", "base"];
+/// Phần tử SVG và MathML được giữ. Không có `foreignObject`, `animate`, `set`: chúng đưa HTML vào hoặc đổi địa chỉ sau khi đã kiểm tra.
+const DRAWN: &[&str] = &[
+    "svg", "g", "defs", "symbol", "use", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "text", "tspan", "textpath", "image", "img", "a", "desc", "switch", "lineargradient", "radialgradient",
+    "stop", "clippath", "mask", "pattern", "marker", "filter", "fegaussianblur", "feoffset", "feblend", "fecolormatrix", "fecomponenttransfer", "fefunca", "fefuncb", "fefuncg", "fefuncr", "fecomposite", "feconvolvematrix",
+    "fediffuselighting", "fedisplacementmap", "fedistantlight", "fedropshadow", "feflood", "femerge", "femergenode", "femorphology", "fepointlight", "fespecularlighting", "fespotlight", "fetile", "feturbulence",
+    "math", "mrow", "mi", "mn", "mo", "mtext", "ms", "mspace", "mfrac", "msqrt", "mroot", "mstyle", "merror", "mpadded", "mphantom", "mfenced", "menclose", "msub", "msup", "msubsup", "munder", "mover", "munderover",
+    "mmultiscripts", "mprescripts", "none", "mtable", "mtr", "mlabeledtr", "mtd", "maligngroup", "malignmark", "semantics", "annotation", "mstack", "mlongdiv", "msrow", "msline", "mscarries", "mscarry", "msgroup",
+];
+/// Trong hình vẽ, những thẻ này bỏ cùng nội dung.
+const DROPPED_DRAWN: &[&str] = &["metadata", "annotation-xml", "set", "animate", "animatemotion", "animatetransform", "animatecolor", "discard", "handler", "listener"];
+/// Thuộc tính tải file mà hình vẽ không cần.
+const LOADING: &[&str] = &["srcset", "imagesrcset", "altimg", "background", "poster", "base", "cite", "longdesc", "ping", "action", "formaction", "data", "definitionurl"];
 const ATTRIBUTES: &[&str] = &["id", "class", "style", "href", "src", "alt", "title", "lang", "dir", "colspan", "rowspan", "width", "height", "align", "valign", "start", "value", "reversed", "span", "border", "cellpadding", "cellspacing"];
 
 fn clean(nodes: Vec<Node>, vector: bool, resources: usize, chapters: usize) -> Vec<Node> {
@@ -166,12 +178,13 @@ fn clean(nodes: Vec<Node>, vector: bool, resources: usize, chapters: usize) -> V
             Some(("svg" | "m" | "mml" | "html" | "xhtml" | "h", name)) => name.to_owned(),
             _ => element.name.clone(),
         };
-        if DROPPED.contains(&name.as_str()) {
+        let lower = name.to_ascii_lowercase();
+        if DROPPED.contains(&lower.as_str()) || vector && DROPPED_DRAWN.contains(&lower.as_str()) {
             continue;
         }
         let vector = vector || name == "svg" || name == "math";
         let children = clean(std::mem::take(&mut element.children), vector, resources, chapters);
-        if !vector && !KEPT.contains(&name.as_str()) {
+        if !vector && !KEPT.contains(&name.as_str()) || vector && !DRAWN.contains(&lower.as_str()) {
             cleaned.extend(children);
             continue;
         }
@@ -185,7 +198,7 @@ fn clean(nodes: Vec<Node>, vector: bool, resources: usize, chapters: usize) -> V
         }
         element.attributes.retain(|(name, _)| {
             let name = name.as_str();
-            if vector { !name.starts_with("on") && !name.starts_with("xmlns") && (!name.contains(':') || name.ends_with(":href")) } else { ATTRIBUTES.contains(&name) || matches!(name, "xml:lang" | "epub:type") }
+            if vector { is_drawn_attribute(name) } else { ATTRIBUTES.contains(&name) || matches!(name, "xml:lang" | "epub:type") }
         });
         if let Some(id) = element.remove("id") {
             let id = valid_id(&id);
@@ -193,16 +206,16 @@ fn clean(nodes: Vec<Node>, vector: bool, resources: usize, chapters: usize) -> V
                 element.set("id", id);
             }
         }
-        if let Some(style) = element.get("style") {
-            // Kiểu chữ trong thuộc tính không được kéo file ngoài vào.
-            if style.contains("url(") && !style.contains("res:") || style.contains("expression(") {
-                element.remove("style");
+        // Kiểu chữ trong thuộc tính không được kéo file ngoài vào; `fill`, `mask`… của hình vẽ cũng đọc như CSS.
+        for (name, value) in &mut element.attributes {
+            if name == "style" || vector && value.contains(['(', '\\']) && !matches!(name.as_str(), "id" | "class" | "href" | "xlink:href" | "src" | "alt" | "alttext") {
+                *value = css::clean(value, resources);
             }
         }
         for name in ["href", "xlink:href", "src"] {
             let Some(link) = element.get(name) else { continue };
             let fine = parse_internal(link).is_some_and(|(c, _)| c < chapters && name == "href")
-                || parse_resource(link).is_some_and(|r| r < resources)
+                || parse_resource(link).is_some_and(|r| r < resources) && matches!(element.name.as_str(), "img" | "image" | "a")
                 || name == "href" && element.name == "a" && is_external(link)
                 || vector && link.starts_with('#');
             if !fine {
@@ -225,6 +238,14 @@ fn clean(nodes: Vec<Node>, vector: bool, resources: usize, chapters: usize) -> V
         cleaned.push(Node::Element(element));
     }
     cleaned
+}
+
+fn is_drawn_attribute(name: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    let plain = name.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'));
+    // Viết `HREF` thì phần kiểm tra địa chỉ ở dưới không thấy, mà trình duyệt vẫn hiểu.
+    let disguised = name != lower && matches!(lower.as_str(), "href" | "src" | "style" | "id" | "class");
+    name == "xlink:href" || plain && !disguised && !lower.starts_with("on") && !lower.starts_with("xmlns") && !LOADING.contains(&lower.as_str())
 }
 
 /// Thẻ và thuộc tính của HTML đời cũ thành CSS, để XHTML ghi ra đúng chuẩn.
@@ -753,11 +774,32 @@ mod tests {
             ..Default::default()
         };
         book.finish("Ten_sach");
-        assert_eq!(bodies(&book.chapters), ["<h2 id=\"toc_1\">Một</h2><p>j<a href=\"book:1\">z</a>9o[ảnh]</p>", "<h2 id=\"_1_x\">Hai</h2><p>x</p><p>y</p>"]);
+        assert_eq!(bodies(&book.chapters), ["<h2 id=\"toc_1\">Một</h2><p>j<a href=\"book:1\">z</a>9o[ảnh]</p>", "<h2 id=\"_1_x\">Hai</h2><p>x</p><p style=\"background:url()\">y</p>"]);
         assert_eq!(book.meta.title, "Ten sach");
         let old = clean(parse_html("<center><font size=3>a</font><p align=right width=5>b</p><img src=res:0 width=20.5 align=left></center>"), false, 1, 0);
         assert_eq!(to_xhtml(&old), "<div style=\"text-align:center\"><span>a</span><p style=\"text-align:right\">b</p><img src=\"res:0\" style=\"float:left\" width=\"20\"/></div>");
         assert_eq!(book.toc[1], Entry { level: 0, title: "Hai".into(), chapter: 1, anchor: Some("_1_x".into()) });
+    }
+
+    #[test]
+    fn drawings_cannot_reach_outside_the_book() {
+        let clean = |text: &str, nodes: Vec<Node>| (text.to_owned(), to_xhtml(&super::clean(nodes, false, 1, 1)));
+        for text in [
+            "<svg><image href=\"//may/x.png\"/><image xlink:href=\"file:///c:/x\"/><use href=\"//may/x.svg#a\"/></svg>",
+            "<svg><image HREF=\"//may/x.png\" alt=\"a\"/><rect STYLE=\"fill:url(//may/x)\" fill=\"URL(//may/x)\" mask='\\75rl(//may/x)' filter=\"image-set('//may/x' 1x)\"/></svg>",
+            "<svg><image href=\"res:0\"><animate attributeName=\"href\" values=\"//may/x.png\"/><set attributeName=\"href\" to=\"//may/x.png\"/></image></svg>",
+            "<svg><foreignObject><img srcset=\"//may/x.png\" src=\"//may/y.png\"/><video poster=\"//may/z\"></video><iframe src=\"//may/z\"/></foreignObject></svg>",
+            "<math><semantics><mi altimg=\"//may/x\">x</mi><annotation-xml><img src=\"//may/x\"/></annotation-xml></semantics></math>",
+            "<p style=\"background:url(res:0), url(//may/x)\">a</p><p style=\"background:URL(//may/x)\">b</p><p style='background:\\75rl(//may/x)'>c</p>",
+            "<svg><SCRIPT href=\"//may/x\">may</SCRIPT><Style>@import '//may/x'</Style><linearGradient id=\"g\" OnLoad=\"may()\"/></svg>",
+        ] {
+            for (source, html) in [clean(text, parse_html(text)), clean(text, markup::parse_xml(text))] {
+                assert!(!html.contains("may"), "{source} -> {html}");
+            }
+        }
+        let good = "<svg viewBox=\"0 0 9 9\"><defs><linearGradient id=\"g\"><stop offset=\"0\"/></linearGradient></defs><rect fill=\"url(#g)\" transform=\"rotate(5)\"/><image href=\"res:0\"/></svg>";
+        let shown = clean(good, parse_html(good)).1.replace(" xmlns=\"http://www.w3.org/2000/svg\"", "").replace("></stop>", "/>").replace("></rect>", "/>").replace("></image>", "/>");
+        assert_eq!(shown, good);
     }
 
     #[test]
