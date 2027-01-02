@@ -28,6 +28,9 @@ Servers you save are stored in `Servers.json`: names, addresses, user names and 
 master password if you set one. Passwords are saved only if you ask. `KnownServers.txt` lists the keys of servers you trusted, as OpenSSH does, and is not encrypted. FTP without TLS, Telnet and raw TCP send
 everything, your password too, unencrypted over the network; the app says so where you choose them. Saving the output of the terminal to a file is off until you turn it on.
 
+A file you view or edit on a server is first copied to a folder of your own (`CtrlAltKit-view` in the temporary folder, or in `~/.cache` on Linux), not encrypted. Copies you only viewed are deleted when you close the file
+manager, if their viewer is closed by then. Copies you edited, and any left over, are deleted the next time the app starts a day or more after the last change.
+
 VPN profiles and your Surfshark name, password or key are stored in `Vpn.json`, encrypted by Windows for your account. They are handed only to OpenVPN or WireGuard on this computer. While WireGuard is connected, its
 settings, with the key, sit in a folder that only administrators can read, and are deleted afterwards. Your VPN provider can see what your internet provider otherwise would.
 
