@@ -253,7 +253,8 @@ impl Project {
         if !self.format.has_video() && !self.has_audio() {
             bail!(tr("This video has no sound.", "Video này không có tiếng."));
         }
-        if fc_model::paths::is_valid_path(&output.to_string_lossy()) && output == self.path {
+        // Cùng một file viết hoa thường khác nhau, hay qua một liên kết thư mục, thì vẫn là file gốc.
+        if output.exists() && fc_files::transfer::same_place(output, &self.path) {
             bail!(tr("Choose another file name: the original is still in use.", "Hãy chọn tên khác, vì file gốc đang được dùng."));
         }
         let (graph, pictures) = self.graph();
@@ -339,6 +340,14 @@ impl Export {
         Export { progress, cancel, output, thread: Some(std::thread::spawn(move || project.export(&path, &p, &c))) }
     }
 
+    /// Huỷ và chờ ffmpeg dừng, để không bỏ lại file dở dang.
+    pub fn stop(mut self) {
+        self.cancel.store(true, Ordering::Relaxed);
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
+    }
+
     pub fn finished(&mut self) -> Option<Result<()>> {
         if !self.thread.as_ref()?.is_finished() {
             return None;
@@ -400,6 +409,10 @@ mod tests {
         (project.start, project.end) = (1.0, 9.0);
         project.cuts = vec![(3.0, 5.0)];
         project.speed = 2.0;
+        // File gốc không bao giờ bị ghi đè, dù tên được viết kiểu khác.
+        std::fs::create_dir(folder.join("x")).unwrap();
+        let itself = folder.join("x").join("..").join("nguồn.mp4");
+        assert!(project.export(&itself, &AtomicU32::new(0), &AtomicBool::new(false)).is_err() && Media::open(&itself).is_ok());
         let object = |kind| {
             let mut object = Object::new(kind, [30.0, 30.0], Style::default());
             object.b = [130.0, 110.0];
