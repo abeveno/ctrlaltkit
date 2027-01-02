@@ -102,7 +102,7 @@ fn copy_checked(files: &[(&str, &str)], from: &Path, to: &Path) -> Result<()> {
         let mut data = Vec::new();
         std::fs::File::open(from.join(name)).with_context(|| (*name).to_owned())?.take(64 << 20).read_to_end(&mut data)?;
         if sha2::Sha256::digest(&data).iter().map(|b| format!("{b:02x}")).collect::<String>() != *sum {
-            bail!("{} {name}", tr("This file was changed after it was downloaded:", "File này đã bị đổi sau khi tải:"));
+            bail!("{}: {name}", tr("This file was changed after the download", "File này đã bị đổi sau khi tải"));
         }
         let path = to.join(name);
         std::fs::create_dir_all(path.parent().unwrap_or(to))?;
