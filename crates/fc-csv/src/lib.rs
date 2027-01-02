@@ -17,7 +17,7 @@ use fc_model::lang::tr;
 use rayon::prelude::*;
 
 pub use export::{Kind as ExportKind, read_block};
-pub use format::{Coding, Format, Newline, SEPARATORS, decode, newline_of};
+pub use format::{Coding, Format, Newline, SEPARATORS, decode, decode_checked, newline_of};
 pub use search::{Filter, Finder, Test};
 pub use values::{Meaning, Shape, Summary};
 
@@ -179,8 +179,8 @@ impl Document {
     }
 
     pub fn from_bytes(bytes: Vec<u8>, coding: Option<Coding>, separator: Option<u8>) -> Document {
-        let (mut text, coding) = format::decode(bytes, coding);
-        let mut format = Format { coding, ..Format::default() };
+        let (mut text, coding, lossy) = format::decode_checked(bytes, coding);
+        let mut format = Format { coding, lossy, ..Format::default() };
         // Excel ghi dòng "sep=;" để báo dấu ngăn.
         if let Some(mark) = text.strip_prefix("sep=").and_then(|rest| rest.bytes().next()).filter(u8::is_ascii_punctuation) {
             format.separator = mark;

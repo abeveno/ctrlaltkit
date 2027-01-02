@@ -103,26 +103,41 @@ pub struct Format {
     /// Có dòng "sep=;" ở đầu.
     pub sep_line: bool,
     pub final_newline: bool,
+    /// Lúc mở có byte không đọc được theo bảng mã này (thành "\u{fffd}"): lưu đè lên file là mất hẳn những byte ấy.
+    pub lossy: bool,
 }
 
 impl Default for Format {
     fn default() -> Format {
-        Format { coding: Coding::Utf8Mark, separator: b',', newline: Newline::Windows, quote_all: false, sep_line: false, final_newline: true }
+        Format { coding: Coding::Utf8Mark, separator: b',', newline: Newline::Windows, quote_all: false, sep_line: false, final_newline: true, lossy: false }
     }
 }
 
 /// Đọc theo bảng mã này, hoặc đoán. Trả về cả bảng mã đã dùng.
 pub fn decode(bytes: Vec<u8>, coding: Option<Coding>) -> (String, Coding) {
+    let (text, coding, _) = decode_checked(bytes, coding);
+    (text, coding)
+}
+
+/// Như `decode`, và cho biết có byte nào không đọc được không: những chỗ đó thành
+/// "\u{fffd}", nên lưu lại là mất hẳn dữ liệu cũ.
+pub fn decode_checked(bytes: Vec<u8>, coding: Option<Coding>) -> (String, Coding, bool) {
     let coding = coding.unwrap_or_else(|| guess(&bytes));
     let body = |bytes: &[u8]| bytes.strip_prefix(coding.mark()).unwrap_or(bytes).to_vec();
-    let text = match coding {
-        Coding::Utf8 => String::from_utf8(bytes).unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned()),
-        Coding::Utf8Mark => String::from_utf8(body(&bytes)).unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned()),
-        Coding::Utf16Little => encoding_rs::UTF_16LE.decode_without_bom_handling(&body(&bytes)).0.into_owned(),
-        Coding::Utf16Big => encoding_rs::UTF_16BE.decode_without_bom_handling(&body(&bytes)).0.into_owned(),
-        Coding::Other(encoding) => fc_book::composed(encoding.decode_without_bom_handling(&bytes).0.into_owned()),
+    let owned = |(text, lossy): (std::borrow::Cow<str>, bool)| (text.into_owned(), lossy);
+    let (text, lossy) = match coding {
+        Coding::Utf8 | Coding::Utf8Mark => {
+            let bytes = if coding == Coding::Utf8 { bytes } else { body(&bytes) };
+            String::from_utf8(bytes).map_or_else(|e| (String::from_utf8_lossy(e.as_bytes()).into_owned(), true), |text| (text, false))
+        }
+        Coding::Utf16Little => owned(encoding_rs::UTF_16LE.decode_without_bom_handling(&body(&bytes))),
+        Coding::Utf16Big => owned(encoding_rs::UTF_16BE.decode_without_bom_handling(&body(&bytes))),
+        Coding::Other(encoding) => {
+            let (text, lossy) = owned(encoding.decode_without_bom_handling(&bytes));
+            (fc_book::composed(text), lossy)
+        }
     };
-    (text, coding)
+    (text, coding, lossy)
 }
 
 fn guess(bytes: &[u8]) -> Coding {

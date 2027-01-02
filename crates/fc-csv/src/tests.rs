@@ -208,3 +208,14 @@ fn large_files_stay_fast() {
     time("save", &mut || document.save(&path).unwrap());
     std::fs::remove_file(path).unwrap();
 }
+
+/// Byte không đọc được phải được báo, vì lưu đè là mất chúng.
+#[test]
+fn unreadable_bytes_are_reported() {
+    let lossy = |bytes: &[u8], coding| Document::from_bytes(bytes.to_vec(), coding, None).format().lossy;
+    assert!(lossy(b"a,\xff\xfe\n", Some(Coding::Utf8)));
+    assert!(lossy(b"\xef\xbb\xbfa,\xff\n", None));
+    assert!(lossy(b"\xff\xfea\0\x00\xd8", None));
+    assert!(lossy(b"a,\x81\n", Some(Coding::Other(encoding_rs::SHIFT_JIS))));
+    assert!(!lossy("Tên,Giá\n".as_bytes(), None) && !lossy(b"", None));
+}
