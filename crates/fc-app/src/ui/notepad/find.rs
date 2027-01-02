@@ -52,17 +52,20 @@ pub struct Search {
     replacing: Option<JoinHandle<Result<(usize, Vec<String>)>>>,
     confirm: bool,
     pub hits: Option<Vec<Hit>>,
+    /// Lần tìm trong thư mục đang chạy, và lần đã cho ra danh sách này, tìm gì và ở đâu.
+    asked: String,
+    found: Option<String>,
 }
 
 impl Default for Search {
     fn default() -> Search {
-        Search { open: false, focus: false, query: String::new(), with: String::new(), mode: Mode::Plain, exact: false, whole: false, chosen_only: false, scope: Scope::Here, folder: String::new(), names: String::new(), deep: true, finder: None, error: None, hunting: None, replacing: None, confirm: false, hits: None }
+        Search { open: false, focus: false, query: String::new(), with: String::new(), mode: Mode::Plain, exact: false, whole: false, chosen_only: false, scope: Scope::Here, folder: String::new(), names: String::new(), deep: true, finder: None, error: None, hunting: None, replacing: None, confirm: false, hits: None, asked: String::new(), found: None }
     }
 }
 
 impl Search {
     pub fn refresh(&mut self) {
-        (self.error, self.finder) = (None, None);
+        (self.error, self.finder, self.confirm) = (None, None, false);
         if !self.query.is_empty() {
             match Finder::new(&self.query, self.mode, self.exact, self.whole) {
                 Ok(finder) => self.finder = Some(finder),
@@ -89,10 +92,20 @@ impl Search {
         self.mode == Mode::Regex
     }
 
+    fn key(&self) -> String {
+        format!("{:?}", (&self.query, mode_name(self.mode), self.exact, self.whole, &self.folder, &self.names, self.deep))
+    }
+
+    /// Kết quả trong các tab đang mở: không dùng để thay file trên đĩa.
+    pub fn list(&mut self, hits: Vec<Hit>) {
+        (self.hits, self.found) = (Some(hits), None);
+    }
+
     fn hunt(&mut self, context: &egui::Context) {
         let Some(finder) = self.finder.clone() else { return };
         let (folder, names, deep, hunt) = (PathBuf::from(self.folder.trim()), self.names.clone(), self.deep, Arc::new(Hunt::default()));
         let shared = hunt.clone();
+        self.asked = self.key();
         self.hunting = Some((Some(work(context, move || {
             anyhow::ensure!(folder.is_dir(), "{} {}", tr("There is no such folder:", "Không có thư mục này:"), folder.display());
             Ok(fc_text::hunt(&folder, &names, deep, &finder, &shared))
@@ -109,7 +122,7 @@ impl Search {
                 return Some(match result {
                     Ok(hits) => {
                         let text = format!("{} {}, {files} {}", hits.len(), tr("matches", "chỗ khớp"), tr("files searched", "file đã tìm"));
-                        self.hits = Some(hits);
+                        (self.hits, self.found) = (Some(hits), Some(std::mem::take(&mut self.asked)));
                         (text, true)
                     }
                     Err(error) => (format!("{error:#}"), false),
@@ -126,8 +139,11 @@ impl Search {
         }
     }
 
-    /// Các file sẽ bị sửa khi thay trong thư mục.
+    /// Các file sẽ bị sửa khi thay trong thư mục. Đã đổi chữ cần tìm hay thư mục thì phải tìm lại mới được thay.
     fn files(&self) -> Vec<PathBuf> {
+        if self.found.as_ref() != Some(&self.key()) {
+            return Vec::new();
+        }
         let mut files: Vec<PathBuf> = self.hits.iter().flatten().map(|h| h.path.clone()).collect();
         files.dedup();
         files
@@ -236,7 +252,7 @@ impl Search {
                         }
                         // Chỉ thay sau khi đã xem danh sách, vì không hoàn tác được.
                         let count = self.files().len();
-                        if self.confirm {
+                        if self.confirm && count > 0 {
                             ui.label(format!("{} ({count} {})", tr("Files on disk change at once and cannot be undone here.", "File trên đĩa đổi ngay, không hoàn tác được ở đây."), tr("files", "file")));
                             if ui.button(tr("Replace them", "Thay luôn")).clicked() {
                                 self.confirm = false;
@@ -324,5 +340,23 @@ fn scope_name(scope: Scope) -> &'static str {
         Scope::Here => tr("This file", "File này"),
         Scope::Open => tr("All open files", "Mọi file đang mở"),
         Scope::Folder => tr("A folder", "Một thư mục"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_what_was_listed_can_be_replaced() {
+        let hit = Hit { path: "a.txt".into(), line: 0, start: 0, length: 1, text: "a".into() };
+        let mut search = Search { query: "a".into(), ..Search::default() };
+        search.list(vec![hit.clone()]);
+        assert!(search.files().is_empty());
+        (search.hits, search.found, search.confirm) = (Some(vec![hit]), Some(search.key()), true);
+        assert_eq!(search.files(), [PathBuf::from("a.txt")]);
+        search.query = "b".into();
+        search.refresh();
+        assert!(search.files().is_empty() && !search.confirm);
     }
 }
