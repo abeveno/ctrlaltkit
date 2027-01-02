@@ -10,7 +10,7 @@ license.workspace = true
 screenshots = []
 
 [dependencies]
-fc-model.workspace = true
+fc-model = { workspace = true, features = ["json"] }
 fc-engine.workspace = true
 anyhow.workspace = true
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "bmp", "tiff", "tga", "webp", "rayon"] }

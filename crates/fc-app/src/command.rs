@@ -9,6 +9,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use fc_model::tools::{self, Selection, Tool};
 use fc_model::Settings;
 use fc_model::lang::{self, Language, tr};
+use fc_model::store::json;
 use serde::{Deserialize, Serialize};
 use unicode_normalization::UnicodeNormalization;
 
@@ -704,13 +705,8 @@ impl Habits {
 
     /// Ghi thêm một lần dùng. Không ghi được thì thôi.
     pub fn remember(kind: &str, key: &str) {
-        let mut habits = Habits::load();
-        habits.add(kind, key);
-        let Some(path) = Habits::path() else { return };
-        if let Ok(text) = serde_json::to_vec(&habits) {
-            let temporary = path.with_extension(format!("{}.tmp", std::process::id()));
-            let _ = path.parent().map(std::fs::create_dir_all);
-            let _ = std::fs::write(&temporary, text).and_then(|_| std::fs::rename(&temporary, &path));
+        if let Some(path) = Habits::path() {
+            let _ = json::update(&path, |habits: &mut Habits| habits.add(kind, key));
         }
     }
 }

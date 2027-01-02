@@ -5,6 +5,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, Result};
 use fc_model::lang::tr;
+use fc_model::store::json;
 use fc_typing::{Method, Typing};
 use serde::{Deserialize, Serialize};
 
@@ -152,7 +153,7 @@ pub fn learned_path(method: Method) -> Option<PathBuf> {
 
 impl Config {
     pub fn load() -> Config {
-        path().and_then(|p| std::fs::read_to_string(p).ok()).and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default()
+        path().and_then(|p| json::load(&p).ok()).unwrap_or_default()
     }
 
     /// Lần ghi gần nhất, để biết cửa sổ khác vừa đổi gì.
@@ -161,21 +162,12 @@ impl Config {
     }
 
     pub fn save(&self) -> Result<()> {
-        let path = path().context("the settings folder is unknown")?;
-        if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent)?;
-        }
-        let temporary = path.with_extension(format!("{}.tmp", std::process::id()));
-        std::fs::write(&temporary, serde_json::to_vec_pretty(self)?)?;
-        std::fs::rename(&temporary, &path).with_context(|| format!("cannot write {}", path.display()))
+        json::save(&path().context("the settings folder is unknown")?, self)
     }
 
-    /// Đọc, sửa rồi ghi lại, để không đè mất thay đổi của cửa sổ khác.
+    /// Đọc, sửa rồi ghi lại, để không đè mất thay đổi của cửa sổ khác. File đang có mà không đọc được thì báo lỗi chứ không ghi đè.
     pub fn update(change: impl FnOnce(&mut Config)) -> Result<Config> {
-        let mut config = Config::load();
-        change(&mut config);
-        config.save()?;
-        Ok(config)
+        json::update(&path().context("the settings folder is unknown")?, change)
     }
 
     /// Có phím nào đang được đổi không.
@@ -239,6 +231,22 @@ mod tests {
         assert!(!Config::default().is_needed());
         let text = serde_json::to_string(&config).unwrap();
         assert_eq!(serde_json::from_str::<Config>(&text).unwrap(), config);
+    }
+
+    /// Bản mới hơn có thể thêm loại việc và kiểu gõ mà bản này không biết.
+    #[test]
+    fn one_unknown_entry_does_not_lose_the_rest() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("Keys.json");
+        let text = r#"{"enabled":false,"keys":[{"from":33,"to":{"Keys":{"modifiers":0,"key":36}}},{"from":34,"to":{"Dance":1}}],
+            "shortcuts":[{"from":{"modifiers":2,"key":65},"to":{"Text":"xin chào"}}],"typing":{"enabled":true,"method":"Klingon"}}"#;
+        std::fs::write(&path, text).unwrap();
+        let config: Config = json::update(&path, |c: &mut Config| c.awake.mode = Mode::Always).unwrap();
+        assert!(!config.enabled && config.keys.len() == 1 && config.shortcuts.len() == 1 && config.typing.enabled && config.typing.method.is_none());
+        assert_eq!(json::load::<Config>(&path).unwrap(), config);
+        // Phần không hiểu vẫn còn trong bản giữ lại, và lần ghi sau không thay bản đó.
+        json::update(&path, |c: &mut Config| c.enabled = true).unwrap();
+        assert_eq!(std::fs::read_to_string(folder.path().join("Keys.json.bad")).unwrap(), text);
     }
 
     #[test]

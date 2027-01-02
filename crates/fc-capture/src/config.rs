@@ -3,6 +3,7 @@
 use std::path::PathBuf;
 
 use anyhow::{Context, Result};
+use fc_model::store::json;
 use serde::{Deserialize, Serialize};
 
 use crate::annotate::Style;
@@ -413,8 +414,7 @@ fn path() -> Option<PathBuf> {
 
 impl Config {
     pub fn load() -> Config {
-        let text = path().and_then(|p| std::fs::read_to_string(p).ok());
-        let mut config: Config = text.and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
+        let mut config: Config = path().and_then(|p| json::load(&p).ok()).unwrap_or_default();
         config.add_new_keys();
         config
     }
@@ -428,21 +428,19 @@ impl Config {
     }
 
     pub fn save(&self) -> Result<()> {
-        let path = path().context("the settings folder is unknown")?;
-        if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent)?;
-        }
-        let temporary = path.with_extension(format!("{}.tmp", std::process::id()));
-        std::fs::write(&temporary, serde_json::to_vec_pretty(self)?)?;
-        std::fs::rename(&temporary, &path).with_context(|| format!("cannot write {}", path.display()))
+        json::save(&path().context("the settings folder is unknown")?, self)
     }
 
-    /// Đọc, sửa rồi ghi lại, để không đè mất thay đổi của cửa sổ khác.
+    /// Đọc, sửa rồi ghi lại, để không đè mất thay đổi của cửa sổ khác. File đang có mà không đọc được thì không ghi gì.
     pub fn update(change: impl FnOnce(&mut Config)) -> Config {
-        let mut config = Config::load();
-        change(&mut config);
-        let _ = config.save();
-        config
+        let changed = path().and_then(|path| {
+            json::update(&path, |config: &mut Config| {
+                config.add_new_keys();
+                change(config);
+            })
+            .ok()
+        });
+        changed.unwrap_or_else(Config::load)
     }
 
     pub fn modified() -> Option<std::time::SystemTime> {
@@ -486,6 +484,19 @@ mod tests {
         assert!(!config.panel.auto_hide && config.panel.visible);
         let text = serde_json::to_string(&Config::default()).unwrap();
         assert_eq!(serde_json::from_str::<Config>(&text).unwrap(), Config::default());
+    }
+
+    #[test]
+    fn unknown_parts_do_not_lose_the_rest() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("Capture.json");
+        let text = r#"{"folder":"D:\\Ảnh","destination":"Hologram","hotkeys":[["Region",{"modifiers":2,"key":65}],["Teleport",{"modifiers":2,"key":66}]],
+            "editor_style":{"color":[1,2],"width":7.0},"recorder":{"fps":60,"area":"Moon"}}"#;
+        std::fs::write(&path, text).unwrap();
+        let config: Config = json::update(&path, |c: &mut Config| c.quality = 50).unwrap();
+        assert_eq!((config.folder.as_str(), config.quality, config.hotkeys.len(), config.recorder.fps, config.editor_style.width), ("D:\\Ảnh", 50, 1, 60, 7.0));
+        assert_eq!(config.destination, Destination::Editor);
+        assert_eq!(std::fs::read_to_string(folder.path().join("Capture.json.bad")).unwrap(), text);
     }
 
     #[test]
