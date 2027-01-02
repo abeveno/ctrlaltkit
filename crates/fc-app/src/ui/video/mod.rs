@@ -482,8 +482,8 @@ impl eframe::App for Editor {
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         self.player.stop();
-        if let Some(export) = &self.export {
-            export.cancel.store(true, Ordering::Relaxed);
+        if let Some(export) = self.export.take() {
+            export.stop();
         }
         let style = self.canvas.style.clone();
         if style != self.config.editor_style {

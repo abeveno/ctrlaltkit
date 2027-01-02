@@ -16,7 +16,7 @@ use anyhow::{Result, bail};
 use fc_model::lang::tr;
 use rayon::prelude::*;
 
-pub use export::{Kind as ExportKind, read_block};
+pub use export::{Kind as ExportKind, read_block, write_over};
 pub use format::{Coding, Format, Newline, SEPARATORS, decode, newline_of};
 pub use search::{Filter, Finder, Test};
 pub use values::{Meaning, Shape, Summary};
@@ -47,11 +47,12 @@ struct Step {
 
 #[derive(Debug)]
 pub struct Document {
-    text: String,
+    /// Dùng chung qua `Arc` để `snapshot` gần như không tốn gì.
+    text: Arc<String>,
     /// Chỗ bắt đầu từng dòng trong `text`, và chỗ kết thúc của dòng cuối.
-    starts: Vec<usize>,
+    starts: Arc<Vec<usize>>,
     /// Các dòng đã sửa hoặc thêm; số của chúng nối tiếp số dòng trong file.
-    extra: Vec<Vec<Box<str>>>,
+    extra: Vec<Arc<Vec<Box<str>>>>,
     layout: Layout,
     /// Số cột trong file, và số dành cho cột thêm tiếp theo.
     source_width: u32,
@@ -64,6 +65,8 @@ pub struct Document {
     undone: Vec<Step>,
     counter: u64,
     saved: u64,
+    /// Số của bước cũ nhất đã bỏ bớt: hoàn tác hết cũng chỉ về tới đó.
+    base: u64,
 }
 
 /// Gọi `found` với từng ô của một dòng; trả về `false` để dừng.
@@ -159,7 +162,7 @@ impl Document {
     /// Bảng trống để tự nhập.
     pub fn new() -> Document {
         let mut document = Document::parse(String::new(), Format::default());
-        document.extra.push(Vec::new());
+        document.extra.push(Arc::default());
         document.layout = Layout { rows: Arc::new(vec![0; 1]), columns: Arc::new((0..4).collect()) };
         document.source_width = 4;
         document.next_column = 4;
@@ -185,7 +188,7 @@ impl Document {
         if let Some(mark) = text.strip_prefix("sep=").and_then(|rest| rest.bytes().next()).filter(u8::is_ascii_punctuation) {
             format.separator = mark;
             format.sep_line = true;
-            let end = text.find('\n').map_or(text.len(), |p| p + 1);
+            let end = text.find(['\r', '\n']).map_or(text.len(), |p| p + if text[p..].starts_with("\r\n") { 2 } else { 1 });
             text.replace_range(..end, "");
         } else {
             format.separator = format::guess_separator(&text);
@@ -203,8 +206,8 @@ impl Document {
         let (starts, width) = scan(&text, format.separator);
         let rows = starts.len() as u32 - 1;
         let mut document = Document {
-            text,
-            starts,
+            text: Arc::new(text),
+            starts: Arc::new(starts),
             extra: Vec::new(),
             layout: Layout { rows: Arc::new((0..rows).collect()), columns: Arc::new((0..width).collect()) },
             source_width: width,
@@ -216,9 +219,36 @@ impl Document {
             undone: Vec::new(),
             counter: 0,
             saved: 0,
+            base: 0,
         };
         document.header = values::has_header(&document);
         document
+    }
+
+    /// Bản chụp để ghi hộ ở luồng khác: cùng nội dung, không có lịch sử hoàn tác.
+    pub fn snapshot(&self) -> Document {
+        Document {
+            text: Arc::clone(&self.text),
+            starts: Arc::clone(&self.starts),
+            extra: self.extra.clone(),
+            layout: self.layout.clone(),
+            format: self.format.clone(),
+            original: self.original.clone(),
+            done: Vec::new(),
+            undone: Vec::new(),
+            base: self.now(),
+            ..*self
+        }
+    }
+
+    /// Coi như chưa lưu, với nội dung lấy lại từ bản giữ hộ.
+    pub fn mark_unsaved(&mut self) {
+        self.saved = u64::MAX;
+    }
+
+    /// File có chỗ không đọc được theo bảng mã này, giờ là "\u{fffd}": lưu đè lên file là mất hẳn chỗ ấy.
+    pub fn is_damaged(&self) -> bool {
+        self.text.contains('\u{fffd}')
     }
 
     pub fn rows(&self) -> usize {
@@ -321,7 +351,7 @@ impl Document {
         self.counter += 1;
         self.done.push(Step { number: self.counter, change });
         if self.done.len() > MOST_STEPS {
-            self.done.remove(0);
+            self.base = self.done.remove(0).number;
         }
     }
 
@@ -363,7 +393,7 @@ impl Document {
     }
 
     fn add(&mut self, row: Vec<Box<str>>) -> u32 {
-        self.extra.push(row);
+        self.extra.push(Arc::new(row));
         self.source_rows() + self.extra.len() as u32 - 1
     }
 
@@ -428,7 +458,7 @@ impl Document {
     pub fn paste(&mut self, at: (usize, usize), block: &[Vec<String>]) -> (usize, usize) {
         let width = block.iter().map(Vec::len).max().unwrap_or(0);
         let (rows, columns) = (at.0 + block.len(), at.1 + width);
-        let steps = self.done.len();
+        let steps = self.counter;
         if rows > self.rows() {
             self.insert_rows(self.rows(), rows - self.rows());
         }
@@ -441,8 +471,24 @@ impl Document {
         (block.len(), width)
     }
 
-    /// Gộp các bước từ `from` thành một lần hoàn tác.
-    fn merge_steps(&mut self, from: usize) {
+    /// Dán vào đúng các dòng này, khi bộ lọc đang giấu những dòng xen giữa. Bảng chỉ tự rộng ra theo cột. Trả về số
+    /// dòng không còn chỗ để dán.
+    pub fn paste_into(&mut self, rows: &[usize], column: usize, block: &[Vec<String>]) -> usize {
+        let steps = self.counter;
+        let wanted = column + block.iter().map(Vec::len).max().unwrap_or(0);
+        if wanted > self.columns() {
+            self.insert_columns(self.columns(), wanted - self.columns());
+        }
+        let rows: Vec<usize> = rows.iter().copied().filter(|r| *r < self.rows()).collect();
+        let cells = rows.iter().zip(block).flat_map(|(row, cells)| cells.iter().enumerate().map(move |(index, text)| (*row, column + index, text.clone()))).collect();
+        self.set(cells);
+        self.merge_steps(steps);
+        block.len().saturating_sub(rows.len())
+    }
+
+    /// Gộp các bước sau bước mang số `after` thành một lần hoàn tác.
+    fn merge_steps(&mut self, after: u64) {
+        let from = self.done.iter().position(|s| s.number > after).unwrap_or(self.done.len());
         if self.done.len() <= from + 1 {
             return;
         }
@@ -495,7 +541,7 @@ impl Document {
         if width < 2 {
             return 0;
         }
-        let steps = self.done.len();
+        let steps = self.counter;
         self.insert_columns(column + 1, width - 1);
         let name = self.cell(0, column);
         let mut cells = Vec::new();
@@ -552,7 +598,7 @@ impl Document {
     }
 
     fn now(&self) -> u64 {
-        self.done.last().map_or(0, |s| s.number)
+        self.done.last().map_or(self.base, |s| s.number)
     }
 
     pub fn is_changed(&self) -> bool {
@@ -564,16 +610,16 @@ impl Document {
         self.write(path)?;
         self.saved = self.now();
         // Dòng chưa sửa vẫn đọc theo dấu ngăn cũ; chỉ phần cách ghi là coi như đã lưu.
-        let separator = self.original.separator;
-        self.original = Format { separator, ..self.format.clone() };
-        if separator != self.format.separator {
+        let old = self.original.clone();
+        self.original = Format { separator: old.separator, ..self.format.clone() };
+        if old.separator != self.format.separator || old.quote_all != self.format.quote_all {
             // Đọc lại từ bản vừa ghi thì mất lịch sử hoàn tác, nên đổi luôn phần chữ đang giữ.
             self.restate();
         }
         Ok(())
     }
 
-    /// Viết lại phần chữ gốc theo dấu ngăn mới, giữ nguyên số của từng dòng.
+    /// Viết lại phần chữ gốc theo dấu ngăn và kiểu ngoặc kép mới, giữ nguyên số của từng dòng.
     fn restate(&mut self) {
         let mut text = String::with_capacity(self.text.len());
         let mut starts = vec![0];
@@ -582,7 +628,7 @@ impl Document {
             text.push('\n');
             starts.push(text.len());
         }
-        (self.text, self.starts) = (text, starts);
+        (self.text, self.starts) = (Arc::new(text), Arc::new(starts));
         self.original = self.format.clone();
     }
 }

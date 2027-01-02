@@ -299,7 +299,7 @@ impl Manager {
             }
             pane.tab().go(context, Place::Folder(folder), file);
         }
-        Manager {
+        let mut manager = Manager {
             panes,
             active: 0,
             saved: look.clone(),
@@ -325,7 +325,11 @@ impl Manager {
             accounts,
             small: None,
             edits: Arc::default(),
+        };
+        if let Some((text, good)) = super::rename::recovered() {
+            manager.tell(text, !good);
         }
+        manager
     }
 
     fn pane(&mut self) -> &mut Pane {
@@ -713,11 +717,14 @@ impl Manager {
 
     /// Đánh dấu ở mỗi khung những file mà khung kia không có hoặc có bản cũ hơn.
     fn mark_different(&mut self) {
+        // Ổ của Linux coi "A.txt" và "a.txt" là hai file.
+        let folds = self.panes.iter().any(|p| p.folder().is_none_or(transfer::folds_case));
         let items = [0, 1].map(|i| self.panes[i].here().items().filter(|i| !i.folder).cloned().collect::<Vec<Item>>());
         for side in 0..2 {
             let other = &items[1 - side];
+            let twin = |a: &str, b: &str| if folds { a.eq_ignore_ascii_case(b) } else { a == b };
             let different = items[side].iter().filter(|a| {
-                let twin = other.iter().find(|b| b.name.eq_ignore_ascii_case(&a.name));
+                let twin = other.iter().find(|b| twin(&b.name, &a.name));
                 twin.is_none_or(|b| a.modified.zip(b.modified).is_some_and(|(a, b)| a > b + Duration::from_secs(2)) || a.modified == b.modified && a.size != b.size)
             });
             let paths: Vec<PathBuf> = different.map(|i| i.path.clone()).collect();

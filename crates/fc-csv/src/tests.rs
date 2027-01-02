@@ -208,3 +208,103 @@ fn large_files_stay_fast() {
     time("save", &mut || document.save(&path).unwrap());
     std::fs::remove_file(path).unwrap();
 }
+
+#[test]
+fn forgotten_steps_still_count_as_changes() {
+    let mut document = open("a,b\n1,2\n");
+    for number in 0..MOST_STEPS + 5 {
+        document.set(vec![(1, 0, format!("x{number}"))]);
+    }
+    while document.undo().is_some() {}
+    assert!(document.is_changed() && document.cell(1, 0) == "x4");
+    // Danh sách bước đã đầy thì dán một khối vẫn chỉ là một lần hoàn tác.
+    while document.redo().is_some() {}
+    let before = all(&document);
+    document.paste((1, 1), &[vec!["p".into(), "q".into()], vec!["r".into()]]);
+    document.undo().unwrap();
+    assert_eq!(all(&document), before);
+}
+
+#[test]
+fn pasting_between_hidden_rows() {
+    let mut document = open("a,b\n1,2\n3,4\n5,6\n");
+    let before = all(&document);
+    let block = [vec!["x".to_owned(), "y".into()], vec!["z".into()], vec!["t".into()]];
+    assert_eq!(document.paste_into(&[1, 3], 1, &block), 1);
+    assert_eq!(all(&document), [["a", "b", ""], ["1", "x", "y"], ["3", "4", ""], ["5", "z", ""]]);
+    document.undo().unwrap();
+    assert_eq!(all(&document), before);
+}
+
+#[test]
+fn quotes_stay_after_a_second_save() {
+    let mut document = open("a,b\n1,2\n");
+    document.set_format(Format { quote_all: true, ..document.format().clone() });
+    for _ in 0..2 {
+        assert_eq!(String::from_utf8(saved(&mut document)).unwrap(), "\"a\",\"b\"\n\"1\",\"2\"\n");
+    }
+}
+
+#[test]
+fn a_separator_line_with_old_mac_line_ends() {
+    let text = "sep=;\ra;b\r1;2\r";
+    let mut document = open(text);
+    assert_eq!(all(&document), [["a", "b"], ["1", "2"]]);
+    assert_eq!(String::from_utf8(saved(&mut document)).unwrap(), text);
+}
+
+#[test]
+fn a_snapshot_is_the_same_table() {
+    let mut document = open("a,b\n1,2\n");
+    document.set(vec![(1, 0, "x".into())]);
+    let copy = document.snapshot();
+    document.set(vec![(1, 0, "y".into())]);
+    let folder = tempfile::tempdir().unwrap();
+    copy.write(&folder.path().join("a")).unwrap();
+    assert_eq!(std::fs::read_to_string(folder.path().join("a")).unwrap(), "a,b\nx,2\n");
+    assert!(copy.is_changed() && document.is_changed());
+}
+
+#[test]
+fn saving_over_a_file_keeps_what_belongs_to_it() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("a.csv");
+    std::fs::write(&path, "cũ, và dài hơn bản mới").unwrap();
+    #[cfg(windows)]
+    std::fs::write(folder.path().join("a.csv:ghi chú"), "x").unwrap();
+    #[cfg(unix)]
+    let (link, other) = (folder.path().join("link.csv"), folder.path().join("b.csv"));
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).unwrap();
+        std::os::unix::fs::symlink(&path, &link).unwrap();
+        std::fs::hard_link(&path, &other).unwrap();
+        open("1,2").save(&link).unwrap();
+        assert!(link.symlink_metadata().unwrap().file_type().is_symlink());
+        assert_eq!(path.metadata().unwrap().permissions().mode() & 0o777, 0o600);
+        assert_eq!(std::fs::read_to_string(&other).unwrap(), "1,2");
+    }
+    open("1,2").save(&path).unwrap();
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), "1,2");
+    #[cfg(windows)]
+    assert_eq!(std::fs::read_to_string(folder.path().join("a.csv:ghi chú")).unwrap(), "x");
+    // File đang bị khoá hay chỉ đọc: báo lỗi, không để lại bản tạm.
+    let mut lock = path.metadata().unwrap().permissions();
+    lock.set_readonly(true);
+    std::fs::set_permissions(&path, lock.clone()).unwrap();
+    let files = std::fs::read_dir(folder.path()).unwrap().count();
+    #[cfg(windows)]
+    assert!(open("3").save(&path).is_err());
+    assert_eq!(std::fs::read_dir(folder.path()).unwrap().count(), files);
+    #[allow(clippy::permissions_set_readonly_false)]
+    lock.set_readonly(false);
+    std::fs::set_permissions(&path, lock).unwrap();
+}
+
+#[test]
+fn places_that_cannot_be_read_are_noticed() {
+    let damaged = |bytes: &[u8], coding| Document::from_bytes(bytes.to_vec(), coding, None).is_damaged();
+    assert!(damaged(b"a,m\xf4t\n", Some(Coding::Utf8)));
+    assert!(!damaged(b"a,m\xf4t\n", Some(Coding::Other(encoding_rs::WINDOWS_1258))) && !damaged("tên,giá\n".as_bytes(), None));
+}

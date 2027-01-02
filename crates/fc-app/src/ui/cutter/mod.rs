@@ -273,9 +273,14 @@ impl Cutter {
     }
 
     fn open_current(&mut self, context: &egui::Context) {
+        // Kết quả của việc đang chạy thuộc về file cũ.
+        if let Some(task) = self.task.take() {
+            task.stop();
+        }
+        // Không lưu được các đoạn của file cũ thì lời báo phải còn đó.
+        self.message = None;
         self.save_project();
         self.opened = None;
-        self.message = None;
         self.dirty_since = None;
         self.autosave_failed = false;
         self.preferences.export.container.clear();
@@ -510,9 +515,9 @@ impl Cutter {
         let Some(video) = media.video().map(|v| v.index) else { return };
         let at = opened.time;
         self.start_task(context, tr("Taking the cover...", "Đang lấy ảnh bìa..."), move |control| {
-            let path = temporary_file("cover.jpg");
-            images::snapshot(&media, video, at, &path, control)?;
-            Ok(Outcome::Cover(path))
+            let file = TemporaryFile(temporary_file("cover.jpg"));
+            images::snapshot(&media, video, at, &file.0, control)?;
+            Ok(Outcome::Cover(file))
         });
     }
 
@@ -599,11 +604,11 @@ impl Cutter {
                 self.message = Some(Message { text, failed: false, files: report.files });
             }
             Ok(Outcome::Open(path)) => self.take_files(vec![path], context),
-            Ok(Outcome::Cover(path)) => {
-                self.add_tracks(&path);
+            Ok(Outcome::Cover(file)) => {
+                self.add_tracks(&file.0);
                 self.tab = Tab::Tracks;
                 if let Some(opened) = &mut self.opened {
-                    opened.covers.push(TemporaryFile(path));
+                    opened.covers.push(file);
                 }
             }
             Ok(Outcome::Subtitles(list)) => {

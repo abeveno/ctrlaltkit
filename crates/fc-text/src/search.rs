@@ -150,12 +150,13 @@ impl Document {
         self.find(finder, false)
     }
 
-    /// Thay hết, trong `within` nếu có. Trả về số chỗ đã thay.
-    pub fn replace_all(&mut self, finder: &Finder, with: &str, within: Option<Range<usize>>) -> usize {
+    /// Thay hết, trong `within` nếu có. Trả về số chỗ đã thay. Biểu thức quá rối thì báo lỗi và không đổi gì.
+    pub fn replace_all(&mut self, finder: &Finder, with: &str, within: Option<Range<usize>>) -> Result<usize> {
         let text = self.whole();
         let bytes = within.map_or(0..text.len(), |r| self.rope().char_to_byte(r.start)..self.rope().char_to_byte(r.end));
         let mut parts = Vec::new();
-        for found in finder.pattern.captures_iter(&text).map_while(|c| c.ok()) {
+        for found in finder.pattern.captures_iter(&text) {
+            let found = found.map_err(|error| anyhow!("{} {error}", tr("The pattern is too complex for this text, so nothing was replaced:", "Biểu thức quá phức tạp với văn bản này nên chưa thay gì:")))?;
             let Some(whole) = found.get(0) else { continue };
             if whole.start() >= bytes.start && whole.end() <= bytes.end {
                 parts.push((self.in_chars(whole.range()), finder.with(with, &found)));
@@ -167,7 +168,7 @@ impl Document {
             let shift: isize = parts.iter().filter(|(r, _)| r.end <= caret).map(|(r, t)| t.chars().count() as isize - r.len() as isize).sum();
             self.replace(parts, Some(vec![Caret::at(caret.saturating_add_signed(shift))]), Manner::Other);
         }
-        count
+        Ok(count)
     }
 
     /// Chọn mọi chỗ khớp, để sửa cùng lúc.
@@ -235,12 +236,12 @@ mod tests {
     #[test]
     fn replacing() {
         let mut d = Document::from_text("x=1\ny=22\n");
-        assert_eq!(d.replace_all(&finder(r"^(\w)=(\d+)$", Mode::Regex), r"$2\t\1", None), 2);
+        assert_eq!(d.replace_all(&finder(r"^(\w)=(\d+)$", Mode::Regex), r"$2\t\1", None).unwrap(), 2);
         assert_eq!(d.rope().to_string(), "1\tx\n22\ty\n");
-        assert_eq!(d.replace_all(&finder(r"\t", Mode::Extended), r"\n", Some(0..4)), 1);
+        assert_eq!(d.replace_all(&finder(r"\t", Mode::Extended), r"\n", Some(0..4)).unwrap(), 1);
         assert_eq!(d.rope().to_string(), "1\nx\n22\ty\n");
         d.undo();
-        assert_eq!(d.replace_all(&finder("X", Mode::Plain), "$1\\n", None), 1);
+        assert_eq!(d.replace_all(&finder("X", Mode::Plain), "$1\\n", None).unwrap(), 1);
         assert_eq!(d.rope().to_string(), "1\t$1\\n\n22\ty\n");
         let mut d = Document::from_text("aa aa");
         let f = finder("a", Mode::Plain);
@@ -249,6 +250,15 @@ mod tests {
         assert_eq!(d.replace_one(&f, "bb"), Some(false));
         assert_eq!((d.rope().to_string().as_str(), d.caret().range()), ("bba aa", 2..3));
         assert!(Finder::new("(", Mode::Regex, false, false).is_err());
+    }
+
+    #[test]
+    fn a_pattern_that_gives_up_changes_nothing() {
+        let text = format!("ab {}", "a".repeat(40));
+        let mut d = Document::from_text(&text);
+        let f = finder(r"(?:(a|aa)+\1?)+b", Mode::Regex);
+        assert!(d.replace_all(&f, "x", None).is_err());
+        assert_eq!(d.rope().to_string(), text);
     }
 
     #[test]

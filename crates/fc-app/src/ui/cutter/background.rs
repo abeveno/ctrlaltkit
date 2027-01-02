@@ -23,7 +23,7 @@ pub enum Outcome {
     /// Mở file này để cắt tiếp.
     Open(PathBuf),
     /// File ảnh vừa chụp, để thêm làm ảnh bìa.
-    Cover(PathBuf),
+    Cover(fc_engine::platform::TemporaryFile),
     /// Phụ đề để hiện lên hình.
     Subtitles(Vec<Segment>),
     /// Ảnh đã nằm trong clipboard.

@@ -1,7 +1,8 @@
 //! Ghi bảng ra file và ra các dạng khác.
 
 use std::borrow::Cow;
-use std::io::{BufWriter, Write};
+use std::fs::File;
+use std::io::{BufWriter, ErrorKind, Write};
 use std::path::Path;
 
 use anyhow::{Context, Result, bail};
@@ -60,6 +61,68 @@ pub fn read_block(text: &str) -> Vec<Vec<String>> {
         .collect()
 }
 
+/// Vài ổ mạng không biết lệnh ép xuống đĩa; đó không phải là ghi hỏng.
+fn sync(file: &File) -> std::io::Result<()> {
+    file.sync_all().or_else(|e| if matches!(e.kind(), ErrorKind::Unsupported | ErrorKind::InvalidInput) { Ok(()) } else { Err(e) })
+}
+
+/// Ghi đè một file mà lúc nào trên đĩa cũng có một bản đầy đủ. Bản mới nằm trọn cạnh đó trước, rồi mới chép đè lên file
+/// cũ; không thay bằng file mới, để giữ quyền truy cập, liên kết và các thuộc tính của nó.
+pub fn write_over(path: &Path, write: impl Fn(&mut dyn Write) -> Result<()>) -> Result<()> {
+    let name = || format!("{} {}", tr("Cannot write", "Không ghi được"), path.display());
+    // Lỗi của nội dung (bảng mã không có chữ này) tự nói đủ rồi.
+    let told = |error: anyhow::Error| if error.is::<std::io::Error>() { error.context(name()) } else { error };
+    let fill = |file: &mut File| -> Result<()> {
+        write(file)?;
+        Ok(sync(file)?)
+    };
+    let real = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_owned());
+    if !real.exists() {
+        let mut file = File::create(&real).with_context(name)?;
+        let written = fill(&mut file);
+        drop(file);
+        return written.map_err(|error| {
+            let _ = std::fs::remove_file(&real);
+            told(error)
+        });
+    }
+    let short: String = real.file_name().unwrap_or_default().to_string_lossy().chars().take(40).collect();
+    let copy = real.with_file_name(format!("{short}.{}.tmp", std::process::id()));
+    let _ = std::fs::remove_file(&copy);
+    let copied = File::create_new(&copy).map_err(anyhow::Error::from).and_then(|mut file| {
+        // File riêng tư thì bản tạm cũng phải riêng tư.
+        #[cfg(unix)]
+        file.set_permissions(real.metadata()?.permissions())?;
+        fill(&mut file)
+    });
+    if let Err(error) = copied {
+        let _ = std::fs::remove_file(&copy);
+        // Thư mục không cho tạo file mới thì ghi thẳng; ổ đầy hay chữ không ghi được thì dừng trước khi đụng tới file cũ.
+        if error.downcast_ref::<std::io::Error>().is_none_or(|e| matches!(e.kind(), ErrorKind::StorageFull | ErrorKind::QuotaExceeded)) {
+            return Err(told(error));
+        }
+        write(&mut std::io::sink())?;
+        let mut file = File::options().write(true).truncate(true).open(&real).with_context(name)?;
+        return fill(&mut file).map_err(told);
+    }
+    let mut old = match File::options().write(true).open(&real) {
+        Ok(file) => file,
+        Err(error) => {
+            let _ = std::fs::remove_file(&copy);
+            return Err(error).with_context(name);
+        }
+    };
+    // Ghi chồng rồi mới cắt phần thừa, để bản mới ngắn hơn thì không cần thêm chỗ trên đĩa.
+    let written = File::open(&copy).and_then(|mut new| std::io::copy(&mut new, &mut old)).and_then(|size| old.set_len(size)).and_then(|()| sync(&old));
+    drop(old);
+    if let Err(error) = written {
+        // Dở dang thì đưa bản tạm vào thay: mất quyền riêng của file cũ nhưng nội dung còn đủ.
+        return std::fs::rename(&copy, &real).map_err(|_| error).with_context(|| format!("{}. {} {}", name(), tr("A full copy of your changes was left in", "Bản đầy đủ của bạn còn nằm ở"), copy.display()));
+    }
+    let _ = std::fs::remove_file(&copy);
+    Ok(())
+}
+
 impl Document {
     /// Cột vẫn đủ và đúng thứ tự như trong file.
     fn intact(&self) -> bool {
@@ -83,20 +146,16 @@ impl Document {
         out
     }
 
-    pub(crate) fn write(&self, path: &Path) -> Result<()> {
-        let temporary = path.with_file_name(format!(".ctrlaltkit-{}-{}", std::process::id(), path.file_name().unwrap_or_default().to_string_lossy()));
-        let result = self.write_to(&temporary).and_then(|()| {
-            // Thay nội dung mà giữ file cũ tới phút chót: mất điện giữa chừng cũng không mất bảng.
-            std::fs::rename(&temporary, path).with_context(|| format!("{} {}", tr("Cannot write", "Không ghi được"), path.display()))
-        });
-        if result.is_err() {
-            let _ = std::fs::remove_file(&temporary);
-        }
-        result
+    /// Ghi ra file khác mà không coi là đã lưu.
+    pub fn write(&self, path: &Path) -> Result<()> {
+        write_over(path, |file| {
+            let mut file = BufWriter::with_capacity(1 << 20, file);
+            self.write_to(&mut file)?;
+            Ok(file.flush()?)
+        })
     }
 
-    fn write_to(&self, path: &Path) -> Result<()> {
-        let mut file = BufWriter::with_capacity(1 << 20, std::fs::File::create(path).with_context(|| format!("{} {}", tr("Cannot write", "Không ghi được"), path.display()))?);
+    fn write_to(&self, file: &mut impl Write) -> Result<()> {
         let format = &self.format;
         let intact = self.intact();
         let raw = intact && format.separator == self.original.separator && format.quote_all == self.original.quote_all;
@@ -126,7 +185,6 @@ impl Document {
             }
             file.write_all(&bytes)?;
         }
-        file.into_inner().map_err(|e| e.into_error())?.sync_all()?;
         Ok(())
     }
 

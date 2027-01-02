@@ -30,6 +30,15 @@ impl Notepad {
     /// Đổi phần đang chọn, hoặc cả văn bản khi không chọn gì.
     fn convert(&mut self, change: impl Fn(&str) -> anyhow::Result<String>) {
         let Some(tab) = self.tab() else { return };
+        // Nhiều vùng chọn thì đổi riêng từng vùng, chứ không lấy vùng cuối dán vào mọi chỗ.
+        if tab.document.carets().iter().filter(|c| !c.is_empty()).count() > 1 {
+            if tab.read_only {
+                return self.say(tr("This file is open for reading only. Turn that off in the View menu.", "File này đang mở chỉ để đọc. Tắt ở menu Xem."), false);
+            }
+            let result = tab.document.convert(change);
+            self.report(result);
+            return self.reveal();
+        }
         let chosen = !tab.document.caret().is_empty();
         let text = if chosen { tab.document.slice(tab.document.caret().range()).into_owned() } else { tab.document.whole().to_string() };
         let Some(new) = self.report(change(&text)) else { return };
@@ -519,12 +528,14 @@ impl Notepad {
             ui.weak(tr("Save with", "Lưu bằng"));
             for coding in Coding::all().into_iter().take(4) {
                 if ui.selectable_value(&mut tab.document.coding, coding, coding.name()).clicked() {
+                    tab.picked = true;
                     ui.close_menu();
                 }
             }
             ui.menu_button(tr("Others", "Khác"), |ui| {
                 for coding in Coding::all().into_iter().skip(4) {
                     if ui.selectable_value(&mut tab.document.coding, coding, coding.name()).clicked() {
+                        tab.picked = true;
                         ui.close_menu();
                     }
                 }

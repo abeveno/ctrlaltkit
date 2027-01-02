@@ -114,6 +114,15 @@ fn choose<T: Copy + PartialEq>(ui: &mut egui::Ui, id: &str, value: &mut T, names
     });
 }
 
+/// Lần đổi tên trước bị tắt ngang thì file đang mang tên tạm: trả lại tên cũ, rồi nói cho người dùng biết.
+pub fn recovered() -> Option<(String, bool)> {
+    let (count, left) = fc_files::rename::recover();
+    if let Some(path) = left.first() {
+        return Some((format!("{} {}", tr("An interrupted rename could not be put back:", "Không trả lại được tên cũ sau lần đổi tên bị tắt ngang:"), path.display()), false));
+    }
+    (count > 0).then(|| (format!("{} {count}", tr("An earlier rename was interrupted. Names put back:", "Lần đổi tên trước bị tắt ngang. Số tên đã trả lại:")), true))
+}
+
 pub struct Renamer {
     /// Những gì người dùng đã chọn; `items` có thể gồm cả bên trong các thư mục này.
     paths: Vec<PathBuf>,
@@ -395,11 +404,12 @@ impl Renamer {
 
 /// Cửa sổ riêng. Không có file nào thì lấy những gì đang chọn trong Explorer.
 pub fn run(mut paths: Vec<PathBuf>) -> ExitCode {
+    let message = recovered().map(|(text, good)| if good { Ok(text) } else { Err(text) });
     if paths.is_empty() {
         paths = crate::selection::in_explorer();
     }
     super::open_window(tr("Rename many files - Ctrl-Alt-Kit", "Đổi tên hàng loạt - Ctrl-Alt-Kit"), [980.0, 700.0], move |context| {
-        Box::new(Window { _fonts: super::fonts::Fonts::install(context), renamer: Renamer::new(paths), done: None, message: None })
+        Box::new(Window { _fonts: super::fonts::Fonts::install(context), renamer: Renamer::new(paths), done: None, message })
     })
 }
 
@@ -430,7 +440,11 @@ impl Window {
                     self.renamer.collect();
                     Ok(tr("The old names are back.", "Đã trả lại tên cũ."))
                 }
-                Err(error) => Err(format!("{error:#}")),
+                Err(error) => {
+                    // Không đổi được thì chưa mục nào đổi cả, nên lần sau vẫn hoàn tác được.
+                    self.done = Some((done, paths));
+                    Err(format!("{error:#}"))
+                }
             }
             .map(str::to_owned));
         }

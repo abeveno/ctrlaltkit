@@ -1,15 +1,16 @@
 //! So hai thư mục và làm cho chúng giống nhau.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::fs::File;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use anyhow::{Result, bail};
+use fc_model::lang::tr;
 
 use crate::list::{Item, matches};
-use crate::transfer::{Progress, Report, copy_file};
+use crate::transfer::{Progress, Report, copy_file, folds_case};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum State {
@@ -105,12 +106,23 @@ pub fn compare(left: &Path, right: &Path, filter: &str, options: Options, progre
     let (mut ours, mut theirs) = (BTreeMap::new(), BTreeMap::new());
     collect(left, left, filter, options.subfolders, progress, &mut ours)?;
     collect(right, right, filter, options.subfolders, progress, &mut theirs)?;
-    // Windows không phân biệt hoa thường, nên "A.txt" và "a.txt" là một cặp.
-    let mut theirs: BTreeMap<String, (String, Item)> = theirs.into_iter().map(|(name, item)| (name.to_lowercase(), (name, item))).collect();
+    // Windows không phân biệt hoa thường, nên "A.txt" và "a.txt" là một cặp. Ổ của Linux thì chúng là hai file.
+    let folds = folds_case(left) || folds_case(right);
+    let key = |name: &str| if folds { name.to_lowercase() } else { name.to_owned() };
+    if folds {
+        // Một bên có cả hai mà bên kia chỉ chứa được một: chép sang thì file này đè mất file kia.
+        for side in [&ours, &theirs] {
+            let mut seen = HashMap::new();
+            if let Some((name, other)) = side.keys().find_map(|name| seen.insert(key(name), name).map(|other| (name, other))) {
+                bail!("{} {other}, {name}", tr("These names differ only in upper and lower case, and one of the two drives cannot hold both:", "Các tên này chỉ khác nhau chữ hoa chữ thường, mà một trong hai ổ không chứa được cả hai:"));
+            }
+        }
+    }
+    let mut theirs: BTreeMap<String, (String, Item)> = theirs.into_iter().map(|(name, item)| (key(&name), (name, item))).collect();
     let mut pairs = Vec::new();
     for (name, a) in ours {
         progress.start(&a.path);
-        let b = theirs.remove(&name.to_lowercase()).map(|(_, b)| b);
+        let b = theirs.remove(&key(&name)).map(|(_, b)| b);
         let state = match &b {
             None => State::OnlyLeft,
             Some(b) => {
@@ -146,7 +158,18 @@ pub fn suggest(state: State, mirror: bool) -> Action {
 /// Làm những việc đã chọn. File bị xoá đi vào Thùng rác.
 pub fn apply(left: &Path, right: &Path, work: &[(String, Action)], progress: &Progress) -> Report {
     use std::sync::atomic::Ordering;
-    let path = |root: &Path, name: &str| -> PathBuf { name.split('/').fold(root.to_owned(), |p, part| p.join(part)) };
+    let folds = folds_case(left) || folds_case(right);
+    // Hai bên có thể viết hoa khác nhau: dùng đúng tên đang có ở mỗi bên, kẻo ổ phân biệt hoa thường có thêm một file nữa.
+    let path = |root: &Path, name: &str| -> PathBuf {
+        name.split('/').fold(root.to_owned(), |folder, part| {
+            let exact = folder.join(part);
+            if !folds || exact.symlink_metadata().is_ok() {
+                return exact;
+            }
+            let wanted = part.to_lowercase();
+            std::fs::read_dir(&folder).into_iter().flatten().flatten().find(|e| e.file_name().to_string_lossy().to_lowercase() == wanted).map_or(exact, |e| e.path())
+        })
+    };
     let size = |p: PathBuf| p.metadata().map_or(0, |m| m.len());
     let total = work.iter().map(|(name, action)| match action {
         Action::ToRight => size(path(left, name)),
@@ -193,8 +216,10 @@ mod tests {
     fn comparing_and_synchronizing() {
         let folder = tree(&["l/same.txt", "l/new.txt", "l/old.txt", "l/sub/only.txt", "l/skip.log", "r/extra.txt", "r/sub/"]);
         let (left, right) = (folder.path().join("l"), folder.path().join("r"));
+        let folds = folds_case(&left);
+        let other = |name: &str| if folds { name.to_uppercase() } else { name.to_owned() };
         for name in ["same.txt", "new.txt", "old.txt"] {
-            std::fs::write(right.join(name.to_uppercase()), format!("l/{name}")).unwrap();
+            std::fs::write(right.join(other(name)), format!("l/{name}")).unwrap();
         }
         let age = |path: PathBuf, seconds: u64| {
             let time = SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000 + seconds);
@@ -202,7 +227,7 @@ mod tests {
         };
         for (name, a, b) in [("same.txt", 0, 1), ("new.txt", 50, 0), ("old.txt", 0, 50)] {
             age(left.join(name), a);
-            age(right.join(name), b);
+            age(right.join(other(name)), b);
         }
         std::fs::write(left.join("new.txt"), "mới").unwrap();
         age(left.join("new.txt"), 50);
@@ -230,5 +255,20 @@ mod tests {
         assert_eq!(suggest(State::RightNewer, true), Action::ToRight);
         assert_eq!(suggest(State::Different, false), Action::Nothing);
         assert_eq!(suggest(State::Same, true), Action::Nothing);
+    }
+
+    /// Chỉ thấy được trên ổ phân biệt hoa thường: "A.txt" và "a.txt" là hai file, không file nào được bị bỏ sót.
+    #[test]
+    fn names_differing_only_in_case_are_two_files() {
+        let folder = tree(&["l/a.txt", "r/"]);
+        let (left, right) = (folder.path().join("l"), folder.path().join("r"));
+        if folds_case(&left) {
+            return;
+        }
+        for (path, text) in [(left.join("A.txt"), "A"), (right.join("A.txt"), "A"), (right.join("a.txt"), "a")] {
+            std::fs::write(path, text).unwrap();
+        }
+        let pairs = compare(&left, &right, "", Options { subfolders: true, contents: true }, &Progress::default()).unwrap();
+        assert_eq!(pairs.iter().map(|p| (p.name.as_str(), p.state == State::Same)).collect::<std::collections::BTreeMap<_, _>>(), [("A.txt", true), ("a.txt", false)].into());
     }
 }

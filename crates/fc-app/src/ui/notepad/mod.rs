@@ -44,10 +44,19 @@ const MOST_KEPT: usize = 64 << 20;
 /// Đưa file cho cửa sổ đang mở, hoặc mở cửa sổ mới. `line`: dòng cần tới, tính từ 1.
 pub fn run(files: Vec<PathBuf>, line: Option<usize>) -> ExitCode {
     let items: Vec<Item> = files.into_iter().map(|path| Item { path, captured: false, title: line.map(|l| l.to_string()).unwrap_or_default() }).collect();
-    if ipc::send(WINDOW, &items) {
-        return ExitCode::SUCCESS;
-    }
-    super::open_window(tr("Text editor - Ctrl-Alt-Kit", "Soạn thảo - Ctrl-Alt-Kit"), [1180.0, 780.0], move |context| Box::new(Notepad::new(context, items)))
+    // Cửa sổ kia có thể vừa mở nên chưa nhận được file, hoặc đang đóng: chờ nó một lát.
+    let start = Instant::now();
+    let hold = loop {
+        if ipc::send(WINDOW, &items) {
+            return ExitCode::SUCCESS;
+        }
+        let hold = session::own();
+        if hold.is_some() || start.elapsed() > Duration::from_secs(4) {
+            break hold;
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    };
+    super::open_window(tr("Text editor - Ctrl-Alt-Kit", "Soạn thảo - Ctrl-Alt-Kit"), [1180.0, 780.0], move |context| Box::new(Notepad::new(context, items, hold)))
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -116,8 +125,14 @@ struct Tab {
     read_only: bool,
     /// Theo dõi file nhật ký: đọc lại và nhảy xuống cuối khi nó dài thêm.
     tail: bool,
-    /// Bản sửa đã được giữ hộ.
-    backup: Option<u64>,
+    /// Chỉ đọc vì lưu lại sẽ làm hỏng file, không phải vì người dùng chọn.
+    guarded: bool,
+    /// Bảng mã người dùng đã chọn để đọc file này.
+    coded: Option<Coding>,
+    /// Vừa chọn bảng mã để lưu.
+    picked: bool,
+    /// File giữ hộ và bản sửa đã có trong đó.
+    backup: Option<(String, u64)>,
     /// Đã hỏi về lần sửa này của chương trình khác.
     asked: Option<SystemTime>,
 }
@@ -125,6 +140,14 @@ struct Tab {
 fn modified(path: &Path) -> Option<SystemTime> {
     // Phiên làm việc chỉ nhớ tới mili giây, nên so sánh cũng chỉ tới đó.
     path.metadata().ok()?.modified().ok().map(|t| session::from_millis(session::to_millis(t)))
+}
+
+type Loaded = (Document, Option<SystemTime>);
+
+/// Xem giờ của file trước khi đọc: có ai ghi vào giữa chừng thì lần xem sau sẽ thấy giờ khác và đọc lại.
+fn read(path: &Path, coding: Option<Coding>) -> Result<Loaded> {
+    let stamp = modified(path);
+    Ok((Document::open(path, coding)?, stamp))
 }
 
 /// File đang dùng dấu tab hay khoảng trắng để thụt, và mấy ô mỗi bậc.
@@ -171,8 +194,7 @@ impl Tab {
         let (tab, spaces) = if language.name() == "Makefile" { (look.tab, false) } else { indent_of(&document, look) };
         let shape = Look { tab, ..look.clone() };
         let panes = [Pane::new(&document, &shape), Pane::new(&document, &shape)];
-        let stamp = path.as_deref().and_then(modified);
-        Tab { id, document, path, name, stamp, language, fixed: false, painter: Painter::new(language), tab, spaces, panes, symbols: (u64::MAX, Vec::new()), read_only: false, tail: false, backup: None, asked: None }
+        Tab { id, document, path, name, stamp: None, language, fixed: false, painter: Painter::new(language), tab, spaces, panes, symbols: (u64::MAX, Vec::new()), read_only: false, tail: false, guarded: false, coded: None, picked: false, backup: None, asked: None }
     }
 
     fn title(&self) -> String {
@@ -209,8 +231,32 @@ impl Tab {
         self.path.is_none() && self.document.is_empty() && !self.document.can_undo()
     }
 
-    fn backup_name(&self) -> String {
-        format!("Unsaved-{}.txt", self.id)
+    /// Khoá các file mà lưu lại dạng chữ sẽ làm hỏng. Trả về điều cần nói với người dùng.
+    fn guard(&mut self) -> Option<&'static str> {
+        let trouble = if self.document.is_binary() {
+            Some(tr("This file is not text, so it is open for reading only.", "File này không phải chữ nên chỉ mở để đọc."))
+        } else if self.document.broken {
+            Some(tr("Some of this file does not fit its encoding, so it is open for reading only. Choose another encoding to read it again.", "Có chỗ trong file không hợp bảng mã nên chỉ mở để đọc. Hãy chọn bảng mã khác để đọc lại."))
+        } else {
+            None
+        };
+        if trouble.is_some() || self.guarded {
+            self.read_only = trouble.is_some();
+        }
+        self.guarded = trouble.is_some();
+        trouble.or_else(|| self.document.mixed.then(|| tr("This file mixes several kinds of line ends. Saving makes them all the same.", "File này lẫn nhiều kiểu xuống dòng. Khi lưu, tất cả sẽ thành một kiểu.")))
+    }
+
+    /// File trên đĩa giờ đúng là nội dung ở đây.
+    fn saved(&mut self, path: &Path) {
+        (self.stamp, self.path, self.backup, self.asked) = (modified(path), Some(path.to_owned()), None, None);
+        if std::mem::take(&mut self.picked) || self.coded.is_some() {
+            self.coded = Some(self.document.coding);
+        }
+        self.document.broken = false;
+        if std::mem::take(&mut self.guarded) {
+            self.read_only = false;
+        }
     }
 }
 
@@ -230,6 +276,10 @@ struct Notepad {
     look: Look,
     saved: Look,
     session: Session,
+    /// Không có nghĩa là cửa sổ khác đang giữ phiên làm việc: ở đây không đọc cũng không ghi nó.
+    hold: Option<session::Hold>,
+    /// Đã báo là có chữ không giữ hộ được.
+    warned: bool,
     kept_at: Instant,
     looked_at: Instant,
     search: Search,
@@ -239,7 +289,7 @@ struct Notepad {
     icons: super::editor::canvas::Icons,
     asked: Asked,
     inbox: Receiver<Vec<Item>>,
-    loading: Vec<(PathBuf, Option<usize>, Option<JoinHandle<Result<Document>>>)>,
+    loading: Vec<(PathBuf, Option<usize>, Option<JoinHandle<Result<Loaded>>>)>,
     next: u64,
     closed: Vec<PathBuf>,
     suggestion: Option<Suggestion>,
@@ -257,7 +307,7 @@ fn keys_id() -> egui::Id {
 }
 
 impl Notepad {
-    fn new(context: &egui::Context, items: Vec<Item>) -> Notepad {
+    fn new(context: &egui::Context, items: Vec<Item>, hold: Option<session::Hold>) -> Notepad {
         // Ctrl+− và Ctrl++ đổi cỡ chữ của văn bản.
         context.options_mut(|o| o.zoom_with_keyboard = false);
         let (look, wake) = (load_look(), context.clone());
@@ -268,7 +318,8 @@ impl Notepad {
             split: false,
             saved: look.clone(),
             look,
-            session: session::load(),
+            session: if hold.is_some() { session::load() } else { Session::default() },
+            warned: false,
             kept_at: Instant::now(),
             looked_at: Instant::now(),
             search: Search::default(),
@@ -277,11 +328,17 @@ impl Notepad {
             fonts: fonts::Fonts::install_for_terminal(context),
             icons: Default::default(),
             asked: Asked::new(context),
-            inbox: ipc::listen(WINDOW, move || {
-                wake.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
-                wake.send_viewport_cmd(egui::ViewportCommand::Focus);
-                wake.request_repaint();
-            }),
+            // Cửa sổ giữ phiên làm việc mới là nơi nhận file.
+            inbox: if hold.is_none() {
+                std::sync::mpsc::channel().1
+            } else {
+                ipc::listen(WINDOW, move || {
+                    wake.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+                    wake.send_viewport_cmd(egui::ViewportCommand::Focus);
+                    wake.request_repaint();
+                })
+            },
+            hold,
             loading: Vec::new(),
             next: 1,
             closed: Vec::new(),
@@ -299,6 +356,9 @@ impl Notepad {
             notepad.blank();
         }
         notepad.receive(context, items);
+        if notepad.hold.is_none() {
+            notepad.say(tr("Another text editor window is not answering, so this one does not keep unsaved text for you.", "Một cửa sổ soạn thảo khác đang không trả lời, nên cửa sổ này không giữ hộ chữ chưa lưu."), false);
+        }
         notepad
     }
 
@@ -307,13 +367,23 @@ impl Notepad {
             return;
         }
         let shown = self.session.shown;
-        for (index, kept) in self.session.tabs.clone().into_iter().enumerate() {
-            let text = kept.backup.as_deref().and_then(session::kept);
-            let coding = Coding::all().into_iter().find(|c| c.name() == kept.coding);
+        let known = |name: &str| Coding::all().into_iter().find(|c| c.name() == name);
+        let left = std::mem::take(&mut self.session.left);
+        for (index, kept) in self.session.tabs.clone().into_iter().chain(left).enumerate() {
+            let text = match kept.backup.as_deref().map(session::kept).transpose() {
+                Ok(text) => text.flatten(),
+                Err(error) => {
+                    self.say(format!("{} {error}", tr("Some unsaved text could not be read. It will be tried again next time:", "Có chữ chưa lưu không đọc được, lần sau sẽ thử lại:")), false);
+                    self.session.left.push(kept);
+                    continue;
+                }
+            };
+            let coded = kept.coded.as_deref().and_then(known);
+            let mut stamp = None;
             let document = match (&text, &kept.path) {
                 (Some(text), _) => {
                     let mut document = Document::from_text(text);
-                    document.coding = coding.unwrap_or(Coding::Utf8);
+                    document.coding = known(&kept.coding).unwrap_or(Coding::Utf8);
                     document.newline = match kept.newline.as_str() {
                         "LF" => Newline::Unix,
                         "CR" => Newline::Mac,
@@ -323,18 +393,21 @@ impl Notepad {
                     document
                 }
                 // File trên ổ mạng hay USB đã rút thì bỏ qua, đừng báo lỗi cho từng cái.
-                (None, Some(path)) => match Document::open(path, coding) {
-                    Ok(document) => document,
+                (None, Some(path)) => match read(path, coded) {
+                    Ok((document, time)) => {
+                        stamp = time;
+                        document
+                    }
                     Err(_) => continue,
                 },
                 (None, None) => continue,
             };
             let mut tab = Tab::new(self.next, document, kept.path, kept.name, &self.look);
             self.next += 1;
-            if text.is_some() {
-                // So với lúc mở lần trước, để biết file trên đĩa đã bị sửa ở giữa.
-                tab.stamp = kept.stamp.map(session::from_millis);
-            }
+            // Có chữ chưa lưu thì so với lúc mở lần trước, để biết file trên đĩa đã bị sửa ở giữa.
+            tab.stamp = if text.is_some() { kept.stamp.map(session::from_millis) } else { stamp };
+            tab.coded = coded;
+            tab.guard();
             if let Some(language) = kept.language.as_deref().and_then(Language::named) {
                 tab.set_language(language);
                 tab.fixed = true;
@@ -342,6 +415,7 @@ impl Notepad {
             tab.document.set_marks(kept.marks);
             tab.document.set_carets(vec![Caret::at(kept.caret)]);
             tab.panes.iter_mut().for_each(|p| p.scroller.top = kept.top as f64);
+            tab.backup = kept.backup.filter(|_| text.is_some()).map(|name| (name, tab.document.revision()));
             if index <= shown {
                 self.shown = [self.tabs.len(); 2];
             }
@@ -352,6 +426,9 @@ impl Notepad {
     /// Ghi lại các tab đang mở. Trả về `false` khi có chữ chưa lưu mà không giữ hộ được.
     fn keep(&mut self) -> bool {
         self.kept_at = Instant::now();
+        if self.hold.is_none() {
+            return !self.tabs.iter().any(|t| t.document.is_changed() && !t.is_blank());
+        }
         let mut safe = true;
         let mut tabs = Vec::new();
         for tab in &mut self.tabs {
@@ -359,19 +436,22 @@ impl Notepad {
                 continue;
             }
             let changed = tab.document.is_changed();
-            if changed && self.look.keep && tab.backup != Some(tab.document.revision()) {
-                let small = tab.document.len() < MOST_KEPT;
-                if small && session::keep(&tab.backup_name(), &tab.document.whole()).is_ok() {
-                    tab.backup = Some(tab.document.revision());
+            let now = tab.document.revision();
+            if !changed {
+                tab.backup = None;
+            } else if self.look.keep && tab.backup.as_ref().is_none_or(|b| b.1 != now) {
+                let name = tab.backup.as_ref().map_or_else(|| session::new_name(tab.id), |b| b.0.clone());
+                if tab.document.len() < MOST_KEPT && session::keep(&name, &tab.document.whole()).is_ok() {
+                    tab.backup = Some((name, now));
                 } else {
-                    tab.backup = None;
+                    // Bản giữ trước đó vẫn để lại: cũ một chút còn hơn không có gì.
                     safe = false;
                 }
             }
             tabs.push(Kept {
                 path: tab.path.clone(),
                 name: tab.name.clone(),
-                backup: (changed && tab.backup.is_some()).then(|| tab.backup_name()),
+                backup: tab.backup.as_ref().map(|b| b.0.clone()),
                 coding: tab.document.coding.name().to_owned(),
                 newline: newline_name(tab.document.newline).to_owned(),
                 caret: tab.document.caret().head,
@@ -379,6 +459,7 @@ impl Notepad {
                 marks: tab.document.marks().iter().copied().collect(),
                 language: tab.fixed.then(|| tab.language.name().to_owned()),
                 stamp: tab.stamp.map(session::to_millis),
+                coded: tab.coded.map(|c| c.name().to_owned()),
             });
         }
         let blank_before = self.tabs.iter().take(self.shown[self.side]).filter(|t| t.is_blank()).count();
@@ -389,6 +470,10 @@ impl Notepad {
                 Err(_) => safe = false,
             }
         }
+        if !safe && !self.warned {
+            self.say(tr("Your unsaved text could not be backed up. Save it yourself to be safe.", "Không giữ hộ được chữ chưa lưu. Hãy tự lưu cho chắc."), false);
+        }
+        self.warned = !safe;
         safe && (self.look.keep || !self.tabs.iter().any(|t| t.document.is_changed()))
     }
 
@@ -451,34 +536,33 @@ impl Notepad {
             }
             return;
         }
+        if self.loading.iter().any(|(p, ..)| *p == path) {
+            return;
+        }
         if path.is_dir() {
             self.session.folder = Some(path);
             self.look.folder = true;
         } else if path.metadata().is_ok_and(|m| m.len() > QUICK) {
             let target = path.clone();
-            self.loading.push((path, line, Some(work(context, move || Document::open(&target, None)))));
+            self.loading.push((path, line, Some(work(context, move || read(&target, None)))));
         } else {
-            let result = Document::open(&path, None);
+            let result = read(&path, None);
             self.opened(path, line, result);
         }
     }
 
-    fn opened(&mut self, path: PathBuf, line: Option<usize>, result: Result<Document>) {
-        let Some(document) = self.report(result) else { return };
-        // Có ký tự 0 là file chương trình, ảnh...: lưu lại dạng chữ sẽ làm hỏng nó.
-        let binary = document.rope().chars().take(200_000).any(|c| c == '\0');
-        let mixed = document.mixed;
+    fn opened(&mut self, path: PathBuf, line: Option<usize>, result: Result<Loaded>) {
+        let Some((document, stamp)) = self.report(result) else { return };
         self.session.recent.retain(|p| *p != path);
         self.session.recent.insert(0, path.clone());
         self.session.recent.truncate(20);
         self.add(document, Some(path), String::new());
-        if binary {
-            if let Some(tab) = self.tab() {
-                tab.read_only = true;
-            }
-            self.say(tr("This file is not text, so it is open for reading only.", "File này không phải chữ nên chỉ mở để đọc."), false);
-        } else if mixed {
-            self.say(tr("This file mixes several kinds of line ends. Saving makes them all the same.", "File này lẫn nhiều kiểu xuống dòng. Khi lưu, tất cả sẽ thành một kiểu."), false);
+        let warning = self.tab().and_then(|tab| {
+            tab.stamp = stamp;
+            tab.guard()
+        });
+        if let Some(warning) = warning {
+            self.say(warning, false);
         }
         if let Some(line) = line {
             self.go(line);
@@ -532,9 +616,19 @@ impl Notepad {
     fn play(&mut self, steps: &[Step], times: usize) {
         let recording = self.recording.take();
         let most = if times == 0 { 100_000 } else { times };
-        for _ in 0..most {
+        // Cả lần chạy là một bước hoàn tác, trừ khi chính macro có hoàn tác.
+        let bundle = !steps.iter().any(|s| matches!(s, Step::Do(Command::Undo | Command::Redo)));
+        if let Some(tab) = self.tab().filter(|_| bundle) {
+            tab.document.bundle(true);
+        }
+        let start = Instant::now();
+        'all: for _ in 0..most {
             let before = self.tab().map(|t| t.document.caret().head);
             for step in steps {
+                if start.elapsed() > Duration::from_secs(10) {
+                    self.say(tr("The macro was stopped because it ran for too long.", "Đã dừng macro vì nó chạy quá lâu."), false);
+                    break 'all;
+                }
                 match step.clone() {
                     Step::Do(command) => self.act(command),
                     Step::Climb { by, extend } => self.climb(by, extend),
@@ -542,7 +636,7 @@ impl Notepad {
                         let Ok(finder) = fc_text::Finder::new(&text, fc_text::Mode::Plain, false, false) else { break };
                         // Vòng lại từ đầu hoặc không thấy nữa là hết việc.
                         if self.tab().and_then(|t| t.document.find(&finder, back)).is_none_or(|turned| turned && times == 0) {
-                            return self.reveal();
+                            break 'all;
                         }
                     }
                 }
@@ -553,7 +647,11 @@ impl Notepad {
                 break;
             }
         }
+        if let Some(tab) = self.tab().filter(|_| bundle) {
+            tab.document.bundle(false);
+        }
         self.recording = recording;
+        self.reveal();
     }
 
     fn seek(&mut self, back: bool) {
@@ -613,15 +711,21 @@ impl Notepad {
                 self.reveal();
             }
             Ask::ReplaceAll => {
-                let mut count = 0;
+                let (mut count, mut trouble) = (0, None);
                 let all = scope == Scope::Open;
                 for (index, tab) in self.tabs.iter_mut().enumerate().filter(|(i, t)| if all { !t.read_only } else { *i == self.shown[side] }) {
                     let _ = index;
                     let within = (chosen_only && !all).then(|| tab.document.caret().range());
-                    count += tab.document.replace_all(&finder, &with, within);
+                    match tab.document.replace_all(&finder, &with, within) {
+                        Ok(replaced) => count += replaced,
+                        Err(error) => trouble = Some(error),
+                    }
                     tab.sync();
                 }
-                self.say(format!("{count} {}", tr("replaced", "chỗ đã thay")), count > 0);
+                match trouble {
+                    Some(error) => self.say(format!("{error:#}"), false),
+                    None => self.say(format!("{count} {}", tr("replaced", "chỗ đã thay")), count > 0),
+                }
                 self.reveal();
             }
             Ask::Count => {
@@ -645,7 +749,8 @@ impl Notepad {
                     let name = t.path.clone().unwrap_or_else(|| t.name.clone().into());
                     t.document.hits(&name, &finder)
                 });
-                self.search.hits = Some(hits.collect());
+                let hits = hits.collect();
+                self.search.list(hits);
             }
             Ask::Go(_) => {}
         }
@@ -654,6 +759,11 @@ impl Notepad {
     fn save(&mut self, index: usize) -> bool {
         let Some(tab) = self.tabs.get(index) else { return false };
         match tab.path.clone() {
+            // Nút "Lưu thành..." vẫn dùng được.
+            Some(_) if tab.read_only => {
+                self.say(tr("This file is open for reading only. Turn that off in the View menu.", "File này đang mở chỉ để đọc. Tắt ở menu Xem."), false);
+                false
+            }
             Some(path) if path.exists() && modified(&path) != tab.stamp => {
                 self.dialog = Some(Dialog::Conflict(tab.id));
                 false
@@ -668,7 +778,7 @@ impl Notepad {
         match tab.document.save(&path) {
             Ok(()) => {
                 let new = tab.path.as_deref() != Some(&path);
-                (tab.stamp, tab.path, tab.backup, tab.asked) = (modified(&path), Some(path.clone()), None, None);
+                tab.saved(&path);
                 if new && !tab.fixed {
                     let first: String = tab.document.line(0).chars().take(200).collect();
                     tab.set_language(Language::of(Some(&path), &first));
@@ -707,7 +817,7 @@ impl Notepad {
         if self.report(result).is_some() {
             let tab = &mut self.tabs[index];
             tab.document.mark_saved();
-            (tab.stamp, tab.path, tab.backup) = (modified(&path), Some(path.clone()), None);
+            tab.saved(&path);
             self.say(format!("{} {}", tr("Saved", "Đã lưu"), file_name(&path)), true);
         }
     }
@@ -777,16 +887,19 @@ impl Notepad {
         }
     }
 
+    /// `coding`: bảng mã người dùng vừa chọn. Không có thì theo lần chọn trước, chưa từng chọn thì đoán lại.
     fn reload(&mut self, index: usize, coding: Option<Coding>) {
         let Some((path, tail)) = self.tabs.get(index).and_then(|t| Some((t.path.clone()?, t.tail))) else { return };
-        let coding = coding.or(Some(self.tabs[index].document.coding));
-        let Some(mut fresh) = self.report(Document::open(&path, coding)) else { return };
+        let coding = coding.or(self.tabs[index].coded);
+        let Some((mut fresh, stamp)) = self.report(read(&path, coding)) else { return };
         let text = fresh.whole();
         let tab = &mut self.tabs[index];
         tab.document.set_text(&text);
         (tab.document.coding, tab.document.newline) = (fresh.coding, fresh.newline);
         tab.document.mark_saved();
-        (tab.stamp, tab.backup, tab.asked) = (modified(&path), None, None);
+        (tab.document.mixed, tab.document.broken) = (fresh.mixed, fresh.broken);
+        (tab.stamp, tab.backup, tab.asked, tab.coded, tab.picked) = (stamp, None, None, coding, false);
+        let warning = tab.guard();
         if tail {
             tab.document.set_carets(vec![Caret::at(tab.document.len())]);
         }
@@ -794,6 +907,9 @@ impl Notepad {
         if tail {
             let document = &tab.document;
             tab.panes.iter_mut().for_each(|p| p.reveal(document));
+        }
+        if let Some(warning) = warning {
+            self.say(warning, false);
         }
     }
 
@@ -814,7 +930,7 @@ impl Notepad {
             if !tab.document.is_changed() {
                 let (name, quiet) = (tab.title(), tab.tail);
                 self.reload(index, None);
-                if !quiet {
+                if !quiet && !self.tabs[index].guarded {
                     self.say(format!("{name}: {}", tr("changed on disk, so it was read again.", "đã đổi trên đĩa nên được đọc lại.")), true);
                 }
             } else if tab.asked != Some(now) && self.dialog.is_none() && self.shown.contains(&index) {
@@ -1175,6 +1291,30 @@ mod tests {
         assert_eq!(of("a\n\tb\n\t\tc\n\td"), (4, false));
         assert_eq!(of("a\n    b\n        c\n    d\n\n    e"), (4, true));
         assert_eq!(of("một dòng"), (4, true));
+    }
+
+    #[test]
+    fn files_that_saving_would_damage_are_locked() {
+        let folder = tempfile::tempdir().unwrap();
+        let look = Look::default();
+        let open = |name: &str, data: &[u8], coding| {
+            let path = folder.path().join(name);
+            std::fs::write(&path, data).unwrap();
+            Tab::new(1, read(&path, coding).unwrap().0, Some(path), String::new(), &look)
+        };
+        let mut tab = open("ảnh.bin", b"MZ\x90\0\x03\0\0\0\x04\0\0\0\xff\xff", None);
+        assert!(tab.guard().is_some() && tab.read_only);
+        let mut tab = open("hỏng.txt", b"abc \xff\xfe\x80 d", Some(Coding::Utf8));
+        assert!(tab.guard().is_some() && tab.read_only);
+        // Đã lưu thành file khác thì nội dung ở đây là nội dung của file ấy.
+        tab.saved(&folder.path().join("khác.txt"));
+        assert!(!tab.read_only && tab.guard().is_none());
+        let mut tab = open("chữ.txt", "chữ".as_bytes(), None);
+        assert!(tab.guard().is_none() && !tab.read_only);
+        // Người dùng tự khoá thì không tự mở.
+        tab.read_only = true;
+        tab.saved(&folder.path().join("chữ.txt"));
+        assert!(tab.guard().is_none() && tab.read_only);
     }
 
     #[cfg(windows)]

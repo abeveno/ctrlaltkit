@@ -16,7 +16,7 @@ use std::process::ExitCode;
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use anyhow::{Context as _, Result, bail};
+use anyhow::{Context as _, Result};
 use eframe::egui::{self, Key, KeyboardShortcut, Modifiers, RichText, vec2};
 use fc_capture::{effects, icons, output, tr};
 use fc_engine::platform::KeepAwake;
@@ -407,18 +407,10 @@ impl Viewer {
     fn rename(&mut self, context: &egui::Context, name: &str) -> Result<()> {
         let path = self.view.path.clone().context("")?;
         let name = name.trim();
-        if name.is_empty() || name.contains(['\\', '/', ':', '*', '?', '"', '<', '>', '|']) {
-            bail!("{}", tr("This name cannot be used.", "Tên này không dùng được."));
-        }
-        let target = path.with_file_name(name);
-        if target == path {
+        if path.file_name().is_some_and(|n| n == name) {
             return Ok(());
         }
-        // Chỉ đổi hoa thường thì file đích chính là file này.
-        if target.exists() && !file_name(&path).eq_ignore_ascii_case(name) {
-            bail!("{}", tr("There is already a file with this name.", "Đã có file mang tên này."));
-        }
-        std::fs::rename(&path, &target)?;
+        let target = fc_files::transfer::rename(&path, name)?;
         if let Some(file) = self.files.iter_mut().find(|f| **f == path) {
             *file = target.clone();
         }

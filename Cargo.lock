@@ -2251,6 +2251,7 @@ dependencies = [
  "fc-tools",
  "libc",
  "serde",
+ "serde_json",
  "tempfile",
  "windows 0.61.3",
 ]
