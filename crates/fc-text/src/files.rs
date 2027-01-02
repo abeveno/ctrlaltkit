@@ -3,7 +3,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
-use anyhow::Result;
+use anyhow::{Context, Result, bail};
+use fc_model::lang::tr;
 use rayon::prelude::*;
 
 use crate::Document;
@@ -83,7 +84,7 @@ fn load(path: &Path) -> Option<Document> {
     if !wide && bytes[..bytes.len().min(8000)].contains(&0) {
         return None;
     }
-    Some(Document::from_bytes(bytes, None))
+    Some(Document::from_bytes(bytes, None)).filter(|d| !d.is_binary())
 }
 
 pub fn hunt(folder: &Path, names: &str, deep: bool, finder: &Finder, hunt: &Hunt) -> Vec<Hit> {
@@ -127,7 +128,16 @@ impl Document {
 pub fn replace_in_files(files: &[PathBuf], finder: &Finder, with: &str, hunt: &Hunt) -> (usize, Vec<String>) {
     let results: Vec<Result<usize>> = files.par_iter().filter(|_| !hunt.canceled.load(Ordering::Relaxed)).map(|path| {
         let mut document = Document::open(path, None)?;
-        let count = document.replace_all(finder, with, None);
+        // Không hoàn tác được, nên file nào lưu lại mà khác đi ở chỗ khác ngoài chỗ thay thì để yên.
+        let reason = if document.is_binary() || document.broken {
+            Some(tr("This file is not plain text, so it was left alone:", "File này không phải chữ thuần nên được để yên:"))
+        } else {
+            document.mixed.then(|| tr("This file mixes several kinds of line ends, so it was left alone:", "File này lẫn nhiều kiểu xuống dòng nên được để yên:"))
+        };
+        if let Some(reason) = reason {
+            bail!("{reason} {}", path.display());
+        }
+        let count = document.replace_all(finder, with, None).with_context(|| path.display().to_string())?;
         if count > 0 {
             document.save(path)?;
         }
@@ -167,5 +177,23 @@ mod tests {
         assert_eq!((count, errors.len()), (3, 1));
         assert_eq!(std::fs::read(at("a.txt")).unwrap(), b"1\r\nhai 1\r\n");
         assert_eq!(std::fs::read(at("con/b.txt")).unwrap(), [0xff, 0xfe, b'1', 0]);
+    }
+
+    #[test]
+    fn files_that_would_be_damaged_are_left_alone() {
+        let folder = tempfile::tempdir().unwrap();
+        let binary = [b"%PDF mot\r\n".as_slice(), &[b'x'; 9000], b"\0\r"].concat();
+        let files: Vec<PathBuf> = [binary.clone(), b"mot\r\nhai\n".to_vec(), b"mot\r\n".to_vec()].iter().enumerate().map(|(index, bytes)| {
+            let path = folder.path().join(format!("{index}.txt"));
+            std::fs::write(&path, bytes).unwrap();
+            path
+        }).collect();
+        let finder = Finder::new("mot", Mode::Plain, false, false).unwrap();
+        assert_eq!(hunt(folder.path(), "", true, &finder, &Hunt::default()).len(), 2);
+        let (count, errors) = replace_in_files(&files, &finder, "1", &Hunt::default());
+        assert_eq!((count, errors.len()), (1, 2));
+        assert_eq!(std::fs::read(&files[0]).unwrap(), binary);
+        assert_eq!(std::fs::read(&files[1]).unwrap(), b"mot\r\nhai\n");
+        assert_eq!(std::fs::read(&files[2]).unwrap(), b"1\r\n");
     }
 }

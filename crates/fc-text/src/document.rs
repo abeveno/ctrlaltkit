@@ -90,10 +90,16 @@ pub struct Document {
     saved_as: (Coding, Newline),
     /// File mở ra có lẫn nhiều kiểu xuống dòng.
     pub mixed: bool,
+    /// Có byte không hợp bảng mã và đã thành dấu �: lưu lại là mất hẳn chúng.
+    pub broken: bool,
     done: Vec<Step>,
     undone: Vec<Step>,
     counter: u64,
     saved: u64,
+    /// Số của bước cũ nhất đã bỏ bớt: hoàn tác hết cũng chỉ về tới đó.
+    base: u64,
+    /// Mọi bước đang làm thuộc về một nhóm này, để hoàn tác một lần.
+    bundle: Option<u64>,
     last: Option<(Manner, Instant)>,
     revision: u64,
     changes: Vec<Change>,
@@ -123,10 +129,13 @@ impl Document {
             newline,
             saved_as: (coding, newline),
             mixed: false,
+            broken: false,
             done: Vec::new(),
             undone: Vec::new(),
             counter: 0,
             saved: 0,
+            base: 0,
+            bundle: None,
             last: None,
             revision: 0,
             changes: Vec::new(),
@@ -136,13 +145,22 @@ impl Document {
     }
 
     pub fn from_bytes(bytes: Vec<u8>, coding: Option<Coding>) -> Document {
-        let (text, coding) = fc_csv::decode(bytes, coding);
+        let valid = std::str::from_utf8(&bytes).is_ok();
+        // Dấu � có sẵn trong file UTF-16 không phải là chỗ đọc hỏng.
+        let real = if valid && !bytes.contains(&0) { 0 } else { bytes.chunks_exact(2).filter(|b| matches!(b, [0xfd, 0xff] | [0xff, 0xfd])).count() };
+        let read = fc_csv::decode(bytes, coding);
+        let (text, coding) = (read.0, read.1);
+        let broken = match coding {
+            Coding::Utf8 | Coding::Utf8Mark => !valid,
+            Coding::Utf16Little | Coding::Utf16Big => text.matches('\u{fffd}').count() > real,
+            Coding::Other(_) => text.contains('\u{fffd}'),
+        };
         let newline = if text.contains(['\r', '\n']) { fc_csv::newline_of(&text) } else if cfg!(windows) { Newline::Windows } else { Newline::Unix };
         let (windows, all, mac) = (text.matches("\r\n").count(), text.matches('\n').count(), text.matches('\r').count());
         let mixed = [windows, all - windows, mac - windows].iter().filter(|n| **n > 0).count() > 1;
         let mut document = Document::from_text("");
         document.rope = Rope::from_str(&plain(text));
-        (document.coding, document.newline, document.saved_as, document.mixed) = (coding, newline, (coding, newline), mixed);
+        (document.coding, document.newline, document.saved_as, document.mixed, document.broken) = (coding, newline, (coding, newline), mixed, broken);
         document
     }
 
@@ -180,37 +198,24 @@ impl Document {
         Ok(out)
     }
 
-    /// Ghi một bản tạm cạnh đó trước: ổ đầy hay mất điện giữa chừng thì vẫn còn một bản đầy đủ.
-    /// File cũ được ghi đè chứ không thay bằng file mới, để giữ quyền truy cập và liên kết của nó.
+    /// Ổ đầy hay mất điện giữa chừng thì trên đĩa vẫn còn một bản đầy đủ.
     pub fn save(&mut self, path: &Path) -> Result<()> {
-        use std::io::ErrorKind;
         let data = self.bytes()?;
-        let name = || path.display().to_string();
-        let real = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_owned());
-        let copy = real.with_file_name(format!("{}.{}.tmp", real.file_name().unwrap_or_default().to_string_lossy(), std::process::id()));
-        let copied = if real.exists() { std::fs::write(&copy, &data) } else { Ok(()) };
-        // Thư mục không cho tạo file mới thì ghi thẳng; ổ đầy thì dừng trước khi đụng tới file cũ.
-        if let Err(error) = copied.as_ref().map_err(std::io::Error::kind) {
-            let _ = std::fs::remove_file(&copy);
-            if matches!(error, ErrorKind::StorageFull | ErrorKind::QuotaExceeded) {
-                copied.with_context(name)?;
-            }
-        }
-        let written = std::fs::write(&real, &data);
-        let untouched = matches!(&written, Err(error) if error.kind() == ErrorKind::PermissionDenied || error.raw_os_error() == Some(32));
-        if written.is_ok() || untouched {
-            let _ = std::fs::remove_file(&copy);
-        }
-        written.with_context(name)?;
+        fc_csv::write_over(path, |file| Ok(file.write_all(&data)?))?;
         self.mark_saved();
         Ok(())
     }
 
     pub fn mark_saved(&mut self) {
-        self.saved = self.done.last().map_or(0, |s| s.number);
+        self.saved = self.now();
         self.saved_as = (self.coding, self.newline);
         self.mixed = false;
         self.last = None;
+    }
+
+    /// Có ký tự 0 là file chương trình, ảnh...: lưu lại dạng chữ sẽ làm hỏng nó.
+    pub fn is_binary(&self) -> bool {
+        self.rope.chunks().any(|c| c.as_bytes().contains(&0))
     }
 
     /// Coi như chưa lưu, với nội dung lấy lại từ lần mở trước.
@@ -218,8 +223,12 @@ impl Document {
         self.saved = u64::MAX;
     }
 
+    fn now(&self) -> u64 {
+        self.done.last().map_or(self.base, |s| s.number)
+    }
+
     pub fn is_changed(&self) -> bool {
-        self.done.last().map_or(0, |s| s.number) != self.saved || self.saved_as != (self.coding, self.newline)
+        self.now() != self.saved || self.saved_as != (self.coding, self.newline)
     }
 
     /// Đổi mỗi khi nội dung đổi.
@@ -321,14 +330,24 @@ impl Document {
 
     /// Thay các đoạn chữ, xếp tăng dần và không chồng nhau. `after`: con trỏ sau khi sửa; trống thì đứng sau chữ mới.
     pub(crate) fn replace(&mut self, parts: Vec<(Range<usize>, String)>, after: Option<Vec<Caret>>, manner: Manner) {
-        let parts: Vec<_> = parts.into_iter().filter(|(range, text)| !range.is_empty() || !text.is_empty()).collect();
+        let mut parts: Vec<_> = parts.into_iter().filter(|(range, text)| !range.is_empty() || !text.is_empty()).collect();
         if parts.is_empty() {
             if let Some(after) = after {
                 self.set_carets(after);
             }
             return;
         }
-        debug_assert!(parts.windows(2).all(|p| p[0].0.end <= p[1].0.start));
+        // Hoàn tác tính lại vị trí từ đầu tới cuối, nên các đoạn lộn xộn hay chồng nhau sẽ làm hỏng văn bản.
+        if parts.windows(2).any(|p| p[0].0.end > p[1].0.start) {
+            debug_assert!(false, "các đoạn phải xếp tăng dần và không chồng nhau");
+            parts.sort_by_key(|(range, _)| (range.start, range.end));
+            let mut end = 0;
+            parts.retain(|(range, _)| {
+                let fits = range.start >= end;
+                end = end.max(range.end);
+                fits
+            });
+        }
         let now = Instant::now();
         let joined = manner != Manner::Other && self.last.is_some_and(|(last, at)| last == manner && now - at < TOGETHER) && !parts.iter().any(|(_, t)| t.contains('\n'));
         let before = self.carets.clone();
@@ -336,10 +355,13 @@ impl Document {
         let ends = self.apply(&edits, false);
         self.set_carets(after.unwrap_or_else(|| ends.into_iter().map(Caret::at).collect()));
         self.counter += 1;
-        let group = self.done.last().filter(|_| joined).map_or(self.counter, |s| s.group);
+        let group = self.bundle.unwrap_or_else(|| self.done.last().filter(|_| joined).map_or(self.counter, |s| s.group));
         self.done.push(Step { group, number: self.counter, edits, before, after: self.carets.clone() });
-        if self.done.len() > MOST_STEPS {
-            self.done.remove(0);
+        // Bỏ cả nhóm một lúc, không thì lần hoàn tác cuối chỉ trả lại được một phần.
+        // Nhóm rất dài (một macro) thì đợi có đủ bước mới hơn rồi mới bỏ.
+        let count = if self.done.len() > MOST_STEPS && self.done[0].group != group { self.done.iter().take_while(|s| s.group == self.done[0].group).count() } else { 0 };
+        if count > 0 && self.done.len() - count >= MOST_STEPS / 2 {
+            self.base = self.done.drain(..count).next_back().map_or(self.base, |s| s.number);
         }
         self.undone.clear();
         self.last = Some((manner, now));
@@ -388,6 +410,13 @@ impl Document {
         let first = if from_start { change.line } else { change.line + 1 };
         let moved = self.marks.split_off(&first);
         self.marks.extend(moved.into_iter().filter(|m| *m >= first + change.removed).map(|m| m - change.removed + change.added));
+    }
+
+    /// Mọi chỗ sửa từ đây tới `false` được hoàn tác một lần.
+    pub fn bundle(&mut self, on: bool) {
+        self.counter += 1;
+        self.bundle = on.then_some(self.counter);
+        self.last = None;
     }
 
     pub fn can_undo(&self) -> bool {
@@ -622,6 +651,53 @@ mod tests {
         assert!(d.is_changed() && d.save(&path).unwrap_err().to_string().contains('漢'));
         assert_eq!(std::fs::read(&path).unwrap(), b"\xef\xbb\xbfa\rb\r");
         assert_eq!(std::fs::read_dir(folder.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn unreadable_bytes_are_noticed() {
+        let thai = Coding::all().into_iter().find(|c| c.name() == "windows-874").unwrap();
+        let broken = |bytes: &[u8], coding| Document::from_bytes(bytes.to_vec(), coding).broken;
+        assert!(broken(b"m\xf4t", Some(Coding::Utf8)) && !broken("một \u{fffd}".as_bytes(), None));
+        assert!(!broken(b"m\xf4t", Some(thai)) && broken(b"a\xdb", Some(thai)));
+        let wide: Vec<u8> = [0xff, 0xfe].into_iter().chain("a\u{fffd}".encode_utf16().flat_map(u16::to_le_bytes)).collect();
+        assert!(!broken(&wide, None) && broken(&[&wide[..], &[0x41]].concat(), None));
+        assert!(Document::from_bytes([vec![b'a'; 300_000], vec![0]].concat(), Some(Coding::Utf8)).is_binary());
+    }
+
+    #[test]
+    fn forgotten_steps_still_count_as_changes() {
+        let mut d = Document::from_text("");
+        for _ in 0..MOST_STEPS + 10 {
+            d.replace(vec![(0..0, "x\n".into())], None, Manner::Other);
+        }
+        while d.undo() {}
+        assert!(d.len() == 20 && d.is_changed());
+        d.mark_saved();
+        assert!(!d.is_changed() && d.redo() && d.is_changed());
+        // Cả một macro dài là một lần hoàn tác.
+        let before = d.rope().to_string();
+        d.bundle(true);
+        for _ in 0..MOST_STEPS + 10 {
+            d.replace(vec![(0..0, "y".into())], None, Manner::Other);
+        }
+        d.bundle(false);
+        d.replace(vec![(0..0, "z".into())], None, Manner::Other);
+        assert!(d.undo() && d.undo());
+        assert_eq!(d.rope().to_string(), before);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn saving_keeps_links_and_permissions() {
+        use std::os::unix::fs::PermissionsExt;
+        let folder = tempfile::tempdir().unwrap();
+        let (real, link) = (folder.path().join("thật"), folder.path().join("liên kết"));
+        std::fs::write(&real, "nội dung dài hơn").unwrap();
+        std::fs::set_permissions(&real, std::fs::Permissions::from_mode(0o600)).unwrap();
+        std::os::unix::fs::symlink(&real, &link).unwrap();
+        Document::from_text("ngắn").save(&link).unwrap();
+        assert!(link.symlink_metadata().unwrap().file_type().is_symlink());
+        assert_eq!((std::fs::read_to_string(&real).unwrap().as_str(), real.metadata().unwrap().permissions().mode() & 0o777), ("ngắn", 0o600));
     }
 
     #[test]

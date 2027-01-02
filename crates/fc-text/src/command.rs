@@ -301,6 +301,8 @@ fn duplicate(document: &mut Document) {
             parts.push((caret.range().start, document.slice(caret.range()).into_owned()));
         }
     }
+    // Con trỏ đứng sau vùng chọn trên cùng một dòng chèn ở đầu dòng, tức là trước vùng chọn.
+    parts.sort_by_key(|(at, _)| *at);
     parts.dedup_by_key(|(at, _)| *at);
     let moved = |place: usize| place + parts.iter().filter(|(at, _)| *at <= place).map(|(_, t)| count(t)).sum::<usize>();
     let after = document.carets().iter().map(|c| Caret { anchor: moved(c.anchor), head: moved(c.head), column: c.column }).collect();
@@ -492,8 +494,15 @@ pub fn perform(document: &mut Document, scene: &Scene, command: &Command) {
         }
         Command::Lines(job) => on_lines(document, scene, *job),
         Command::Case(case) => {
-            let carets: Vec<_> = document.carets().iter().map(|c| if c.is_empty() { document.word_at(c.head) } else { c.range() }).filter(|r| !r.is_empty()).collect();
-            let parts = carets.into_iter().map(|r| (r.clone(), lines::recase(&document.slice(r), *case))).collect();
+            let mut words: Vec<Range<usize>> = Vec::new();
+            for range in document.carets().iter().map(|c| if c.is_empty() { document.word_at(c.head) } else { c.range() }).filter(|r| !r.is_empty()) {
+                // Hai con trỏ trong cùng một từ chỉ đổi từ đó một lần.
+                match words.last_mut() {
+                    Some(last) if range.start < last.end => *last = last.start.min(range.start)..last.end.max(range.end),
+                    _ => words.push(range),
+                }
+            }
+            let parts = words.into_iter().map(|r| (r.clone(), lines::recase(&document.slice(r), *case))).collect();
             replace_selecting(document, parts);
         }
         Command::Comment => comment(document, scene),
@@ -504,6 +513,15 @@ pub fn perform(document: &mut Document, scene: &Scene, command: &Command) {
         }
         Command::Undo => _ = document.undo(),
         Command::Redo => _ = document.redo(),
+    }
+}
+
+impl Document {
+    /// Đổi riêng từng vùng đang chọn. Một vùng hỏng thì không đổi gì.
+    pub fn convert(&mut self, change: impl Fn(&str) -> anyhow::Result<String>) -> anyhow::Result<()> {
+        let parts = self.carets().iter().filter(|c| !c.is_empty()).map(|c| Ok((c.range(), change(&self.slice(c.range()))?.replace("\r\n", "\n").replace('\r', "\n")))).collect::<anyhow::Result<_>>()?;
+        replace_selecting(self, parts);
+        Ok(())
     }
 }
 
@@ -609,6 +627,7 @@ mod tests {
     fn whole_lines() {
         check("a|b\nc", Command::Duplicate, "ab\na|b\nc");
         check("x«ab»y", Command::Duplicate, "xab«ab»y");
+        check("x«ab»yz|t\nc", Command::Duplicate, "xabyzt\nxab«ab»yz|t\nc");
         check("a\nb|\nc", Command::DeleteLines, "a\n|c");
         check("a\nb|", Command::DeleteLines, "a|");
         check("a\nb|c\nd", Command::MoveLines { down: true }, "a\nd\nb|c");
@@ -640,5 +659,15 @@ mod tests {
         check("x «/* ab */» y", Command::BlockComment, "x «ab» y");
         check("đ|ây", Command::Case(Case::Upper), "«ĐÂY»");
         check("«straße»", Command::Case(Case::Upper), "«STRASSE»");
+        check("s|tra|ße x", Command::Case(Case::Upper), "«STRASSE» x");
+    }
+
+    #[test]
+    fn each_selection_is_converted_on_its_own() {
+        let mut d = doc("«a» b «c»");
+        d.convert(|t| Ok(format!("[{t}]"))).unwrap();
+        assert_eq!(show(&d), "«[a]» b «[c]»");
+        assert!(d.convert(|t| if t == "[c]" { anyhow::bail!("x") } else { Ok(String::new()) }).is_err());
+        assert_eq!(d.rope().to_string(), "[a] b [c]");
     }
 }
