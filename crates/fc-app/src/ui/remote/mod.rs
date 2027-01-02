@@ -32,6 +32,7 @@ struct Waiting {
 /// Những điều đã trả lời trong lần chạy này, để không hỏi lại ở mỗi đường nối mới.
 #[derive(Default)]
 struct Told {
+    /// Theo nơi nhận (giao thức, máy, cổng, tên đăng nhập) hoặc theo file khoá.
     secrets: HashMap<String, String>,
     trusted: Vec<Question>,
 }
@@ -58,7 +59,7 @@ fn stopped() -> anyhow::Error {
 impl Asker for Accounts {
     fn ask(&self, question: Question) -> Answer {
         let secret = match &question {
-            Question::Password { who, again } => Some((who.clone(), *again)),
+            Question::Password { place, again, .. } => Some((place.clone(), *again)),
             Question::Passphrase { file, again } => Some((file.display().to_string(), *again)),
             _ => None,
         };
@@ -266,7 +267,15 @@ fn question(ui: &mut egui::Ui, waiting: &mut Waiting) -> Option<Answer> {
             paragraph(ui, tr("If the server's owner gave you a fingerprint, check that it is the same. From next time the app compares it by itself.", "Nếu chủ máy chủ có cho bạn dấu vân tay, hãy so xem có giống không. Từ lần sau ứng dụng tự so."));
             return trust(ui, false).or(answer);
         }
-        Need::Question(Question::Certificate { host, fingerprint, reason }) => {
+        Need::Question(Question::Certificate { host, fingerprint, changed: true, .. }) => {
+            ui.heading(RichText::new(tr("Warning: the server's certificate has changed", "Cảnh báo: chứng chỉ của máy chủ đã thay đổi")).color(FAILURE));
+            ui.add_space(6.0);
+            fact(ui, tr("Server", "Máy chủ"), host);
+            fact(ui, "SHA-256", fingerprint);
+            paragraph(ui, tr("Either the server was installed again, or someone is standing between you and it to read your password. Ask its owner before going on.", "Hoặc máy chủ vừa được cài lại, hoặc có người đứng giữa để đọc mật khẩu của bạn. Hãy hỏi chủ máy chủ trước khi tiếp tục."));
+            return trust(ui, true).or(answer);
+        }
+        Need::Question(Question::Certificate { host, fingerprint, reason, .. }) => {
             ui.heading(tr("This server's certificate is not trusted", "Chứng chỉ của máy chủ này không được tin cậy"));
             ui.add_space(6.0);
             fact(ui, tr("Server", "Máy chủ"), host);
@@ -283,7 +292,7 @@ fn question(ui: &mut egui::Ui, waiting: &mut Waiting) -> Option<Answer> {
             paragraph(ui, tr("Either the server was installed again, or someone is standing between you and it to read your password. Ask its owner before going on.", "Hoặc máy chủ vừa được cài lại, hoặc có người đứng giữa để đọc mật khẩu của bạn. Hãy hỏi chủ máy chủ trước khi tiếp tục."));
             return trust(ui, true).or(answer);
         }
-        Need::Question(Question::Password { who, again }) => {
+        Need::Question(Question::Password { who, again, .. }) => {
             if *again {
                 ui.colored_label(FAILURE, tr("That password was not accepted.", "Mật khẩu đó không đúng."));
             }

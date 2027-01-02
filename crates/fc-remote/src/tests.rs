@@ -393,9 +393,17 @@ fn ftp_server(root: &Path, exact: bool, tls: Tls) -> u16 {
 }
 
 fn serve(stream: std::net::TcpStream, root: &Path, exact: bool, tls: Tls) -> std::io::Result<()> {
+    // Bên kia nói trước bằng lời chào TLS là kiểu mã hoá từ đầu; kiểu thường thì chờ ta chào.
+    stream.set_read_timeout(Some(Duration::from_millis(if tls.is_some() { 400 } else { 1 })))?;
+    let implicit = matches!(stream.peek(&mut [0]), Ok(1));
+    stream.set_read_timeout(None)?;
     let mut control = BufReader::new(Stream { plain: stream, secure: None });
     let wrap = |plain| Stream { plain, secure: tls.clone().map(|t| Box::new(rustls::ServerConnection::new(t).unwrap())) };
-    let (mut here, mut from, mut waiting, mut private) = ("/".to_owned(), String::new(), None::<TcpListener>, false);
+    let (mut here, mut from, mut waiting, mut private) = ("/".to_owned(), String::new(), None::<TcpListener>, implicit);
+    if implicit {
+        let plain = control.get_ref().plain.try_clone()?;
+        control = BufReader::new(wrap(plain));
+    }
     control.get_mut().write_all("220 Sẵn sàng\r\n".as_bytes())?;
     loop {
         let mut line = String::new();
@@ -438,6 +446,8 @@ fn serve(stream: std::net::TcpStream, root: &Path, exact: bool, tls: Tls) -> std
             }
             "RNTO" => simple(std::fs::rename(root.join(from.trim_start_matches('/')), &path).is_ok(), "250 ok"),
             "MFMT" => "213 ok".into(),
+            "SIZE" => path.metadata().ok().filter(|m| m.is_file()).map_or("550 không có".into(), |m| format!("213 {}", m.len())),
+            "MDTM" => if path.is_file() { "213 20240102030405" } else { "550 không có" }.into(),
             "PASV" => {
                 let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))?;
                 let port = listener.local_addr()?.port();
@@ -475,7 +485,12 @@ fn serve(stream: std::net::TcpStream, root: &Path, exact: bool, tls: Tls) -> std
                 }
                 data.flush()?;
                 drop(data);
-                "226 xong".into()
+                if verb == "STOR" && rest.contains("hết chỗ") {
+                    std::fs::remove_file(&path)?;
+                    "552 hết chỗ".into()
+                } else {
+                    "226 xong".into()
+                }
             }
             _ => "502 chưa biết".into(),
         };
@@ -681,6 +696,32 @@ fn typing_commands() {
     until("<Ok(Some(7))>");
 }
 
+/// Cửa sổ vẽ không kịp thì chỉ đường nối của nó phải chờ. Nhiều hơn số luồng mạng để chắc là không luồng nào bị giữ.
+#[test]
+fn a_slow_screen_does_not_stop_other_connections() {
+    let (root, trust) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    let port = ssh_server(root.path(), None);
+    let (place, _) = around(trust.path(), vec![Answer::Always]);
+    let server = move || account(Protocol::Ssh, port, "an", "bí mật");
+    assert!(connect(&server(), &place).is_ok());
+    let stuck: Vec<_> = (0..4).map(|_| {
+        let (events, inbox) = mpsc::sync_channel(1);
+        let (ready, is_ready) = mpsc::channel();
+        let shell = shell::open(server(), place.clone(), (80, 25), move |event| {
+            if events.try_send(event).is_err() {
+                let _ = ready.send(());
+                let _ = events.send(shell::Event::Open);
+            }
+        });
+        is_ready.recv_timeout(Duration::from_secs(30)).unwrap();
+        (shell, inbox)
+    }).collect();
+    let (done, is_done) = mpsc::channel();
+    std::thread::spawn(move || done.send(connect(&server(), &place).is_ok()));
+    assert!(is_done.recv_timeout(Duration::from_secs(30)).unwrap());
+    drop(stuck);
+}
+
 #[test]
 fn files_over_ftp() {
     for exact in [true, false] {
@@ -715,6 +756,301 @@ fn files_over_secure_ftp() {
         round_trip(&server, &place, root.path());
         assert_eq!(script.asked.lock().unwrap().len(), 1);
     }
+}
+
+/// Máy chủ giữ file trong bộ nhớ, để thử những điều ổ đĩa của máy đang chạy không làm được.
+#[derive(Clone, Default)]
+struct Memory {
+    /// Đường dẫn và nội dung; `None` là thư mục.
+    files: Arc<Mutex<Vec<(String, Option<Vec<u8>>)>>>,
+    /// "A" và "a" là một.
+    folds: bool,
+    /// Không tìm lại được file vừa gửi.
+    blind: bool,
+    /// Danh sách có dòng không hiểu được: giấu những tên này.
+    hides: Option<&'static str>,
+}
+
+impl Memory {
+    fn with(names: &[&str]) -> Memory {
+        let files = names.iter().map(|n| (format!("/{n}"), (!n.ends_with('/')).then(|| n.as_bytes().to_vec()))).map(|(n, d)| (n.trim_end_matches('/').to_owned(), d)).collect();
+        Memory { files: Arc::new(Mutex::new(files)), ..Memory::default() }
+    }
+
+    fn lease(&self) -> Lease {
+        files::lease_of(Box::new(self.clone()))
+    }
+
+    fn same(&self, a: &str, b: &str) -> bool {
+        a == b || self.folds && a.to_lowercase() == b.to_lowercase()
+    }
+
+    fn all(&self) -> Vec<(String, String)> {
+        let mut all: Vec<_> = self.files.lock().unwrap().iter().filter_map(|(n, d)| Some((n.clone(), String::from_utf8(d.clone()?).unwrap()))).collect();
+        all.sort();
+        all
+    }
+
+    fn found(&self, path: &str) -> Option<fc_files::Item> {
+        let files = self.files.lock().unwrap();
+        let (name, data) = files.iter().find(|(n, _)| self.same(n, path))?;
+        let (folder, name) = files::split(name);
+        files::item(folder, name, data.is_none(), false, data.as_ref().map(|d| d.len() as u64), None)
+    }
+}
+
+impl Files for Memory {
+    fn home(&mut self) -> Result<String> {
+        Ok("/".into())
+    }
+    fn list(&mut self, folder: &str) -> Result<Vec<fc_files::Item>> {
+        let paths: Vec<String> = self.files.lock().unwrap().iter().map(|(n, _)| n.clone()).collect();
+        Ok(paths.iter().filter(|p| self.same(files::split(p).0, folder) && self.hides.is_none_or(|h| !p.contains(h))).filter_map(|p| self.found(p)).collect())
+    }
+    fn stat(&mut self, path: &str) -> Result<Option<fc_files::Item>> {
+        Ok(self.found(path).filter(|_| !self.blind))
+    }
+    fn misses_some(&self) -> bool {
+        self.hides.is_some()
+    }
+    fn read(&mut self, path: &str, out: &mut dyn Write, tick: files::Tick) -> Result<()> {
+        let data = self.files.lock().unwrap().iter().find(|(n, _)| n == path).and_then(|(_, d)| d.clone()).unwrap();
+        out.write_all(&data)?;
+        tick(data.len() as u64)
+    }
+    fn write(&mut self, path: &str, from: &mut dyn Read, _: files::Tick) -> Result<()> {
+        let mut data = Vec::new();
+        from.read_to_end(&mut data)?;
+        let mut files = self.files.lock().unwrap();
+        match files.iter().position(|(n, _)| self.same(n, path)) {
+            Some(at) => files[at].1 = Some(data),
+            None => files.push((path.into(), Some(data))),
+        }
+        Ok(())
+    }
+    fn create_folder(&mut self, path: &str) -> Result<()> {
+        self.files.lock().unwrap().push((path.into(), None));
+        Ok(())
+    }
+    fn remove(&mut self, path: &str, _: bool) -> Result<()> {
+        self.files.lock().unwrap().retain(|(n, _)| n != path);
+        Ok(())
+    }
+    fn rename(&mut self, _: &str, _: &str) -> Result<()> {
+        unreachable!()
+    }
+    fn set_time(&mut self, _: &str, _: SystemTime) -> Result<()> {
+        Ok(())
+    }
+    fn check(&mut self) -> Result<()> {
+        Ok(())
+    }
+}
+
+#[test]
+fn names_survive_the_trip_through_this_computer() {
+    let names = ["a:b.txt", "a_b.txt", "A.txt", "a.txt", "con.txt", "x. ", "sâu/", "sâu/B?", "sâu/b_", "sâu/b?"];
+    let (from, to) = (Memory::with(&names), Memory::default());
+    let items = from.clone().list("/").unwrap();
+    let report = transfer::between(from.lease(), to.lease(), &items, "/", None, false, false, &Progress::default(), &never);
+    assert!(report.errors.is_empty(), "{report:?}");
+    assert_eq!(to.all(), from.all());
+    // Chuyển hẳn: chỉ xoá bản gốc khi đã sang đủ.
+    let blind = Memory { blind: true, ..Memory::default() };
+    let report = transfer::between(from.lease(), blind.lease(), &items, "/", None, true, false, &Progress::default(), &never);
+    assert!(!report.errors.is_empty());
+    assert_eq!(from.all().len(), 9);
+    let report = transfer::between(from.lease(), Memory::default().lease(), &items, "/", None, true, false, &Progress::default(), &never);
+    assert!(report.errors.is_empty() && from.all().is_empty(), "{report:?}");
+}
+
+#[test]
+fn files_of_one_batch_never_replace_each_other() {
+    let here = tempfile::tempdir().unwrap();
+    std::fs::write(here.path().join("a_b.txt"), "cũ").unwrap();
+    let server = Memory::with(&["a:b.txt", "a_b.txt", "A.txt", "a.txt"]);
+    let items = server.clone().list("/").unwrap();
+    let report = transfer::download(server.lease(), &items, here.path(), None, true, &Progress::default(), &|_| (Choice::Replace, true));
+    assert!(report.errors.is_empty() && report.done == 4 && server.all().is_empty(), "{report:?}");
+    let mut found: Vec<String> = std::fs::read_dir(here.path()).unwrap().flatten().map(|e| std::fs::read_to_string(e.path()).unwrap()).collect();
+    found.retain(|t| t != "cũ");
+    found.sort();
+    assert_eq!(found, ["A.txt", "a.txt", "a:b.txt", "a_b.txt"]);
+    // Gửi lên máy chủ coi "A" và "a" là một.
+    let (from, folds) = (Memory::with(&["A.txt", "a.txt"]), Memory { folds: true, ..Memory::default() });
+    let items = from.clone().list("/").unwrap();
+    let report = transfer::between(from.lease(), folds.lease(), &items, "/", None, false, false, &Progress::default(), &never);
+    assert!(report.errors.is_empty() && report.done == 2, "{report:?}");
+    assert_eq!(folds.all().len(), 2);
+}
+
+#[test]
+fn an_original_is_kept_until_the_server_has_it() {
+    let here = tempfile::tempdir().unwrap();
+    put(here.path(), &[("a.txt", b"a"), ("b.txt", b"b")]);
+    let server = Memory { blind: true, ..Memory::default() };
+    let move_up = |server: &Memory, name: &str| transfer::upload(server.lease(), &[here.path().join(name)], "/", None, true, &Progress::default(), &never);
+    let report = move_up(&server, "a.txt");
+    assert!(report.errors.len() == 1 && report.done == 0 && here.path().join("a.txt").exists(), "{report:?}");
+    assert_eq!(move_up(&Memory::default(), "b.txt").done, 1);
+    assert!(!here.path().join("b.txt").exists());
+}
+
+#[test]
+fn a_file_already_there_is_noticed_under_any_listing() {
+    let here = tempfile::tempdir().unwrap();
+    put(here.path(), &[("ảnh.txt", b"new")]);
+    let asked = |server: &Memory| {
+        let count = AtomicUsize::new(0);
+        let ask = |_: &Clash| {
+            count.fetch_add(1, Ordering::Relaxed);
+            (Choice::Skip, false)
+        };
+        let report = transfer::upload(server.lease(), &[here.path().join("ảnh.txt")], "/", None, false, &Progress::default(), &ask);
+        assert!(report.errors.is_empty(), "{report:?}");
+        count.into_inner()
+    };
+    let other_case = Memory::with(&["Ảnh.TXT"]);
+    assert_eq!(asked(&Memory { folds: true, ..other_case.clone() }), 1);
+    assert_eq!(other_case.all().len(), 1);
+    // Máy chủ phân biệt hoa thường: là hai file khác nhau, không hỏi.
+    assert_eq!(asked(&other_case), 0);
+    assert_eq!(other_case.all().len(), 2);
+    assert_eq!(asked(&Memory { hides: Some("ảnh"), ..Memory::with(&["ảnh.txt"]) }), 1);
+    assert_eq!(asked(&Memory { hides: Some("khác"), ..Memory::with(&["khác"]) }), 0);
+}
+
+/// Hỏng sau vài khúc, như ổ đĩa vừa đầy.
+struct Broken(usize);
+
+impl Write for Broken {
+    fn write(&mut self, data: &[u8]) -> std::io::Result<usize> {
+        self.0 = self.0.checked_sub(1).ok_or(std::io::ErrorKind::StorageFull)?;
+        Ok(data.len())
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+impl Read for Broken {
+    fn read(&mut self, data: &mut [u8]) -> std::io::Result<usize> {
+        self.0 = self.0.checked_sub(1).ok_or(std::io::ErrorKind::Other)?;
+        Ok(data.len())
+    }
+}
+
+#[test]
+fn one_failed_file_does_not_break_the_next() {
+    let (root, trust, here) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    let big = vec![7; 8_000_000];
+    put(root.path(), &[("lớn.bin", &big)]);
+    put(here.path(), &[("hết chỗ.txt", b"x"), ("tốt.txt", b"tot")]);
+    let port = ftp_server(root.path(), true, None);
+    let server = account(Protocol::Ftp, port, "an", "bí mật");
+    let (place, _) = around(trust.path(), vec![]);
+    let mut lease = connect(&server, &place).unwrap();
+    for _ in 0..2 {
+        assert!(lease.read("/lớn.bin", &mut Broken(3), &|_| Ok(())).is_err());
+        assert_eq!(names(&mut *lease, "/").len(), 1);
+        assert!(lease.write("/dở.bin", &mut Broken(3), &|_| Ok(())).is_err());
+        lease.remove("/dở.bin", false).unwrap();
+    }
+    let report = transfer::upload(lease, &[here.path().join("hết chỗ.txt"), here.path().join("tốt.txt")], "/", None, false, &Progress::default(), &never);
+    assert!(report.done == 1 && report.errors.len() == 1 && report.errors[0].contains("552"), "{report:?}");
+    assert_eq!(std::fs::read(root.path().join("tốt.txt")).unwrap(), b"tot");
+}
+
+#[test]
+fn times_come_from_the_server_clock_only_when_exact() {
+    let (root, trust, here) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    put(root.path(), &[("a.txt", b"moi")]);
+    let port = ftp_server(root.path(), false, None);
+    let server = account(Protocol::Ftp, port, "an", "bí mật");
+    let (place, _) = around(trust.path(), vec![]);
+    let target = here.path().join("a.txt");
+    std::fs::write(&target, "cu").unwrap();
+    // LIST chỉ nói "2 tháng 1 2024", MDTM nói 03:04:05 giờ quốc tế; bản ở đây lúc 02:00 là cũ hơn.
+    let exact = UNIX_EPOCH + Duration::from_secs(1_704_164_645);
+    let set = |time| std::fs::OpenOptions::new().write(true).open(&target).unwrap().set_modified(time).unwrap();
+    let pull = || {
+        let mut lease = connect(&server, &place).unwrap();
+        let items = lease.list("/").unwrap();
+        transfer::download(lease, &items, here.path(), None, false, &Progress::default(), &|_| (Choice::ReplaceOlder, false))
+    };
+    set(exact - Duration::from_secs(3845));
+    assert_eq!(pull().done, 1);
+    assert_eq!(std::fs::read(&target).unwrap(), b"moi");
+    assert_eq!(target.metadata().unwrap().modified().unwrap(), exact);
+    assert_eq!(pull().skipped, 1);
+}
+
+#[test]
+fn a_silent_server_does_not_hang_the_app() {
+    let trust = tempfile::tempdir().unwrap();
+    let silent = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let port = silent.local_addr().unwrap().port();
+    std::thread::spawn(move || silent.incoming().flatten().collect::<Vec<_>>());
+    std::thread::scope(|scope| {
+        for protocol in [Protocol::Ssh, Protocol::FtpsImplicit, Protocol::Ftps] {
+            let (place, _) = around(trust.path(), vec![]);
+            scope.spawn(move || {
+                let since = std::time::Instant::now();
+                assert!(connect(&account(protocol, port, "an", "x"), &place).is_err());
+                assert!(since.elapsed() < Duration::from_secs(60), "{protocol:?}");
+            });
+        }
+    });
+}
+
+#[test]
+fn a_changed_certificate_is_reported_as_changed() {
+    let (root, trust) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    let made = rcgen::generate_simple_self_signed(vec!["127.0.0.1".into()]).unwrap();
+    #[allow(deprecated)]
+    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let key = rustls::pki_types::PrivateKeyDer::try_from(made.signing_key.serialize_der()).unwrap();
+    let config = rustls::ServerConfig::builder_with_provider(provider).with_protocol_versions(rustls::ALL_VERSIONS).unwrap();
+    let config = config.with_no_client_auth().with_single_cert(vec![made.cert.der().clone()], key).unwrap();
+    let port = ftp_server(root.path(), true, Some(Arc::new(config)));
+    let server = account(Protocol::FtpsImplicit, port, "an", "bí mật");
+    let asked = |answer| {
+        let (place, script) = around(trust.path(), vec![answer]);
+        let result = connect(&server, &place).map(drop);
+        forget(&server.id);
+        let asked = script.asked.lock().unwrap().clone();
+        (result.is_ok(), asked)
+    };
+    assert!(matches!(&asked(Answer::No), (false, asked) if matches!(asked[..], [Question::Certificate { changed: false, .. }])));
+    std::fs::write(trust.path().join("KnownServers.txt"), format!("127.0.0.1:{port} tls-sha256 AA:BB\n")).unwrap();
+    assert!(matches!(&asked(Answer::No), (false, asked) if matches!(asked[..], [Question::Certificate { changed: true, .. }])));
+    assert!(asked(Answer::Always).0);
+    // Đã tin chứng chỉ mới thì không hỏi nữa.
+    assert!(matches!(&asked(Answer::No), (true, asked) if asked.is_empty()));
+}
+
+#[test]
+fn a_password_is_kept_for_one_service_only() {
+    let place = |protocol, port| account(protocol, port, "an", "").place("an");
+    let places = [place(Protocol::Ssh, 0), place(Protocol::Ssh, 2222), place(Protocol::Ftp, 0), place(Protocol::Ftps, 0), place(Protocol::Ftp, 22)];
+    assert!((0..places.len()).all(|i| !places[..i].contains(&places[i])), "{places:?}");
+    assert_eq!(place(Protocol::Ssh, 0), place(Protocol::Ssh, 22));
+}
+
+#[test]
+fn accounts_changed_at_once_are_all_kept() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("Servers.json");
+    Vault::open(&path).unwrap().change(|_| {}).unwrap();
+    std::thread::scope(|scope| {
+        for n in 0..6 {
+            let path = &path;
+            scope.spawn(move || Vault::open(path).unwrap().change(|s| s.push(Server { host: n.to_string(), ..Server::default() })).unwrap());
+        }
+    });
+    assert_eq!(Vault::open(&path).unwrap().servers().len(), 6);
+    let left: Vec<_> = std::fs::read_dir(folder.path()).unwrap().flatten().filter(|e| e.path().extension().is_some_and(|x| x == "tmp")).collect();
+    assert!(left.is_empty());
 }
 
 #[test]

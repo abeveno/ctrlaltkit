@@ -16,12 +16,12 @@ use sha2::Digest;
 use suppaftp::types::FileType;
 use suppaftp::{DataStream, FtpError, Mode, RustlsConnector, RustlsFtpStream, Status, TlsStream};
 
-use crate::files::{Files, Tick, item, join, split};
+use crate::files::{Files, Tick, item, join, remote, split};
 use crate::{Answer, Around, Protocol, Question, Secret, Server, trust};
 
 const WAIT: Duration = Duration::from_secs(20);
 /// Máy chủ chậm có thể im khá lâu sau khi nhận xong một file lớn.
-const SILENCE: Duration = Duration::from_secs(90);
+const SILENCE: Duration = Duration::from_secs(if cfg!(test) { 10 } else { 90 });
 const CHUNK: usize = 128 * 1024;
 const CERTIFICATE: &str = "tls-sha256";
 
@@ -30,6 +30,10 @@ pub struct Ftp {
     /// Máy chủ liệt kê theo chuẩn có giờ chính xác (MLSD).
     exact: bool,
     can_set_time: bool,
+    /// Máy chủ trả lời được giờ quốc tế của từng file (MDTM).
+    can_tell_time: bool,
+    /// Danh sách vừa rồi có dòng không hiểu được.
+    unclear: bool,
 }
 
 /// Tin chứng chỉ mà hệ điều hành tin, hoặc đúng chứng chỉ người dùng đã chấp nhận.
@@ -128,9 +132,7 @@ fn secure(server: &Server, accepted: &[String], versions: &[&'static SupportedPr
         let connector = RustlsConnector::from(Arc::new(config));
         let host = server.host.trim();
         let stream = if server.protocol == Protocol::FtpsImplicit {
-            // Thử trước với thời hạn, vì thư viện nối không có thời hạn.
-            drop(dial(server)?);
-            RustlsFtpStream::connect_secure_implicit((host, server.port()), connector, host).map_err(explain)?
+            RustlsFtpStream::connect_secure_implicit_with_stream(dial(server)?, connector, host).map_err(explain)?
         } else {
             RustlsFtpStream::connect_with_stream(dial(server)?).map_err(explain)?.into_secure(connector, host).map_err(explain)?
         };
@@ -147,7 +149,8 @@ fn open(server: &Server, around: &Around) -> Result<RustlsFtpStream> {
         return Ok(RustlsFtpStream::connect_with_stream(dial(server)?).map_err(explain)?.passive_stream_builder(data_dial));
     }
     let (host, port) = (server.host.trim(), server.port());
-    let mut accepted: Vec<String> = trust::known(&around.folder, host, port).into_iter().filter(|(k, _)| k == CERTIFICATE).map(|(_, f)| f).collect();
+    let mut accepted: Vec<String> = trust::known(&around.folder, host, port)?.into_iter().filter(|(k, _)| k == CERTIFICATE).map(|(_, f)| f).collect();
+    let changed = !accepted.is_empty();
     // Nhiều máy chủ đòi đường dữ liệu dùng lại đúng phiên mã hoá của đường lệnh, điều mà TLS 1.2 làm được chắc chắn hơn 1.3.
     let mut versions = OLDER;
     for _ in 0..3 {
@@ -157,7 +160,7 @@ fn open(server: &Server, around: &Around) -> Result<RustlsFtpStream> {
         };
         let refused = { refused.lock().unwrap_or_else(|e| e.into_inner()).take() };
         if let Some((print, reason)) = refused {
-            let question = Question::Certificate { host: format!("{host}:{port}"), fingerprint: print.clone(), reason };
+            let question = Question::Certificate { host: format!("{host}:{port}"), fingerprint: print.clone(), reason, changed };
             trust::decide(around, question, host, port, CERTIFICATE, &print)?;
             accepted.push(print);
         } else if std::ptr::eq(versions, OLDER) && format!("{error:#}").contains("ProtocolVersion") {
@@ -181,7 +184,7 @@ impl Ftp {
             let _ = stream.opts("UTF8", Some("ON"));
         }
         stream.transfer_type(FileType::Binary).map_err(explain)?;
-        Ok(Ftp { stream, exact, can_set_time })
+        Ok(Ftp { stream, exact, can_set_time, can_tell_time: true, unclear: false })
     }
 }
 
@@ -196,7 +199,7 @@ fn sign_in(stream: &mut RustlsFtpStream, server: &Server, around: &Around) -> Re
     }
     for attempt in 0..3 {
         if password.is_empty() || attempt > 0 {
-            let question = Question::Password { who: format!("{user}@{}", server.host), again: attempt > 0 };
+            let question = Question::Password { who: format!("{user}@{}", server.host), place: server.place(user), again: attempt > 0 };
             match around.asker.ask(question) {
                 Answer::Text(answers, remember) if !answers.is_empty() => (password, keep) = (answers[0].clone(), remember),
                 _ => bail!("{}", tr("Signing in was canceled.", "Đã thôi đăng nhập.")),
@@ -296,6 +299,12 @@ fn parse_exact(folder: &str, line: &str) -> Option<Item> {
     item(folder, name, kind == "dir", link, size, modified)
 }
 
+/// Những dòng vốn không phải là một mục: dòng tổng, chính thư mục này và thư mục cha.
+fn is_filler(line: &str) -> bool {
+    let line = line.trim().to_ascii_lowercase();
+    line.is_empty() || line.starts_with("total") || line == "." || line == ".." || line.ends_with(" .") || line.ends_with(" ..") || line.contains("type=cdir;") || line.contains("type=pdir;")
+}
+
 /// Cắt `count` cột đầu, trả phần còn lại nguyên vẹn vì tên có thể chứa nhiều dấu cách.
 fn columns(line: &str, count: usize) -> Option<(Vec<&str>, &str)> {
     let (mut rest, mut found) = (line, Vec::with_capacity(count));
@@ -361,6 +370,12 @@ impl Ftp {
     fn go(&mut self, folder: &str) -> Result<()> {
         self.stream.cwd(clean(folder)?).map_err(explain)
     }
+
+    fn understand(&mut self, lines: &[String], parse: impl Fn(&str) -> Option<Item>) -> Vec<Item> {
+        let items: Vec<Item> = lines.iter().filter_map(|l| parse(l)).collect();
+        self.unclear = items.len() < lines.iter().filter(|l| !is_filler(l)).count();
+        items
+    }
 }
 
 impl Files for Ftp {
@@ -373,7 +388,7 @@ impl Files for Ftp {
         self.go(folder)?;
         if self.exact {
             match self.stream.mlsd(None) {
-                Ok(lines) => return Ok(lines.iter().filter_map(|l| parse_exact(folder, l)).collect()),
+                Ok(lines) => return Ok(self.understand(&lines, |l| parse_exact(folder, l))),
                 Err(FtpError::UnexpectedResponse(_)) => self.exact = false,
                 Err(error) => return Err(explain(error)),
             }
@@ -385,7 +400,7 @@ impl Files for Ftp {
             Ok(_) | Err(FtpError::UnexpectedResponse(_)) => self.stream.list(None).map_err(explain)?,
             Err(error) => return Err(explain(error)),
         };
-        let mut items: Vec<Item> = lines.iter().filter_map(|l| parse_list(folder, l, now)).collect();
+        let mut items = self.understand(&lines, |l| parse_list(folder, l, now));
         for item in items.iter_mut().filter(|i| i.link).take(50) {
             item.folder = self.stream.cwd(join(folder, &item.name)).is_ok();
         }
@@ -397,6 +412,35 @@ impl Files for Ftp {
         match self.list(folder) {
             Ok(items) => Ok(items.into_iter().find(|i| i.name == name)),
             Err(error) => Err(error),
+        }
+    }
+
+    fn look(&mut self, path: &str) -> Option<Item> {
+        let (folder, name) = split(path);
+        if let Ok(size) = self.stream.size(clean(path).ok()?) {
+            return item(folder, name, false, false, Some(size as u64), None);
+        }
+        self.stream.cwd(path).is_ok().then(|| item(folder, name, true, false, None, None))?
+    }
+
+    fn misses_some(&self) -> bool {
+        self.unclear
+    }
+
+    /// Giờ trong LIST là giờ của máy chủ, lệch bao nhiêu thì không biết; khi đó hỏi riêng từng file.
+    fn exact_time(&mut self, item: &Item) -> Option<SystemTime> {
+        if self.exact || !self.can_tell_time {
+            return item.modified.filter(|_| self.exact);
+        }
+        let path = remote(&item.path);
+        match self.stream.mdtm(clean(&path).ok()?) {
+            Ok(t) => moment(t.year().into(), t.month().into(), t.day().into(), t.hour().into(), t.minute().into(), t.second().into()),
+            Err(FtpError::UnexpectedResponse(r)) => {
+                // 550 chỉ nói về file này; lời đáp khác nghĩa là máy chủ không biết lệnh.
+                self.can_tell_time = r.status == Status::FileUnavailable;
+                None
+            }
+            Err(_) => None,
         }
     }
 

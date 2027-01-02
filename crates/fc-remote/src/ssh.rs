@@ -3,8 +3,9 @@
 use std::borrow::Cow;
 use std::future::Future;
 use std::net::Ipv4Addr;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::pin::Pin;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -21,6 +22,8 @@ use tokio::net::{TcpListener, TcpStream};
 use crate::{Answer, Around, Forward, Protocol, Question, Secret, Server, trust};
 
 const WAIT: Duration = Duration::from_secs(20);
+/// Chừng này giây cho lời chào và bắt tay; thiết bị yếu tính khoá khá lâu.
+const HANDSHAKE: u32 = if cfg!(test) { 8 } else { 45 };
 /// Số lần được gõ lại mật khẩu; máy chủ thường ngắt sau vài lần sai.
 const TRIES: usize = 3;
 
@@ -29,6 +32,8 @@ pub struct Client {
     port: u16,
     around: Around,
     greeting: Arc<Mutex<String>>,
+    /// Đang chờ người dùng xem khoá của máy chủ.
+    asking: Arc<AtomicBool>,
 }
 
 impl client::Handler for Client {
@@ -42,7 +47,10 @@ impl client::Handler for Client {
     async fn check_server_key(&mut self, key: &PublicKeyOrCertificate) -> Result<bool> {
         let PublicKeyOrCertificate::PublicKey { key, .. } = key else { return Ok(false) };
         let (host, port, around, key) = (self.host.clone(), self.port, self.around.clone(), key.clone());
-        tokio::task::spawn_blocking(move || check(&host, port, &around, &key)).await??;
+        self.asking.store(true, Ordering::Relaxed);
+        let checked = tokio::task::spawn_blocking(move || check(&host, port, &around, &key)).await;
+        self.asking.store(false, Ordering::Relaxed);
+        checked??;
         Ok(true)
     }
 }
@@ -54,18 +62,34 @@ fn write(key: &PublicKey) -> Result<(String, String)> {
 }
 
 /// Khoá đã biết của nơi này: của riêng ta trước, không có thì xem của OpenSSH (chỉ đọc).
-fn known(host: &str, port: u16, around: &Around) -> Vec<(String, String)> {
-    let ours = trust::known(&around.folder, host, port);
+fn known(host: &str, port: u16, around: &Around) -> Result<Vec<(String, String)>> {
+    let ours = trust::known(&around.folder, host, port)?;
     if !ours.is_empty() {
-        return ours;
+        return Ok(ours);
     }
-    let theirs = russh::keys::known_hosts::known_host_keys(host, port).unwrap_or_default();
-    theirs.iter().filter_map(|(_, key)| write(key).ok()).collect()
+    let file = std::env::home_dir().map(|h| h.join(".ssh").join("known_hosts"));
+    Ok(file.map_or_else(Vec::new, |f| known_to_openssh(&f, host, port)))
+}
+
+/// Thư viện bỏ cả file khi gặp một dòng nó không hiểu (loại khoá lạ, chữ hỏng). Mất các khoá đã biết thì một máy giả
+/// sẽ chỉ bị coi là máy mới gặp, nên khi đó đọc lại, chỉ bỏ những dòng hỏng.
+fn known_to_openssh(file: &Path, host: &str, port: u16) -> Vec<(String, String)> {
+    use russh::keys::known_hosts::known_host_keys_path;
+    let keys = known_host_keys_path(host, port, file).or_else(|_| -> Result<_> {
+        let text = std::fs::read(file)?;
+        let good = |line: &&[u8]| std::str::from_utf8(line).is_ok_and(|l| l.split(' ').nth(2).is_some_and(|k| russh::keys::parse_public_key_base64(k).is_ok()));
+        let kept: Vec<&[u8]> = text.split_inclusive(|b| *b == b'\n').filter(good).collect();
+        let copy = fc_engine::platform::temporary_file("hosts");
+        let keys = std::fs::File::create_new(&copy).and_then(|mut f| std::io::Write::write_all(&mut f, &kept.concat())).map_err(Into::into).and_then(|()| Ok(known_host_keys_path(host, port, &copy)?));
+        let _ = std::fs::remove_file(&copy);
+        keys
+    });
+    keys.unwrap_or_default().iter().filter_map(|(_, key)| write(key).ok()).collect()
 }
 
 fn check(host: &str, port: u16, around: &Around, key: &PublicKey) -> Result<()> {
     let (kind, text) = write(key)?;
-    let known = known(host, port, around);
+    let known = known(host, port, around)?;
     if known.iter().any(|(k, t)| *k == kind && *t == text) {
         return Ok(());
     }
@@ -117,10 +141,12 @@ fn connect_deep<'a>(server: &'a Server, around: &'a Around, depth: usize) -> Pin
     Box::pin(async move {
         let (host, port) = (server.host.trim().to_owned(), server.port());
         let greeting = Arc::new(Mutex::new(String::new()));
-        let client = Client { host: host.clone(), port, around: around.clone(), greeting: greeting.clone() };
+        let asking = Arc::new(AtomicBool::new(false));
+        let client = Client { host: host.clone(), port, around: around.clone(), greeting: greeting.clone(), asking: asking.clone() };
+        let known = known(&host, port, around)?;
         let config = Arc::new({
             let mut config = client::Config::default();
-            config.preferred = preferred(server, &known(&host, port, around));
+            config.preferred = preferred(server, &known);
             config.keepalive_interval = (server.keep_alive > 0).then(|| Duration::from_secs(server.keep_alive.into()));
             config.keepalive_max = 3;
             config.nodelay = true;
@@ -141,13 +167,13 @@ fn connect_deep<'a>(server: &'a Server, around: &'a Around, depth: usize) -> Pin
         let mut handle = match &through {
             None => {
                 let stream = tokio::time::timeout(WAIT, TcpStream::connect((host.as_str(), port))).await;
-                let stream = stream.map_err(|_| anyhow::anyhow!("{}", tr("the server did not answer in time", "máy chủ không trả lời kịp"))).and_then(|s| Ok(s?)).with_context(refused)?;
+                let stream = stream.map_err(|_| late()).and_then(|s| Ok(s?)).with_context(refused)?;
                 let _ = stream.set_nodelay(true);
-                client::connect_stream(config, stream, client).await
+                in_time(&asking, client::connect_stream(config, stream, client)).await
             }
             Some(hop) => {
-                let channel = hop.handle.channel_open_direct_tcpip(host.clone(), port.into(), "127.0.0.1", 0).await.with_context(refused)?;
-                client::connect_stream(config, channel.into_stream(), client).await
+                let channel = in_time(&asking, async { Ok(hop.handle.channel_open_direct_tcpip(host.clone(), port.into(), "127.0.0.1", 0).await?) }).await.with_context(refused)?;
+                in_time(&asking, client::connect_stream(config, channel.into_stream(), client)).await
             }
         }
         .with_context(refused)?;
@@ -155,6 +181,27 @@ fn connect_deep<'a>(server: &'a Server, around: &'a Around, depth: usize) -> Pin
         let greeting = greeting.lock().unwrap_or_else(|e| e.into_inner()).clone();
         Ok(Linked { handle, greeting, _through: through })
     })
+}
+
+fn late() -> anyhow::Error {
+    anyhow::anyhow!("{}", tr("the server did not answer in time", "máy chủ không trả lời kịp"))
+}
+
+/// Cổng mở mà không ai nói gì thì không chờ mãi; lúc người dùng đang xem khoá thì không tính giờ.
+async fn in_time<T>(asking: &AtomicBool, work: impl Future<Output = Result<T>>) -> Result<T> {
+    let mut work = std::pin::pin!(work);
+    let mut left = HANDSHAKE;
+    loop {
+        tokio::select! {
+            done = &mut work => return done,
+            () = tokio::time::sleep(Duration::from_secs(1)) => {
+                left -= u32::from(!asking.load(Ordering::Relaxed));
+                if left == 0 {
+                    return Err(late());
+                }
+            }
+        }
+    }
 }
 
 async fn ask(around: &Around, question: Question) -> Result<Answer> {
@@ -358,9 +405,9 @@ impl SignIn<'_> {
             if self.handle.is_closed() {
                 break;
             }
-            let who = format!("{}@{}", self.user, self.server.host);
+            let (who, place) = (format!("{}@{}", self.user, self.server.host), self.server.place(&self.user));
             let again = attempt > 0 || !self.server.password.is_empty();
-            let (password, keep) = ask_one(self.around, Question::Password { who, again }).await?;
+            let (password, keep) = ask_one(self.around, Question::Password { who, place, again }).await?;
             let step = self.handle.authenticate_password(self.user.clone(), password.clone()).await?;
             if let Some(done) = self.note(step.into()) {
                 if keep {
@@ -492,4 +539,24 @@ async fn socks(stream: &mut TcpStream) -> Result<(String, u16)> {
         _ => bail!("SOCKS"),
     };
     Ok((host, stream.read_u16().await?))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn one_bad_line_does_not_hide_the_known_keys() {
+        let folder = tempfile::tempdir().unwrap();
+        let file = folder.path().join("known_hosts");
+        let key = PrivateKey::random(&mut rand::rng(), russh::keys::Algorithm::Ed25519).unwrap().public_key().clone();
+        let (kind, text) = write(&key).unwrap();
+        let good = format!("may.vn {kind} {text}\n");
+        for bad in [&b"may.vn sk-la AAAAkhong\n"[..], b"khac.vn ssh-rsa \xff\xfe\n"] {
+            std::fs::write(&file, [bad, good.as_bytes(), b"# het"].concat()).unwrap();
+            assert_eq!(known_to_openssh(&file, "may.vn", 22), [(kind.clone(), text.clone())]);
+        }
+        assert!(known_to_openssh(&file, "la.vn", 22).is_empty());
+        assert!(known_to_openssh(&folder.path().join("none"), "may.vn", 22).is_empty());
+    }
 }
