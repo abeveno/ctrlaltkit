@@ -329,7 +329,8 @@ mod tests {
         let selection = Selection::of(&[inside.as_path()]);
         let (special, general) = matching(&selection);
         assert_eq!(special.len(), 5);
-        assert_eq!(general.iter().map(|t| t.id).collect::<Vec<_>>(), ["drive-link", "compress", "lock"]);
+        let drive = cfg!(any(windows, target_os = "macos")).then_some("drive-link");
+        assert_eq!(general.iter().map(|t| t.id).collect::<Vec<_>>(), drive.into_iter().chain(["compress", "lock"]).collect::<Vec<_>>());
         assert_eq!(selection.group(), "Folder tools");
         assert!(matching(&Selection::default()).0.is_empty());
     }

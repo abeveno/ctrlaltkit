@@ -848,7 +848,8 @@ mod tests {
             assert_eq!(fold(words), *words);
         });
         for (key, words) in LOCAL {
-            assert!(tools::TOOLS.iter().any(|t| t.id == *key) || APPS.iter().any(|a| a.arguments.join(" ") == *key), "{key}");
+            let elsewhere = !cfg!(windows) && ["--recover", "--uninstall", "--vpn"].contains(key);
+            assert!(elsewhere || tools::TOOLS.iter().any(|t| t.id == *key) || APPS.iter().any(|a| a.arguments.join(" ") == *key), "{key}");
             // Cột Indonesia và Bồ Đào Nha phải viết không dấu.
             assert!(words[..2].iter().all(|w| fold(w) == **w), "{key}");
         }

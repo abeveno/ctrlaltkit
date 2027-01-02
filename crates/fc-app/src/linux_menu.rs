@@ -179,6 +179,10 @@ mod tests {
         }
         if let Some(launcher) = programs::find(&["gio"]) {
             std::fs::remove_file(&output).unwrap();
+            // GLib tìm chương trình trước khi đổi "%%" thành "%", nên không mở được đường dẫn có dấu này.
+            let plain = folder.path().join("a $b's.sh");
+            std::fs::copy(&program, &plain).unwrap();
+            install(&places, &plain).unwrap();
             assert!(Command::new(launcher).arg("launch").arg(&places.application).arg("/tmp").status().unwrap().success());
             for _ in 0..50 {
                 if output.exists() {

@@ -53,7 +53,7 @@ Two files with the same app, for 64-bit Intel/AMD computers with glibc 2.39 or l
   Chromium, Edge or Brave. Flatpak versions work. Reading text in pictures needs Tesseract: `brew install tesseract tesseract-lang`.
 - *New capture* uses the screenshot window of KDE or GNOME. Server passwords are kept in KWallet or GNOME Keyring.
 - Not available yet: screen recording, the capture toolbar, pinned pictures, VPN, uninstaller, file recovery, typing tools, key remapping,
-  keep awake, watched folders, default apps, Google Drive, and chat apps other than Telegram.
+  keep awake, watched folders, default apps, writing JPEG XL, Google Drive, and chat apps other than Telegram.
 
 ### macOS
 

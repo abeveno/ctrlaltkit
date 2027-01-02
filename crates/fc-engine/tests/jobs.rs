@@ -46,7 +46,9 @@ fn same_output_name_never_collides() {
         picture(&folder.path().join("a.bmp"), [0, 255, 0]),
         picture(&folder.path().join("a.tga"), [0, 0, 255]),
     ];
-    std::fs::write(folder.path().join("A.JPG"), "có sẵn").unwrap();
+    // Ổ đĩa của Linux coi A.JPG và a.jpg là hai tên khác nhau.
+    let taken = folder.path().join(if cfg!(any(windows, target_os = "macos")) { "A.JPG" } else { "a.jpg" });
+    std::fs::write(&taken, "có sẵn").unwrap();
     let jobs = convert(Preset::new("x", OutputType::Jpg), &files);
 
     // Tên được giữ chỗ theo thứ tự danh sách, dù các luồng chạy song song.
@@ -55,7 +57,7 @@ fn same_output_name_never_collides() {
         assert_eq!(status.state, State::Done, "{:?}", status.error);
         assert_eq!(status.outputs, [folder.path().join(name)]);
     }
-    assert_eq!(std::fs::read_to_string(folder.path().join("A.JPG")).unwrap(), "có sẵn");
+    assert_eq!(std::fs::read_to_string(taken).unwrap(), "có sẵn");
 }
 
 #[test]

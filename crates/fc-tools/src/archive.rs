@@ -1508,7 +1508,7 @@ mod tests {
         builder.into_inner().unwrap();
         let report = call("unpack", &[path], &[]).unwrap();
         assert_eq!(report.files, [inside.join("xấu")]);
-        assert_eq!(tree(&report.files[0]).iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>(), ["A (2).txt", "a.txt", "gốc.txt", "ngoài.txt"]);
+        assert_eq!(tree(&report.files[0]).iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>(), [if cfg!(any(windows, target_os = "macos")) { "A (2).txt" } else { "A.txt" }, "a.txt", "gốc.txt", "ngoài.txt"]);
         assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 1);
     }
 

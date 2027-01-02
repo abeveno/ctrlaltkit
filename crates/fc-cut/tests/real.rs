@@ -45,7 +45,7 @@ fn samples() -> &'static Path {
                 });
                 scope.spawn(|| ffmpeg(&["-f", "lavfi", "-i", &v25, "-f", "lavfi", "-i", sound, "-c:v", "mpeg2video", "-b:v", "3M", "-g", "50", "-bf", "2", "-c:a", "mp2", "-output_ts_offset", "100", &at("mpeg2.ts")]));
                 scope.spawn(|| ffmpeg(&["-f", "lavfi", "-i", &v25, "-f", "lavfi", "-i", sound, "-c:v", "libvpx-vp9", "-b:v", "500k", "-g", "75", "-keyint_min", "75", "-deadline", "realtime", "-cpu-used", "8", "-c:a", "libopus", &at("vp9.webm")]));
-                scope.spawn(|| ffmpeg(&["-f", "lavfi", "-i", "sine=440:d=12,volume='if(between(t,4,7),0,1)':eval=frame", "-b:a", "128k", "-metadata", "title=Bài", &at("nhạc.mp3")]));
+                scope.spawn(|| ffmpeg(&["-f", "lavfi", "-i", "sine=440:d=12,volume='if(between(t,4,7),0,0.3+t/20)':eval=frame", "-b:a", "128k", "-metadata", "title=Bài", &at("nhạc.mp3")]));
                 scope.spawn(|| {
                     ffmpeg(&["-f", "lavfi", "-i", "testsrc2=s=320x240:r=25:d=4", "-f", "lavfi", "-i", "color=black:s=320x240:r=25:d=2", "-f", "lavfi", "-i", "mandelbrot=s=320x240:r=25,trim=duration=4", "-filter_complex", "[0]format=yuv420p[a];[2]format=yuv420p[c];[a][1][c]concat=n=3:v=1[v]", "-map", "[v]", "-c:v", "libx264", "-preset", "ultrafast", &at("cảnh.mp4")])
                 });

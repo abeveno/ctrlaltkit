@@ -44,6 +44,8 @@ to() { "$kit" --no-window --conversion-preset "$1" "$2"; }
 printf 'Chương 1\n\nTrời hôm nay rất đẹp. Chúng tôi đi dạo trong công viên và nói chuyện về những cuốn sách hay.\n' > "sách.txt"
 printf 'Chapter 1\n\nThe weather is lovely today. We walked through the park and talked about good books.\n' > "book.txt"
 
+"$app/ffmpeg" -v error -decoders | grep -i "jpeg *xl\|jxl" || echo "ffmpeg cannot read JPEG XL"
+
 try "MP4 → MP3" "phim.mp3" to "To Mp3" "phim.mp4"; lasts "phim.mp3" 2.9 3.2
 try "MP4 → WebM" "phim.webm" to "To Webm" "phim.mp4"
 try "PNG → HEIC" "ảnh.heic" to "More formats/To Heic" "ảnh.png"

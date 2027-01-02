@@ -465,7 +465,13 @@ fn serve(stream: std::net::TcpStream, root: &Path, exact: bool, tls: Tls) -> std
                 let plain = listener.accept()?.0;
                 let mut data = if private { wrap(plain) } else { Stream { plain, secure: None } };
                 match verb {
-                    "RETR" => data.write_all(&std::fs::read(&path)?)?,
+                    // Bên kia bỏ dở thì máy chủ thật báo 426 rồi chờ lệnh tiếp, không ngắt cả phiên.
+                    "RETR" => {
+                        if data.write_all(&std::fs::read(&path)?).and_then(|_| data.flush()).is_err() {
+                            control.get_mut().write_all("426 bỏ dở\r\n".as_bytes())?;
+                            continue;
+                        }
+                    }
                     "STOR" => {
                         let mut bytes = Vec::new();
                         let _ = data.read_to_end(&mut bytes);
