@@ -204,6 +204,8 @@ struct Manager {
     /// Việc ngắn trên máy chủ: tạo thư mục, đổi tên, xem quyền.
     small: Option<JoinHandle<Result<remote::Small>>>,
     edits: Arc<Mutex<Vec<remote::Edited>>>,
+    /// Bản tải về chỉ để xem, và trình xem đang mở nó.
+    viewed: Arc<Mutex<Vec<remote::Viewed>>>,
 }
 
 fn item_button(ui: &mut egui::Ui, text: &str, key: &str) -> bool {
@@ -325,6 +327,7 @@ impl Manager {
             accounts,
             small: None,
             edits: Arc::default(),
+            viewed: Arc::default(),
         };
         if let Some((text, good)) = super::rename::recovered() {
             manager.tell(text, !good);
@@ -1382,9 +1385,12 @@ impl eframe::App for Manager {
             let paths: Vec<PathBuf> = if inside { Vec::new() } else { self.pane().here().chosen().into_iter().map(|i| i.path).collect() };
             self.report(open_command(&paths));
         }
-        if context.input(|i| i.viewport().close_requested()) && !self.allow_close && !self.jobs.is_empty() {
-            context.send_viewport_cmd(egui::ViewportCommand::CancelClose);
-            self.dialog = Some(Dialog::Busy);
+        if context.input(|i| i.viewport().close_requested()) && !self.allow_close {
+            let unsent = self.unsent();
+            if !unsent.is_empty() || !self.jobs.is_empty() {
+                context.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+                self.dialog = Some(if unsent.is_empty() { Dialog::Busy } else { Dialog::Remote(remote::Dialog::Unsent(unsent)) });
+            }
         }
         let dropped: Vec<PathBuf> = context.input(|i| i.raw.dropped_files.iter().filter_map(|f| f.path.as_deref().map(composed)).collect());
         if !dropped.is_empty() {
@@ -1490,6 +1496,7 @@ impl eframe::App for Manager {
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         self.accounts.close();
         self.jobs.iter_mut().for_each(Job::stop);
+        self.forget_viewed();
     }
 }
 

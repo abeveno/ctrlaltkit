@@ -14,7 +14,7 @@ use fc_model::lang::tr;
 use serde::{Deserialize, Serialize};
 use zeroize::Zeroizing;
 
-use crate::{Server, guard};
+use crate::{Server, disk, guard};
 
 type Secret = Zeroizing<[u8; 32]>;
 
@@ -161,6 +161,8 @@ impl Vault {
 
     /// Sửa danh sách rồi ghi ngay, trên bản mới nhất.
     pub fn change(&mut self, change: impl FnOnce(&mut Vec<Server>)) -> Result<()> {
+        // Đọc rồi ghi phải liền nhau, kẻo cửa sổ khác ghi vào giữa là mất thay đổi của nó.
+        let _turn = disk::turn(&self.path);
         self.refresh()?;
         let mut servers = self.servers.clone();
         change(&mut servers);
@@ -174,6 +176,7 @@ impl Vault {
 
     /// Đặt, đổi hay bỏ (`None`) mật khẩu chính. Chìa khoá được thay mới luôn.
     pub fn set_password(&mut self, password: Option<&str>) -> Result<()> {
+        let _turn = disk::turn(&self.path);
         self.refresh()?;
         let key = Zeroizing::new(random());
         let lock = match password {
@@ -200,16 +203,8 @@ impl Vault {
         };
         let plain = Zeroizing::new(serde_json::to_vec(&servers)?);
         let sealed = Sealed { version: 1, lock, data: seal(key, &plain, DATA)? };
-        if let Some(folder) = self.path.parent() {
-            std::fs::create_dir_all(folder)?;
-        }
-        // Ghi ra tên tạm rồi mới thay, kẻo mất điện giữa chừng là mất hết tài khoản.
-        let draft = self.path.with_extension(format!("{}.tmp", std::process::id()));
-        std::fs::write(&draft, serde_json::to_vec_pretty(&sealed)?)?;
-        if let Err(error) = std::fs::rename(&draft, &self.path) {
-            let _ = std::fs::remove_file(&draft);
-            return Err(error.into());
-        }
+        // Mất điện giữa chừng thì vẫn còn nguyên bản cũ.
+        disk::replace(&self.path, &serde_json::to_vec_pretty(&sealed)?)?;
         self.lock = Some(sealed.lock);
         self.servers = servers;
         Ok(())

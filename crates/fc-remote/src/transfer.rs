@@ -1,8 +1,9 @@
 //! Chép, chuyển, xoá giữa máy này và máy chủ. Cùng cách hỏi và báo cáo với việc chép file trên máy.
 
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
-use std::time::SystemTime;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, Result, bail};
 use fc_files::transfer::{Ask, is_good_name};
@@ -10,7 +11,15 @@ use fc_files::{Choice, Clash, Item, Progress, Report};
 use fc_model::lang::tr;
 use fc_tools::output::unused;
 
-use crate::files::{Files, Lease, join, local_name, remote, split};
+use crate::disk;
+use crate::files::{Files, Lease, item, join, local_name, remote, split};
+
+/// Nhớ thêm tên vừa gửi, để mục sau chỉ khác hoa thường không đè lên nó.
+fn note(existing: &mut Vec<Item>, folder: &str, name: &str) {
+    if existing.iter().all(|i| i.name != name) {
+        existing.extend(item(folder, name, false, false, None, None));
+    }
+}
 
 struct Work<'a> {
     progress: &'a Progress,
@@ -18,6 +27,38 @@ struct Work<'a> {
     always: Option<Choice>,
     moving: bool,
     report: Report,
+    /// File đã ghi trong lần này. Hai tên khác nhau trên máy chủ có thể thành một ở đây, khi đó không được đè lên nhau.
+    written: HashSet<String>,
+    /// Chỉ khi qua thư mục tạm: tên thật của từng mục, vì tên trên đĩa có thể đã phải đổi.
+    real: Option<HashMap<PathBuf, String>>,
+}
+
+/// Ổ đĩa của Windows và macOS không phân biệt hoa thường.
+fn same_file(path: &Path) -> String {
+    let text = path.to_string_lossy();
+    if cfg!(any(windows, target_os = "macos")) { text.to_lowercase() } else { text.into_owned() }
+}
+
+/// Chỉ "mới hơn" khi biết chắc cả hai giờ. Nhiều máy chủ chỉ nhớ tới giây.
+fn is_newer(ours: Option<SystemTime>, theirs: Option<SystemTime>) -> bool {
+    let seconds = |time: SystemTime| time.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
+    matches!((ours, theirs), (Some(a), Some(b)) if seconds(a) > seconds(b))
+}
+
+/// Mục đang mang tên này trên máy chủ. Tên chỉ khác hoa thường, hay danh sách có dòng không hiểu được, thì hỏi thẳng máy chủ.
+fn present(files: &mut dyn Files, existing: &[Item], folder: &str, name: &str) -> Option<Item> {
+    if let Some(same) = existing.iter().find(|i| i.name == name) {
+        return Some(same.clone());
+    }
+    let alike = existing.iter().find(|i| i.name.to_lowercase() == name.to_lowercase());
+    if alike.is_none() && !files.misses_some() {
+        return None;
+    }
+    let found = files.look(&join(folder, name))?;
+    Some(match alike {
+        Some(alike) => Item { folder: found.folder, ..alike.clone() },
+        None => found,
+    })
 }
 
 fn canceled() -> anyhow::Error {
@@ -46,7 +87,7 @@ fn remote_size(files: &mut dyn Files, item: &Item, progress: &Progress, depth: u
 
 impl<'a> Work<'a> {
     fn new(progress: &'a Progress, ask: Ask<'a>, moving: bool) -> Work<'a> {
-        Work { progress, ask, always: None, moving, report: Report::default() }
+        Work { progress, ask, always: None, moving, report: Report::default(), written: HashSet::new(), real: None }
     }
 
     fn fail(&mut self, path: impl std::fmt::Display, error: &anyhow::Error) {
@@ -83,6 +124,15 @@ impl<'a> Work<'a> {
         }
     }
 
+    /// Chỗ để một mục trong thư mục này.
+    fn place(&mut self, folder: &Path, name: &str) -> PathBuf {
+        let target = folder.join(local_name(name));
+        let Some(real) = &mut self.real else { return target };
+        let target = unused(target);
+        real.insert(target.clone(), name.to_owned());
+        target
+    }
+
     fn flaws(&self) -> usize {
         self.report.errors.len() + self.report.skipped
     }
@@ -113,7 +163,7 @@ impl<'a> Work<'a> {
             std::fs::create_dir(target)?;
         }
         for inside in files.list(&remote(&item.path))? {
-            let target = target.join(local_name(&inside.name));
+            let target = self.place(target, &inside.name);
             self.down(files, &inside, &target, depth + 1);
         }
         if self.moving && !self.progress.is_canceled() && before == self.flaws() {
@@ -129,15 +179,19 @@ impl<'a> Work<'a> {
             if there.is_dir() {
                 bail!("{}", tr("There is already a folder with this name.", "Đã có thư mục mang tên này."));
             }
-            let newer = item.modified > there.modified().ok();
-            match self.choose(&item.path, &target, newer, item.size.unwrap_or(0)) {
+            let newer = is_newer(files.exact_time(item), there.modified().ok());
+            let choice = if self.written.contains(&same_file(&target)) { Some(Choice::KeepBoth) } else { self.choose(&item.path, &target, newer, item.size.unwrap_or(0)) };
+            match choice {
                 None => return Ok(()),
                 Some(Choice::KeepBoth) => target = unused(target),
                 Some(_) => {}
             }
         }
         fetch(files, item, &target, self.progress)?;
+        self.written.insert(same_file(&target));
         if self.moving {
+            // Mất điện ngay sau đây cũng không được mất cả hai bản.
+            disk::settle(&target)?;
             files.remove(&remote(&item.path), false)?;
         }
         self.report.done += 1;
@@ -168,7 +222,7 @@ impl<'a> Work<'a> {
             bail!("{}", tr("There is already a file with this name.", "Đã có file mang tên này."));
         }
         let before = self.flaws();
-        let existing = if there.is_some() {
+        let mut existing = if there.is_some() {
             files.list(target)?
         } else {
             files.create_folder(target)?;
@@ -180,8 +234,10 @@ impl<'a> Work<'a> {
                 self.fail(entry.path().display(), &anyhow::anyhow!("{}", tr("This name cannot be used on the server.", "Tên này không dùng được trên máy chủ.")));
                 continue;
             };
-            let there = existing.iter().find(|i| i.name == name);
-            self.up(files, &entry.path(), &join(target, &name), there);
+            let name = self.real.as_ref().and_then(|r| r.get(&entry.path()).cloned()).unwrap_or(name);
+            let there = present(files, &existing, target, &name);
+            self.up(files, &entry.path(), &join(target, &name), there.as_ref());
+            note(&mut existing, target, &name);
         }
         if self.moving && !self.progress.is_canceled() && before == self.flaws() {
             std::fs::remove_dir(source)?;
@@ -197,15 +253,20 @@ impl<'a> Work<'a> {
             if there.folder {
                 bail!("{}", tr("There is already a folder with this name.", "Đã có thư mục mang tên này."));
             }
-            let newer = metadata.modified().ok() > there.modified;
-            match self.choose(source, &there.path, newer, metadata.len()) {
+            let newer = is_newer(metadata.modified().ok(), files.exact_time(there));
+            let choice = if self.written.contains(&remote(&there.path).to_lowercase()) { Some(Choice::KeepBoth) } else { self.choose(source, &there.path, newer, metadata.len()) };
+            match choice {
                 None => return Ok(()),
                 Some(Choice::KeepBoth) => target = unused_remote(files, &target)?,
                 Some(_) => replaced = true,
             }
         }
-        send(files, source, &target, metadata.len(), metadata.modified().ok(), replaced, self.progress)?;
+        let sure = send(files, source, &target, metadata.len(), metadata.modified().ok(), replaced, self.progress)?;
+        self.written.insert(target.to_lowercase());
         if self.moving {
+            if !sure {
+                bail!("{}", tr("The server did not confirm that it has the whole file, so the original was kept.", "Máy chủ không xác nhận đã nhận đủ file nên bản gốc được giữ lại."));
+            }
             std::fs::remove_file(source)?;
         }
         self.report.done += 1;
@@ -225,7 +286,7 @@ pub fn fetch(files: &mut dyn Files, item: &Item, target: &Path, progress: &Progr
         if item.size.is_some_and(|s| file.metadata().is_ok_and(|m| m.len() < s)) {
             bail!("{}", tr("The file arrived incomplete.", "File về chưa đủ."));
         }
-        if let Some(time) = item.modified {
+        if let Some(time) = files.exact_time(item) {
             let _ = file.set_modified(time);
         }
         drop(file);
@@ -237,22 +298,24 @@ pub fn fetch(files: &mut dyn Files, item: &Item, target: &Path, progress: &Progr
     result
 }
 
-/// Gửi một file lên. File mới mà gửi dở thì xoá; file đang thay thì ghi thẳng vào để giữ nguyên quyền của nó.
-pub fn send(files: &mut dyn Files, source: &Path, target: &str, size: u64, time: Option<SystemTime>, replaced: bool, progress: &Progress) -> Result<()> {
+/// Gửi một file lên; `true` khi máy chủ xác nhận đã có đủ. File mới mà gửi dở thì xoá; file đang thay thì ghi thẳng vào để giữ nguyên quyền của nó.
+pub fn send(files: &mut dyn Files, source: &Path, target: &str, size: u64, time: Option<SystemTime>, replaced: bool, progress: &Progress) -> Result<bool> {
     let mut from = std::fs::File::open(source)?;
     let result = files.write(target, &mut from, &tick(progress)).and_then(|()| {
         // Máy chủ hết chỗ có khi vẫn báo xong.
         match files.stat(target) {
             Ok(Some(there)) if there.size.is_some_and(|s| s != size) => bail!("{}", tr("The server did not receive the whole file.", "Máy chủ nhận chưa đủ file.")),
-            _ => Ok(()),
+            Ok(Some(there)) => Ok(there.size.is_some()),
+            // Không hỏi lại được thì chưa hẳn là hỏng, nhưng cũng không được coi là chắc.
+            _ => Ok(false),
         }
     });
     match result {
-        Ok(()) => {
+        Ok(sure) => {
             if let Some(time) = time {
                 let _ = files.set_time(target, time);
             }
-            Ok(())
+            Ok(sure)
         }
         Err(error) if replaced => Err(error).context(tr("The file on the server is now incomplete. Send it again.", "File trên máy chủ đang dở dang. Hãy gửi lại.")),
         Err(error) => {
@@ -270,7 +333,7 @@ fn unused_remote(files: &mut dyn Files, path: &str) -> Result<String> {
         Some(at) if at > 0 => name.split_at(at),
         _ => (name, ""),
     };
-    let name = (2..).map(|n| format!("{stem} ({n}){end}")).find(|n| items.iter().all(|i| i.name != *n)).unwrap_or_default();
+    let name = (2..).map(|n| format!("{stem} ({n}){end}")).find(|n| present(files, &items, folder, n).is_none()).unwrap_or_default();
     Ok(join(folder, &name))
 }
 
@@ -321,7 +384,7 @@ pub fn upload(lease: Lease, sources: &[PathBuf], folder: &str, name: Option<&str
         let mut work = Work::new(progress, ask, moving);
         let total: u64 = sources.iter().map(|s| fc_files::transfer::size_of(s, progress)).sum();
         progress.total.store(total, Ordering::Relaxed);
-        let existing = match files.list(folder) {
+        let mut existing = match files.list(folder) {
             Ok(items) => items,
             Err(error) => {
                 work.fail(folder, &error);
@@ -334,7 +397,9 @@ pub fn upload(lease: Lease, sources: &[PathBuf], folder: &str, name: Option<&str
                 continue;
             };
             let name = name.filter(|_| sources.len() == 1).unwrap_or(own);
-            work.up(files, source, &join(folder, name), existing.iter().find(|i| i.name == name));
+            let there = present(files, &existing, folder, name);
+            work.up(files, source, &join(folder, name), there.as_ref());
+            note(&mut existing, folder, name);
         }
         work.end()
     })
@@ -365,7 +430,7 @@ pub fn between(mut from: Lease, to: Lease, items: &[Item], folder: &str, name: O
                     Ok(())
                 } else if item.folder && format!("{target}/").starts_with(&format!("{source}/")) {
                     Err(anyhow::anyhow!("{}", tr("A folder cannot be put inside itself.", "Không đưa được một thư mục vào trong chính nó.")))
-                } else if existing.iter().any(|i| i.name == name) {
+                } else if present(files, &existing, folder, name).is_some() {
                     Err(anyhow::anyhow!("{}", tr("It already exists on the server.", "Trên máy chủ đã có sẵn.")))
                 } else {
                     files.rename(&source, &target).map(|()| work.report.done += 1)
@@ -381,17 +446,23 @@ pub fn between(mut from: Lease, to: Lease, items: &[Item], folder: &str, name: O
         return report;
     }
     let draft = fc_engine::platform::temporary_file("remote");
+    let mut real = HashMap::new();
     let mut run = || -> Result<(Report, Vec<PathBuf>)> {
-        std::fs::create_dir_all(&draft)?;
+        disk::private_folder(&draft)?;
         let quiet: Ask = &|_| (Choice::KeepBoth, true);
         let mut work = Work::new(progress, quiet, false);
+        work.real = Some(HashMap::new());
         let total: u64 = items.iter().map(|i| remote_size(&mut *from, i, progress, 0)).sum();
         progress.total.store(total * 2, Ordering::Relaxed);
         room(&draft, total)?;
+        let mut paths = Vec::new();
         for item in items {
-            work.down(&mut *from, item, &draft.join(local_name(&item.name)), 0);
+            let target = work.place(&draft, &item.name);
+            work.down(&mut *from, item, &target, 0);
+            paths.extend(Some(target).filter(|t| t.exists()));
         }
-        Ok((work.end(), items.iter().map(|i| draft.join(local_name(&i.name))).filter(|p| p.exists()).collect()))
+        real = work.real.take().unwrap_or_default();
+        Ok((work.end(), paths))
     };
     let result = run();
     let (first, paths) = match result {
@@ -401,18 +472,21 @@ pub fn between(mut from: Lease, to: Lease, items: &[Item], folder: &str, name: O
     let mut report = Report { errors: first.errors, skipped: first.skipped, canceled: progress.is_canceled(), done: 0 };
     if !report.canceled && !paths.is_empty() {
         let second = with(to, progress, |files| {
-            let mut work = Work::new(progress, ask, true);
-            let existing = match files.list(folder) {
+            let mut work = Work::new(progress, ask, moving);
+            let mut existing = match files.list(folder) {
                 Ok(existing) => existing,
                 Err(error) => {
                     work.fail(folder, &error);
                     return work.end();
                 }
             };
+            work.real = Some(std::mem::take(&mut real));
             for path in &paths {
-                let own = path.file_name().and_then(|n| n.to_str()).unwrap_or_default();
-                let name = name.filter(|_| paths.len() == 1).unwrap_or(own);
-                work.up(files, path, &join(folder, name), existing.iter().find(|i| i.name == name));
+                let own = work.real.as_ref().and_then(|r| r.get(path).cloned()).unwrap_or_default();
+                let name = name.filter(|_| items.len() == 1).unwrap_or(&own);
+                let there = present(files, &existing, folder, name);
+                work.up(files, path, &join(folder, name), there.as_ref());
+                note(&mut existing, folder, name);
             }
             work.end()
         });
@@ -502,7 +576,10 @@ pub fn rename(files: &mut dyn Files, path: &str, name: &str) -> Result<String> {
     let (folder, old) = split(path);
     let name = good(name)?;
     let target = join(folder, name);
-    if name != old && files.list(folder)?.iter().any(|i| i.name == name) {
+    let existing = files.list(folder)?;
+    // Chỉ đổi hoa thường thì máy chủ không phân biệt sẽ thấy chính file này.
+    let is_taken = if name.to_lowercase() == old.to_lowercase() { existing.iter().any(|i| i.name == name) } else { present(files, &existing, folder, name).is_some() };
+    if name != old && is_taken {
         bail!("{} {name}", tr("It already exists:", "Đã có sẵn:"));
     }
     files.rename(path, &target)?;
@@ -517,4 +594,18 @@ pub fn fetch_to_view(files: &mut dyn Files, item: &Item, folder: &Path) -> Resul
     let target = folder.join(name);
     fetch(files, item, &target, &Progress::default())?;
     Ok(target)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_unknown_time_is_never_older() {
+        let at = |millis| Some(UNIX_EPOCH + std::time::Duration::from_millis(millis));
+        assert!(is_newer(at(5000), at(4000)) && !is_newer(at(4000), at(5000)));
+        assert!(!is_newer(at(5000), None) && !is_newer(None, at(5000)) && !is_newer(None, None));
+        // Máy chủ bỏ phần lẻ của giây: cùng một file thì không phải là mới hơn.
+        assert!(!is_newer(at(5900), at(5000)));
+    }
 }

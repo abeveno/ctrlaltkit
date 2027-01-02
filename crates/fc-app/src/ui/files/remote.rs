@@ -1,6 +1,9 @@
 //! Việc của khung đang xem máy chủ.
 
+use std::fs::File;
 use std::path::{Path, PathBuf};
+use std::process::Child;
+use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::{Duration, SystemTime};
 
@@ -12,9 +15,9 @@ use fc_model::paths::extension_of;
 use fc_remote::{Protocol, files, transfer};
 
 use super::{Command, Manager, Place, Source, edit_text, is_video};
-use crate::launch::launch;
+use crate::launch::{launch, start};
 use crate::ui::tools::{finished, work};
-use crate::ui::viewer::view::inside_folder;
+use crate::ui::viewer::view::{inside_folder, keep_inside};
 use crate::ui::{FAILURE, primary_button};
 
 pub enum Dialog {
@@ -23,6 +26,8 @@ pub enum Dialog {
     Delete { server: String, items: Vec<Item> },
     Permissions { server: String, items: Vec<Item>, mode: u32, text: String },
     SendBack(Edited),
+    /// Đóng cửa sổ khi còn file đã sửa mà chưa gửi trả.
+    Unsent(Vec<String>),
 }
 
 /// Kết quả của một việc ngắn.
@@ -37,7 +42,58 @@ pub struct Edited {
     server: String,
     path: String,
     local: PathBuf,
+    /// Lần lưu gần nhất đã hỏi.
     seen: SystemTime,
+    /// Lần lưu đang có trên máy chủ.
+    sent: SystemTime,
+    /// Dung lượng và giờ của bản trên máy chủ lúc lấy về; `None`: máy chủ không cho biết.
+    base: Option<Version>,
+    /// Bản trên máy chủ đã bị sửa ở nơi khác: phải hỏi rõ trước khi đè lên.
+    conflict: bool,
+    /// Không để lần dọn thư mục tạm nào xoá mất trong lúc còn sửa.
+    _kept: Arc<Option<File>>,
+}
+
+/// Bản tải về chỉ để xem: trình xem đóng rồi thì xoá được.
+pub struct Viewed {
+    folder: PathBuf,
+    viewer: Child,
+}
+
+type Version = (Option<u64>, Option<SystemTime>);
+
+fn version(files: &mut dyn fc_remote::Files, path: &str) -> Option<Version> {
+    files.stat(path).ok().flatten().map(|i| (i.size, i.modified))
+}
+
+impl Edited {
+    fn is_unsent(&self) -> bool {
+        changed_at(&self.local).is_some_and(|t| t != self.sent)
+    }
+
+    /// Lần lưu chưa hỏi tới; đợi trình sửa ghi xong hẳn rồi mới hỏi.
+    fn is_ready(&self) -> Option<SystemTime> {
+        changed_at(&self.local).filter(|t| *t != self.seen && *t != self.sent && t.elapsed().is_ok_and(|e| e > Duration::from_millis(1200)))
+    }
+
+    /// Gửi trả. `false`: máy chủ đang giữ một bản khác với bản đã lấy về, nên chưa gửi gì.
+    fn send(&mut self, files: &mut dyn fc_remote::Files, progress: &Progress) -> Result<bool> {
+        let metadata = self.local.metadata()?;
+        progress.total.store(metadata.len(), Ordering::Relaxed);
+        let there = version(files, &self.path);
+        if !self.conflict && self.base.is_some() && there.is_some() && there != self.base {
+            self.conflict = true;
+            return Ok(false);
+        }
+        let time = metadata.modified()?;
+        if let Err(error) = transfer::send(files, &self.local, &self.path, metadata.len(), Some(time), true, progress) {
+            // Bản dở dang là do chính ta để lại, lần sau đừng báo là người khác sửa.
+            self.base = version(files, &self.path).or(self.base);
+            return Err(error);
+        }
+        (self.sent, self.base, self.conflict) = (time, version(files, &self.path), false);
+        Ok(true)
+    }
 }
 
 fn changed_at(path: &Path) -> Option<SystemTime> {
@@ -146,7 +202,7 @@ impl Manager {
         let items: Vec<Item> = items.into_iter().filter(|i| !i.folder).take(8).collect();
         let Some(first) = items.first() else { return };
         let title = format!("{} {}", tr("Fetching", "Đang lấy"), first.name);
-        let (accounts, edits) = (self.accounts.clone(), self.edits.clone());
+        let (accounts, edits, viewed) = (self.accounts.clone(), self.edits.clone(), self.viewed.clone());
         self.start(context, title, move |progress: &Progress, _| {
             let mut report = Report::default();
             progress.total.store(items.iter().filter_map(|i| i.size).sum(), Ordering::Relaxed);
@@ -155,20 +211,29 @@ impl Manager {
                 Err(error) => return failed(&error),
             };
             for item in &items {
-                let folder = inside_folder();
-                let target = folder.join(files::local_name(&item.name));
-                let result = std::fs::create_dir_all(&folder).map_err(Into::into).and_then(|()| transfer::fetch(&mut *lease, item, &target, progress));
-                let result = result.and_then(|()| {
+                let path = files::remote(&item.path);
+                let mut get = || -> Result<()> {
+                    let folder = inside_folder()?;
+                    let target = folder.join(files::local_name(&item.name));
+                    // Xem trước khi tải: ai sửa trong lúc đang tải cũng phải biết.
+                    let base = if editing { version(&mut *lease, &path) } else { None };
+                    if let Err(error) = transfer::fetch(&mut *lease, item, &target, progress) {
+                        let _ = std::fs::remove_dir_all(&folder);
+                        return Err(error);
+                    }
                     if !editing {
-                        return launch([Path::new("--view"), &target]);
+                        let viewer = start([Path::new("--view"), &target])?;
+                        viewed.lock().unwrap_or_else(|e| e.into_inner()).push(Viewed { folder, viewer });
+                        return Ok(());
                     }
                     if let Some(seen) = changed_at(&target) {
-                        let edited = Edited { server: server.clone(), path: files::remote(&item.path), local: target.clone(), seen };
+                        let kept = Arc::new(keep_inside(&folder));
+                        let edited = Edited { server: server.clone(), path: path.clone(), local: target.clone(), seen, sent: seen, base, conflict: false, _kept: kept };
                         edits.lock().unwrap_or_else(|e| e.into_inner()).push(edited);
                     }
                     edit(&target)
-                });
-                match result {
+                };
+                match get() {
                     Ok(()) => report.done += 1,
                     Err(_) if progress.is_canceled() => break,
                     Err(error) => report.errors.push(format!("{}: {error:#}", item.name)),
@@ -200,16 +265,27 @@ impl Manager {
             return;
         }
         let mut edits = self.edits.lock().unwrap_or_else(|e| e.into_inner());
-        // Đợi trình sửa ghi xong hẳn rồi mới hỏi.
-        let settled = |time: SystemTime| time.elapsed().is_ok_and(|e| e > Duration::from_millis(1200));
         let ready = edits.iter_mut().find_map(|e| {
-            let now = changed_at(&e.local).filter(|t| *t != e.seen && settled(*t))?;
-            e.seen = now;
+            e.seen = e.is_ready()?;
             Some(e.clone())
         });
         drop(edits);
         if let Some(edited) = ready {
             self.dialog = Some(super::Dialog::Remote(Dialog::SendBack(edited)));
+        }
+    }
+
+    /// Những file đã sửa mà máy chủ chưa có.
+    pub(super) fn unsent(&self) -> Vec<String> {
+        self.edits.lock().unwrap_or_else(|e| e.into_inner()).iter().filter(|e| e.is_unsent()).map(|e| e.path.clone()).collect()
+    }
+
+    /// Xoá bản tải về để xem. Trình xem nào còn mở thì để đó, lần sau dọn.
+    pub(super) fn forget_viewed(&mut self) {
+        for viewed in self.viewed.lock().unwrap_or_else(|e| e.into_inner()).iter_mut() {
+            if matches!(viewed.viewer.try_wait(), Ok(Some(_))) {
+                let _ = std::fs::remove_dir_all(&viewed.folder);
+            }
         }
     }
 
@@ -277,6 +353,7 @@ impl Manager {
                 Dialog::Delete { .. } => (tr("Delete from the server", "Xoá trên máy chủ"), tr("Delete for good", "Xoá hẳn")),
                 Dialog::Permissions { .. } => (tr("Permissions", "Quyền truy cập"), tr("Change", "Đổi")),
                 Dialog::SendBack(_) => (tr("Send the changed file back?", "Gửi trả file vừa sửa?"), tr("Send", "Gửi")),
+                Dialog::Unsent(_) => (tr("Some changed files were not sent back", "Có file đã sửa chưa được gửi trả"), tr("Close anyway", "Vẫn đóng")),
             };
             ui.heading(title);
             ui.add_space(6.0);
@@ -304,13 +381,27 @@ impl Manager {
                 }
                 Dialog::SendBack(edited) => {
                     ui.label(RichText::new(&edited.path).strong());
+                    if edited.conflict {
+                        ui.add(egui::Label::new(RichText::new(tr("The file on the server was changed after you opened it. Sending yours throws those changes away.", "File trên máy chủ đã bị sửa sau khi bạn mở. Gửi bản của bạn sẽ làm mất những thay đổi đó.")).color(FAILURE)).wrap());
+                        ui.add_space(4.0);
+                    }
                     ui.add(egui::Label::new(tr("You saved your copy of this file. Sending it replaces the one on the server.", "Bạn vừa lưu bản sao của file này. Gửi đi sẽ thay bản trên máy chủ.")).wrap());
+                }
+                Dialog::Unsent(paths) => {
+                    for path in paths.iter().take(8) {
+                        ui.add(egui::Label::new(RichText::new(path).strong()).truncate());
+                    }
+                    if paths.len() > 8 {
+                        ui.weak(format!("... (+{})", paths.len() - 8));
+                    }
+                    ui.add_space(4.0);
+                    ui.add(egui::Label::new(tr("The server still has the old version. Once this window is closed, the app no longer offers to send yours, and deletes it after a day.", "Máy chủ vẫn giữ bản cũ. Đóng cửa sổ này rồi thì ứng dụng không hỏi gửi bản của bạn nữa, và sẽ xoá nó sau một ngày.")).wrap());
                 }
             }
             ui.add_space(10.0);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                // Xoá thì phải bấm chuột, không nhận phím Enter.
-                let careful = matches!(dialog, Dialog::Delete { .. });
+                // Việc làm mất dữ liệu thì phải bấm chuột, không nhận phím Enter.
+                let careful = matches!(&dialog, Dialog::Delete { .. } | Dialog::Unsent(_)) || matches!(&dialog, Dialog::SendBack(e) if e.conflict);
                 accept = ui.add(primary_button(button)).clicked() || enter && !careful;
                 cancel |= ui.button(tr("Cancel", "Huỷ")).clicked();
             });
@@ -340,19 +431,31 @@ impl Manager {
                     Err(error) => failed(&error),
                 });
             }
-            Dialog::SendBack(edited) => {
-                let accounts = self.accounts.clone();
+            Dialog::Unsent(_) => {
+                self.edits.lock().unwrap_or_else(|e| e.into_inner()).clear();
+                context.send_viewport_cmd(egui::ViewportCommand::Close);
+            }
+            Dialog::SendBack(mut edited) => {
+                let (accounts, edits) = (self.accounts.clone(), self.edits.clone());
                 let title = format!("{} {}", tr("Sending", "Đang gửi"), edited.path);
                 self.start(context, title, move |progress, _| {
-                    let result = (|| -> Result<()> {
-                        let metadata = edited.local.metadata()?;
-                        progress.total.store(metadata.len(), Ordering::Relaxed);
-                        let mut lease = accounts.lease(&edited.server)?;
-                        let result = transfer::send(&mut *lease, &edited.local, &edited.path, metadata.len(), metadata.modified().ok(), true, progress);
+                    let result = accounts.lease(&edited.server).and_then(|mut lease| {
+                        let result = edited.send(&mut *lease, progress);
                         lease.doubt = result.is_err();
                         result
-                    })();
-                    result.map_or_else(|error| failed(&error), |()| Report { done: 1, ..Report::default() })
+                    });
+                    if let Some(kept) = edits.lock().unwrap_or_else(|e| e.into_inner()).iter_mut().find(|e| e.local == edited.local) {
+                        (kept.sent, kept.base, kept.conflict) = (edited.sent, edited.base, edited.conflict);
+                        // Chưa gửi được thì hỏi lại.
+                        if !matches!(result, Ok(true)) && !progress.is_canceled() {
+                            kept.seen = kept.sent;
+                        }
+                    }
+                    match result {
+                        Ok(sent) => Report { done: usize::from(sent), skipped: usize::from(!sent), ..Report::default() },
+                        Err(_) if progress.is_canceled() => Report { canceled: true, ..Report::default() },
+                        Err(error) => failed(&error),
+                    }
                 });
             }
         }
@@ -384,4 +487,88 @@ fn permissions(ui: &mut egui::Ui, mode: &mut u32, text: &mut String) {
             }
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::{Read, Write};
+
+    use super::*;
+
+    /// Máy chủ chỉ có một file.
+    struct One {
+        data: Vec<u8>,
+        time: SystemTime,
+        refuses: bool,
+    }
+
+    impl fc_remote::Files for One {
+        fn home(&mut self) -> Result<String> {
+            Ok("/".into())
+        }
+        fn list(&mut self, _: &str) -> Result<Vec<Item>> {
+            Ok(self.stat("/a.txt")?.into_iter().collect())
+        }
+        fn stat(&mut self, _: &str) -> Result<Option<Item>> {
+            Ok(Some(Item { path: "/a.txt".into(), name: "a.txt".into(), folder: false, link: false, hidden: false, size: Some(self.data.len() as u64), modified: Some(self.time) }))
+        }
+        fn read(&mut self, _: &str, out: &mut dyn Write, _: files::Tick) -> Result<()> {
+            Ok(out.write_all(&self.data)?)
+        }
+        fn write(&mut self, _: &str, from: &mut dyn Read, _: files::Tick) -> Result<()> {
+            anyhow::ensure!(!self.refuses, "552");
+            self.data.clear();
+            from.read_to_end(&mut self.data)?;
+            Ok(())
+        }
+        fn create_folder(&mut self, _: &str) -> Result<()> {
+            unreachable!()
+        }
+        fn remove(&mut self, _: &str, _: bool) -> Result<()> {
+            unreachable!()
+        }
+        fn rename(&mut self, _: &str, _: &str) -> Result<()> {
+            unreachable!()
+        }
+        fn set_time(&mut self, _: &str, time: SystemTime) -> Result<()> {
+            self.time = time;
+            Ok(())
+        }
+        fn check(&mut self) -> Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn an_edited_file_is_sent_back_without_hiding_other_changes() {
+        let folder = std::env::temp_dir().join(format!("ctrlaltkit-edited-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let local = folder.join("a.txt");
+        let at = |seconds: u64| SystemTime::UNIX_EPOCH + Duration::from_secs(1_700_000_000 + seconds);
+        let save = |text: &str, time| {
+            std::fs::write(&local, text).unwrap();
+            File::options().write(true).open(&local).unwrap().set_modified(time).unwrap();
+        };
+        let mut server = One { data: b"cu".to_vec(), time: at(0), refuses: false };
+        save("cu", at(0));
+        let mut edited = Edited { server: String::new(), path: "/a.txt".into(), local: local.clone(), seen: at(0), sent: at(0), base: version(&mut server, "/a.txt"), conflict: false, _kept: Arc::new(None) };
+        assert!(!edited.is_unsent() && edited.is_ready().is_none());
+        save("ban moi", at(10));
+        assert!(edited.is_unsent());
+        assert_eq!(edited.is_ready(), Some(at(10)));
+        // Gửi hỏng thì vẫn còn nợ.
+        server.refuses = true;
+        assert!(edited.send(&mut server, &Progress::default()).is_err() && edited.is_unsent());
+        server.refuses = false;
+        assert!(edited.send(&mut server, &Progress::default()).unwrap() && !edited.is_unsent());
+        assert_eq!(server.data, b"ban moi");
+        // Người khác sửa trên máy chủ: lần đầu chỉ báo, đồng ý rồi mới đè.
+        (server.data, server.time) = (b"cua nguoi khac".to_vec(), at(20));
+        save("lan hai", at(30));
+        assert!(!edited.send(&mut server, &Progress::default()).unwrap());
+        assert!(edited.conflict && edited.is_unsent() && server.data == b"cua nguoi khac");
+        assert!(edited.send(&mut server, &Progress::default()).unwrap());
+        assert!(!edited.conflict && server.data == b"lan hai");
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
 }

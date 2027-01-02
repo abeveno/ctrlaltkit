@@ -1,5 +1,6 @@
 //! Nối tới máy chủ ở xa: tài khoản được mã hoá, file qua FTP/FTPS/SFTP, cửa sổ dòng lệnh qua SSH, Telnet và cổng COM.
 
+mod disk;
 pub mod files;
 mod ftp;
 pub mod guard;
@@ -164,6 +165,11 @@ impl Server {
         format!("{user}{}{port}", self.host)
     }
 
+    /// Nơi nhận mật khẩu của `user`, viết sao cho hai dịch vụ khác nhau không bao giờ trùng.
+    pub(crate) fn place(&self, user: &str) -> String {
+        format!("{:?} {user}@{} {}", self.protocol, self.host.trim().to_lowercase(), self.port())
+    }
+
     /// Hiểu địa chỉ gõ tay: "ssh://ai@đâu:22/thư mục", "ftp://…", "ai@đâu", "đâu:2222".
     pub fn parse(text: &str) -> Option<Server> {
         let text = text.trim();
@@ -212,8 +218,10 @@ pub enum Question {
     /// Khoá của máy chủ khác với lần trước: có thể có người đứng giữa.
     ChangedHost { host: String, kind: String, fingerprint: String },
     /// Chứng chỉ không được hệ thống tin cậy.
-    Certificate { host: String, fingerprint: String, reason: String },
-    Password { who: String, again: bool },
+    /// `changed`: trước đây đã tin một chứng chỉ khác của nơi này, nên có thể có người đứng giữa.
+    Certificate { host: String, fingerprint: String, reason: String, changed: bool },
+    /// `place`: nơi nhận mật khẩu, kể cả giao thức và cổng, để lời đáp không bị đem dùng cho nơi khác.
+    Password { who: String, place: String, again: bool },
     Passphrase { file: PathBuf, again: bool },
     /// Máy chủ tự đặt câu hỏi; `true` là được hiện chữ đang gõ.
     Prompts { title: String, text: String, prompts: Vec<(String, bool)> },

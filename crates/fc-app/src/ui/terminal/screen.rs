@@ -159,9 +159,9 @@ impl Screen {
         keys::pasted(text, *self.term.mode())
     }
 
-    /// Dán nhiều dòng vào shell thường thì từng dòng sẽ chạy ngay.
+    /// Dán vào shell thường thì mỗi dấu xuống dòng, kể cả dấu cuối cùng hay `\r` đứng riêng, là một lệnh chạy ngay.
     pub fn runs_pasted_lines(&self, text: &str) -> bool {
-        text.trim_end_matches(['\r', '\n']).contains('\n') && !self.term.mode().contains(TermMode::BRACKETED_PASTE)
+        text.contains(['\r', '\n']) && !self.term.mode().contains(TermMode::BRACKETED_PASTE)
     }
 
     /// Tìm chữ thường, không phân biệt hoa thường nếu chữ cần tìm toàn chữ thường.
@@ -636,7 +636,7 @@ mod tests {
     #[test]
     fn pasted_lines_are_questioned_only_when_they_would_run() {
         let (screen, _) = fed("");
-        assert!(screen.runs_pasted_lines("a\nb") && !screen.runs_pasted_lines("a\n"));
+        assert!(["a\nb", "a\rb", "a\n", "a\r"].iter().all(|t| screen.runs_pasted_lines(t)) && !screen.runs_pasted_lines("a b"));
         let (screen, _) = fed("\x1b[?2004h");
         assert!(!screen.runs_pasted_lines("a\nb"));
     }

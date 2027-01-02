@@ -64,6 +64,8 @@ pub fn open(server: Server, around: Around, size: (usize, usize), tell: impl Fn(
         });
     } else {
         runtime().spawn(async move {
+            // Nơi vẽ nhận không kịp thì `tell` chờ, và máy chủ phải chờ theo; không được để nó giữ luôn luồng mạng của các đường nối khác.
+            let tell: Tell = Arc::new(move |event| tokio::task::block_in_place(|| tell(event)));
             let result = match server.protocol {
                 Protocol::Ssh => over_ssh(&server, &around, size, inbox, &tell).await,
                 Protocol::Telnet | Protocol::Raw => over_tcp(&server, size, inbox, &tell).await,

@@ -21,6 +21,18 @@ pub trait Files: Send {
     fn list(&mut self, folder: &str) -> Result<Vec<Item>>;
     /// `None`: không có mục nào như vậy.
     fn stat(&mut self, path: &str) -> Result<Option<Item>>;
+    /// Một file hay thư mục có tên này không, hỏi thẳng chứ không dò trong danh sách.
+    fn look(&mut self, path: &str) -> Option<Item> {
+        self.stat(path).ok().flatten()
+    }
+    /// Danh sách vừa lấy có thể thiếu: máy chủ trả về dòng không hiểu được.
+    fn misses_some(&self) -> bool {
+        false
+    }
+    /// Giờ sửa theo giờ quốc tế; `None` khi máy chủ không cho biết chắc chắn.
+    fn exact_time(&mut self, item: &Item) -> Option<SystemTime> {
+        item.modified
+    }
     fn read(&mut self, path: &str, out: &mut dyn Write, tick: Tick) -> Result<()>;
     fn write(&mut self, path: &str, from: &mut dyn Read, tick: Tick) -> Result<()>;
     fn create_folder(&mut self, path: &str) -> Result<()>;
@@ -146,6 +158,11 @@ impl Drop for Lease {
             }
         }
     }
+}
+
+#[cfg(test)]
+pub(crate) fn lease_of(files: Box<dyn Files>) -> Lease {
+    Lease { key: "thử".into(), files: Some(files), doubt: false }
 }
 
 /// Lấy một đường nối còn sống, hoặc nối mới. Gọi từ luồng nền.

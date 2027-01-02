@@ -8,7 +8,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::Arc;
-use std::sync::mpsc::{Receiver, channel};
+use std::sync::mpsc::{Receiver, channel, sync_channel};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
@@ -108,7 +108,8 @@ fn scheme(name: &str) -> &'static Scheme {
 
 impl Tab {
     fn connect(&mut self, context: &egui::Context, accounts: &Arc<Accounts>) {
-        let (sender, events) = channel();
+        // Có hạn: lệnh đổ chữ nhanh hơn ta vẽ kịp thì máy chủ phải chờ, không dồn hết vào bộ nhớ.
+        let (sender, events) = sync_channel(256);
         let (accounts, id, size, context) = (accounts.clone(), self.server.clone(), self.screen.size(), context.clone());
         self.events = events;
         self.shell = None;

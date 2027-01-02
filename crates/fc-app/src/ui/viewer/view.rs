@@ -478,33 +478,72 @@ pub struct ArchiveView {
     error: Option<String>,
 }
 
+/// Trên Windows và macOS thư mục tạm là của riêng từng người. Trên Linux `/tmp` là của chung, nên để trong thư mục riêng.
 fn inside_root() -> PathBuf {
-    std::env::temp_dir().join("CtrlAltKit-view")
+    let own = if cfg!(any(windows, target_os = "macos")) {
+        None
+    } else {
+        let folder = |name: &str| std::env::var_os(name).map(PathBuf::from).filter(|p| p.is_absolute());
+        folder("XDG_CACHE_HOME").or_else(|| folder("HOME").map(|h| h.join(".cache"))).or_else(|| folder("XDG_RUNTIME_DIR"))
+    };
+    own.unwrap_or_else(std::env::temp_dir).join("CtrlAltKit-view")
 }
 
-/// Dọn những gì các lần trước lấy ra từ file nén. Chỉ xoá thư mục đã cũ, vì cửa sổ khác có thể còn đang đọc.
+/// Dọn những gì các lần trước lấy ra từ file nén hay máy chủ. Chỉ xoá thư mục đã cũ, vì cửa sổ khác có thể còn đang đọc.
 pub fn clean_inside() {
-    const OLD: Duration = Duration::from_secs(24 * 3600);
-    std::thread::spawn(|| {
-        for entry in std::fs::read_dir(inside_root()).into_iter().flatten().flatten() {
-            let old = entry.metadata().and_then(|m| m.modified()).is_ok_and(|t| t.elapsed().is_ok_and(|e| e > OLD));
-            if old {
-                let _ = std::fs::remove_dir_all(entry.path());
-            }
-        }
-    });
+    std::thread::spawn(|| clean(&inside_root(), Duration::from_secs(24 * 3600)));
 }
 
-/// Một thư mục tạm chưa ai dùng, được dọn sau một ngày.
-pub fn inside_folder() -> PathBuf {
+fn clean(root: &Path, old: Duration) {
+    let is_recent = |path: &Path| path.metadata().and_then(|m| m.modified()).is_ok_and(|t| t.elapsed().is_ok_and(|e| e <= old));
+    for entry in std::fs::read_dir(root).into_iter().flatten().flatten() {
+        let path = entry.path();
+        // Lưu đè lên một file không làm đổi giờ của thư mục, nên phải xem cả file bên trong.
+        let in_use = is_recent(&path) || std::fs::read_dir(&path).into_iter().flatten().flatten().any(|e| is_recent(&e.path()));
+        if in_use {
+            continue;
+        }
+        if path.is_dir() {
+            if let Some(mark) = keep_inside(&path) {
+                let _ = std::fs::remove_dir_all(&path);
+                drop(mark);
+                let _ = std::fs::remove_file(path.with_extension(KEPT));
+            }
+        } else if !path.with_extension("").exists() {
+            let _ = std::fs::remove_file(&path);
+        }
+    }
+}
+
+const KEPT: &str = "kept";
+
+/// Giữ một thư mục tạm khỏi bị dọn cho tới khi bỏ ra hay chương trình kết thúc. `None`: nơi khác đang giữ.
+pub fn keep_inside(folder: &Path) -> Option<std::fs::File> {
+    let mark = std::fs::OpenOptions::new().write(true).create(true).truncate(false).open(folder.with_extension(KEPT)).ok()?;
+    mark.try_lock().ok()?;
+    Some(mark)
+}
+
+fn create_private(folder: &Path) -> std::io::Result<()> {
+    #[cfg_attr(not(unix), allow(unused_mut))]
+    let mut builder = std::fs::DirBuilder::new();
+    builder.recursive(true);
+    #[cfg(unix)]
+    std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+    builder.create(folder)
+}
+
+/// Tạo một thư mục tạm chưa ai dùng, chỉ người dùng này đọc được; được dọn sau một ngày.
+pub fn inside_folder() -> Result<PathBuf> {
     let name = fc_engine::platform::temporary_file("");
-    inside_root().join(name.file_name().unwrap_or_default())
+    let folder = inside_root().join(name.file_name().unwrap_or_default());
+    create_private(&folder)?;
+    Ok(folder)
 }
 
 /// Lấy riêng một file trong file nén ra thư mục tạm.
 pub fn extract_one(archive_path: &Path, member: &[String], password: &str) -> Result<PathBuf> {
-    let folder = inside_folder();
-    std::fs::create_dir_all(&folder)?;
+    let folder = inside_folder()?;
     archive::unpack(archive_path, &[member.to_vec()], password, &folder, &Default::default())?;
     let path = member.iter().fold(folder, |path, part| path.join(part));
     anyhow::ensure!(path.exists(), "{}", member.join("/"));
@@ -590,4 +629,36 @@ impl ArchiveView {
 pub fn date(time: std::time::SystemTime) -> String {
     let [year, month, day, hour, minute] = fc_tools::system::local_time(time);
     format!("{day:02}/{month:02}/{year} {hour:02}:{minute:02}")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn old_copies_are_cleaned_but_not_those_in_use() {
+        let root = std::env::temp_dir().join(format!("ctrlaltkit-clean-{}", std::process::id()));
+        let day = Duration::from_secs(24 * 3600);
+        for name in ["saved", "edited", "left"] {
+            create_private(&root.join(name)).unwrap();
+            std::fs::write(root.join(name).join("a.txt"), name).unwrap();
+        }
+        #[cfg(unix)]
+        assert_eq!(std::os::unix::fs::PermissionsExt::mode(&root.join("saved").metadata().unwrap().permissions()) & 0o777, 0o700);
+        // Còn mới thì không đụng tới.
+        clean(&root, day);
+        assert!(root.join("left").exists());
+        let kept = keep_inside(&root.join("edited")).unwrap();
+        // File vừa lưu lại; giờ ở tương lai không tính là mới, kẻo không bao giờ được dọn.
+        std::thread::sleep(Duration::from_millis(1500));
+        std::fs::write(root.join("saved").join("a.txt"), "moi").unwrap();
+        std::fs::File::options().write(true).open(root.join("left").join("a.txt")).unwrap().set_modified(std::time::SystemTime::now() + day).unwrap();
+        clean(&root, Duration::from_secs(1));
+        assert_eq!(["saved", "edited", "left"].map(|n| root.join(n).exists()), [true, true, false]);
+        drop(kept);
+        std::thread::sleep(Duration::from_millis(1500));
+        clean(&root, Duration::from_secs(1));
+        assert!(!root.join("edited").exists());
+        std::fs::remove_dir_all(&root).unwrap();
+    }
 }
