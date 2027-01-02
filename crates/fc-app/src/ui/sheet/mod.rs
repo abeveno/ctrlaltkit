@@ -1,14 +1,16 @@
 //! Cửa sổ xem và sửa bảng CSV.
 
+mod backup;
 mod filters;
 mod grid;
 
+use std::panic::AssertUnwindSafe;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant, SystemTime};
 
-use anyhow::Result;
+use anyhow::{Result, anyhow};
 use eframe::egui::{self, Event, Key, Modifiers, RichText, vec2};
 use fc_capture::{icons, tr};
 use fc_csv::{Coding, Document, ExportKind, Finder, Format, Newline, SEPARATORS, Summary};
@@ -20,6 +22,7 @@ use super::viewer::item;
 use super::{ACCENT, FAILURE, file_name, fonts, primary_button};
 use crate::launch::{composed, launch};
 use crate::selection::{Asked, open_command};
+use backup::{Backup, Orphan};
 use filters::{Draft, Rule};
 use grid::Grid;
 
@@ -49,10 +52,23 @@ enum Dialog {
     Unsaved(Leave),
     /// File đã bị chương trình khác sửa sau khi mở.
     Conflict(PathBuf),
+    /// File có chỗ không đọc được, lưu đè sẽ mất.
+    Damaged(PathBuf),
     Go(String),
     Split(String),
     Rename(usize, String),
+    /// Bảng chưa lưu của lần chạy bị tắt ngang.
+    Recover(Vec<Orphan>),
     Keys,
+}
+
+/// Việc mở file đang chạy. Chỉ khi mở xong thì cửa sổ mới nhận tên file mới; không mở được thì trả lại bảng cũ.
+struct Opening {
+    path: Option<PathBuf>,
+    stamp: Option<SystemTime>,
+    chosen: (bool, bool),
+    before: Option<Document>,
+    orphan: Option<Orphan>,
 }
 
 #[derive(Clone)]
@@ -96,7 +112,15 @@ struct Editor {
     path: Option<PathBuf>,
     /// Lúc file được ghi lần cuối mà chương trình biết.
     stamp: Option<SystemTime>,
+    /// Người dùng đã tự chọn bảng mã, dấu ngăn cho file này: đọc lại thì đừng đoán nữa.
+    chosen: (bool, bool),
+    /// File trên đĩa có chỗ không đọc được theo bảng mã này.
+    damaged: bool,
     loading: Option<JoinHandle<Result<Document>>>,
+    opening: Option<Opening>,
+    /// File đang được lưu vào.
+    saving: Option<PathBuf>,
+    backup: Backup,
     working: Option<JoinHandle<Result<Outcome>>>,
     rules: Vec<Rule>,
     draft: Option<Draft>,
@@ -163,6 +187,19 @@ fn title_case(text: &str) -> String {
         .collect()
 }
 
+/// Việc nào hỏng giữa chừng thì trả lại bảng như trước việc ấy, chứ không để mất chữ chưa lưu.
+fn run_job(mut document: Document, rules: &[Rule], job: impl FnOnce(&mut Document) -> Result<Option<String>>) -> Outcome {
+    let before = document.snapshot();
+    let result = std::panic::catch_unwind(AssertUnwindSafe(|| {
+        let message = job(&mut document);
+        (filters::apply(&document, rules), message)
+    }));
+    match result {
+        Ok((visible, message)) => Outcome { document, visible, message },
+        Err(_) => Outcome { document: before, visible: None, message: Err(anyhow!("{}", tr("Something went wrong, so the table was put back as it was before.", "Có lỗi xảy ra nên bảng được trả lại như trước đó."))) },
+    }
+}
+
 impl Editor {
     fn new(context: &egui::Context, file: Option<PathBuf>) -> Editor {
         let document = Document::new();
@@ -172,7 +209,12 @@ impl Editor {
             document: Some(document),
             path: None,
             stamp: None,
+            chosen: (false, false),
+            damaged: false,
             loading: None,
+            opening: None,
+            saving: None,
+            backup: Backup::new(backup::folder()),
             working: None,
             rules: Vec::new(),
             draft: None,
@@ -193,6 +235,10 @@ impl Editor {
         if let Some(file) = file {
             editor.load(context, file, None, None);
         }
+        let orphans = backup::folder().map(|f| backup::orphans(&f)).unwrap_or_default();
+        if !orphans.is_empty() {
+            editor.dialog = Some(Dialog::Recover(orphans));
+        }
         editor
     }
 
@@ -207,9 +253,48 @@ impl Editor {
     }
 
     fn load(&mut self, context: &egui::Context, path: PathBuf, coding: Option<Coding>, separator: Option<u8>) {
-        self.stamp = modified(&path);
-        self.path = Some(path.clone());
-        self.loading = Some(work(context, move || Document::open_as(&path, coding, separator)));
+        let opening = Opening { stamp: modified(&path), path: Some(path.clone()), chosen: (coding.is_some(), separator.is_some()), before: None, orphan: None };
+        self.start(context, opening, move || Document::open_as(&path, coding, separator));
+    }
+
+    fn start(&mut self, context: &egui::Context, opening: Opening, job: impl FnOnce() -> Result<Document> + Send + 'static) {
+        self.cancel();
+        // Đang mở dở file khác thì bảng cũ nằm ở lần mở ấy.
+        let before = self.opening.take().map_or_else(|| self.document.take(), |o| o.before);
+        self.opening = Some(Opening { before, ..opening });
+        self.loading = Some(work(context, job));
+    }
+
+    fn opened(&mut self, result: Result<Document>) {
+        let Some(opening) = self.opening.take() else { return };
+        match result {
+            Ok(document) => {
+                (self.path, self.stamp, self.chosen, self.damaged) = (opening.path, opening.stamp, opening.chosen, document.is_damaged());
+                if self.damaged {
+                    self.say(tr("Some of this file does not fit its encoding, and saving over it would lose those places. Choose another encoding to read it again.", "Có chỗ trong file không hợp bảng mã, lưu đè sẽ mất những chỗ đó. Hãy chọn bảng mã khác để đọc lại."), false);
+                }
+                self.take_document(document);
+                match opening.orphan {
+                    Some(orphan) => self.backup.adopt(orphan, self.revision),
+                    None => self.backup.clear(),
+                }
+            }
+            Err(error) => {
+                self.say(format!("{error:#}"), false);
+                match opening.before {
+                    Some(document) => self.document = Some(document),
+                    None => self.take_document(Document::new()),
+                }
+            }
+        }
+    }
+
+    /// Đọc lại file đang mở, giữ bảng mã và dấu ngăn mà người dùng đã chọn.
+    fn reread(&mut self, context: &egui::Context, path: PathBuf, coding: Option<Coding>, separator: Option<u8>) {
+        let format = self.document.as_ref().map(|d| d.format().clone());
+        let coding = coding.or_else(|| format.as_ref().filter(|_| self.chosen.0).map(|f| f.coding));
+        let separator = separator.or_else(|| format.as_ref().filter(|_| self.chosen.1).map(|f| f.separator));
+        self.load(context, path, coding, separator);
     }
 
     fn take_document(&mut self, document: Document) {
@@ -232,14 +317,10 @@ impl Editor {
     /// Chạy một việc trên bảng rồi lọc lại. Bảng lớn thì chạy ở luồng riêng.
     fn change(&mut self, context: &egui::Context, job: impl FnOnce(&mut Document) -> Result<Option<String>> + Send + 'static) {
         self.commit();
-        let Some(mut document) = self.document.take() else { return };
+        let Some(document) = self.document.take() else { return };
         let rules: Vec<Rule> = self.rules.clone();
         let big = document.rows().saturating_mul(document.columns()) > QUICK;
-        let all = move || {
-            let message = job(&mut document);
-            let visible = filters::apply(&document, &rules);
-            Ok(Outcome { document, visible, message })
-        };
+        let all = move || Ok(run_job(document, &rules, job));
         if big {
             self.working = Some(work(context, all));
         } else if let Ok(outcome) = all() {
@@ -253,6 +334,11 @@ impl Editor {
         self.grid.forget_shapes();
         self.grid.clamp(&outcome.document);
         self.document = Some(outcome.document);
+        if let Some(path) = self.saving.take().filter(|_| outcome.message.is_ok()) {
+            self.stamp = modified(&path);
+            self.path = Some(path);
+            self.damaged = false;
+        }
         match outcome.message {
             Ok(Some(text)) => self.say(text, true),
             Ok(None) => {}
@@ -376,8 +462,10 @@ impl Editor {
         self.change(context, move |d| {
             match places {
                 Some(places) => {
-                    let cells = places.iter().zip(block).flat_map(|(row, cells)| cells.into_iter().enumerate().map(move |(index, text)| (*row, column + index, text))).collect();
-                    d.set(cells);
+                    let left = d.paste_into(&places, column, &block);
+                    if left > 0 {
+                        return Err(anyhow!("{left} {}", tr("rows did not fit below the filter and were not pasted.", "dòng không còn chỗ dưới bộ lọc nên chưa được dán.")));
+                    }
                 }
                 None => {
                     d.paste((row, column), &block);
@@ -538,6 +626,7 @@ impl Editor {
     fn save(&mut self, context: &egui::Context) {
         match self.path.clone() {
             Some(path) if path.exists() && modified(&path) != self.stamp => self.dialog = Some(Dialog::Conflict(path)),
+            Some(path) if self.damaged => self.dialog = Some(Dialog::Damaged(path)),
             Some(path) => self.save_to(context, path),
             None => self.save_as(context),
         }
@@ -556,10 +645,9 @@ impl Editor {
             document.set_format(Format { separator, ..document.format().clone() });
         }
         let target = path.clone();
-        self.path = Some(path.clone());
+        // Ghi xong mới nhận tên và giờ của file; với bảng lớn thì đó là lúc việc xong.
+        self.saving = Some(path);
         self.change(context, move |d| d.save(&target).map(|()| Some(format!("{} {}", tr("Saved", "Đã lưu"), file_name(&target)))));
-        // Với bảng lớn, giờ ghi được lấy lại khi việc xong.
-        self.stamp = modified(&path);
     }
 
     fn save_as(&mut self, context: &egui::Context) {
@@ -604,6 +692,9 @@ impl Editor {
     }
 
     fn leave(&mut self, context: &egui::Context, leave: Leave) {
+        if self.is_busy() {
+            return;
+        }
         if self.is_changed() {
             self.dialog = Some(Dialog::Unsaved(leave));
         } else {
@@ -611,15 +702,24 @@ impl Editor {
         }
     }
 
+    /// Việc đang chạy giữ bảng: bỏ đi lúc này thì khi xong nó sẽ đè lên bảng mới.
+    fn is_busy(&mut self) -> bool {
+        if self.working.is_some() {
+            self.say(tr("The table is still busy. Try again when that is done.", "Bảng đang bận. Hãy thử lại khi xong việc."), false);
+        }
+        self.working.is_some()
+    }
+
     fn follow(&mut self, context: &egui::Context, leave: Leave) {
+        if self.is_busy() {
+            return;
+        }
         match leave {
-            Leave::Open(path) => {
-                self.cancel();
-                self.load(context, path, None, None);
-            }
+            Leave::Open(path) => self.load(context, path, None, None),
             Leave::Blank => {
-                self.path = None;
-                self.stamp = None;
+                (self.path, self.stamp, self.chosen, self.damaged) = (None, None, (false, false), false);
+                (self.loading, self.opening) = (None, None);
+                self.backup.clear();
                 self.take_document(Document::new());
             }
             Leave::Close => {
@@ -1151,6 +1251,8 @@ impl Editor {
                     }
                 });
                 if wanted != format {
+                    self.chosen.0 |= wanted.coding != format.coding;
+                    self.chosen.1 |= wanted.separator != format.separator;
                     if let Some(document) = &mut self.document {
                         document.set_format(wanted);
                     }
@@ -1159,7 +1261,7 @@ impl Editor {
                     if self.is_changed() {
                         self.say(tr("Save or undo your changes before reading the file again.", "Hãy lưu hoặc hoàn tác chỗ đã sửa trước khi đọc lại file."), false);
                     } else {
-                        self.load(context, path, coding, separator);
+                        self.reread(context, path, coding, separator);
                     }
                 }
                 if let Some((text, good, _)) = &self.message {
@@ -1286,11 +1388,14 @@ impl Editor {
         let title = match dialog {
             Dialog::Unsaved(_) => tr("Save the changes?", "Lưu chỗ đã sửa?"),
             Dialog::Conflict(_) => tr("The file has changed", "File đã thay đổi"),
+            Dialog::Damaged(_) => tr("Save the changes?", "Lưu chỗ đã sửa?"),
             Dialog::Go(_) => tr("Go to row", "Tới dòng"),
             Dialog::Split(_) => tr("Split into columns", "Tách thành nhiều cột"),
             Dialog::Rename(..) => tr("Rename the column", "Đổi tên cột"),
+            Dialog::Recover(_) => tr("Unsaved table", "Bảng chưa lưu"),
             Dialog::Keys => tr("Keyboard shortcuts", "Phím tắt"),
         };
+        let damaged = matches!(dialog, Dialog::Damaged(_));
         egui::Window::new(title).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, vec2(0.0, -40.0)).show(context, |ui| match dialog {
             Dialog::Unsaved(leave) => {
                 ui.label(tr("The table has changes that are not saved yet.", "Bảng có chỗ sửa chưa lưu."));
@@ -1308,8 +1413,12 @@ impl Editor {
                     close |= ui.button(tr("Cancel", "Huỷ")).clicked();
                 });
             }
-            Dialog::Conflict(path) => {
-                ui.label(tr("Another program changed this file after it was opened here.", "Một chương trình khác đã sửa file này sau khi bạn mở nó ở đây."));
+            Dialog::Conflict(path) | Dialog::Damaged(path) => {
+                ui.label(if damaged {
+                    tr("Some of this file does not fit its encoding, and saving over it would lose those places. Choose another encoding to read it again.", "Có chỗ trong file không hợp bảng mã, lưu đè sẽ mất những chỗ đó. Hãy chọn bảng mã khác để đọc lại.")
+                } else {
+                    tr("Another program changed this file after it was opened here.", "Một chương trình khác đã sửa file này sau khi bạn mở nó ở đây.")
+                });
                 ui.add_space(8.0);
                 ui.horizontal(|ui| {
                     let path = path.clone();
@@ -1370,6 +1479,31 @@ impl Editor {
                     }));
                 }
             }
+            Dialog::Recover(orphans) => {
+                let name = orphans.last().map_or_else(String::new, |o| o.about.path.as_deref().map_or_else(|| tr("New table", "Bảng mới").to_owned(), file_name));
+                ui.label(format!("{name}: {}", tr("the program stopped before this table was saved. A copy was kept.", "chương trình đã tắt trước khi bảng này được lưu. Vẫn còn một bản giữ hộ.")));
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    if ui.add(primary_button(tr("Open", "Mở"))).clicked() {
+                        close = true;
+                        if let Some(orphan) = orphans.pop() {
+                            act = Some(Box::new(move |e, c| {
+                                let opening = Opening { path: orphan.about.path.clone(), stamp: orphan.about.stamp, chosen: (true, true), before: None, orphan: None };
+                                let job = orphan.reader();
+                                e.start(c, Opening { orphan: Some(orphan), ..opening }, job);
+                            }));
+                        }
+                    }
+                    if ui.button(tr("Discard them", "Bỏ đi")).clicked() {
+                        if let Some(orphan) = orphans.pop() {
+                            orphan.discard();
+                        }
+                        close |= orphans.is_empty();
+                    }
+                    // Để nguyên: lần mở sau lại hỏi.
+                    close |= ui.button(tr("Cancel", "Huỷ")).clicked();
+                });
+            }
             Dialog::Keys => {
                 let keys = [
                     ("F2", tr("Edit the cell", "Sửa ô")),
@@ -1407,36 +1541,39 @@ impl Editor {
 }
 
 impl eframe::App for Editor {
+    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        self.backup.clear();
+    }
+
     fn update(&mut self, context: &egui::Context, _frame: &mut eframe::Frame) {
         if self.asked.now(context) {
             let file = self.path.clone().filter(|p| p.exists());
             self.report(open_command(file.as_slice()));
         }
         if let Some(result) = finished(&mut self.loading) {
-            match result {
-                Ok(document) => self.take_document(document),
-                Err(error) => {
-                    self.say(format!("{error:#}"), false);
-                    self.path = None;
-                }
-            }
+            self.opened(result);
         }
         if let Some(result) = finished(&mut self.working) {
             match result {
-                Ok(outcome) => {
-                    self.finish(outcome);
-                    if !self.is_changed() {
-                        self.stamp = self.path.as_deref().and_then(modified);
-                    }
-                }
+                Ok(outcome) => self.finish(outcome),
                 Err(error) => {
-                    // Việc bị dừng giữa chừng nên không còn bảng: đọc lại từ file.
+                    // Không còn bảng trong bộ nhớ: đọc lại từ file.
                     self.say(format!("{error:#}"), false);
+                    self.saving = None;
                     match self.path.clone() {
                         Some(path) => self.load(context, path, None, None),
                         None => self.take_document(Document::new()),
                     }
                 }
+            }
+        }
+        if let Some(document) = self.document.as_ref().filter(|_| self.loading.is_none()) {
+            if document.is_changed() {
+                context.request_repaint_after(Duration::from_secs(5));
+            }
+            let result = self.backup.tick(document, self.revision, self.path.as_deref(), self.stamp);
+            if let Err(error) = result {
+                self.say(format!("{} {error:#}", tr("The unsaved table could not be backed up:", "Không giữ hộ được bảng chưa lưu:")), false);
             }
         }
         let dropped = context.input(|i| i.raw.dropped_files.iter().find_map(|f| f.path.as_deref().map(composed)));
@@ -1452,7 +1589,7 @@ impl eframe::App for Editor {
         // Chương trình khác vừa ghi file: chưa sửa gì ở đây thì đọc lại luôn.
         if context.input(|i| i.events.iter().any(|e| matches!(e, Event::WindowFocused(true)))) && self.loading.is_none() && self.working.is_none() && !self.is_changed() {
             if let Some(path) = self.path.clone().filter(|p| modified(p).is_some_and(|m| Some(m) != self.stamp)) {
-                self.load(context, path, None, None);
+                self.reread(context, path, None, None);
                 self.say(tr("The file changed on disk and was read again.", "File đã đổi trên đĩa nên được đọc lại."), true);
             }
         }
@@ -1511,6 +1648,18 @@ impl eframe::App for Editor {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_job_that_fails_gives_the_table_back() {
+        let mut document = Document::new();
+        document.set(vec![(0, 0, "giữ".into())]);
+        let outcome = run_job(document, &[], |d| {
+            d.set(vec![(0, 0, "hỏng".into())]);
+            panic!("thử")
+        });
+        assert!(outcome.message.is_err() && outcome.document.is_changed());
+        assert_eq!(outcome.document.cell(0, 0), "giữ");
+    }
 
     #[test]
     fn figures_and_words() {
