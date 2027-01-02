@@ -9262,3 +9262,15 @@ msgstr "경고: 서버 인증서가 변경되었습니다"
 # Các đoạn cắt chưa được lưu cạnh video. Đóng lúc này sẽ mất chúng.
 msgid "The segments are not saved beside the video. Closing now loses them."
 msgstr "구간이 동영상 옆에 저장되지 않았습니다. 지금 닫으면 사라집니다."
+
+# File mới nằm ở đây:
+msgid "The new file is here:"
+msgstr "새 파일 위치:"
+
+# Đây là danh sách phát, không phải phim hay âm thanh.
+msgid "This is a playlist, not a video or a sound file."
+msgstr "이 파일은 동영상이나 소리 파일이 아니라 재생 목록입니다."
+
+# Bảng này quá lớn.
+msgid "This table is too large."
+msgstr "이 표가 너무 큽니다."

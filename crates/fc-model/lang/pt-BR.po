@@ -9198,3 +9198,15 @@ msgstr "Aviso: o certificado do servidor mudou"
 # Các đoạn cắt chưa được lưu cạnh video. Đóng lúc này sẽ mất chúng.
 msgid "The segments are not saved beside the video. Closing now loses them."
 msgstr "Os segmentos não foram salvos ao lado do vídeo. Fechar agora os descarta."
+
+# File mới nằm ở đây:
+msgid "The new file is here:"
+msgstr "O novo arquivo está aqui:"
+
+# Đây là danh sách phát, không phải phim hay âm thanh.
+msgid "This is a playlist, not a video or a sound file."
+msgstr "Isto é uma lista de reprodução, não um vídeo ou arquivo de som."
+
+# Bảng này quá lớn.
+msgid "This table is too large."
+msgstr "Esta tabela é grande demais."

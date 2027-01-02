@@ -9230,3 +9230,15 @@ msgstr "Peringatan: sertifikat server telah berubah"
 # Các đoạn cắt chưa được lưu cạnh video. Đóng lúc này sẽ mất chúng.
 msgid "The segments are not saved beside the video. Closing now loses them."
 msgstr "Segmen belum disimpan di samping video. Menutup sekarang akan menghilangkannya."
+
+# File mới nằm ở đây:
+msgid "The new file is here:"
+msgstr "File baru ada di sini:"
+
+# Đây là danh sách phát, không phải phim hay âm thanh.
+msgid "This is a playlist, not a video or a sound file."
+msgstr "Ini daftar putar, bukan video atau file suara."
+
+# Bảng này quá lớn.
+msgid "This table is too large."
+msgstr "Tabel ini terlalu besar."

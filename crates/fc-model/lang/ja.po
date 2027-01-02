@@ -9234,3 +9234,15 @@ msgstr "警告: サーバーの証明書が変更されています"
 # Các đoạn cắt chưa được lưu cạnh video. Đóng lúc này sẽ mất chúng.
 msgid "The segments are not saved beside the video. Closing now loses them."
 msgstr "区間は動画の横に保存されていません。今閉じると失われます。"
+
+# File mới nằm ở đây:
+msgid "The new file is here:"
+msgstr "新しいファイルの場所:"
+
+# Đây là danh sách phát, không phải phim hay âm thanh.
+msgid "This is a playlist, not a video or a sound file."
+msgstr "これは再生リストで、動画や音声ファイルではありません。"
+
+# Bảng này quá lớn.
+msgid "This table is too large."
+msgstr "この表は大きすぎます。"

@@ -9246,3 +9246,15 @@ msgstr "警告: 伺服器的憑證已變更"
 # Các đoạn cắt chưa được lưu cạnh video. Đóng lúc này sẽ mất chúng.
 msgid "The segments are not saved beside the video. Closing now loses them."
 msgstr "片段尚未儲存在影片旁邊。現在關閉將遺失它們。"
+
+# File mới nằm ở đây:
+msgid "The new file is here:"
+msgstr "新檔案在這裡:"
+
+# Đây là danh sách phát, không phải phim hay âm thanh.
+msgid "This is a playlist, not a video or a sound file."
+msgstr "這是播放清單，不是影片或音訊檔。"
+
+# Bảng này quá lớn.
+msgid "This table is too large."
+msgstr "此表格太大。"
