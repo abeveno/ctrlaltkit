@@ -9078,3 +9078,131 @@ msgstr "仮想"
 # ● Đang ghi macro
 msgid "● Recording a macro"
 msgstr "● マクロを記録中"
+
+# Bản đầy đủ của bạn còn nằm ở
+msgid "A full copy of your changes was left in"
+msgstr "変更内容の完全なコピーの保存先:"
+
+# Lần đổi tên trước bị tắt ngang. Số tên đã trả lại:
+msgid "An earlier rename was interrupted. Names put back:"
+msgstr "前回の名前の変更が中断されました。元に戻した名前の数:"
+
+# Không trả lại được tên cũ sau lần đổi tên bị tắt ngang:
+msgid "An interrupted rename could not be put back:"
+msgstr "中断された名前の変更を元に戻せませんでした:"
+
+# Một cửa sổ soạn thảo khác đang không trả lời, nên cửa sổ này không giữ hộ chữ chưa lưu.
+msgid "Another text editor window is not answering, so this one does not keep unsaved text for you."
+msgstr "別のテキスト エディターのウィンドウが応答していないため、このウィンドウでは未保存の文字を保持しません。"
+
+# Chuyển đổi, xem và sửa file
+msgid "Convert, view and edit files"
+msgstr "ファイルの変換、表示、編集"
+
+# Đang bật. Chuột phải vào file rồi chọn Ctrl-Alt-Kit; trong Files của GNOME thì ở mục Tập lệnh.
+msgid "Enabled. Right-click files and pick Ctrl-Alt-Kit; in GNOME Files it is under Scripts."
+msgstr "有効です。ファイルを右クリックして Ctrl-Alt-Kit を選びます。GNOME の「ファイル」では「スクリプト」の中にあります。"
+
+# Menu chuột phải của trình quản lý file
+msgid "File manager context menu"
+msgstr "ファイル マネージャーの右クリック メニュー"
+
+# LibreOffice không đọc được file này.
+msgid "LibreOffice could not read this file."
+msgstr "LibreOffice でこのファイルを読み取れませんでした。"
+
+# Việc này cần LibreOffice. Hãy cài từ kho ứng dụng của máy (bản Flatpak cũng được) rồi thử lại.
+msgid "LibreOffice is needed for this. Install it from your software store (Flatpak is fine), then try again."
+msgstr "この操作には LibreOffice が必要です。ソフトウェア ストアからインストールして（Flatpak 版でも可）、もう一度お試しください。"
+
+# Máy không có kho mật khẩu (KWallet hoặc GNOME Keyring) nào đang chạy. Hãy đặt mật khẩu chung cho kho tài khoản.
+msgid "No password store (KWallet or GNOME Keyring) is running. Set a master password for the saved accounts instead."
+msgstr "パスワード ストア（KWallet または GNOME キーリング）が動作していません。代わりに、保存したアカウントのマスター パスワードを設定してください。"
+
+# Mở trong Ctrl-Alt-Kit...
+msgid "Open in Ctrl-Alt-Kit..."
+msgstr "Ctrl-Alt-Kit で開く..."
+
+# Đọc chữ trong ảnh cần Tesseract. Trên Bazzite hãy mở cửa sổ dòng lệnh và chạy: brew install tesseract tesseract-lang
+msgid "Reading text in pictures needs Tesseract. On Bazzite open a terminal and run: brew install tesseract tesseract-lang"
+msgstr "画像の文字を読み取るには Tesseract が必要です。Bazzite ではターミナルで次を実行します: brew install tesseract tesseract-lang"
+
+# Chữ khôi phục
+msgid "Recovered text"
+msgstr "復元した文字"
+
+# Đổi tên hàng loạt
+msgid "Rename many"
+msgstr "まとめて名前を変更"
+
+# Có chỗ trong file không hợp bảng mã, lưu đè sẽ mất những chỗ đó. Hãy chọn bảng mã khác để đọc lại.
+msgid "Some of this file does not fit its encoding, and saving over it would lose those places. Choose another encoding to read it again."
+msgstr "このファイルには文字コードに合わない部分があり、上書き保存するとその部分が失われます。別の文字コードを選んで読み直してください。"
+
+# Có chỗ trong file không hợp bảng mã nên chỉ mở để đọc. Hãy chọn bảng mã khác để đọc lại.
+msgid "Some of this file does not fit its encoding, so it is open for reading only. Choose another encoding to read it again."
+msgstr "このファイルには文字コードに合わない部分があるため、読み取り専用で開いています。別の文字コードを選んで読み直してください。"
+
+# Có chữ chưa lưu không đọc được, lần sau sẽ thử lại:
+msgid "Some unsaved text could not be read. It will be tried again next time:"
+msgstr "未保存の文字の一部を読み取れませんでした。次回もう一度試します:"
+
+# Có lỗi xảy ra nên bảng được trả lại như trước đó.
+msgid "Something went wrong, so the table was put back as it was before."
+msgstr "問題が発生したため、表を元の状態に戻しました。"
+
+# Tesseract chưa có dữ liệu của tiếng này:
+msgid "Tesseract has no data for this language:"
+msgstr "Tesseract にこの言語のデータがありません:"
+
+# Chìa khoá của kho tài khoản không có trong kho mật khẩu của máy này.
+msgid "The key of the saved accounts is not in the password store of this computer."
+msgstr "保存したアカウントの鍵が、このコンピューターのパスワード ストアにありません。"
+
+# Đã dừng macro vì nó chạy quá lâu.
+msgid "The macro was stopped because it ran for too long."
+msgstr "マクロの実行時間が長すぎるため停止しました。"
+
+# Biểu thức quá phức tạp với văn bản này nên chưa thay gì:
+msgid "The pattern is too complex for this text, so nothing was replaced:"
+msgstr "このテキストに対してパターンが複雑すぎるため、何も置換していません:"
+
+# Hệ thống không chụp được màn hình.
+msgid "The system could not take a screenshot."
+msgstr "システムで画面を撮影できませんでした。"
+
+# Bảng đang bận. Hãy thử lại khi xong việc.
+msgid "The table is still busy. Try again when that is done."
+msgstr "表はまだ処理中です。終わってからもう一度お試しください。"
+
+# Không giữ hộ được bảng chưa lưu:
+msgid "The unsaved table could not be backed up:"
+msgstr "未保存の表をバックアップできませんでした:"
+
+# Các tên này chỉ khác nhau chữ hoa chữ thường, mà một trong hai ổ không chứa được cả hai:
+msgid "These names differ only in upper and lower case, and one of the two drives cannot hold both:"
+msgstr "これらの名前は大文字と小文字だけが異なり、片方のドライブには両方を置けません:"
+
+# File này không phải chữ thuần nên được để yên:
+msgid "This file is not plain text, so it was left alone:"
+msgstr "このファイルはプレーン テキストではないため、変更していません:"
+
+# File này lẫn nhiều kiểu xuống dòng nên được để yên:
+msgid "This file mixes several kinds of line ends, so it was left alone:"
+msgstr "このファイルには複数の種類の改行が混ざっているため、変更していません:"
+
+# Bảng chưa lưu
+msgid "Unsaved table"
+msgstr "未保存の表"
+
+# Không giữ hộ được chữ chưa lưu. Hãy tự lưu cho chắc.
+msgid "Your unsaved text could not be backed up. Save it yourself to be safe."
+msgstr "未保存の文字をバックアップできませんでした。念のためご自分で保存してください。"
+
+# dòng không còn chỗ dưới bộ lọc nên chưa được dán.
+msgid "rows did not fit below the filter and were not pasted."
+msgstr "行はフィルターの下に収まらず、貼り付けませんでした。"
+
+# chương trình đã tắt trước khi bảng này được lưu. Vẫn còn một bản giữ hộ.
+msgid "the program stopped before this table was saved. A copy was kept."
+msgstr "この表を保存する前にプログラムが終了しました。コピーは残っています。"

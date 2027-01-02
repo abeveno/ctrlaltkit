@@ -9042,3 +9042,131 @@ msgstr "virtual"
 # ● Đang ghi macro
 msgid "● Recording a macro"
 msgstr "● Gravando uma macro"
+
+# Bản đầy đủ của bạn còn nằm ở
+msgid "A full copy of your changes was left in"
+msgstr "Uma cópia completa das suas alterações ficou em"
+
+# Lần đổi tên trước bị tắt ngang. Số tên đã trả lại:
+msgid "An earlier rename was interrupted. Names put back:"
+msgstr "Uma renomeação anterior foi interrompida. Nomes restaurados:"
+
+# Không trả lại được tên cũ sau lần đổi tên bị tắt ngang:
+msgid "An interrupted rename could not be put back:"
+msgstr "Não foi possível desfazer uma renomeação interrompida:"
+
+# Một cửa sổ soạn thảo khác đang không trả lời, nên cửa sổ này không giữ hộ chữ chưa lưu.
+msgid "Another text editor window is not answering, so this one does not keep unsaved text for you."
+msgstr "Outra janela do editor de texto não está respondendo, então esta não guarda o texto não salvo para você."
+
+# Chuyển đổi, xem và sửa file
+msgid "Convert, view and edit files"
+msgstr "Converta, veja e edite arquivos"
+
+# Đang bật. Chuột phải vào file rồi chọn Ctrl-Alt-Kit; trong Files của GNOME thì ở mục Tập lệnh.
+msgid "Enabled. Right-click files and pick Ctrl-Alt-Kit; in GNOME Files it is under Scripts."
+msgstr "Ativado. Clique com o botão direito nos arquivos e escolha Ctrl-Alt-Kit; no Arquivos do GNOME, fica em Scripts."
+
+# Menu chuột phải của trình quản lý file
+msgid "File manager context menu"
+msgstr "Menu de contexto do gerenciador de arquivos"
+
+# LibreOffice không đọc được file này.
+msgid "LibreOffice could not read this file."
+msgstr "O LibreOffice não conseguiu ler este arquivo."
+
+# Việc này cần LibreOffice. Hãy cài từ kho ứng dụng của máy (bản Flatpak cũng được) rồi thử lại.
+msgid "LibreOffice is needed for this. Install it from your software store (Flatpak is fine), then try again."
+msgstr "Isto requer o LibreOffice. Instale-o pela loja de aplicativos (a versão Flatpak serve) e tente novamente."
+
+# Máy không có kho mật khẩu (KWallet hoặc GNOME Keyring) nào đang chạy. Hãy đặt mật khẩu chung cho kho tài khoản.
+msgid "No password store (KWallet or GNOME Keyring) is running. Set a master password for the saved accounts instead."
+msgstr "Nenhum cofre de senhas (KWallet ou GNOME Keyring) está em execução. Defina uma senha mestra para as contas salvas."
+
+# Mở trong Ctrl-Alt-Kit...
+msgid "Open in Ctrl-Alt-Kit..."
+msgstr "Abrir no Ctrl-Alt-Kit..."
+
+# Đọc chữ trong ảnh cần Tesseract. Trên Bazzite hãy mở cửa sổ dòng lệnh và chạy: brew install tesseract tesseract-lang
+msgid "Reading text in pictures needs Tesseract. On Bazzite open a terminal and run: brew install tesseract tesseract-lang"
+msgstr "Ler texto em imagens requer o Tesseract. No Bazzite, abra um terminal e execute: brew install tesseract tesseract-lang"
+
+# Chữ khôi phục
+msgid "Recovered text"
+msgstr "Texto recuperado"
+
+# Đổi tên hàng loạt
+msgid "Rename many"
+msgstr "Renomear vários"
+
+# Có chỗ trong file không hợp bảng mã, lưu đè sẽ mất những chỗ đó. Hãy chọn bảng mã khác để đọc lại.
+msgid "Some of this file does not fit its encoding, and saving over it would lose those places. Choose another encoding to read it again."
+msgstr "Parte deste arquivo não corresponde à codificação, e salvar por cima perderia esses trechos. Escolha outra codificação para lê-lo de novo."
+
+# Có chỗ trong file không hợp bảng mã nên chỉ mở để đọc. Hãy chọn bảng mã khác để đọc lại.
+msgid "Some of this file does not fit its encoding, so it is open for reading only. Choose another encoding to read it again."
+msgstr "Parte deste arquivo não corresponde à codificação, por isso ele foi aberto somente para leitura. Escolha outra codificação para lê-lo de novo."
+
+# Có chữ chưa lưu không đọc được, lần sau sẽ thử lại:
+msgid "Some unsaved text could not be read. It will be tried again next time:"
+msgstr "Parte do texto não salvo não pôde ser lida. Será tentado de novo na próxima vez:"
+
+# Có lỗi xảy ra nên bảng được trả lại như trước đó.
+msgid "Something went wrong, so the table was put back as it was before."
+msgstr "Algo deu errado, então a tabela voltou a ser como era antes."
+
+# Tesseract chưa có dữ liệu của tiếng này:
+msgid "Tesseract has no data for this language:"
+msgstr "O Tesseract não tem dados para este idioma:"
+
+# Chìa khoá của kho tài khoản không có trong kho mật khẩu của máy này.
+msgid "The key of the saved accounts is not in the password store of this computer."
+msgstr "A chave das contas salvas não está no cofre de senhas deste computador."
+
+# Đã dừng macro vì nó chạy quá lâu.
+msgid "The macro was stopped because it ran for too long."
+msgstr "A macro foi interrompida porque demorou demais."
+
+# Biểu thức quá phức tạp với văn bản này nên chưa thay gì:
+msgid "The pattern is too complex for this text, so nothing was replaced:"
+msgstr "O padrão é complexo demais para este texto, então nada foi substituído:"
+
+# Hệ thống không chụp được màn hình.
+msgid "The system could not take a screenshot."
+msgstr "O sistema não conseguiu fazer a captura de tela."
+
+# Bảng đang bận. Hãy thử lại khi xong việc.
+msgid "The table is still busy. Try again when that is done."
+msgstr "A tabela ainda está ocupada. Tente de novo quando terminar."
+
+# Không giữ hộ được bảng chưa lưu:
+msgid "The unsaved table could not be backed up:"
+msgstr "Não foi possível fazer backup da tabela não salva:"
+
+# Các tên này chỉ khác nhau chữ hoa chữ thường, mà một trong hai ổ không chứa được cả hai:
+msgid "These names differ only in upper and lower case, and one of the two drives cannot hold both:"
+msgstr "Estes nomes diferem só em maiúsculas e minúsculas, e uma das duas unidades não comporta ambos:"
+
+# File này không phải chữ thuần nên được để yên:
+msgid "This file is not plain text, so it was left alone:"
+msgstr "Este arquivo não é texto simples, por isso não foi alterado:"
+
+# File này lẫn nhiều kiểu xuống dòng nên được để yên:
+msgid "This file mixes several kinds of line ends, so it was left alone:"
+msgstr "Este arquivo mistura vários tipos de fim de linha, por isso não foi alterado:"
+
+# Bảng chưa lưu
+msgid "Unsaved table"
+msgstr "Tabela não salva"
+
+# Không giữ hộ được chữ chưa lưu. Hãy tự lưu cho chắc.
+msgid "Your unsaved text could not be backed up. Save it yourself to be safe."
+msgstr "Não foi possível fazer backup do texto não salvo. Salve-o você mesmo por segurança."
+
+# dòng không còn chỗ dưới bộ lọc nên chưa được dán.
+msgid "rows did not fit below the filter and were not pasted."
+msgstr "linhas não couberam abaixo do filtro e não foram coladas."
+
+# chương trình đã tắt trước khi bảng này được lưu. Vẫn còn một bản giữ hộ.
+msgid "the program stopped before this table was saved. A copy was kept."
+msgstr "o programa parou antes de esta tabela ser salva. Uma cópia foi guardada."
