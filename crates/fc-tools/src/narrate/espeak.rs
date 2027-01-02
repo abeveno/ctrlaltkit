@@ -6,7 +6,7 @@ use std::sync::Mutex;
 
 use anyhow::{Result, ensure};
 
-use crate::system::Library;
+use crate::system::{Library, with_plain_path};
 
 const LIBRARY: &str = if cfg!(windows) { "espeak-ng.dll" } else { "libespeak-ng.dylib" };
 
@@ -27,21 +27,6 @@ pub struct Espeak {
 /// Dấu câu được giữ nguyên, không đưa qua eSpeak.
 const MARKS: &str = ";:,.!?¡¿—…\"«»“”(){}[]";
 
-/// Thư viện C không mở được đường dẫn có dấu, nên khi cần thì tạm đứng trong thư mục dữ liệu và dùng đường dẫn tương đối.
-fn inside<T>(folder: &Path, action: impl FnOnce(&CStr) -> T) -> Result<T> {
-    let path = folder.to_string_lossy();
-    if path.is_ascii() {
-        return Ok(action(&CString::new(path.as_bytes())?));
-    }
-    let before = std::env::current_dir();
-    std::env::set_current_dir(folder)?;
-    let result = action(c".");
-    if let Ok(before) = before {
-        std::env::set_current_dir(before)?;
-    }
-    Ok(result)
-}
-
 impl Espeak {
     /// `language` là tên của eSpeak, ví dụ `en-us`.
     pub fn open(folder: &Path, language: &str) -> Result<Espeak> {
@@ -49,7 +34,7 @@ impl Espeak {
         let library = Library::open(&folder.join(LIBRARY))?;
         let initialize: Initialize = unsafe { std::mem::transmute(library.function(c"espeak_Initialize")?) };
         // 2: chỉ lấy dữ liệu, không phát ra loa. 0x8000: lỗi thì báo về chứ đừng tắt chương trình.
-        let rate = inside(folder, |path| unsafe { initialize(2, 0, path.as_ptr(), 0x8000) })?;
+        let rate = with_plain_path(folder, |path| unsafe { initialize(2, 0, path.as_ptr(), 0x8000) })?;
         ensure!(rate > 0, "eSpeak NG: {rate}");
         Ok(Espeak {
             folder: folder.to_owned(),
@@ -62,7 +47,7 @@ impl Espeak {
     /// Âm vị thô, các chữ cùng một âm nối bằng `^`.
     pub fn phonemize(&self, text: &str) -> Result<String> {
         let _lock = LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        inside(&self.folder, |_| {
+        with_plain_path(&self.folder, |_| {
             let status = unsafe { (self.set_voice)(self.language.as_ptr()) };
             ensure!(status == 0, "eSpeak NG: {} ({status})", self.language.to_string_lossy());
             let mut output = String::new();

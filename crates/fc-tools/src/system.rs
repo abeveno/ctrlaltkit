@@ -7,15 +7,85 @@ mod platform;
 #[path = "system/win.rs"]
 mod platform;
 
+use std::ffi::{CStr, CString};
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+
 pub use platform::*;
+
+fn plain(path: &Path) -> Option<CString> {
+    path.to_str().filter(|p| p.is_ascii()).and_then(|p| CString::new(p).ok())
+}
+
+/// Tên ngắn 8.3 của thư mục, toàn chữ ASCII. Ổ đĩa có thể đã tắt loại tên này.
+#[cfg(windows)]
+fn short_path(folder: &Path) -> Option<CString> {
+    use windows::Win32::Storage::FileSystem::GetShortPathNameW;
+    let mut buffer = [0u16; 1024];
+    let length = unsafe { GetShortPathNameW(&windows::core::HSTRING::from(folder), Some(&mut buffer)) } as usize;
+    plain(Path::new(&String::from_utf16_lossy(buffer.get(..length).filter(|b| !b.is_empty())?)))
+}
+
+#[cfg(not(windows))]
+fn short_path(_: &Path) -> Option<CString> {
+    None
+}
+
+/// Gọi thư viện C không mở được đường dẫn có dấu, với một đường dẫn mà nó mở được.
+///
+/// Không có tên ngắn thì phải tạm đứng trong thư mục đó và dùng ".". Chỗ đứng là của cả chương trình, nên mỗi lúc chỉ một nơi được đổi:
+/// hai nơi cùng đổi thì nơi xong sau trả về nhầm chỗ.
+pub fn with_plain_path<T>(folder: &Path, action: impl FnOnce(&CStr) -> T) -> std::io::Result<T> {
+    if let Some(path) = plain(folder).or_else(|| short_path(folder)) {
+        return Ok(action(&path));
+    }
+    stand_in(folder, || action(c"."))
+}
+
+fn stand_in<T>(folder: &Path, action: impl FnOnce() -> T) -> std::io::Result<T> {
+    struct Back(Option<PathBuf>);
+    impl Drop for Back {
+        fn drop(&mut self) {
+            if let Some(before) = &self.0 {
+                let _ = std::env::set_current_dir(before);
+            }
+        }
+    }
+    static TURN: Mutex<()> = Mutex::new(());
+    let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
+    let _back = Back(std::env::current_dir().ok());
+    std::env::set_current_dir(folder)?;
+    Ok(action())
+}
 
 #[cfg(test)]
 mod tests {
     use std::cmp::Ordering;
-    use std::path::Path;
     use std::time::{Duration, SystemTime};
 
     use super::*;
+
+    /// Nhiều nơi cùng cần thư mục có dấu: nơi nào cũng mở đúng file của mình, và chỗ đứng của chương trình vẫn như cũ.
+    #[test]
+    fn folders_with_accents_are_reached_from_everywhere() {
+        let before = std::env::current_dir().unwrap();
+        let root = tempfile::tempdir().unwrap();
+        std::thread::scope(|scope| {
+            for name in ["tiếng việt", "日本語", "한국어"] {
+                let folder = root.path().join(name);
+                std::fs::create_dir(&folder).unwrap();
+                std::fs::write(folder.join("a.txt"), name).unwrap();
+                scope.spawn(move || {
+                    for _ in 0..50 {
+                        let read = |path: &str| std::fs::read_to_string(Path::new(path).join("a.txt")).unwrap();
+                        assert_eq!(with_plain_path(&folder, |path| read(path.to_str().unwrap())).unwrap(), name);
+                        assert_eq!(stand_in(&folder, || read(".")).unwrap(), name);
+                    }
+                });
+            }
+        });
+        assert_eq!(std::env::current_dir().unwrap(), before);
+    }
 
     #[test]
     fn names_are_ordered_by_number() {
