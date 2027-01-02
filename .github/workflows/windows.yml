@@ -57,7 +57,7 @@ jobs:
           "FFMPEG=$exe" >> $env:GITHUB_ENV
 
       - name: NSIS
-        run: choco install nsis --version 3.11 -y --no-progress
+        run: choco install nsis --version 3.11.0 -y --no-progress
 
       - name: Build
         run: scripts\package.ps1 -Only Build -Ffmpeg $env:FFMPEG
