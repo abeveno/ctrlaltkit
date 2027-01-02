@@ -1278,12 +1278,29 @@ fn edit_text(path: &Path) -> Result<()> {
 }
 
 /// Windows Terminal nếu có, không thì PowerShell.
+///
+/// Windows Terminal tách dòng lệnh của nó ở mỗi dấu ";", kể cả trong ngoặc kép: thư mục tên "a; calc" viết ra đó sẽ chạy luôn
+/// "calc". Vì vậy thư mục chỉ được đưa qua chỗ đứng của tiến trình.
 #[cfg(windows)]
-fn open_terminal(folder: &Path) -> Result<()> {
+fn terminals(folder: &Path) -> Vec<std::process::Command> {
     use std::os::windows::process::CommandExt;
     const NEW_CONSOLE: u32 = 0x10;
-    let start = |program: &str| std::process::Command::new(program).current_dir(folder).creation_flags(NEW_CONSOLE).spawn();
-    if std::process::Command::new("wt.exe").arg("-d").arg(folder).spawn().is_err() && start("powershell.exe").is_err() {
+    let mut found = Vec::new();
+    if let Some(apps) = std::env::var_os("LOCALAPPDATA") {
+        let mut terminal = std::process::Command::new(Path::new(&apps).join(r"Microsoft\WindowsApps\wt.exe"));
+        terminal.args(["-d", "."]);
+        found.push(terminal);
+    }
+    let mut shell = std::process::Command::new(super::windows_folder().join(r"System32\WindowsPowerShell\v1.0\powershell.exe"));
+    shell.creation_flags(NEW_CONSOLE);
+    found.push(shell);
+    found.iter_mut().for_each(|c| _ = c.current_dir(folder));
+    found
+}
+
+#[cfg(windows)]
+fn open_terminal(folder: &Path) -> Result<()> {
+    if !terminals(folder).iter_mut().any(|c| c.spawn().is_ok()) {
         bail!("powershell.exe");
     }
     Ok(())
@@ -1447,5 +1464,20 @@ impl eframe::App for Manager {
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         self.accounts.close();
         self.jobs.iter_mut().for_each(Job::stop);
+    }
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_folder_name_cannot_become_a_command() {
+        let folder = Path::new(r"C:\a; calc.exe");
+        for command in terminals(folder) {
+            assert!(Path::new(command.get_program()).is_absolute());
+            assert_eq!(command.get_current_dir(), Some(folder));
+            assert!(command.get_args().all(|a| !a.to_string_lossy().contains("calc")));
+        }
     }
 }

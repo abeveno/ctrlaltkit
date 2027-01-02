@@ -14,7 +14,7 @@ use windows::Win32::Storage::Xps::{DOCINFOW, EndDoc, EndPage, StartDocW, StartPa
 use windows::Win32::System::DataExchange::{
     CloseClipboard, EmptyClipboard, GetClipboardData, IsClipboardFormatAvailable, OpenClipboard, RegisterClipboardFormatW, SetClipboardData,
 };
-use windows::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
+use windows::Win32::System::LibraryLoader::{GetProcAddress, LOAD_LIBRARY_SEARCH_SYSTEM32, LoadLibraryExW};
 use windows::Win32::System::Mapi::{MAPI_DIALOG, MAPI_LOGON_UI, MapiFileDescW, MapiMessageW};
 use windows::Win32::System::Memory::{GMEM_MOVEABLE, GlobalAlloc, GlobalLock, GlobalSize, GlobalUnlock};
 use windows::Win32::System::Ole::{CF_DIB, CF_DIBV5, CF_HDROP, CF_UNICODETEXT};
@@ -277,7 +277,7 @@ pub fn email(path: &Path) -> Result<()> {
     let mut attachment = MapiFileDescW { nPosition: u32::MAX, lpszPathName: PWSTR(file.as_mut_ptr()), ..Default::default() };
     let message = MapiMessageW { nFileCount: 1, lpFiles: &mut attachment, ..Default::default() };
     let code = unsafe {
-        let library = LoadLibraryW(w!("mapi32.dll")).context("no email program is installed")?;
+        let library = LoadLibraryExW(w!("mapi32.dll"), None, LOAD_LIBRARY_SEARCH_SYSTEM32).context("no email program is installed")?;
         let address = GetProcAddress(library, s!("MAPISendMailW")).context("the email program is too old")?;
         let send: SendMail = std::mem::transmute(address);
         send(0, 0, &message, MAPI_DIALOG | MAPI_LOGON_UI, 0)

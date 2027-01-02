@@ -483,7 +483,13 @@ fn show_in_folder(path: &Path) {
     use std::os::windows::process::CommandExt;
     // explorer.exe có cú pháp riêng: phần đường dẫn phải nằm trong ngoặc kép, sau "/select,".
     let argument = format!("/select,\"{}\"", path.display());
-    let _ = std::process::Command::new("explorer.exe").raw_arg(argument).spawn();
+    let _ = std::process::Command::new(windows_folder().join("explorer.exe")).raw_arg(argument).spawn();
+}
+
+/// Chương trình của Windows phải gọi bằng đường dẫn đủ: chỉ có tên thì file cùng tên nằm cạnh bản portable được chạy trước.
+#[cfg(windows)]
+pub fn windows_folder() -> PathBuf {
+    std::env::var_os("SystemRoot").map(PathBuf::from).filter(|p| p.is_absolute()).unwrap_or_else(|| PathBuf::from(r"C:\Windows"))
 }
 
 fn file_name(path: &Path) -> String {
