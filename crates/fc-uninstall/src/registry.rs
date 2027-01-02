@@ -136,7 +136,11 @@ pub fn expand(text: &str) -> String {
     while let Some(start) = rest.find('%') {
         let Some(length) = rest[start + 1..].find('%') else { break };
         let name = &rest[start + 1..start + 1 + length];
-        match std::env::var(name).ok().filter(|_| !name.is_empty()) {
+        let known = match crate::safety::variable(if name.eq_ignore_ascii_case("SystemDrive") { "SystemRoot" } else { name }) {
+            Some(path) if name.eq_ignore_ascii_case("SystemDrive") => path.to_str().and_then(|p| p.get(..2)).map(str::to_owned),
+            path => path.and_then(|p| p.into_os_string().into_string().ok()),
+        };
+        match known.or_else(|| std::env::var(name).ok()).filter(|_| !name.is_empty()) {
             Some(value) => {
                 result.push_str(&rest[..start]);
                 result.push_str(&value);

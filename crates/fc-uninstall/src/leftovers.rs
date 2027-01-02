@@ -124,7 +124,7 @@ fn shortcut_target(path: &Path) -> Option<PathBuf> {
 }
 
 fn shortcut_folders() -> Vec<PathBuf> {
-    let at = |name: &str, rest: &str| std::env::var_os(name).map(|base| PathBuf::from(base).join(rest));
+    let at = |name: &str, rest: &str| crate::safety::variable(name).map(|base| base.join(rest));
     let pinned = "Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar";
     [at("APPDATA", "Microsoft\\Windows\\Start Menu"), at("ProgramData", "Microsoft\\Windows\\Start Menu"), at("USERPROFILE", "Desktop"), at("PUBLIC", "Desktop"), at("APPDATA", pinned)].into_iter().flatten().collect()
 }
@@ -145,10 +145,24 @@ fn shortcuts() -> Vec<PathBuf> {
     found
 }
 
+/// File mà lệnh này chạy, khi file đó không còn nữa.
+fn gone(command: &str) -> Option<PathBuf> {
+    let command = command.trim_start_matches(r"\??\");
+    split(&registry::expand(command)).map(|(file, _)| file).filter(|f| f.is_absolute() && !f.exists())
+}
+
 /// Lệnh này chạy một file không còn nữa, nằm trong thư mục của ứng dụng.
 fn points_to_gone(command: &str, homes: &[PathBuf]) -> bool {
-    let command = command.trim_start_matches(r"\??\");
-    split(&registry::expand(command)).is_some_and(|(file, _)| file.is_absolute() && !file.exists() && homes.iter().any(|h| within(&file, h)))
+    gone(command).is_some_and(|file| homes.iter().any(|h| within(&file, h)))
+}
+
+/// App Paths ghi đường dẫn có hoặc không có dấu nháy, nhưng không có tham số.
+fn app_path(hive: Hive, key: &str) -> Option<String> {
+    Key::open(hive, key).and_then(|k| k.text("")).map(|c| format!("\"{}\"", c.trim_matches('"')))
+}
+
+fn is_app_path(key: &str) -> bool {
+    key.get(..APP_PATHS.len()).is_some_and(|p| p.eq_ignore_ascii_case(APP_PATHS))
 }
 
 fn push(found: &mut Vec<Leftover>, thing: Thing, certainty: Certainty) {
@@ -228,7 +242,7 @@ fn scan_among(program: &Program, all: &[Program], places: &Places, stop: &Atomic
         }
         for name in Key::open(hive, APP_PATHS).map(|k| k.subkeys()).unwrap_or_default() {
             let path = format!("{APP_PATHS}\\{name}");
-            if Key::open(hive, &path).and_then(|k| k.text("")).is_some_and(|c| points_to_gone(&format!("\"{}\"", c.trim_matches('"')), &homes)) {
+            if app_path(hive, &path).is_some_and(|c| points_to_gone(&c, &homes)) {
                 push(&mut found, Thing::Key(hive, path), Certainty::Sure);
             }
         }
@@ -256,11 +270,12 @@ fn check(thing: &Thing, places: &Places, installed: &[Program]) -> Result<()> {
     let fine = match thing {
         Thing::Folder(path) => places.allows(path) && !is_used(path, installed) && path.is_dir(),
         Thing::Shortcut(path) => path.extension().is_some_and(|e| e.eq_ignore_ascii_case("lnk")) && shortcut_folders().iter().any(|f| within(path, f)) && shortcut_target(path).is_some_and(|t| !t.exists()),
-        Thing::Key(hive, path) => is_cleanable_key(path, *hive, installed),
-        Thing::Value(_, path, name) => !name.is_empty() && RUN.iter().any(|r| r.eq_ignore_ascii_case(path)),
+        // Ứng dụng có thể đã được cài lại từ lúc quét: mục tự chạy và App Paths phải vẫn trỏ tới file đã mất.
+        Thing::Key(hive, path) => is_cleanable_key(path, *hive, installed) && (!is_app_path(path) || app_path(*hive, path).is_some_and(|c| gone(&c).is_some())),
+        Thing::Value(hive, path, name) => !name.is_empty() && RUN.iter().any(|r| r.eq_ignore_ascii_case(path)) && Key::open(*hive, path).and_then(|k| k.text(name)).is_some_and(|c| gone(&c).is_some()),
         Thing::Service(name) => {
             let command = Key::open(Hive::Machine, &format!("{SERVICES}\\{name}")).and_then(|k| k.text("ImagePath"));
-            !name.contains('\\') && command.is_some_and(|c| split(&registry::expand(c.trim_start_matches(r"\??\"))).is_some_and(|(f, _)| f.is_absolute() && !f.exists()))
+            !name.contains('\\') && command.is_some_and(|c| gone(&c).is_some())
         }
     };
     if !fine {
@@ -507,6 +522,24 @@ mod tests {
         assert_eq!(file.file_name().unwrap(), "A_B_ thử.reg");
         assert!(std::process::Command::new("reg").arg("import").arg(&file).output().unwrap().status.success());
         assert_eq!(Key::open(Hive::User, &name).unwrap().text("tên").as_deref(), Some("giá trị"));
+    }
+
+    #[test]
+    fn only_entries_whose_program_is_gone_are_cleaned() {
+        assert!(gone(r"%SystemRoot%\System32\cmd.exe /c x").is_none() && gone(r"\??\C:\Windows\explorer.exe").is_none());
+        assert!(gone("explorer.exe").is_none());
+        let missing = tempfile::tempdir().unwrap().path().join("a b").join("x.exe");
+        assert_eq!(gone(&format!("\"{}\" /tray", missing.display())), Some(missing));
+        // Không còn mục đó, hoặc nó trỏ tới file vẫn có: danh sách đã cũ.
+        let (places, all) = (Places::of_this_computer(), []);
+        assert!(check(&Thing::Value(Hive::User, RUN[0].into(), "CtrlAltKit không có mục này".into()), &places, &all).is_err());
+        for hive in Hive::ALL {
+            for name in Key::open(hive, APP_PATHS).map(|k| k.subkeys()).unwrap_or_default() {
+                let key = format!("{APP_PATHS}\\{name}");
+                let there = app_path(hive, &key).is_none_or(|c| gone(&c).is_none());
+                assert_eq!(check(&Thing::Key(hive, key.clone()), &places, &all).is_err(), there, "{key}");
+            }
+        }
     }
 
     #[test]

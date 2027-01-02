@@ -1,9 +1,13 @@
 //! Chỗ nào được phép dọn. Nhiều bộ cài ghi thư mục cài là "Documents", "Temp" hay cả "Program Files\Microsoft SQL Server"
 //! dùng chung, nên không thể tin thông tin đó mà xoá.
 
+use std::ffi::OsString;
+use std::os::windows::ffi::OsStringExt;
 use std::path::{Component, Path, PathBuf, Prefix};
 
 use unicode_normalization::UnicodeNormalization;
+use windows::Win32::System::Com::CoTaskMemFree;
+use windows::Win32::UI::Shell::{FOLDERID_LocalAppData, FOLDERID_Profile, FOLDERID_ProgramData, FOLDERID_ProgramFiles, FOLDERID_ProgramFilesX86, FOLDERID_Public, FOLDERID_RoamingAppData, FOLDERID_Windows, KF_FLAG_DONT_VERIFY, SHGetKnownFolderPath};
 
 /// Các thư mục của Windows và của người dùng trên máy này.
 pub struct Places {
@@ -13,7 +17,28 @@ pub struct Places {
     closed: Vec<PathBuf>,
 }
 
-fn variable(name: &str) -> Option<PathBuf> {
+/// Chỗ mà biến môi trường này nói tới. Những chỗ quan trọng thì hỏi thẳng Windows: người dùng thường sửa được biến của
+/// mình, và tiến trình quản trị cũng nhận những biến đó, nên sửa `SystemRoot` là mọi thứ của Windows trông như đã mất.
+pub fn variable(name: &str) -> Option<PathBuf> {
+    let known = match name.to_ascii_lowercase().as_str() {
+        "systemroot" | "windir" => Some(FOLDERID_Windows),
+        "programfiles" | "programw6432" => Some(FOLDERID_ProgramFiles),
+        "programfiles(x86)" => Some(FOLDERID_ProgramFilesX86),
+        "programdata" | "allusersprofile" => Some(FOLDERID_ProgramData),
+        "public" => Some(FOLDERID_Public),
+        "userprofile" => Some(FOLDERID_Profile),
+        "appdata" => Some(FOLDERID_RoamingAppData),
+        "localappdata" => Some(FOLDERID_LocalAppData),
+        _ => None,
+    };
+    if let Some(known) = known {
+        return unsafe {
+            let text = SHGetKnownFolderPath(&known, KF_FLAG_DONT_VERIFY, None).ok()?;
+            let path = PathBuf::from(OsString::from_wide(text.as_wide()));
+            CoTaskMemFree(Some(text.0.cast()));
+            Some(path)
+        };
+    }
     std::env::var_os(name).map(PathBuf::from).filter(|p| p.is_absolute())
 }
 
@@ -135,6 +160,14 @@ pub fn same_name(folder: &str, program: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Trùng với biến môi trường khi không ai sửa nó.
+    #[test]
+    fn places_come_from_windows() {
+        for name in ["SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramData", "PUBLIC", "USERPROFILE", "APPDATA", "LOCALAPPDATA"] {
+            assert_eq!(variable(name), std::env::var_os(name).map(PathBuf::from), "{name}");
+        }
+    }
 
     #[test]
     fn names_without_versions() {

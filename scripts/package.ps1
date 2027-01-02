@@ -9,7 +9,7 @@ $release = Join-Path $root 'release'
 $version = [regex]::Match([IO.File]::ReadAllText((Join-Path $root 'Cargo.toml')), '(?m)^version = "([^"]+)"').Groups[1].Value
 
 if ($Only -ne 'Pack') {
-cargo build --release --workspace --manifest-path (Join-Path $root 'Cargo.toml')
+cargo build --release --locked --workspace --manifest-path (Join-Path $root 'Cargo.toml')
 if ($LASTEXITCODE -ne 0) { throw 'cargo build failed' }
 
 if (-not $Ffmpeg) { $Ffmpeg = (Get-Command ffmpeg.exe -ErrorAction SilentlyContinue).Source }

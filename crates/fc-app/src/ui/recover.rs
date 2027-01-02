@@ -496,7 +496,7 @@ impl Recover {
         let [year, month, day, hour, minute] = fc_tools::system::local_time(std::time::SystemTime::now());
         let name = format!("{} {year}-{month:02}-{day:02} {hour:02}.{minute:02}", tr("Recovered files", "File khôi phục"));
         let folder = (1..).map(|n| target.join(if n == 1 { name.clone() } else { format!("{name} ({n})") })).find(|f| !f.exists()).unwrap_or_default();
-        let deep = Deep::start(&program, &source.path(), &folder, &self.kinds, self.all_space)?;
+        let deep = Deep::start(&program, &source.path(), &folder, &self.kinds, self.all_space, is_elevated())?;
         self.stage = Stage::Deep(Box::new(deep), Instant::now(), Tally { at: Instant::now(), kinds: BTreeMap::new(), size: 0 });
         self.target = Some(folder);
         Ok(())
@@ -677,8 +677,11 @@ impl Recover {
     }
 }
 
+/// Nhờ Windows mở thay vì gọi tên "explorer.exe": cửa sổ này hay có quyền quản trị, mà tên trơn thì được tìm cạnh ứng dụng trước.
 fn open_folder(folder: &Path) {
-    let _ = std::process::Command::new("explorer.exe").arg(folder).spawn();
+    use windows::Win32::UI::Shell::ShellExecuteW;
+    use windows::core::{HSTRING, PCWSTR, w};
+    unsafe { ShellExecuteW(None, w!("explore"), &HSTRING::from(folder), PCWSTR::null(), PCWSTR::null(), windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL) };
 }
 
 impl eframe::App for Recover {

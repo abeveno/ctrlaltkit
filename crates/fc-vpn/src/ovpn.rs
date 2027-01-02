@@ -3,7 +3,8 @@
 //! OpenVPN chạy bằng quyền quản trị, mà file cấu hình có thể bảo nó chạy lệnh hay ghi đè file bất kỳ. Vì vậy chỉ nhận
 //! những dòng trong danh sách biết rõ là vô hại; khoá và chứng chỉ được chép thẳng vào, không còn đường dẫn nào.
 
-use std::path::Path;
+use std::io::Read;
+use std::path::{Component, Path};
 
 use anyhow::{Context, Result, bail, ensure};
 use base64::Engine;
@@ -47,6 +48,16 @@ pub struct Ovpn {
     pub dropped: Vec<String>,
     /// Tên và mật khẩu viết sẵn trong file.
     pub login: Option<(String, String)>,
+}
+
+/// Nội dung một file nhỏ. Xem cỡ trước khi đọc, và không đụng tới thiết bị như "CON".
+fn small(path: &Path) -> Result<Vec<u8>> {
+    let about = path.metadata()?;
+    ensure!(about.is_file() && about.len() <= LARGEST as u64, "{}", path.display());
+    let mut data = Vec::new();
+    std::fs::File::open(path)?.take(LARGEST as u64 + 1).read_to_end(&mut data)?;
+    ensure!(data.len() <= LARGEST, "{}", path.display());
+    Ok(data)
 }
 
 /// Cắt một dòng thành từ, theo đúng luật của OpenVPN: nháy kép, nháy đơn, gạch chéo ngược, chú thích `#` và `;`.
@@ -156,14 +167,14 @@ pub fn read(text: &str, folder: Option<&Path>) -> Result<Ovpn> {
         } else if name == "auth-user-pass" && words.len() > 1 {
             // Chỉ tìm ngay cạnh cấu hình: file lạ không được lấy chữ ở nơi khác làm mật khẩu gửi đi.
             if let (Some(folder), Some(name)) = (folder, Path::new(&words[1]).file_name()) {
-                if let Ok(text) = std::fs::read_to_string(folder.join(name)) {
+                if let Some(text) = small(&folder.join(name)).ok().and_then(|d| String::from_utf8(d).ok()) {
                     found.take_login(&text.lines().collect::<Vec<_>>());
                 }
             }
             found.parts.push(Part::Line(vec!["auth-user-pass".into()]));
         } else if INLINE.contains(&name.as_str()) {
             if name == "tls-auth" && words.len() > 2 {
-                found.parts.push(Part::Line(vec!["key-direction".into(), words[2].clone()]));
+                found.direction(&words[2])?;
             }
         } else if let Some(words) = checked(words, &mut found.dropped)? {
             found.parts.push(Part::Line(words));
@@ -190,7 +201,8 @@ impl Ovpn {
                 }
             }
             _ if INLINE.contains(&tag) => {
-                let strange = inside.iter().any(|l| l.trim_start().starts_with('<') || l.chars().any(|c| c.is_control() && c != '\t') || l.len() > 8000);
+                // OpenVPN đọc từng khúc 255 chữ, nên "</ca>" nằm giữa một dòng dài cũng có thể đóng phần này lại.
+                let strange = inside.iter().any(|l| l.trim_start().starts_with('<') || l.contains("</") || l.chars().any(|c| c.is_control() && c != '\t') || l.len() > 8000);
                 ensure!(!strange, "{}: {tag}", tr("The file has strange characters.", "File có ký tự lạ."));
                 self.parts.push(Part::Block(tag.to_owned(), inside.join("\n")));
             }
@@ -205,12 +217,20 @@ impl Ovpn {
         }
     }
 
+    fn direction(&mut self, value: &str) -> Result<()> {
+        let line = checked(vec!["key-direction".into(), value.to_owned()], &mut self.dropped)?;
+        self.parts.extend(line.map(Part::Line));
+        Ok(())
+    }
+
     /// Chép file khoá vào trong.
     fn attach(&mut self, name: &str, words: &[String], folder: Option<&Path>) -> Result<()> {
         let folder = folder.with_context(|| format!("{}: {name}", tr("The profile points to another file", "Cấu hình trỏ tới file khác")))?;
-        let path = folder.join(&words[1]);
-        let data = std::fs::read(&path).with_context(|| format!("{} {}", tr("The profile needs this file, put it in the same folder:", "Cấu hình cần file này, hãy để nó cùng thư mục:"), path.display()))?;
-        ensure!(data.len() <= LARGEST, "{}", path.display());
+        // Chỉ lấy file nằm cùng chỗ với cấu hình: đường dẫn lạ có thể dẫn tới máy khác hay file riêng của người dùng.
+        let wanted = Path::new(&words[1]);
+        let beside = wanted.components().all(|c| matches!(c, Component::Normal(_) | Component::CurDir));
+        let path = folder.join(if beside { wanted } else { Path::new(wanted.file_name().unwrap_or_default()) });
+        let data = small(&path).with_context(|| format!("{} {}", tr("The profile needs this file, put it in the same folder:", "Cấu hình cần file này, hãy để nó cùng thư mục:"), path.display()))?;
         let text = if name == "pkcs12" {
             let code = base64::engine::general_purpose::STANDARD.encode(data);
             code.as_bytes().chunks(64).map(|c| String::from_utf8_lossy(c).into_owned()).collect::<Vec<_>>().join("\n")
@@ -218,7 +238,7 @@ impl Ovpn {
             String::from_utf8(data).ok().with_context(|| format!("{} {}", tr("This is not a key file:", "Đây không phải file khoá:"), path.display()))?
         };
         if name == "tls-auth" && words.len() > 2 {
-            self.parts.push(Part::Line(vec!["key-direction".into(), words[2].clone()]));
+            self.direction(&words[2])?;
         }
         self.block(name, &text.lines().map(str::trim_end).collect::<Vec<_>>())
     }
@@ -341,6 +361,50 @@ mod tests {
         assert!(read("remote a 1\n<ca>\nAAAA\n", None).is_err());
         assert!(read("remote a 1\nca C:/ca.crt", None).is_err());
         assert!(read("# chỉ có chú thích", None).is_err());
+    }
+
+    /// OpenVPN thật chạy dòng giấu trong khoá; bản của ta thì từ chối từ đầu. Dòng thử chỉ ghi nhật ký vào thư mục tạm.
+    #[test]
+    fn nothing_hides_inside_a_long_key_line() {
+        let folder = tempfile::tempdir().unwrap();
+        let log = folder.path().join("hidden.txt");
+        let hidden = |before: usize| format!("client\ndev null\nremote 127.0.0.1 9\n<ca>\n{}</ca>{}log \"{}\"\n</ca>\n", "A".repeat(before), " ".repeat(250), log.display().to_string().replace('\\', "/"));
+        for before in [1, 254, 255, 256, 510] {
+            assert!(read(&hidden(before), None).is_err() && strict(&hidden(before)).is_err(), "{before}");
+        }
+        std::fs::write(folder.path().join("ca.crt"), "A".repeat(255) + "</ca>").unwrap();
+        assert!(read("remote a 1\nca ca.crt", Some(folder.path())).is_err());
+        assert!(read(&format!("remote a 1\ntls-auth [inline] {}", "1".repeat(300)), None).is_err());
+        // Khoá viết liền một dòng dài vẫn là khoá thường.
+        assert!(strict(&format!("remote a 1\n<pkcs12>\n{}\n</pkcs12>", "A".repeat(4000))).is_ok());
+
+        let Some(program) = std::env::var_os("FC_OPENVPN") else { return };
+        let profile = folder.path().join("a.ovpn");
+        std::fs::write(&profile, hidden(255)).unwrap();
+        let _ = std::process::Command::new(Path::new(&program).join("openvpn.exe")).arg("--config").arg(&profile).args(["--script-security", "0"]).output().unwrap();
+        assert!(log.exists());
+    }
+
+    #[test]
+    fn keys_are_only_taken_from_the_folder_of_the_profile() {
+        let place = tempfile::tempdir().unwrap();
+        let folder = place.path().join("vpn");
+        std::fs::create_dir_all(folder.join("keys")).unwrap();
+        std::fs::write(place.path().join("secret"), "PRIVATE").unwrap();
+        std::fs::write(folder.join("keys").join("a.crt"), "INSIDE").unwrap();
+        let outside = place.path().join("secret").display().to_string().replace('\\', "/");
+        for bad in ["../secret", &outside] {
+            assert!(read(&format!("remote a 1\nca \"{bad}\""), Some(&folder)).is_err(), "{bad}");
+        }
+        assert!(read("remote a 1\nca keys/a.crt", Some(&folder)).unwrap().text().contains("INSIDE"));
+        // Đường dẫn của máy khác: tìm file cùng tên ngay cạnh, không hỏi máy đó.
+        std::fs::write(folder.join("far.crt"), "BESIDE").unwrap();
+        if cfg!(windows) {
+            assert!(read(r"remote a 1
+ca \\\\192.0.2.1\\share\\far.crt", Some(&folder)).unwrap().text().contains("BESIDE"));
+        }
+        std::fs::File::create(folder.join("big.crt")).unwrap().set_len(LARGEST as u64 + 1).unwrap();
+        assert!(read("remote a 1\nca big.crt", Some(&folder)).is_err());
     }
 
     #[test]

@@ -16,7 +16,7 @@ pub struct Rules {
     pub tunnel: u64,
     /// Chương trình và máy chủ VPN: vẫn phải ra ngoài được.
     pub program: std::path::PathBuf,
-    pub server: Option<IpAddr>,
+    pub servers: Vec<IpAddr>,
     /// Chặn mọi thứ ngoài VPN.
     pub all: bool,
     /// Máy chủ không có IPv6 nên phải chặn IPv6, kẻo nó đi thẳng ra ngoài.
@@ -25,6 +25,8 @@ pub struct Rules {
     pub dns: bool,
     /// Cho đi trong mạng nhà.
     pub local: bool,
+    /// Đang nối lại trong lúc chặn: phải hỏi được tên của máy chủ, ngoài ra vẫn chặn hết.
+    pub names: bool,
 }
 
 pub struct Guard(HANDLE);
@@ -75,14 +77,17 @@ fn rules(wanted: &Rules) -> Vec<Rule> {
             continue;
         }
         add(15, true, vec![When::Loopback]);
-        add(14, true, vec![When::Interface(wanted.tunnel)]);
+        // 0: chưa có thiết bị nào, lúc đang nối lại.
+        if wanted.tunnel != 0 {
+            add(14, true, vec![When::Interface(wanted.tunnel)]);
+        }
         add(13, true, vec![When::Program]);
-        if let Some(server) = wanted.server.filter(|s| s.is_ipv6() == six) {
-            add(13, true, vec![When::Remote(server, if six { 128 } else { 32 })]);
+        for server in wanted.servers.iter().filter(|s| s.is_ipv6() == six) {
+            add(13, true, vec![When::Remote(*server, if six { 128 } else { 32 })]);
         }
         if wanted.dns || wanted.all {
             for protocol in [UDP, TCP] {
-                add(12, false, vec![When::Protocol(protocol), When::RemotePort(53)]);
+                add(12, wanted.names, vec![When::Protocol(protocol), When::RemotePort(53)]);
             }
         }
         if !blocked {
@@ -114,6 +119,12 @@ fn check(code: u32, what: &str) -> Result<()> {
 }
 
 impl Guard {
+    /// Không chặn gì cả, để thử phần giữ và bỏ tường.
+    #[cfg(test)]
+    pub fn fake() -> Guard {
+        Guard(HANDLE::default())
+    }
+
     pub fn new(wanted: &Rules) -> Result<Guard> {
         let mut name: Vec<u16> = "Ctrl-Alt-Kit VPN\0".encode_utf16().collect();
         let display = FWPM_DISPLAY_DATA0 { name: PWSTR(name.as_mut_ptr()), description: PWSTR::null() };
@@ -203,7 +214,7 @@ mod tests {
     use super::*;
 
     fn wanted() -> Rules {
-        Rules { tunnel: 7, program: "C:\\a.exe".into(), server: Some("45.1.2.3".parse().unwrap()), all: false, ipv6: false, dns: false, local: true }
+        Rules { tunnel: 7, program: "C:\\a.exe".into(), servers: vec!["45.1.2.3".parse().unwrap(), "2001:db8::7".parse().unwrap()], all: false, ipv6: false, dns: false, local: true, names: false }
     }
 
     /// Luật nào thắng với một gói tin, tính như Windows: nặng nhất trước, không luật nào thì cho qua.
@@ -241,11 +252,20 @@ mod tests {
     }
 
     #[test]
+    fn only_names_get_out_while_connecting_again() {
+        let rules = rules(&Rules { all: true, names: true, local: false, tunnel: 0, servers: Vec::new(), ..wanted() });
+        for six in [false, true] {
+            let far = if six { "2606::1" } else { "8.8.8.8" };
+            assert!(passes(&rules, six, 1, UDP, 53, far) && !passes(&rules, six, 1, TCP, 443, far));
+        }
+    }
+
+    #[test]
     fn everything_outside_the_tunnel_is_blocked() {
         for local in [true, false] {
             let rules = rules(&Rules { all: true, local, ..wanted() });
             assert!(!passes(&rules, false, 1, TCP, 443, "8.8.8.8") && !passes(&rules, true, 1, TCP, 443, "2606::1"));
-            assert!(passes(&rules, false, 7, TCP, 443, "8.8.8.8") && passes(&rules, false, 1, UDP, 1194, "45.1.2.3"));
+            assert!(passes(&rules, false, 7, TCP, 443, "8.8.8.8") && passes(&rules, false, 1, UDP, 1194, "45.1.2.3") && passes(&rules, true, 1, UDP, 1194, "2001:db8::7"));
             assert!(passes(&rules, false, 1, UDP, 67, "255.255.255.255") && passes(&rules, false, 1, TCP, 1, "127.0.0.1"));
             assert!(passes(&rules, true, 1, ICMP6, 135, "2606::1") && !passes(&rules, true, 1, ICMP6, 128, "2606::1"));
             assert_eq!(passes(&rules, false, 1, TCP, 445, "192.168.1.9"), local);

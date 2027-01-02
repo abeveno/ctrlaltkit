@@ -43,7 +43,18 @@ use fc_model::Settings;
 use crate::cli::Action;
 use crate::i18n::{T, t};
 
+/// DLL gọi bằng tên chỉ lấy của Windows, không lấy file nằm cạnh ứng dụng: thư mục đó người dùng ghi được, mà ứng dụng
+/// có lúc chạy bằng quyền quản trị. Thành phần tải về thì được nạp bằng đường dẫn đầy đủ nên không bị ảnh hưởng.
+/// DLL gắn sẵn trong file exe được nạp trước cả dòng này; build.rs lo phần đó.
+#[cfg(windows)]
+fn trust_only_windows_libraries() {
+    use windows::Win32::System::LibraryLoader::{LOAD_LIBRARY_SEARCH_SYSTEM32, LOAD_LIBRARY_SEARCH_USER_DIRS, SetDefaultDllDirectories};
+    let _ = unsafe { SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32 | LOAD_LIBRARY_SEARCH_USER_DIRS) };
+}
+
 fn main() -> ExitCode {
+    #[cfg(windows)]
+    trust_only_windows_libraries();
     // In được ra cửa sổ dòng lệnh đã gọi ứng dụng.
     #[cfg(windows)]
     unsafe {

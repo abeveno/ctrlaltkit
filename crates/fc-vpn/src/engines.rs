@@ -3,6 +3,9 @@
 //! Bản tải về nằm trong thư mục của người dùng; ở đây chép vào Program Files, so mã SHA-256 trên bản đã chép, rồi mới
 //! lấy file ra.
 
+use std::ffi::OsString;
+use std::io::Read;
+use std::os::windows::ffi::OsStringExt;
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -10,6 +13,9 @@ use std::process::Command;
 use anyhow::{Context, Result, bail, ensure};
 use fc_model::lang::tr;
 use sha2::Digest;
+use windows::Win32::System::Com::CoTaskMemFree;
+use windows::Win32::System::SystemInformation::GetSystemDirectoryW;
+use windows::Win32::UI::Shell::{FOLDERID_ProgramFiles, KF_FLAG_DEFAULT, SHGetKnownFolderPath};
 
 use crate::adapter;
 
@@ -30,9 +36,23 @@ pub struct WireGuardEngine {
     pub tool: PathBuf,
 }
 
-/// Chương trình của chính Windows, theo đường dẫn đầy đủ.
+/// Chương trình của chính Windows, theo đường dẫn đầy đủ. Hỏi Windows chứ không đọc biến môi trường: người dùng
+/// thường sửa được biến của mình, và tiến trình quản trị cũng nhận những biến đó.
 pub fn system_program(name: &str) -> Result<PathBuf> {
-    Ok(PathBuf::from(std::env::var_os("SystemRoot").context("SystemRoot")?).join("System32").join(name))
+    let mut buffer = [0u16; 260];
+    let length = unsafe { GetSystemDirectoryW(Some(&mut buffer)) } as usize;
+    ensure!(length > 0 && length < buffer.len(), "GetSystemDirectoryW");
+    Ok(PathBuf::from(OsString::from_wide(&buffer[..length])).join(name))
+}
+
+/// Program Files, cũng hỏi thẳng Windows.
+pub fn program_files() -> Result<PathBuf> {
+    unsafe {
+        let text = SHGetKnownFolderPath(&FOLDERID_ProgramFiles, KF_FLAG_DEFAULT, None)?;
+        let path = PathBuf::from(OsString::from_wide(text.as_wide()));
+        CoTaskMemFree(Some(text.0.cast()));
+        Ok(path)
+    }
 }
 
 /// Chạy một lệnh không có cửa sổ; lỗi thì kèm chữ nó in ra.
@@ -46,7 +66,7 @@ pub fn run(command: &mut Command) -> Result<String> {
 }
 
 pub fn home() -> Result<PathBuf> {
-    Ok(PathBuf::from(std::env::var_os("ProgramFiles").context("ProgramFiles")?).join("Ctrl-Alt-Kit VPN"))
+    Ok(program_files()?.join("Ctrl-Alt-Kit VPN"))
 }
 
 fn find(folder: &Path, name: &str) -> Option<PathBuf> {
@@ -63,11 +83,15 @@ fn find(folder: &Path, name: &str) -> Option<PathBuf> {
     None
 }
 
-fn digest(path: &Path) -> Result<String> {
-    Ok(sha2::Sha256::digest(std::fs::read(path)?).iter().map(|b| format!("{b:02x}")).collect())
+fn digest(data: &[u8]) -> String {
+    sha2::Sha256::digest(data).iter().map(|b| format!("{b:02x}")).collect()
 }
 
-/// Chép từng gói của `component` từ thư mục tải về vào `home`, kiểm mã, rồi lấy file ra.
+/// Gói lớn nhất chừng 6 MB.
+const LARGEST: u64 = 64 << 20;
+
+/// Đọc từng gói của `component` ở thư mục tải về, kiểm mã, ghi vào `home`, rồi lấy file ra. Kiểm trước khi ghi: file
+/// lạ không bao giờ được chép sang nơi mọi người đọc được.
 fn unpack(component: &str, downloads: &Path, home: &Path) -> Result<PathBuf> {
     let known = fc_tools::components::find(component).context("unknown component")?;
     let packages: Vec<(&str, &str)> = known.checksums().collect();
@@ -83,8 +107,10 @@ fn unpack(component: &str, downloads: &Path, home: &Path) -> Result<PathBuf> {
     std::fs::create_dir_all(&target)?;
     for (name, sum) in packages {
         let copy = target.join(name);
-        std::fs::copy(downloads.join(component).join(name), &copy).with_context(|| tr("The VPN parts are not downloaded yet.", "Chưa tải phần VPN."))?;
-        ensure!(digest(&copy)? == sum, "{}: {name}", tr("This file was changed after the download", "File này đã bị đổi sau khi tải"));
+        let mut data = Vec::new();
+        std::fs::File::open(downloads.join(component).join(name)).with_context(|| tr("The VPN parts are not downloaded yet.", "Chưa tải phần VPN."))?.take(LARGEST).read_to_end(&mut data)?;
+        ensure!(digest(&data) == sum, "{}: {name}", tr("This file was changed after the download", "File này đã bị đổi sau khi tải"));
+        std::fs::write(&copy, data)?;
         let inside = target.join(name.rsplit_once('.').map_or(name, |(stem, _)| stem));
         std::fs::create_dir_all(&inside)?;
         if name.ends_with(".msi") {
@@ -131,6 +157,33 @@ pub fn private_folder() -> Result<PathBuf> {
     Ok(folder)
 }
 
+/// Dọn thứ còn lại khi lần trước bị tắt ngang: dịch vụ WireGuard vẫn chạy một mình, và file có khoá. Người dùng khác
+/// trên máy đang có phần VPN của họ thì không đụng tới.
+pub fn tidy(own: &str) {
+    let busy = std::fs::read_dir(r"\\.\pipe\").into_iter().flatten().flatten().any(|p| {
+        let name = p.file_name().to_string_lossy().into_owned();
+        name.starts_with(crate::pipe::NAME) && name != own
+    });
+    let Ok(home) = home() else { return };
+    if busy || !home.exists() {
+        return;
+    }
+    if crate::tunnel::is_left_on() {
+        if let Some(program) = find(&home, "wireguard.exe") {
+            crate::tunnel::remove_service(&program);
+        }
+    }
+    drop_keys(&home.join("Run"));
+}
+
+fn drop_keys(folder: &Path) {
+    for entry in std::fs::read_dir(folder).into_iter().flatten().flatten() {
+        if entry.path().extension().is_some_and(|e| e == "conf" || e == "ovpn") {
+            let _ = std::fs::remove_file(entry.path());
+        }
+    }
+}
+
 /// Bỏ hết phần đã đặt vào máy: thiết bị mạng và thư mục trong Program Files.
 pub fn remove() -> Result<()> {
     let home = home()?;
@@ -155,6 +208,31 @@ pub fn remove() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn places_come_from_windows() {
+        assert!(system_program("icacls.exe").unwrap().is_file() && program_files().unwrap().is_dir());
+    }
+
+    #[test]
+    fn a_wrong_package_is_never_copied() {
+        let (downloads, home) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        std::fs::create_dir(downloads.path().join(WIREGUARD)).unwrap();
+        std::fs::write(downloads.path().join(WIREGUARD).join("wireguard.msi"), "secret of another person").unwrap();
+        assert!(unpack(WIREGUARD, downloads.path(), home.path()).is_err());
+        assert!(find(home.path(), "wireguard.msi").is_none());
+    }
+
+    #[test]
+    fn keys_left_behind_are_dropped() {
+        let folder = tempfile::tempdir().unwrap();
+        for name in ["CtrlAltKit.conf", "a1.ovpn", "other.txt"] {
+            std::fs::write(folder.path().join(name), "x").unwrap();
+        }
+        drop_keys(folder.path());
+        let left: Vec<_> = std::fs::read_dir(folder.path()).unwrap().flatten().map(|e| e.file_name()).collect();
+        assert_eq!(left, ["other.txt"]);
+    }
 
     /// Cần các gói đã tải: `FC_VPN_PACKAGES` là thư mục có `openvpn` và `wireguard`, như trong Thành phần.
     #[test]
