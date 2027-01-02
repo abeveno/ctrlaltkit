@@ -56,7 +56,7 @@ Hai file, cùng một ứng dụng, cho máy 64 bit Intel/AMD có glibc 2.39 tr�
   Chromium, Edge hoặc Brave. Bản Flatpak dùng được. Đọc chữ trong ảnh cần Tesseract: `brew install tesseract tesseract-lang`.
 - Nút *Chụp mới* dùng hộp chụp màn hình của KDE hoặc GNOME. Mật khẩu máy chủ nằm trong KWallet hoặc GNOME Keyring.
 - Chưa có: quay màn hình, thanh chụp, ghim ảnh, VPN, gỡ ứng dụng, khôi phục file, bộ gõ, đổi phím, giữ máy thức, thư mục tự làm việc, đặt làm
-  ứng dụng mặc định, ghi JPEG XL, Google Drive và các ứng dụng chat trừ Telegram.
+  ứng dụng mặc định, ảnh JPEG XL, Google Drive và các ứng dụng chat trừ Telegram.
 
 ### macOS
 
