@@ -19,6 +19,7 @@ use windows::core::{PCWSTR, w};
 use crate::engine::{Act, Answer, DUMMY, Event};
 use crate::hook::{input, key_input};
 use crate::keys;
+use crate::secret::Secret;
 
 const BACKSPACE: u32 = 0x08;
 const RIGHT_ALT: u32 = 0xa5;
@@ -50,6 +51,7 @@ pub struct Typing {
     armed: Option<u32>,
     dictionary: Option<Arc<Dictionary>>,
     mouse: Option<Mouse>,
+    secret: Option<Secret>,
 }
 
 /// Cửa sổ vô hình nhận tin bấm chuột: bấm chuột là con trỏ chữ đã đi chỗ khác.
@@ -160,8 +162,10 @@ impl Typing {
         self.typist.set(settings, self.dictionary.clone(), None);
         if settings.enabled && self.mouse.is_none() && !cfg!(feature = "trial") {
             self.mouse = Mouse::listen();
+            self.secret = Some(Secret::watch());
         } else if !settings.enabled {
             self.mouse = None;
+            self.secret = None;
         }
         let mut typed = Typed::default();
         if (first || other || !settings.enabled || switched) && self.typist.turn(settings.enabled && settings.on) {
@@ -177,13 +181,22 @@ impl Typing {
         Typed { acts: vec![Act::Panel(None)], ..Typed::default() }
     }
 
+    /// Con trỏ có thể đã sang ô khác, ví dụ ô mật khẩu.
+    pub fn moved(&self) {
+        if let Some(secret) = &self.secret {
+            secret.moved();
+        }
+    }
+
     pub fn clicked(&mut self) {
+        self.moved();
         self.armed = None;
         self.typist.leave_word();
     }
 
     /// Chương trình khác vừa ra phía trước.
     pub fn enter(&mut self, app: String) -> Vec<Act> {
+        self.moved();
         self.app = app.to_lowercase();
         self.armed = None;
         let mut acts = Vec::new();
@@ -293,6 +306,14 @@ impl Typing {
             // Phím tắt của ứng dụng: dán, chọn hết... chữ quanh con trỏ không còn như cũ.
             self.typist.leave_word();
             return Typed::default();
+        }
+        if matches!(key, 0x09 | 0x0d) {
+            self.moved();
+        }
+        if self.secret.as_ref().is_some_and(Secret::is_here) {
+            // Mật khẩu phải tới nơi đúng như đã bấm, và không được lọt vào bảng chọn chữ hay phần đã học.
+            let acts = if self.typist.forget() { vec![Act::Panel(None)] } else { Vec::new() };
+            return Typed { acts, ..Typed::default() };
         }
         let shift = after & 4 != 0;
         let Some(meaning) = meaning(key, scan, shift, self.typist.settings().method()) else { return Typed::default() };

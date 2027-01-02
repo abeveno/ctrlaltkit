@@ -13,6 +13,8 @@ pub mod powertoys;
 #[cfg(windows)]
 pub mod recorder;
 #[cfg(windows)]
+mod secret;
+#[cfg(windows)]
 mod typing;
 
 pub use config::{Awake, Combo, Config, Mode, Remap, Shortcut, Target};

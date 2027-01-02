@@ -179,17 +179,25 @@ pub struct Selection {
 
 impl Selection {
     pub fn of<P: AsRef<Path>>(paths: &[P]) -> Selection {
+        Selection::of_known(paths.iter().map(|path| (path, path.as_ref().is_dir())))
+    }
+
+    /// Như trên khi đã biết cái nào là thư mục, để khỏi hỏi ổ đĩa từng cái một.
+    pub fn of_known<P: AsRef<Path>>(paths: impl IntoIterator<Item = (P, bool)>) -> Selection {
         let mut selection = Selection::default();
-        for path in paths {
-            if path.as_ref().is_dir() {
+        for (path, is_folder) in paths {
+            if is_folder {
                 selection.folders += 1;
             } else {
                 selection.files += 1;
-                selection.extensions.push(extension_of(path.as_ref()));
+                let extension = extension_of(path.as_ref());
+                // Hàng nghìn file thường chỉ có vài loại.
+                if !selection.extensions.contains(&extension) {
+                    selection.extensions.push(extension);
+                }
             }
         }
         selection.extensions.sort();
-        selection.extensions.dedup();
         selection
     }
 

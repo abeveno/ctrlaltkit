@@ -10,7 +10,7 @@ use anyhow::{Result, bail};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::UI::Input::KeyboardAndMouse::{HOT_KEY_MODIFIERS, MOD_NOREPEAT, RegisterHotKey, UnregisterHotKey};
 use windows::Win32::UI::WindowsAndMessaging::{
-    FindWindowW, PostMessageW, SWP_NOACTIVATE, SWP_NOSIZE, SWP_NOZORDER, SetTimer, SetWindowPos, WM_CLOSE, WM_HOTKEY, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_TIMER,
+    FindWindowW, MSG, PostMessageW, SWP_NOACTIVATE, SWP_NOSIZE, SWP_NOZORDER, SetTimer, SetWindowPos, WM_CLOSE, WM_HOTKEY, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_TIMER,
     WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_TRANSPARENT, WS_POPUP,
 };
 use windows::core::{HSTRING, PCWSTR};
@@ -34,6 +34,13 @@ pub fn stop_running() -> bool {
     }
 }
 
+/// Thông điệp đòi dừng gửi tới thanh điều khiển.
+fn stops(bar: HWND, message: &MSG) -> bool {
+    message.hwnd == bar && (message.message == WM_CLOSE || message.message == WM_HOTKEY && message.wParam.0 == STOP)
+}
+
+/// Mã phím tắt dừng; hai phím sau nó là tạm dừng và phóng to.
+const STOP: usize = 1;
 const HEIGHT: f32 = 40.0;
 const CELL: f32 = 34.0;
 /// Phần đầu thanh: tay cầm, chấm đỏ, thời gian và mức âm.
@@ -200,7 +207,9 @@ impl Bar {
 
     fn begin(&mut self) {
         self.waiting = None;
-        if !capture::countdown(self.config.recorder.countdown) {
+        // Trong lúc đếm, bấm phím dừng hay phím quay lần nữa là thôi không quay.
+        let window = self.window;
+        if !capture::countdown_until(self.config.recorder.countdown, &mut |m| stops(window, m)) {
             return self.finish(End::Discard);
         }
         // Chờ nhãn đếm ngược biến khỏi màn hình.
@@ -339,7 +348,7 @@ impl Bar {
                 }
             }
             WM_HOTKEY => match wide.0 {
-                1 => self.press(Button::Stop),
+                STOP => self.press(Button::Stop),
                 2 => self.press(Button::Pause),
                 _ => self.press(Button::Zoom),
             },
@@ -388,6 +397,7 @@ pub fn run(config: Config, start_at: Option<SystemTime>) -> Result<Option<PathBu
     let window = Window::new(TITLE, extended, WS_POPUP, Rect::new(0, 0, 1, 1), move |_, message, wide, long| {
         handler.borrow_mut().as_mut()?.message(message, wide, long)
     })?;
+    window.hold();
     let hidden = window.hide_from_capture();
     let mut busy_keys = Vec::new();
     for (id, Hotkey { modifiers, key }) in [(1, recorder.stop_key), (2, recorder.pause_key), (3, recorder.zoom_key)] {
@@ -427,6 +437,7 @@ pub fn run(config: Config, start_at: Option<SystemTime>) -> Result<Option<PathBu
     }
     unsafe { SetTimer(Some(window.0), 1, 50, None) };
     *shared.borrow_mut() = Some(bar);
+    window.ready();
     if !busy_keys.is_empty() {
         std::thread::spawn(move || {
             let text = tr("These shortcuts are used by another program:", "Các phím tắt này đang bị chương trình khác giữ:");
@@ -459,4 +470,18 @@ pub fn run(config: Config, start_at: Option<SystemTime>) -> Result<Option<PathBu
         toast(&warnings.join("\n"), 5000);
     }
     Ok(Some(path))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn stopping_works_before_the_bar_does() {
+        let bar = HWND(8 as _);
+        let message = |hwnd, message, wide| MSG { hwnd, message, wParam: WPARAM(wide), ..Default::default() };
+        assert!(stops(bar, &message(bar, WM_CLOSE, 0)) && stops(bar, &message(bar, WM_HOTKEY, STOP)));
+        // Tạm dừng, phóng to, và thông điệp của cửa sổ khác thì không.
+        assert!(!stops(bar, &message(bar, WM_HOTKEY, STOP + 1)) && !stops(bar, &message(bar, WM_TIMER, 1)) && !stops(bar, &message(HWND::default(), WM_CLOSE, 0)));
+    }
 }

@@ -14,7 +14,7 @@ path = "src/main.rs"
 screenshots = ["fc-capture/screenshots", "fc-keys/trial"]
 
 [dependencies]
-fc-model.workspace = true
+fc-model = { workspace = true, features = ["json"] }
 fc-engine.workspace = true
 fc-capture.workspace = true
 fc-cut.workspace = true

@@ -1,6 +1,6 @@
 //! Bắt phím thật bằng `WH_KEYBOARD_LL`, hỏi `engine` rồi gửi phím mới.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread::JoinHandle;
@@ -21,8 +21,8 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
     INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, KEYEVENTF_UNICODE, MAPVK_VK_TO_VSC, MapVirtualKeyW, SendInput, VIRTUAL_KEY,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    CallNextHookEx, DispatchMessageW, GetClassNameW, EnumWindows, EVENT_SYSTEM_DESKTOPSWITCH, EVENT_SYSTEM_FOREGROUND, GetForegroundWindow, GetMessageW, GetWindowTextLengthW, GetWindowThreadProcessId, IsWindowVisible, HHOOK, KBDLLHOOKSTRUCT, KBDLLHOOKSTRUCT_FLAGS, LLKHF_INJECTED, LLKHF_UP,
-    MSG, PM_NOREMOVE, PeekMessageW, PostThreadMessageW, SetWindowsHookExW, UnhookWindowsHookEx, WH_KEYBOARD_LL, WINEVENT_OUTOFCONTEXT, WM_APP, WM_INPUT, WM_QUIT,
+    CallNextHookEx, DispatchMessageW, GetClassNameW, EnumWindows, EVENT_OBJECT_FOCUS, EVENT_SYSTEM_DESKTOPSWITCH, EVENT_SYSTEM_FOREGROUND, GetForegroundWindow, GetMessageW, GetWindowTextLengthW, GetWindowThreadProcessId, IsWindowVisible, KillTimer, HHOOK, KBDLLHOOKSTRUCT, KBDLLHOOKSTRUCT_FLAGS, LLKHF_INJECTED, LLKHF_UP,
+    MSG, PM_NOREMOVE, PeekMessageW, PostThreadMessageW, SetTimer, SetWindowsHookExW, UnhookWindowsHookEx, WH_KEYBOARD_LL, WINEVENT_OUTOFCONTEXT, WM_APP, WM_INPUT, WM_QUIT, WM_TIMER,
 };
 use windows::core::{BOOL, PWSTR};
 
@@ -41,6 +41,9 @@ const ENTER: u32 = 0x0d;
 /// Ứng dụng nhận chữ chậm vẫn theo kịp, mà đoạn dài vẫn xong trong nháy mắt.
 const CHUNK: usize = 160;
 
+/// Im lặng suốt khoảng này, tính bằng mili giây, thì cài lại bộ bắt phím.
+const RENEWAL: u32 = 60_000;
+
 /// Việc không làm trong lúc Windows đang chờ trả lời: gõ chữ, mở chương trình.
 pub type Worker = Box<dyn Fn(Act) + Send>;
 
@@ -55,6 +58,8 @@ struct State {
 
 thread_local! {
     static STATE: RefCell<Option<State>> = const { RefCell::new(None) };
+    /// Windows có gọi `keyboard` từ lần kiểm tra trước không.
+    static CALLED: Cell<bool> = const { Cell::new(false) };
 }
 
 pub(crate) fn input(key: u32, unicode: u16, flags: KEYBD_EVENT_FLAGS) -> INPUT {
@@ -202,6 +207,7 @@ pub(crate) fn is_ours(data: &KBDLLHOOKSTRUCT) -> bool {
 }
 
 unsafe extern "system" fn keyboard(code: i32, wide: WPARAM, long: LPARAM) -> LRESULT {
+    CALLED.set(true);
     if code == 0 {
         let data = unsafe { &*(long.0 as *const KBDLLHOOKSTRUCT) };
         // Gửi phím từ trong này làm Windows gọi lại hàm này; phím mình gửi đã bị loại ở đây nên không mượn `STATE` hai lần.
@@ -261,13 +267,23 @@ fn reset() {
     send_keys(&acts.unwrap_or_default());
 }
 
+/// Windows lặng lẽ gỡ bộ bắt phím khi máy vừa thức dậy hoặc quá bận, và không báo cho ai; cài lại thì luôn đúng.
+fn renew() {
+    STATE.with(|state| {
+        if let (Some(state), Ok(fresh)) = (state.borrow_mut().as_mut(), install()) {
+            let _ = unsafe { UnhookWindowsHookEx(std::mem::replace(&mut state.hook, fresh)) };
+        }
+    });
+}
+
 unsafe extern "system" fn changed(_: HWINEVENTHOOK, event: u32, window: HWND, _: i32, _: i32, _: u32, _: u32) {
     if event == EVENT_SYSTEM_DESKTOPSWITCH {
         reset();
-        // Windows có thể đã lặng lẽ gỡ bộ bắt phím khi máy vừa thức dậy hoặc quá bận.
+        renew();
+    } else if event == EVENT_OBJECT_FOCUS {
         STATE.with(|state| {
-            if let (Some(state), Ok(fresh)) = (state.borrow_mut().as_mut(), install()) {
-                let _ = unsafe { UnhookWindowsHookEx(std::mem::replace(&mut state.hook, fresh)) };
+            if let Some(state) = state.borrow().as_ref() {
+                state.typing.moved();
             }
         });
     } else if event == EVENT_SYSTEM_FOREGROUND {
@@ -397,12 +413,18 @@ fn watch(config: Config, orders: Receiver<Order>, worker: Worker, ready: Sender<
     let first = typing.set(&config.typing);
     first.acts.into_iter().chain(typing.enter(foreground_app())).for_each(|act| _ = acts.send(act));
     STATE.with(|state| *state.borrow_mut() = Some(State { engine, worker: acts, hook, typing, elevated: false }));
-    let events = [EVENT_SYSTEM_DESKTOPSWITCH, EVENT_SYSTEM_FOREGROUND].map(|event| unsafe { SetWinEventHook(event, event, None, Some(changed), 0, 0, WINEVENT_OUTOFCONTEXT) });
+    let events = [EVENT_SYSTEM_DESKTOPSWITCH, EVENT_SYSTEM_FOREGROUND, EVENT_OBJECT_FOCUS].map(|event| unsafe { SetWinEventHook(event, event, None, Some(changed), 0, 0, WINEVENT_OUTOFCONTEXT) });
     let _ = ready.send(Ok(unsafe { GetCurrentThreadId() }));
     unsafe {
+        let timer = SetTimer(None, 0, RENEWAL, None);
         while GetMessageW(&mut message, None, 0, 0).0 > 0 {
             if message.message == MESSAGE_ORDER {
                 orders.try_iter().for_each(obey);
+            } else if message.message == WM_TIMER && message.hwnd.is_invalid() && message.wParam.0 == timer {
+                // Vừa được gọi thì nó còn đó; cài lại chỉ làm nó chen lên trước bộ bắt phím của chương trình khác.
+                if !CALLED.take() {
+                    renew();
+                }
             } else if message.message == WM_INPUT && typing::is_click(message.lParam) {
                 STATE.with(|state| {
                     if let Some(state) = state.borrow_mut().as_mut() {
@@ -412,6 +434,7 @@ fn watch(config: Config, orders: Receiver<Order>, worker: Worker, ready: Sender<
             }
             DispatchMessageW(&message);
         }
+        let _ = KillTimer(None, timer);
         for event in events {
             let _ = UnhookWinEvent(event);
         }

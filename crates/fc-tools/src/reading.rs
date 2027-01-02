@@ -1,8 +1,7 @@
 //! Đọc chữ trong ảnh: bộ OCR của Windows, hoặc Tesseract cho tiếng mà Windows không có hay máy chưa cài.
 
-use std::ffi::{CStr, CString, c_char, c_int, c_void};
+use std::ffi::{CStr, c_char, c_int, c_void};
 use std::path::Path;
-use std::sync::Mutex;
 
 use anyhow::{Context, Result, ensure};
 use fc_capture::ocr::Word;
@@ -11,7 +10,7 @@ use fc_model::lang::{self, Language};
 use image::RgbaImage;
 
 use crate::components::{self, State};
-use crate::system::Library;
+use crate::system::{Library, with_plain_path};
 
 /// Bộ chữ Tesseract của một thứ tiếng.
 pub struct Script {
@@ -129,19 +128,8 @@ impl Tesseract {
             let mode: unsafe extern "C" fn(Handle, c_int) = result.function(c"TessBaseAPISetPageSegMode")?;
             result.handle = create();
             ensure!(!result.handle.is_null(), "Tesseract did not start");
-            // Tesseract mở file bằng đường dẫn ANSI, nên đường dẫn có dấu phải đi vòng qua thư mục hiện hành.
-            static FOLDER: Mutex<()> = Mutex::new(());
-            let _turn = FOLDER.lock().unwrap_or_else(|e| e.into_inner());
-            let path = folder.to_str().filter(|p| p.is_ascii()).map(str::to_owned);
-            let before = std::env::current_dir();
-            if path.is_none() {
-                std::env::set_current_dir(folder)?;
-            }
-            let data = CString::new(path.as_deref().unwrap_or("."))?;
-            let failed = init(result.handle, data.as_ptr(), script.data.as_ptr());
-            if let (None, Ok(before)) = (path, before) {
-                let _ = std::env::set_current_dir(before);
-            }
+            // Tesseract mở file bằng đường dẫn ANSI, không đọc được đường dẫn có dấu.
+            let failed = with_plain_path(folder, |path| init(result.handle, path.as_ptr(), script.data.as_ptr()))?;
             ensure!(failed == 0, "Tesseract cannot read {}.traineddata", script.data.to_string_lossy());
             mode(result.handle, script.mode);
         }

@@ -6,6 +6,7 @@ use anyhow::{Context, Result, bail};
 use crate::formats::{Category, OutputType};
 use crate::preset::{PostAction, Preset, keys};
 use crate::recipe::{Recipe, Step};
+use crate::store;
 use crate::watch::Watch;
 
 /// Phiên bản định dạng XML, giống bản .NET 2.2.
@@ -193,6 +194,8 @@ impl Settings {
             exit_when_finished: flag("ExitApplicationWhenConversionsFinished", false),
             exit_delay: text("DurationBetweenEndOfConversionsAndApplicationExit")
                 .and_then(|v| v.parse::<f32>().ok())
+                // "NaN" cũng là một số hợp lệ với `parse`, mà `clamp` thì để nguyên.
+                .filter(|v| v.is_finite())
                 .unwrap_or(3.0)
                 .clamp(0.0, 10.0),
             max_simultaneous: text("MaximumNumberOfSimultaneousConversions")
@@ -253,16 +256,12 @@ impl Settings {
 
     /// Ghi qua file tạm rồi đổi tên, để Explorer không bao giờ đọc phải file dở dang.
     pub fn save_file(&self, path: &Path) -> Result<()> {
-        if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent)?;
-        }
-        let temporary = path.with_extension(format!("{}.tmp", std::process::id()));
-        std::fs::write(&temporary, self.to_xml())?;
-        std::fs::rename(&temporary, path)
-            .inspect_err(|_| {
-                let _ = std::fs::remove_file(&temporary);
-            })
-            .with_context(|| format!("cannot write {}", path.display()))
+        store::write(path, self.to_xml().as_bytes())
+    }
+
+    /// Như trên, nhưng file đang có mà không đọc được thì giữ lại một bản `.bad`: trong đó có thể còn preset của người dùng.
+    fn replace_file(&self, path: &Path) -> Result<()> {
+        store::replace(path, self.to_xml().as_bytes(), |old| std::str::from_utf8(old).is_ok_and(|xml| Settings::parse(xml).is_ok()))
     }
 
     /// Thứ tự: thiết lập của bản Rust, rồi của bản .NET (chỉ đọc), rồi mặc định.
@@ -286,14 +285,18 @@ impl Settings {
     }
 
     pub fn save(&self) -> Result<()> {
-        self.save_file(&user_settings_path().context("LOCALAPPDATA is not defined")?)
+        let path = user_settings_path().context("LOCALAPPDATA is not defined")?;
+        let _lock = store::lock(&path);
+        self.replace_file(&path)
     }
 
     /// Sửa một chỗ trong thiết lập đang lưu, giữ nguyên mọi thứ mà cửa sổ khác vừa đổi.
     pub fn change(change: impl FnOnce(&mut Settings)) -> Result<Settings> {
+        let path = user_settings_path().context("LOCALAPPDATA is not defined")?;
+        let _lock = store::lock(&path);
         let mut settings = Settings::load()?;
         change(&mut settings);
-        settings.save()?;
+        settings.replace_file(&path)?;
         Ok(settings)
     }
 }
@@ -456,7 +459,7 @@ fn escape(value: &str) -> String {
             '\r' => out.push_str("&#13;"),
             '\t' => out.push_str("&#9;"),
             // Ký tự điều khiển không hợp lệ trong XML 1.0.
-            c if (c as u32) < 0x20 => {}
+            c if (c as u32) < 0x20 || matches!(c, '\u{fffe}' | '\u{ffff}') => {}
             c => out.push(c),
         }
     }
@@ -599,6 +602,31 @@ mod tests {
         assert!(crate::closest("mp4", names()).contains(&"To Mp4".to_owned()));
         assert!(crate::closest("To Mp5", names()).contains(&"To Mp3".to_owned()));
         assert!(crate::closest("zzzzzzzzz", names()).is_empty());
+    }
+
+    #[test]
+    fn strange_files_survive_another_save() {
+        let xml = r#"<Settings SerializationVersion="4"><DurationBetweenEndOfConversionsAndApplicationExit>NaN</DurationBetweenEndOfConversionsAndApplicationExit>
+            <ConversionPreset Name="A" OutputType="Mp3"><InputTypes>wav</InputTypes></ConversionPreset></Settings>"#;
+        let mut settings = Settings::parse(xml).unwrap();
+        assert_eq!(settings.exit_delay, 3.0);
+        // XML không chứa được hai ký tự này; ghi nguyên ra thì lần sau cả file không đọc được.
+        settings.presets[0].template = "(p)\u{fffe}(f)\u{ffff}".into();
+        assert_eq!(Settings::parse(&settings.to_xml()).unwrap().presets[0].template, "(p)(f)");
+    }
+
+    #[test]
+    fn a_broken_file_is_kept_when_saving_over_it() {
+        let folder = tempfile::tempdir().unwrap();
+        let (path, aside) = (folder.path().join("Settings.user.xml"), folder.path().join("Settings.user.xml.bad"));
+        let settings = Settings::defaults();
+        settings.replace_file(&path).unwrap();
+        settings.replace_file(&path).unwrap();
+        assert!(!aside.exists());
+        std::fs::write(&path, "<Settings><ConversionPreset Name=\"Của tôi\"").unwrap();
+        settings.replace_file(&path).unwrap();
+        assert!(std::fs::read_to_string(&aside).unwrap().contains("Của tôi"));
+        assert!(Settings::load_file(&path).is_ok());
     }
 
     #[test]

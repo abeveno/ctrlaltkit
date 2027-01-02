@@ -96,19 +96,25 @@ pub fn runs_this_program(process: u32) -> bool {
 
 /// Đóng thanh công cụ và chờ nó thoát hẳn, cho bộ cài thay file. `false` nếu nó không chạy.
 pub fn exit_panel() -> bool {
-    if !panel::is_running() {
-        return false;
+    panel::process().is_some_and(|process| {
+        close_and_wait(process, || {
+            panel::close();
+            true
+        })
+    })
+}
+
+/// Xin tiến trình đóng rồi chờ chính nó thoát hẳn. Cửa sổ mất chưa có nghĩa là file exe đã được buông ra.
+pub fn close_and_wait(process: u32, close: impl FnOnce() -> bool) -> bool {
+    use windows::Win32::Foundation::{CloseHandle, WAIT_OBJECT_0};
+    use windows::Win32::System::Threading::{OpenProcess, PROCESS_SYNCHRONIZE, WaitForSingleObject};
+    unsafe {
+        let Ok(handle) = OpenProcess(PROCESS_SYNCHRONIZE, false, process) else { return false };
+        // Nó có thể đang hiện một thông báo vài giây rồi mới tới lượt đóng.
+        let ended = close() && WaitForSingleObject(handle, 12_000) == WAIT_OBJECT_0;
+        let _ = CloseHandle(handle);
+        ended
     }
-    panel::close();
-    for _ in 0..50 {
-        if !panel::is_running() {
-            // Tiến trình còn vài bước dọn dẹp sau khi cửa sổ đóng.
-            std::thread::sleep(Duration::from_millis(300));
-            return true;
-        }
-        std::thread::sleep(Duration::from_millis(100));
-    }
-    false
 }
 
 /// Kết quả của các chế độ không có cửa sổ egui: lỗi được báo ngay trên màn hình.

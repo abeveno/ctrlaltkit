@@ -12,6 +12,7 @@ pub mod programs;
 pub mod recipe;
 pub mod settings;
 pub mod shell;
+pub mod store;
 pub mod tools;
 pub mod watch;
 

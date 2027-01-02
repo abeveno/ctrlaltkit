@@ -2264,6 +2264,7 @@ dependencies = [
  "fc-typing",
  "serde",
  "serde_json",
+ "tempfile",
  "windows 0.61.3",
 ]
 
@@ -2273,6 +2274,8 @@ version = "0.22.0"
 dependencies = [
  "anyhow",
  "roxmltree 0.20.0",
+ "serde",
+ "serde_json",
  "tempfile",
 ]
 

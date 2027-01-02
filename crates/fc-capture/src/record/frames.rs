@@ -9,7 +9,7 @@ use std::time::Instant;
 use anyhow::{Context, Result, bail};
 use fast_image_resize::images::{Image, ImageRef};
 use fast_image_resize::{FilterType, PixelType, ResizeAlg, ResizeOptions, Resizer};
-use windows::Win32::Foundation::{HMODULE, POINT};
+use windows::Win32::Foundation::{E_ACCESSDENIED, HMODULE, POINT};
 use windows::Win32::Graphics::Direct3D::D3D_DRIVER_TYPE_UNKNOWN;
 use windows::Win32::Graphics::Direct3D11::{
     D3D11_BOX, D3D11_CPU_ACCESS_READ, D3D11_CREATE_DEVICE_BGRA_SUPPORT, D3D11_MAP_READ, D3D11_SDK_VERSION, D3D11_TEXTURE2D_DESC,
@@ -17,7 +17,7 @@ use windows::Win32::Graphics::Direct3D11::{
 };
 use windows::Win32::Graphics::Dxgi::Common::{DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_MODE_ROTATION_IDENTITY, DXGI_MODE_ROTATION_UNSPECIFIED, DXGI_SAMPLE_DESC};
 use windows::Win32::Graphics::Dxgi::{
-    CreateDXGIFactory1, DXGI_ERROR_WAIT_TIMEOUT, IDXGIAdapter1, IDXGIFactory1, IDXGIOutput1, IDXGIOutputDuplication,
+    CreateDXGIFactory1, DXGI_ERROR_SESSION_DISCONNECTED, DXGI_ERROR_WAIT_TIMEOUT, IDXGIAdapter1, IDXGIFactory1, IDXGIOutput1, IDXGIOutputDuplication,
 };
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON, VK_RBUTTON};
 use windows::Win32::UI::WindowsAndMessaging::{DI_NORMAL, DrawIconEx, HCURSOR};
@@ -43,6 +43,27 @@ pub struct Duplicator {
     has_frame: bool,
     bounds: Rect,
     size: (i32, i32),
+    /// Mất hình từ lúc nào mà chưa nối lại được.
+    lost: Option<Instant>,
+}
+
+/// Phải làm gì sau khi thử nối lại với màn hình.
+#[derive(Debug, PartialEq)]
+enum Next {
+    Use,
+    Wait,
+    /// Card đồ hoạ hoặc độ phân giải đã khác: mở lại từ đầu.
+    Reopen,
+}
+
+/// `size` là cỡ màn hình lúc mở, `result` là cỡ màn hình vừa nối lại.
+fn after_loss(result: &windows::core::Result<(u32, u32)>, size: (u32, u32)) -> Next {
+    match result {
+        Ok(now) if *now == size => Next::Use,
+        // Đang khoá máy, hiện hộp thoại UAC hoặc phiên từ xa bị ngắt: chưa ai xem được màn hình.
+        Err(error) if [E_ACCESSDENIED, DXGI_ERROR_SESSION_DISCONNECTED].contains(&error.code()) => Next::Wait,
+        _ => Next::Reopen,
+    }
 }
 
 impl Duplicator {
@@ -95,6 +116,7 @@ impl Duplicator {
                         has_frame: false,
                         bounds,
                         size: (area.width(), area.height()),
+                        lost: None,
                     });
                 }
             }
@@ -102,11 +124,26 @@ impl Duplicator {
         bail!("no monitor contains the whole area")
     }
 
-    fn update(&mut self, wait_ms: u32) -> Result<()> {
+    fn update(&mut self, area: Rect, wait_ms: u32) -> Result<()> {
         unsafe {
             if self.duplication.is_none() {
                 // Bị ngắt khi đổi độ phân giải, khoá máy hoặc hiện hộp thoại UAC: thử nối lại.
-                self.duplication = self.output.DuplicateOutput(&self.device).ok();
+                let fresh = self.output.DuplicateOutput(&self.device);
+                let size = fresh.as_ref().map(|d| (d.GetDesc().ModeDesc.Width, d.GetDesc().ModeDesc.Height)).map_err(Clone::clone);
+                match after_loss(&size, (self.bounds.width() as u32, self.bounds.height() as u32)) {
+                    Next::Use => (self.duplication, self.lost) = (fresh.ok(), None),
+                    Next::Wait => self.lost = None,
+                    Next::Reopen => {
+                        drop(fresh);
+                        let since = *self.lost.get_or_insert_with(Instant::now);
+                        match Duplicator::open(area) {
+                            Ok(fresh) => *self = fresh,
+                            // Màn hình đang đổi thì cần một lát; lâu hơn nữa là phải quay bằng cách khác, đừng lặp mãi một hình cũ.
+                            Err(error) if since.elapsed().as_secs() >= 2 => return Err(error),
+                            Err(_) => {}
+                        }
+                    }
+                }
             }
             let Some(duplication) = &self.duplication else { return Ok(()) };
             let (mut info, mut resource) = (Default::default(), None);
@@ -130,9 +167,9 @@ impl Duplicator {
 
     fn read(&mut self, area: Rect, frame: &mut [u8]) -> Result<bool> {
         let started = Instant::now();
-        self.update(0)?;
+        self.update(area, 0)?;
         while !self.has_frame && started.elapsed().as_millis() < 500 {
-            self.update(50)?;
+            self.update(area, 50)?;
         }
         if !self.has_frame {
             return Ok(false);
@@ -166,7 +203,8 @@ impl Grabber {
     /// Điền `frame` bằng BGRA của `area`; kích thước vùng phải giữ nguyên trong suốt lần quay.
     pub fn read(&mut self, area: Rect, frame: &mut [u8]) -> Result<()> {
         if let Grabber::Gpu(duplicator) = self {
-            if duplicator.read(area, frame)? {
+            // Lỗi của card đồ hoạ cũng không làm hỏng lần quay: GDI vẫn đọc được màn hình.
+            if duplicator.read(area, frame).unwrap_or(false) {
                 return Ok(());
             }
             *self = Grabber::Gdi { bitmap: Bitmap::new(area.width(), area.height())? };
@@ -457,6 +495,16 @@ fn disc(frame: &mut [u8], width: i32, height: i32, center: POINT, radius: f32, i
 mod tests {
     use super::*;
     use crate::config::ShownKeys;
+
+    #[test]
+    fn a_changed_screen_is_opened_again() {
+        let error = |code| Err(windows::core::Error::from_hresult(code));
+        assert_eq!(after_loss(&Ok((1920, 1080)), (1920, 1080)), Next::Use);
+        assert_eq!(after_loss(&Ok((1280, 720)), (1920, 1080)), Next::Reopen);
+        assert_eq!(after_loss(&error(windows::Win32::Graphics::Dxgi::DXGI_ERROR_DEVICE_REMOVED), (1, 1)), Next::Reopen);
+        // Khoá máy bao lâu cũng chờ.
+        assert_eq!(after_loss(&error(E_ACCESSDENIED), (1, 1)), Next::Wait);
+    }
 
     #[test]
     fn discs_are_clipped_to_the_frame() {

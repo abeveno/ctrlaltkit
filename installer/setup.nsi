@@ -446,6 +446,10 @@ Section "Uninstall"
             RMDir "$LOCALAPPDATA\FileConverterRust\Notepad"
         ${EndIf}
         Delete "$LOCALAPPDATA\FileConverterRust\Update.json"
+        ; Bản giữ lại của file thiết lập từng bị hỏng, và file khoá lúc ghi.
+        Delete "$LOCALAPPDATA\FileConverterRust\*.json.bad"
+        Delete "$LOCALAPPDATA\FileConverterRust\Settings.user.xml.bad"
+        Delete "$LOCALAPPDATA\FileConverterRust\Settings.lock"
         ; Bản quay dở (nếu có) được giữ lại: RMDir chỉ xoá thư mục rỗng.
         RMDir "$LOCALAPPDATA\FileConverterRust\Recordings"
         RMDir "$LOCALAPPDATA\FileConverterRust"

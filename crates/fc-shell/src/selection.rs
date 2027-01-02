@@ -7,11 +7,13 @@ use std::process::Command;
 use std::sync::{Arc, Mutex};
 use std::time::SystemTime;
 
+use fc_model::tools::Selection;
 use fc_model::{Settings, settings};
 use windows::Win32::Foundation::{E_FAIL, MAX_PATH};
 use windows::Win32::System::Com::CoTaskMemFree;
 use windows::Win32::System::LibraryLoader::GetModuleFileNameW;
-use windows::Win32::UI::Shell::{IShellItemArray, SIGDN_FILESYSPATH};
+use windows::Win32::System::SystemServices::{SFGAO_FOLDER, SFGAO_STREAM};
+use windows::Win32::UI::Shell::{IShellItem, IShellItemArray, SIGDN_FILESYSPATH};
 use windows::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow;
 use windows::core::{Error, Result};
 
@@ -24,11 +26,57 @@ pub fn paths(items: &IShellItemArray) -> Result<Vec<PathBuf>> {
         let mut paths = Vec::with_capacity(count as usize);
         for index in 0..count {
             // Mục ảo (không có đường dẫn thật) được bỏ qua.
-            let Ok(name) = items.GetItemAt(index)?.GetDisplayName(SIGDN_FILESYSPATH) else { continue };
-            paths.push(PathBuf::from(OsString::from_wide(name.as_wide())));
-            CoTaskMemFree(Some(name.0.cast()));
+            paths.extend(path_of(&items.GetItemAt(index)?));
         }
         Ok(paths)
+    }
+}
+
+/// Chọn cùng những thứ ấy thì kết quả như nhau, nên mỗi lần mở menu chỉ đọc danh sách một lần cho mọi mục.
+#[derive(Default)]
+pub struct Cache(Mutex<Option<(Mark, Selection)>>);
+
+/// Số thứ được chọn cùng thứ đầu và thứ cuối: đủ để biết Explorer vừa hỏi với vùng chọn khác.
+type Mark = (u32, Option<PathBuf>, Option<PathBuf>);
+
+unsafe fn path_of(item: &IShellItem) -> Option<PathBuf> {
+    unsafe {
+        let name = item.GetDisplayName(SIGDN_FILESYSPATH).ok()?;
+        let path = PathBuf::from(OsString::from_wide(name.as_wide()));
+        CoTaskMemFree(Some(name.0.cast()));
+        Some(path)
+    }
+}
+
+/// Explorer đã biết sẵn cái nào là thư mục; hỏi ổ đĩa thì ổ mạng chậm làm menu đứng lại. File nén cũng mang cờ thư mục, kèm cờ luồng dữ liệu.
+unsafe fn is_folder(item: &IShellItem) -> bool {
+    let flags = unsafe { item.GetAttributes(SFGAO_FOLDER | SFGAO_STREAM) }.unwrap_or_default();
+    flags & SFGAO_FOLDER == SFGAO_FOLDER && flags & SFGAO_STREAM != SFGAO_STREAM
+}
+
+impl Cache {
+    /// `fresh`: đọc lại từ đầu, dùng cho mục gốc vì mỗi lần mở menu nó được hỏi trước.
+    pub fn read(&self, items: &IShellItemArray, fresh: bool) -> Result<Selection> {
+        unsafe {
+            let count = items.GetCount()?;
+            let at = |index: u32| if index < count { items.GetItemAt(index).ok().and_then(|i| path_of(&i)) } else { None };
+            let mark = (count, at(0), at(count.wrapping_sub(1)));
+            let mut cache = self.0.lock().unwrap_or_else(|e| e.into_inner());
+            if let Some((_, selection)) = cache.as_ref().filter(|(known, _)| !fresh && *known == mark) {
+                return Ok(selection.clone());
+            }
+            let mut found = Vec::with_capacity(count as usize);
+            for index in 0..count {
+                let item = items.GetItemAt(index)?;
+                if let Some(path) = path_of(&item) {
+                    let folder = is_folder(&item);
+                    found.push((path, folder));
+                }
+            }
+            let selection = Selection::of_known(found);
+            *cache = Some((mark, selection.clone()));
+            Ok(selection)
+        }
     }
 }
 
